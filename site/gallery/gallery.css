@@ -145,6 +145,7 @@ body.gallery-body {
   .g-detail__layout { grid-template-columns: minmax(0, 2fr) minmax(340px, 1fr); gap: 40px; }
   .g-preview { position: sticky; top: 24px; margin-bottom: 0; }
   .g-detail__layout:has(> .g-notes) { grid-template-rows: auto 1fr; }
+  .g-detail__layout:has(> .g-notes) > .g-preview { position: static; }
   .g-detail__layout > .g-notes + * { grid-column: 2; grid-row: 1 / span 2; }
 }
 
