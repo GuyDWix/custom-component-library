@@ -3,6 +3,7 @@ import { SHOW_REVIEW, isRepoName, metaLine, type Entry } from './data';
 import { entryFor, useCatalog } from './catalog';
 import { fetchVersion, loadRepoCode, type Code, type Version } from './edits';
 import Editor from './Editor';
+import Notes from './Notes';
 import { CodePanel, PromptPanel } from './PromptPanel';
 import SandboxFrame from './SandboxFrame';
 import ScaledFrame from './ScaledFrame';
@@ -268,6 +269,7 @@ export default function Detail({ name }: { name: string }) {
           <Preview entry={entry} code={previewCode} label={draft ? 'Unsaved preview' : saved ? 'Edited' : undefined} />
         )}
         {side}
+        {SHOW_REVIEW && !isNew && <Notes name={name} />}
       </div>
       {index >= 0 && <Pager entries={entries} index={index} />}
     </main>

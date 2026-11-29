@@ -144,7 +144,21 @@ body.gallery-body {
 @media (min-width: 1100px) {
   .g-detail__layout { grid-template-columns: minmax(0, 2fr) minmax(340px, 1fr); gap: 40px; }
   .g-preview { position: sticky; top: 24px; margin-bottom: 0; }
+  .g-detail__layout > :nth-child(2) { grid-row: span 2; }
 }
+
+.g-notes { display: grid; gap: 12px; padding: 16px 18px; background: var(--g-surface); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--g-border); }
+.g-notes__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.g-notes__title { font-family: var(--g-display); font-size: 16px; font-weight: 600; }
+.g-notes__edit { margin-left: auto; }
+.g-notes__body { color: var(--g-text-2); font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.g-notes__input {
+  width: 100%; min-height: 120px; resize: vertical; padding: 10px 12px;
+  font: inherit; font-size: 14.5px; line-height: 1.55; color: var(--g-text);
+  background: var(--g-bg); border: 1px solid var(--g-border-strong); border-radius: 8px;
+}
+.g-notes__input:focus-visible { outline: 2px solid var(--g-accent); outline-offset: 0; }
+.g-notes__actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 .g-tabbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; border-bottom: 1px solid var(--g-border); margin-bottom: 20px; }
 .g-tabs { display: flex; gap: 4px; align-self: flex-end; }

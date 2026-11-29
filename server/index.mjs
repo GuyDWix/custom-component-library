@@ -91,6 +91,13 @@ await pool.query(`
     at timestamptz default now()
   );
   CREATE INDEX IF NOT EXISTS component_events_latest ON component_events (component, id DESC);
+  CREATE TABLE IF NOT EXISTS component_notes (
+    component text primary key,
+    body text not null,
+    updated_by_email text not null,
+    updated_by_name text,
+    updated_at timestamptz default now()
+  );
 `);
 
 const REPO_NAMES = new Set(
@@ -263,6 +270,13 @@ const toEvent = (row) => ({
   at: row.at,
 });
 
+const toNote = (row) => row && ({
+  body: row.body,
+  updatedByEmail: row.updated_by_email,
+  updatedByName: row.updated_by_name,
+  updatedAt: row.updated_at,
+});
+
 const LATEST = 'SELECT * FROM component_versions WHERE component = $1 ORDER BY id DESC LIMIT 1';
 
 const latestVersion = async (db, name) => toVersion((await db.query(LATEST, [name])).rows[0]) ?? null;
@@ -378,6 +392,31 @@ async function changeState(name, body, user) {
 async function listEvents(name) {
   const { rows } = await pool.query('SELECT * FROM component_events WHERE component = $1 ORDER BY id DESC LIMIT 50', [name]);
   return rows.map(toEvent);
+}
+
+const MAX_NOTE = 20_000;
+
+const getNote = async (db, name) =>
+  toNote((await db.query('SELECT * FROM component_notes WHERE component = $1', [name])).rows[0]) ?? null;
+
+async function saveNote(name, body, user) {
+  const { body: text, baseUpdatedAt = null } = body ?? {};
+  if (typeof text !== 'string' || text.length > MAX_NOTE) throw new HttpError(400, `body must be a string up to ${MAX_NOTE} chars`);
+  await assertExists(name);
+  return transaction(name, async (client) => {
+    const current = await getNote(client, name);
+    if ((current?.updatedAt?.toISOString() ?? null) !== baseUpdatedAt) {
+      throw new HttpError(409, 'Someone else saved the notes', { latest: current });
+    }
+    const { rows } = await client.query(
+      `INSERT INTO component_notes (component, body, updated_by_email, updated_by_name, updated_at)
+       VALUES ($1, $2, $3, $4, now())
+       ON CONFLICT (component) DO UPDATE SET body = $2, updated_by_email = $3, updated_by_name = $4, updated_at = now()
+       RETURNING *`,
+      [name, text, user.email, user.name],
+    );
+    return toNote(rows[0]);
+  });
 }
 
 // --- kit ---
@@ -531,6 +570,7 @@ async function deleteComponent(name, user) {
     if (!rowCount) throw new HttpError(404, 'Unknown component');
     await client.query('DELETE FROM component_state WHERE component = $1', [name]);
     await client.query('DELETE FROM component_events WHERE component = $1', [name]);
+    await client.query('DELETE FROM component_notes WHERE component = $1', [name]);
     await client.query('COMMIT');
     console.log(`component deleted: ${name} by ${user.email}`);
     return { deleted: name, versions: rowCount };
@@ -559,6 +599,11 @@ async function componentRoute(req, res, name, sub, user) {
   if (sub === 'state') {
     only(req, 'POST');
     return sendJson(res, 200, await changeState(name, await readJson(req), user));
+  }
+  if (sub === 'notes') {
+    if (req.method === 'GET') return sendJson(res, 200, await getNote(pool, name));
+    if (req.method === 'PUT') return sendJson(res, 200, await saveNote(name, await readJson(req), user));
+    throw new HttpError(405, 'Method not allowed');
   }
   if (sub === 'events') {
     only(req, 'GET');
