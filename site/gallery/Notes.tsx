@@ -51,7 +51,7 @@ export default function Notes({ name }: { name: string }) {
     <section className="g-notes" aria-label="Notes">
       <header className="g-notes__head">
         <h2 className="g-notes__title">Notes</h2>
-        {note && !editing && <span className="g-muted">{author} · {when(note.updatedAt)}</span>}
+        {note?.body && !editing && <span className="g-muted">{author} · {when(note.updatedAt)}</span>}
         {!editing && (
           <button type="button" className="g-btn g-btn--ghost g-btn--sm g-notes__edit" onClick={() => setDraft(note?.body ?? '')}>
             {note?.body ? 'Edit' : 'Add notes'}
