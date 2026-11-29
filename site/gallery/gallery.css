@@ -144,7 +144,7 @@ body.gallery-body {
 @media (min-width: 1100px) {
   .g-detail__layout { grid-template-columns: minmax(0, 2fr) minmax(340px, 1fr); gap: 40px; }
   .g-preview { position: sticky; top: 24px; margin-bottom: 0; }
-  .g-detail__layout > :nth-child(2) { grid-row: span 2; }
+  .g-detail__layout > .g-notes + * { grid-column: 2; grid-row: 1 / span 2; }
 }
 
 .g-notes { display: grid; gap: 12px; padding: 16px 18px; background: var(--g-surface); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--g-border); }

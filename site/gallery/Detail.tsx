@@ -268,8 +268,8 @@ export default function Detail({ name }: { name: string }) {
         {(!isNew || previewCode) && (
           <Preview entry={entry} code={previewCode} label={draft ? 'Unsaved preview' : saved ? 'Edited' : undefined} />
         )}
-        {side}
         {SHOW_REVIEW && !isNew && <Notes name={name} />}
+        {side}
       </div>
       {index >= 0 && <Pager entries={entries} index={index} />}
     </main>
