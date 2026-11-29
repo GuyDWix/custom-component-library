@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { request } from './edits';
 
-export const STATUSES = ['backlog', 'in_progress', 'approved', 'rejected'] as const;
+export const STATUSES = ['backlog', 'in_progress', 'need_fixes', 'approved', 'rejected'] as const;
 export type WorkStatus = (typeof STATUSES)[number];
 
 export const STATUS_LABEL: Record<WorkStatus, string> = {
   backlog: 'Backlog',
   in_progress: 'In progress',
+  need_fixes: 'Need fixes',
   approved: 'Approved',
   rejected: 'Rejected',
 };
@@ -14,6 +15,7 @@ export const STATUS_LABEL: Record<WorkStatus, string> = {
 export const STATUS_TONE: Record<WorkStatus, string> = {
   backlog: 'muted',
   in_progress: 'accent',
+  need_fixes: 'warn',
   approved: 'good',
   rejected: 'bad',
 };

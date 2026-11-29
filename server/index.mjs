@@ -31,7 +31,7 @@ const STATE_COOKIE = 'oauth_state';
 const SESSION_TTL_S = 7 * 24 * 3600;
 const MAX_BODY = 2 * 1024 * 1024;
 const NAME_RE = /^[A-Za-z0-9]+$/;
-const STATUSES = ['backlog', 'in_progress', 'approved', 'rejected'];
+const STATUSES = ['backlog', 'in_progress', 'need_fixes', 'approved', 'rejected'];
 const COMPONENT_FILES = { tsx: 'Component.tsx', css: 'Component.module.css', preview: 'preview.tsx', meta: 'meta.json' };
 const PUBLIC_PATHS = [/^\/auth\//, /^\/sandbox\.html$/, /^\/frame-probe\.js$/, /^\/component-assets\//];
 
