@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { StudioLogo } from './StudioLogo';
 import { SHOW_REVIEW, metaLine, type Entry } from './data';
 import { STATUS_FILTERS, matchesSearch, matchesStatus, readFilters, writeFilters, type Filters } from './filters';
 import Badges from './Badges';
@@ -73,6 +74,7 @@ export default function Grid() {
   return (
     <main className="g-page">
       <header className="g-header">
+        <StudioLogo className="g-header__logo" />
         <h1 className="g-header__title">Custom Component Library</h1>
         <p className="g-header__count">
           {shown.length === entries.length ? `${entries.length} components` : `${shown.length} of ${entries.length} components`}
