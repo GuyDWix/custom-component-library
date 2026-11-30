@@ -33,7 +33,7 @@ const MAX_BODY = 2 * 1024 * 1024;
 const NAME_RE = /^[A-Za-z0-9]+$/;
 const STATUSES = ['backlog', 'in_progress', 'need_fixes', 'approved', 'rejected'];
 const COMPONENT_FILES = { tsx: 'Component.tsx', css: 'Component.module.css', preview: 'preview.tsx', meta: 'meta.json' };
-const PUBLIC_PATHS = [/^\/auth\//, /^\/sandbox\.html$/, /^\/frame-probe\.js$/, /^\/component-assets\//];
+const PUBLIC_PATHS = [/^\/auth\//, /^\/sandbox\.html$/, /^\/frame-probe\.js$/, /^\/component-assets\//, /^\/(favicon\.(ico|svg)|apple-touch-icon\.png|icon-(192|512)\.png|site\.webmanifest)$/];
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -41,6 +41,7 @@ const TYPES = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
