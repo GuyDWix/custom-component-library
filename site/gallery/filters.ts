@@ -15,12 +15,24 @@ export function readFilters(): Filters {
   return { q: p.get('q') ?? '', status: p.get('status') || 'all' };
 }
 
+const LAST_FILTERS_KEY = 'gallery.lastFilters';
+
 export function writeFilters(f: Filters) {
   const p = new URLSearchParams();
   if (f.q) p.set('q', f.q);
   if (f.status !== 'all') p.set('status', f.status);
   const qs = p.toString();
   history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  try { sessionStorage.setItem(LAST_FILTERS_KEY, qs); } catch {}
+}
+
+export function galleryHref() {
+  try {
+    const qs = sessionStorage.getItem(LAST_FILTERS_KEY);
+    return qs ? `./?${qs}` : './';
+  } catch {
+    return './';
+  }
 }
 
 export const matchesSearch = (e: Entry, q: string) => {

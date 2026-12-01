@@ -3,6 +3,7 @@ import { SHOW_REVIEW, isRepoName, metaLine, type Entry } from './data';
 import { entryFor, useCatalog } from './catalog';
 import { fetchVersion, loadRepoCode, type Code, type Version } from './edits';
 import Editor from './Editor';
+import { galleryHref } from './filters';
 import Notes from './Notes';
 import { CodePanel, PromptPanel } from './PromptPanel';
 import SandboxFrame from './SandboxFrame';
@@ -215,7 +216,7 @@ export default function Detail({ name }: { name: string }) {
   if (!entry) {
     return (
       <main className="g-page g-page--detail">
-        <a className="g-link g-back" href="./">← All components</a>
+        <a className="g-link g-back" href={galleryHref()}>← All components</a>
         <p className={saved === undefined ? 'g-muted' : 'g-empty'}>{saved === undefined ? 'Loading…' : `No component named “${name}”.`}</p>
       </main>
     );
@@ -250,7 +251,7 @@ export default function Detail({ name }: { name: string }) {
 
   return (
     <main className="g-page g-page--detail">
-      <a className="g-link g-back" href="./">← All components</a>
+      <a className="g-link g-back" href={galleryHref()}>← All components</a>
       <header className="g-detail__head">
         <div className="g-detail__top">
           <div className="g-detail__name">
