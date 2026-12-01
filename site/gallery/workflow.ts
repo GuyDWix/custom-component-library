@@ -4,14 +4,14 @@ import { request } from './edits';
 export const STATUS_TONES = ['muted', 'accent', 'info', 'warn', 'good', 'bad'] as const;
 export type StatusTone = (typeof STATUS_TONES)[number];
 export type WorkStatus = string;
-export type StatusDef = { key: WorkStatus; label: string; tone: StatusTone; custom: boolean };
+export type StatusDef = { key: WorkStatus; label: string; tone: StatusTone; custom: boolean; locked: boolean };
 export type StatusDraft = Pick<StatusDef, 'label' | 'tone'>;
 
 const FALLBACK_STATUSES: StatusDef[] = [
-  { key: 'backlog', label: 'Backlog', tone: 'muted', custom: false },
-  { key: 'in_progress', label: 'In progress', tone: 'accent', custom: false },
-  { key: 'approved', label: 'Approved', tone: 'good', custom: false },
-  { key: 'rejected', label: 'Rejected', tone: 'bad', custom: false },
+  { key: 'backlog', label: 'Backlog', tone: 'muted', custom: false, locked: true },
+  { key: 'in_progress', label: 'In progress', tone: 'accent', custom: false, locked: true },
+  { key: 'approved', label: 'Approved', tone: 'good', custom: false, locked: true },
+  { key: 'rejected', label: 'Rejected', tone: 'bad', custom: false, locked: true },
 ];
 
 let statuses = FALLBACK_STATUSES;
@@ -52,7 +52,7 @@ export function useStatuses() {
 }
 
 export const statusDef = (list: StatusDef[], key: WorkStatus): StatusDef =>
-  list.find((s) => s.key === key) ?? { key, label: key, tone: 'muted', custom: false };
+  list.find((s) => s.key === key) ?? { key, label: key, tone: 'muted', custom: false, locked: true };
 
 export type Me = { email: string; name: string };
 

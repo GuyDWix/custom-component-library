@@ -47,6 +47,8 @@ const BUILTIN_STATUSES = [
   ['approved', 'Approved', 'good'],
   ['rejected', 'Rejected', 'bad'],
 ].map(([key, label, tone]) => ({ key, label, tone, custom: false }));
+const BUILTIN_KEYS = new Set(BUILTIN_STATUSES.map((s) => s.key));
+const LOCKED_STATUSES = new Set(['backlog', 'in_progress']);
 const CUSTOM_STATUS_AT = BUILTIN_STATUSES.findIndex((s) => s.key === 'approved');
 const MAX_STATUS_LABEL = 40;
 const COMPONENT_FILES = { tsx: 'Component.tsx', css: 'Component.module.css', preview: 'preview.tsx', meta: 'meta.json' };
@@ -123,6 +125,14 @@ await pool.query(`
     created_by text not null,
     created_at timestamptz default now(),
     updated_by text,
+    updated_at timestamptz default now()
+  );
+  CREATE TABLE IF NOT EXISTS builtin_status_overrides (
+    key text primary key,
+    label text,
+    tone text,
+    hidden boolean not null default false,
+    updated_by text not null,
     updated_at timestamptz default now()
   );
 `);
@@ -417,10 +427,23 @@ async function changeState(name, body, user) {
 }
 
 async function listStatuses() {
-  const { rows } = await pool.query('SELECT key, label, tone FROM custom_statuses ORDER BY created_at, key');
-  const custom = rows.map((row) => ({ ...row, custom: true }));
-  return [...BUILTIN_STATUSES.slice(0, CUSTOM_STATUS_AT), ...custom, ...BUILTIN_STATUSES.slice(CUSTOM_STATUS_AT)];
+  const [{ rows: customRows }, { rows: overrideRows }] = await Promise.all([
+    pool.query('SELECT key, label, tone FROM custom_statuses ORDER BY created_at, key'),
+    pool.query('SELECT * FROM builtin_status_overrides'),
+  ]);
+  const overrides = new Map(overrideRows.map((row) => [row.key, row]));
+  const withOverride = (s) => {
+    const o = overrides.get(s.key);
+    return { ...s, label: o?.label ?? s.label, tone: o?.tone ?? s.tone, locked: LOCKED_STATUSES.has(s.key), hidden: !!o?.hidden };
+  };
+  const custom = customRows.map((row) => ({ ...row, custom: true, locked: false, hidden: false }));
+  const builtin = BUILTIN_STATUSES.map(withOverride);
+  return [...builtin.slice(0, CUSTOM_STATUS_AT), ...custom, ...builtin.slice(CUSTOM_STATUS_AT)]
+    .filter((s) => !s.hidden)
+    .map(({ hidden: _h, ...s }) => s);
 }
+
+const statusByKey = async (key) => (await listStatuses()).find((s) => s.key === key);
 
 const isStatus = async (key) =>
   typeof key === 'string' && (await listStatuses()).some((s) => s.key === key);
@@ -440,27 +463,43 @@ async function createStatus(body, user) {
     'INSERT INTO custom_statuses (key, label, tone, created_by, updated_by) VALUES ($1, $2, $3, $4, $4) RETURNING key, label, tone',
     [`c_${randomBytes(4).toString('hex')}`, label, tone, user.email],
   );
-  return { ...rows[0], custom: true };
+  return { ...rows[0], custom: true, locked: false };
 }
 
 async function updateStatus(key, body, user) {
   const { label, tone } = await parseStatusBody(body, key);
+  if (BUILTIN_KEYS.has(key)) {
+    if (!(await statusByKey(key))) throw new HttpError(404, 'Unknown status');
+    await pool.query(
+      `INSERT INTO builtin_status_overrides (key, label, tone, updated_by) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (key) DO UPDATE SET label = $2, tone = $3, updated_by = $4, updated_at = now()`,
+      [key, label, tone, user.email],
+    );
+    return statusByKey(key);
+  }
   const { rows } = await pool.query(
     'UPDATE custom_statuses SET label = $2, tone = $3, updated_by = $4, updated_at = now() WHERE key = $1 RETURNING key, label, tone',
     [key, label, tone, user.email],
   );
-  if (!rows[0]) throw new HttpError(404, 'Only custom statuses can be edited');
-  return { ...rows[0], custom: true };
+  if (!rows[0]) throw new HttpError(404, 'Unknown status');
+  return { ...rows[0], custom: true, locked: false };
 }
 
-async function deleteStatus(key) {
-  const { rowCount } = await pool.query(
-    'DELETE FROM custom_statuses WHERE key = $1 AND NOT EXISTS (SELECT 1 FROM component_state WHERE status = $1)',
-    [key],
-  );
-  if (rowCount) return { ok: true };
-  const exists = (await pool.query('SELECT 1 FROM custom_statuses WHERE key = $1', [key])).rowCount;
-  throw exists ? new HttpError(409, 'Status is in use; move those components first') : new HttpError(404, 'Only custom statuses can be deleted');
+const NOT_IN_USE = 'NOT EXISTS (SELECT 1 FROM component_state WHERE status = $1)';
+
+async function deleteStatus(key, user) {
+  const status = await statusByKey(key);
+  if (!status) throw new HttpError(404, 'Unknown status');
+  if (status.locked) throw new HttpError(400, `${status.label} can't be deleted, only renamed`);
+  const { rowCount } = BUILTIN_KEYS.has(key)
+    ? await pool.query(
+      `INSERT INTO builtin_status_overrides (key, hidden, updated_by) SELECT $1, true, $2 WHERE ${NOT_IN_USE}
+       ON CONFLICT (key) DO UPDATE SET hidden = true, updated_by = $2, updated_at = now()`,
+      [key, user.email],
+    )
+    : await pool.query(`DELETE FROM custom_statuses WHERE key = $1 AND ${NOT_IN_USE}`, [key]);
+  if (!rowCount) throw new HttpError(409, 'Status is in use; move those components first');
+  return { ok: true };
 }
 
 async function statusRoute(req, res, key, user) {
@@ -469,7 +508,7 @@ async function statusRoute(req, res, key, user) {
     if (req.method === 'POST') return sendJson(res, 201, await createStatus(await readJson(req), user));
   } else {
     if (req.method === 'PUT') return sendJson(res, 200, await updateStatus(key, await readJson(req), user));
-    if (req.method === 'DELETE') return sendJson(res, 200, await deleteStatus(key));
+    if (req.method === 'DELETE') return sendJson(res, 200, await deleteStatus(key, user));
   }
   throw new HttpError(405, 'Method not allowed');
 }

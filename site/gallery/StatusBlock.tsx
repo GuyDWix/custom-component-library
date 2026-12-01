@@ -43,7 +43,7 @@ export function History({ name, version }: { name: string; version: number }) {
   );
 }
 
-type Editing = { key: WorkStatus | null } & StatusDraft;
+type Editing = { key: WorkStatus | null; locked: boolean } & StatusDraft;
 
 function StatusForm({ editing, onDone }: { editing: Editing; onDone: () => void }) {
   const [draft, setDraft] = useState<StatusDraft>(editing);
@@ -98,7 +98,7 @@ function StatusForm({ editing, onDone }: { editing: Editing; onDone: () => void 
       </div>
       {error && <p className="g-status-form__error" role="alert">{error}</p>}
       <div className="g-status-form__actions">
-        {!isNew && <button type="button" className="g-status-form__delete" disabled={busy} onClick={remove}>Delete</button>}
+        {!isNew && !editing.locked && <button type="button" className="g-status-form__delete" disabled={busy} onClick={remove}>Delete</button>}
         <button type="button" className="g-btn g-btn--ghost g-btn--sm" disabled={busy} onClick={onDone}>Cancel</button>
         <button type="submit" className="g-btn g-btn--primary g-btn--sm" disabled={busy || !draft.label.trim()}>{isNew ? 'Add' : 'Save'}</button>
       </div>
@@ -172,21 +172,19 @@ function StatusMenu({ status, disabled, onPick }: { status: WorkStatus; disabled
                   <span className="g-dot" />
                   {s.label}
                 </button>
-                {s.custom && (
-                  <button
-                    type="button"
-                    className="g-menu__edit"
-                    aria-label={`Edit ${s.label}`}
-                    title="Edit"
-                    onClick={() => setEditing({ key: s.key, label: s.label, tone: s.tone })}
-                  >
-                    ✎
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="g-menu__edit"
+                  aria-label={`Edit ${s.label}`}
+                  title="Edit"
+                  onClick={() => setEditing({ key: s.key, label: s.label, tone: s.tone, locked: s.locked })}
+                >
+                  ✎
+                </button>
               </div>
             ))}
           </div>
-          <button type="button" className="g-menu__add" onClick={() => setEditing({ key: null, label: '', tone: 'info' })}>
+          <button type="button" className="g-menu__add" onClick={() => setEditing({ key: null, label: '', tone: 'info', locked: false })}>
             + New status
           </button>
         </div>
