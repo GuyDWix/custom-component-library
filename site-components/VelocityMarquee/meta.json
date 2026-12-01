@@ -1,0 +1,45 @@
+{
+  "job": "A tilted band of giant phrases and photo pills that never stops, and reacts to the visitor's scrolling.",
+  "name": "VelocityMarquee",
+  "tier": "showpiece",
+  "notes": "2026-11-29: first build used framer-motion; rewritten the same day as dependency-free React + CSS after owner feedback. craft_score left empty on purpose (self-scores are not trusted here).",
+  "checks": {
+    "tsc": "pass",
+    "craft": "self-review only, no independent QA",
+    "render": "pass (1280, 375, worst case, reduced motion captured headless)"
+  },
+  "mobile": "Type scales with the container; the band keeps its tilt and both rows.",
+  "motion": "Two rows travel in opposite directions; scroll velocity adds speed, flips direction and skews the rows; stars spin with travel; hover eases to a crawl. Pauses off screen. Reduced motion: static band, no pause button.",
+  "scores": null,
+  "status": "built",
+  "category": "text",
+  "provenance": "original; look inspired by Framer Motion demos, 21st.dev and Awwwards, no library and no code copied",
+  "site_types": [
+    "store",
+    "brand",
+    "events",
+    "portfolio"
+  ],
+  "craft_score": null,
+  "display_name": "Velocity Marquee",
+  "art_direction": "Ultramarine field, off-white Anton capitals, one solid row and one outlined.",
+  "owner_settings": [
+    "Items",
+    "Rows",
+    "Speed",
+    "Direction",
+    "Tilt",
+    "Scroll boost",
+    "Slow on hover"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Scroll to speed it up and lean it; point at it to slow it; the round button pauses it.",
+  "selectable_parts": [
+    "Band background",
+    "Solid phrases",
+    "Outlined phrases",
+    "Photo pills",
+    "Stars",
+    "Pause button"
+  ]
+}

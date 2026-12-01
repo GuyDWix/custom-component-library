@@ -39,6 +39,7 @@ export interface ClassWeekGridProps {
   startsInLabel?: string;
   earlierLabel?: string;
   emptyLabel?: string;
+  closeLabel?: string;
   hourUnit?: string;
   minuteUnit?: string;
   dayLabels?: DayLabel[];
@@ -46,9 +47,9 @@ export interface ClassWeekGridProps {
 }
 
 export const defaultTypes: ClassType[] = [
-  { name: 'Pilates', color: '#7e9b7c' },
-  { name: 'Yoga', color: '#c27a5c' },
-  { name: 'Strength', color: '#4b6b8c' },
+  { name: 'Pilates', color: '#e3b94c' },
+  { name: 'Yoga', color: '#ea7f90' },
+  { name: 'Strength', color: '#4a8fdb' },
 ];
 
 export const defaultClasses: ClassBlock[] = [
@@ -93,7 +94,7 @@ interface Item {
 }
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-const FALLBACK_COLOR = '#8a8578';
+const FALLBACK_COLOR = '#8b8190';
 const COMPACT_BELOW = 800;
 const WEEK_MIN = 7 * 1440;
 
@@ -143,6 +144,7 @@ export default function ClassWeekGrid({
   startsInLabel = 'in',
   earlierLabel = 'Earlier today',
   emptyLabel = 'Nothing scheduled',
+  closeLabel = 'Close',
   hourUnit = 'h',
   minuteUnit = 'm',
   dayLabels = defaultDayLabels,
@@ -150,6 +152,9 @@ export default function ClassWeekGrid({
 }: ClassWeekGridProps) {
   const rootRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLElement | null>(null);
   const swipe = useRef({ id: -1, x: 0, y: 0, dx: 0, active: false });
 
   const [now, setNow] = useState<Date | null>(null);
@@ -162,6 +167,9 @@ export default function ClassWeekGrid({
   const [picked, setPicked] = useState<number | null>(null);
   const [dayPick, setDayPick] = useState<number | null>(null);
   const [dir, setDir] = useState(0);
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [nowY, setNowY] = useState<number | null>(null);
+  const [onScreen, setOnScreen] = useState(true);
 
   useIsoLayoutEffect(() => {
     const root = rootRef.current;
@@ -195,6 +203,14 @@ export default function ClassWeekGrid({
       },
       { threshold: 0.12 },
     );
+    io.observe(root);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
     io.observe(root);
     return () => io.disconnect();
   }, []);
@@ -252,6 +268,63 @@ export default function ClassWeekGrid({
   const todayWd = now ? now.getDay() : -1;
   const nowMin = now ? now.getHours() * 60 + now.getMinutes() : 0;
   const todayCol = highlightToday && now ? colOf(todayWd) : -1;
+
+  useIsoLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || compact || !now || starts.length === 0) {
+      setNowY(null);
+      return;
+    }
+    const measure = () => {
+      const rows = Array.from(grid.querySelectorAll<HTMLElement>('[data-row]'));
+      const last = starts.length - 1;
+      if (rows.length !== starts.length || nowMin < starts[0]) {
+        setNowY(null);
+        return;
+      }
+      let r = last;
+      for (let k = 0; k < last; k += 1) {
+        if (nowMin < starts[k + 1]) {
+          r = k;
+          break;
+        }
+      }
+      let y: number;
+      if (r < last) {
+        const frac = (nowMin - starts[r]) / (starts[r + 1] - starts[r]);
+        y = rows[r].offsetTop + frac * (rows[r + 1].offsetTop - rows[r].offsetTop);
+      } else {
+        const frac = (nowMin - starts[r]) / 60;
+        if (frac > 1) {
+          setNowY(null);
+          return;
+        }
+        y = rows[r].offsetTop + frac * rows[r].offsetHeight;
+      }
+      setNowY(Math.round(y));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(grid);
+    return () => ro.disconnect();
+  }, [compact, now, nowMin, starts, filter, timeFormat]);
+
+  useEffect(() => {
+    if (openId === null) return;
+    closeRef.current?.focus();
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenId(null);
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        closeRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      trigger.current?.focus();
+    };
+  }, [openId]);
 
   const delta = (i: Item) => {
     let d = ((i.wd - todayWd + 7) % 7) * 1440 + i.start - nowMin;
@@ -370,6 +443,7 @@ export default function ClassWeekGrid({
       i.id === nextId && i.id === activeId && styles.tileNextActive,
       i.id === nextId && lifted && !reduced && styles.tileRing,
       i.id === activeId && styles.tileActive,
+      highlightToday && now && i.wd === todayWd && i.start <= nowMin && nowMin < i.end && styles.tileLive,
       !matchIds.has(i.id) && styles.tileDim,
       phase === 'armed' && styles.tileHidden,
       phase === 'in' && styles.tileIn,
@@ -404,20 +478,21 @@ export default function ClassWeekGrid({
     </div>
   );
 
-  const status = activeItem ? statusOf(activeItem) : '';
-  const startClock = activeItem ? clock(activeItem.start, timeFormat) : null;
+  const dockItem = (compact ? activeItem : items.find((i) => i.id === nextId)) ?? activeItem;
+  const status = dockItem ? statusOf(dockItem) : '';
+  const startClock = dockItem ? clock(dockItem.start, timeFormat) : null;
 
-  const dock = activeItem && startClock && (
-    <div className={styles.dock} style={{ '--c': colorOf(activeItem.type) } as CSSProperties} aria-live="polite">
-      <div key={activeItem.id} className={styles.dockSwap}>
+  const dock = dockItem && startClock && (
+    <div className={styles.dock} style={{ '--c': colorOf(dockItem.type) } as CSSProperties} aria-live="polite">
+      <div key={dockItem.id} className={styles.dockSwap}>
         <div className={styles.dockSwatch}>
           <span className={styles.dockClock}>{startClock.text}</span>
           {startClock.suffix && <span className={styles.dockSuffix}>{startClock.suffix}</span>}
         </div>
         <div className={styles.dockBody}>
-          <p className={styles.dockName}>{activeItem.name}</p>
+          <p className={styles.dockName}>{dockItem.name}</p>
           <p className={styles.dockMeta}>
-            {labelOf(activeItem.wd).long} {'\u00b7'} {range(activeItem.start, activeItem.end, timeFormat)} {'\u00b7'} {span(length(activeItem))} {'\u00b7'} {activeItem.type}
+            {labelOf(dockItem.wd).long} {'\u00b7'} {range(dockItem.start, dockItem.end, timeFormat)} {'\u00b7'} {span(length(dockItem))} {'\u00b7'} {dockItem.type}
           </p>
         </div>
         {status && <p className={styles.dockStatus}>{status}</p>}
@@ -516,10 +591,13 @@ export default function ClassWeekGrid({
     byCell.set(key, [...(byCell.get(key) ?? []), i]);
   });
   const rowCount = starts.length;
+  const nowClock = clock(nowMin, timeFormat);
+  const openItem = openId !== null ? items.find((i) => i.id === openId) ?? null : null;
+  const openClock = openItem ? clock(openItem.start, timeFormat) : null;
 
   return (
     <section ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle} aria-label={ariaLabel}>
-      <div className={styles.grid} style={{ gridTemplateColumns: cols, gridTemplateRows: `auto repeat(${rowCount}, auto)` }}>
+      <div ref={gridRef} className={styles.grid} style={{ gridTemplateColumns: cols, gridTemplateRows: `auto repeat(${rowCount}, auto)` }}>
         {todayCol >= 0 && (
           <span
             className={lifted ? `${styles.panel} ${styles.panelUp}` : styles.panel}
@@ -528,8 +606,23 @@ export default function ClassWeekGrid({
           />
         )}
         {starts.map((s, r) => (
-          <span key={`l${s}`} className={styles.rowLine} style={{ gridColumn: '1 / -1', gridRow: r + 2 }} aria-hidden="true" />
+          <span key={`l${s}`} data-row={r} className={styles.rowLine} style={{ gridColumn: '1 / -1', gridRow: r + 2 }} aria-hidden="true" />
         ))}
+
+        {todayCol >= 0 && nowY !== null && (
+          <div
+            className={[styles.nowTrack, lifted && styles.nowUp, !onScreen && styles.nowPaused].filter(Boolean).join(' ')}
+            style={{ gridColumn: todayCol + 2, gridRow: `1 / span ${rowCount + 1}` }}
+            aria-hidden="true"
+          >
+            <span className={styles.nowLine} style={{ insetBlockStart: nowY }}>
+              <span className={styles.nowChip}>
+                {nowClock.text}
+                {nowClock.suffix && ` ${nowClock.suffix}`}
+              </span>
+            </span>
+          </div>
+        )}
 
         {weekOrder.map((wd, c) => {
           const isToday = c === todayCol;
@@ -588,7 +681,11 @@ export default function ClassWeekGrid({
                     aria-label={tileLabel(i)}
                     aria-hidden={!matchIds.has(i.id) || undefined}
                     tabIndex={matchIds.has(i.id) ? 0 : -1}
-                    onClick={() => setPicked(i.id)}
+                    onClick={(e) => {
+                      trigger.current = e.currentTarget;
+                      setPicked(i.id);
+                      setOpenId(i.id);
+                    }}
                   >
                     <span className={c === todayCol ? `${styles.tileName} ${styles.tileNameToday}` : styles.tileName}>{i.name}</span>
                     <span className={styles.tileTime}>{range(i.start, i.end, timeFormat)}</span>
@@ -606,6 +703,40 @@ export default function ClassWeekGrid({
         {dock}
         {chips}
       </div>
+
+      {openItem && openClock && (
+        <div className={styles.scrim} onClick={() => setOpenId(null)}>
+          <div
+            className={styles.glass}
+            role="dialog"
+            aria-modal="true"
+            aria-label={openItem.name}
+            style={{ '--c': colorOf(openItem.type) } as CSSProperties}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={styles.glassTop}>
+              <span className={styles.glassType}>
+                <span className={styles.chipDot} aria-hidden="true" />
+                {openItem.type}
+              </span>
+              <button ref={closeRef} type="button" className={styles.glassClose} aria-label={closeLabel} onClick={() => setOpenId(null)}>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+                </svg>
+              </button>
+            </div>
+            <p className={styles.glassTime}>
+              {openClock.text}
+              {openClock.suffix && <span className={styles.glassSuffix}>{openClock.suffix}</span>}
+            </p>
+            <h3 className={styles.glassName}>{openItem.name}</h3>
+            <p className={styles.glassMeta}>
+              {labelOf(openItem.wd).long} {'\u00b7'} {range(openItem.start, openItem.end, timeFormat)} {'\u00b7'} {span(length(openItem))}
+            </p>
+            {statusOf(openItem) && <p className={styles.glassStatus}>{statusOf(openItem)}</p>}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,0 +1,59 @@
+{
+  "id": "g02",
+  "job": "A gallery in a dark exhibition room: one clap switches the spot on or off over the work in front of you, two quick claps walk to the next work.",
+  "name": "ClapGallery",
+  "tier": "showpiece",
+  "notes": "Scores are the builder's estimate (the card carried none). Honest weak points: clap detection was only exercised with synthetic audio (noise bursts toggled and advanced correctly; a held 220Hz tone and half a second of hiss were ignored), never with a real microphone in a real room, so sensitivity defaults may need tuning; a snare hit or a loud consonant close to the mic can pass as a clap. Frame proportions cycle by position rather than following each picture, so pictures are cropped to the frame. With the lights off the label is deliberately dim (about 4.5:1 for the title, slightly under for the medium line). Right-to-left pages keep a left-to-right wall. 2026-11-29: built.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "builder's view 3, pending owner review",
+    "render": "pass (looked at 1280, 375 and worst case in the browser pane; no console errors)"
+  },
+  "mobile": "Below 960px of container width the wall label drops under the wall in normal flow, so long text grows the room instead of covering the work; the work takes about 55 percent of the width with the next one peeking at the right edge. Below 560px the clap control takes its own row. The wall drags horizontally with touch (vertical page scroll is kept), and every control is at least 40px.",
+  "motion": "Lights on is four overlapping beats over about 1.25s: the lens and the wall stutter twice like a filament catching, the pool widens out from the spot while it brightens, the frame's cast shadow drops and settles with a small overshoot from 420ms, and the wall label comes up to reading brightness from 640ms; the neighbouring work picks up a little spill last. Lights off is quicker, and the lens cools more slowly than the wall darkens. Walking: the lights dip for 190ms, the label steps back, the wall travels on a slightly under-damped spring (a flick carries its speed in), and the lights return just before the wall has come to rest. Reduced motion: no flicker and no travel, the wall jumps and the light cross-fades in 160ms.",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "media",
+  "provenance": "original, built from a concept description",
+  "site_types": [
+    "portfolio",
+    "gallery",
+    "photographer",
+    "artist",
+    "studio"
+  ],
+  "craft_score": 3,
+  "display_name": "Clap Gallery",
+  "art_direction": "Cool charcoal exhibition wall, cool-white spot, Instrument Sans wall label, museum restraint. The lit pool on the wall and the frame's cast shadow are the only material moment; rail, spot head, controls and label are flat.",
+  "owner_settings": [
+    "Works",
+    "Start lit",
+    "Sensitivity",
+    "Listen label",
+    "Listening label",
+    "Mic denied label",
+    "Lights label",
+    "Previous label",
+    "Next label"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Flips the light switch and uses the previous and next buttons, drags or flicks the wall, or clicks the work peeking at the edge. With the wall focused, L or Space switches the lights, the arrow keys walk, Home and End jump to the ends. Optionally presses Listen for claps: after that one clap toggles the lights and two claps within about half a second move on (clapping wraps from the last work to the first).",
+  "selectable_parts": [
+    "Gallery wall",
+    "Framed work",
+    "Work title",
+    "Artist and year",
+    "Medium",
+    "Light switch",
+    "Previous and next buttons",
+    "Counter",
+    "Listen for claps button",
+    "Microphone note",
+    "Control bar"
+  ]
+}

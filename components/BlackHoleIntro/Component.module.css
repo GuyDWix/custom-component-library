@@ -1,7 +1,5 @@
 .root {
   --accent: #ff8a4c;
-  --bh-core: 132px;
-  --bh-font: 'Instrument Sans', system-ui, sans-serif;
   position: relative;
   isolation: isolate;
   container-type: inline-size;
@@ -13,8 +11,7 @@
   overflow: hidden;
   background: #0b0d14;
   color: #f2f4ff;
-  font-family: var(--bh-font);
-  font-weight: 500;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
 }
 
 .cover {
@@ -44,33 +41,61 @@
   opacity: 0;
 }
 
-.horizon {
+.front {
   position: absolute;
   inset: 0;
-  z-index: 4;
-  background: radial-gradient(circle at 50% 50%, #06070b 0, #06070b calc(var(--bh-core) * 0.3), transparent calc(var(--bh-core) * 0.75));
+  z-index: 5;
+  inline-size: 100%;
+  block-size: 100%;
   pointer-events: none;
-  transition: opacity 0.6s ease;
 }
 
-.root[data-open='true'] .horizon {
+.root[data-static='true'][data-open='true'] .front {
   opacity: 0;
 }
 
-.root[data-static='true'] .horizon {
-  background: none;
+.far {
+  filter: blur(1.1px);
+}
+
+.hole {
+  --bh-core: 132px;
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  margin: auto;
+  inline-size: calc(var(--bh-core) * 1.25);
+  block-size: calc(var(--bh-core) * 1.25);
+  border-radius: 50%;
+  /* no hard rim: the edge fades, and the stars circling it draw the outline */
+  background: radial-gradient(
+    closest-side,
+    #030305 0,
+    #030305 72%,
+    rgb(3 3 5 / 0.85) 80%,
+    rgb(3 3 5 / 0.4) 90%,
+    rgb(3 3 5 / 0) 100%
+  );
+  pointer-events: none;
+  transition: opacity 0.7s ease, scale 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.root[data-open='true'] .hole {
+  opacity: 0;
+  scale: 0.4;
 }
 
 .core {
+  --bh-core: 132px;
   position: relative;
-  z-index: 5;
+  z-index: 6;
   grid-area: 1 / 1;
   inline-size: var(--bh-core);
   block-size: var(--bh-core);
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #f2f4ff;
+  color: inherit;
   font: inherit;
   cursor: pointer;
   display: grid;
@@ -84,10 +109,16 @@
 }
 
 .label {
-  font-size: 0.8125rem;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-weight: 500;
+  color: #f2f4ff;
+  font-size: clamp(1.5rem, 0.96rem + 2.88cqi, 3.3rem);
+  line-height: 1.15;
+  text-align: center;
   letter-spacing: 0.28em;
   text-indent: 0.28em;
   text-transform: uppercase;
+  text-shadow: 0 0 0.6em #030305, 0 0 1.2em #030305;
   transition: letter-spacing 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.4s ease;
 }
 
@@ -125,6 +156,7 @@
 .root[data-static='true'] .page,
 .root[data-static='true'] .core,
 .root[data-static='true'] .label,
-.root[data-static='true'] .cover {
+.root[data-static='true'] .cover,
+.root[data-static='true'] .hole {
   transition: none;
 }

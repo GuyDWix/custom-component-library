@@ -1,22 +1,15 @@
-import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import styles from './Component.module.css';
 
 export type MarkStyle = 'highlight' | 'underline' | 'circle';
 
-export interface MarkedWord {
-  phrase: string;
-}
-
 export interface MarkerHighlightHeadlineProps {
   headline?: string;
-  markedWords?: MarkedWord[];
   markStyle?: MarkStyle;
   kicker?: string;
   className?: string;
 }
-
-export const defaultMarkedWords: MarkedWord[] = [{ phrase: 'honest' }, { phrase: 'quietly unforgettable' }];
 
 type Segment = { text: string; mark: number };
 type Stroke = { d: string; width: number; delay: number; duration: number; pass: number };
@@ -26,33 +19,13 @@ const START = 0.15;
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-function split(headline: string, words: MarkedWord[]): Segment[] {
-  const lower = headline.toLowerCase();
-  const ranges: { start: number; end: number }[] = [];
-  for (const { phrase } of words) {
-    const p = phrase.trim().toLowerCase();
-    if (!p) continue;
-    let from = 0;
-    while (from <= lower.length) {
-      const start = lower.indexOf(p, from);
-      if (start < 0) break;
-      const end = start + p.length;
-      if (!ranges.some((r) => start < r.end && end > r.start)) {
-        ranges.push({ start, end });
-        break;
-      }
-      from = start + 1;
-    }
-  }
-  ranges.sort((a, b) => a.start - b.start);
+function split(headline: string): Segment[] {
   const out: Segment[] = [];
-  let cursor = 0;
-  ranges.forEach((r, i) => {
-    if (r.start > cursor) out.push({ text: headline.slice(cursor, r.start), mark: -1 });
-    out.push({ text: headline.slice(r.start, r.end), mark: i });
-    cursor = r.end;
+  let mark = 0;
+  headline.split(/\*([^*]+)\*/).forEach((text, i) => {
+    if (!text) return;
+    out.push(i % 2 ? { text, mark: mark++ } : { text, mark: -1 });
   });
-  if (cursor < headline.length) out.push({ text: headline.slice(cursor), mark: -1 });
   return out;
 }
 
@@ -117,8 +90,7 @@ function circlePath(x: number, y: number, w: number, h: number, rnd: () => numbe
 }
 
 export default function MarkerHighlightHeadline({
-  headline = 'Good work is honest, useful and quietly unforgettable.',
-  markedWords = defaultMarkedWords,
+  headline = 'Good work is *honest*, useful and *quietly unforgettable*.',
   markStyle = 'highlight',
   kicker = 'Studio notes · No. 12',
   className,
@@ -131,7 +103,7 @@ export default function MarkerHighlightHeadline({
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [drawn, setDrawn] = useState(false);
 
-  const segments = useMemo(() => split(headline, markedWords), [headline, markedWords]);
+  const segments = useMemo(() => split(headline), [headline]);
 
   const measure = useCallback(() => {
     const stage = stageRef.current;
@@ -201,8 +173,9 @@ export default function MarkerHighlightHeadline({
   const strokeClass = markStyle === 'highlight' ? styles.brush : styles.pen;
 
   return (
-    <div className={[styles.root, className].filter(Boolean).join(' ')}>
-      <span className={styles.grain} aria-hidden="true" />
+    <div
+      className={[styles.root, className].filter(Boolean).join(' ')}
+    >
       <div className={styles.inner}>
         {kicker && <p className={styles.kicker}>{kicker}</p>}
         <div ref={stageRef} className={styles.stage}>
@@ -249,7 +222,9 @@ export default function MarkerHighlightHeadline({
           <h2 className={styles.headline}>
             {segments.map((seg, i) =>
               seg.mark < 0 ? (
-                <Fragment key={i}>{seg.text}</Fragment>
+                <span key={i} className={styles.text}>
+                  {seg.text}
+                </span>
               ) : (
                 <mark
                   key={i}

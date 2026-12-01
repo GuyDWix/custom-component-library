@@ -1,0 +1,54 @@
+{
+  "id": "g05",
+  "job": "The visitor draws a circle, a heart or a check mark on a paper-white pad and the shape they drew opens its own hidden panel, such as the menu, a saved list or an RSVP.",
+  "name": "DrawToReveal",
+  "tier": "showpiece",
+  "notes": "Honest weak points: the recogniser was tuned on generated strokes (noisy circles, ovals, open and overshot loops, hearts from the dip and from the tip in both directions, pointy and tilted hearts, checks with short, long and curved legs, plus squares, triangles, zigzags, spirals, stars, a figure eight) and has not been tried with a real hand, a real finger or a pen. Known behaviour: a square counts as a circle at forgiving and normal strictness and is refused at strict; a heart must be one stroke starting at the top dip or the bottom tip; a heart started on its side is refused. Reduced motion is implemented but was not seen in a browser with the setting on. The card gave no judge scores, so the scores here are the builder's guess. Body text on the vermilion panel is near-black rather than paper-white because paper-white on this vermilion is under 4.5:1 at body size. 2026-11-29: built.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pending owner review",
+    "render": "pass (1280, 375, worst at both; pointer path driven with synthetic pointer events, button path by click)"
+  },
+  "mobile": "Below 720px of container width the three shape buttons stack as full-width rows under the drawing area and the prompt drops to 2.6rem; the pad keeps at least 230px of free drawing room. Touch drawing works with one finger (a second finger is ignored). The drawing area takes over touch, so the page cannot be scrolled by dragging on it; scrolling still works from the button rows and the revealed panel. The panel grows with its text instead of clipping, checked at 375 with paragraph-length text.",
+  "motion": "Live ink follows the pointer with width driven by speed (slow is fat, fast is thin) and a darker wet rim. On a match: every point of the stroke springs onto the perfect shape with a staggered, slightly underdamped spring while the line evens out; ink then bleeds inward from the outline until the shape is solid (the check thickens instead); the solid shape grows on a spring until it covers the pad, acting as the mask of the panel underneath; headline, text and actions rise in on a stagger while a hairline outline of the shape draws itself across the corner. On a miss the stroke shivers along its own normals, thins and dries away, the three glyphs pulse and redraw in sequence and the miss line slides in. Draw again closes the panel as a circle shrinking into the button. The button path first draws the shape itself with a slightly unsteady hand. Animation only runs while something is happening and pauses off-screen. Reduced motion: the panel appears at once with no morph, flood or mask, a miss fades without shaking, and Draw again returns at once.",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "controls",
+  "provenance": "original, built from concept card g05",
+  "site_types": [
+    "restaurant",
+    "events",
+    "portfolio",
+    "store"
+  ],
+  "craft_score": 2,
+  "display_name": "Draw To Reveal",
+  "art_direction": "Flat paper-white sheet with hairlines, near-black Instrument Serif prompt and DM Sans labels, one vivid vermilion ink. The ink is the only material: speed-varied width with a darker wet rim. The revealed panel is the same vermilion edge to edge with a paper-white headline and near-black text.",
+  "owner_settings": [
+    "Prompt",
+    "Shapes",
+    "Retry label",
+    "Miss label",
+    "Strictness"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Draws one stroke anywhere on the pad with a mouse, pen or finger; on release the stroke is matched against the three shapes and the matching panel opens. Each shape is also a real button along the bottom edge showing its glyph and action name: pressing it (click, tap, Enter or Space) draws the shape for the visitor and plays the same reveal, so nothing depends on being able to draw. Focus moves to the revealed headline on the button path and returns to that shape's button after Draw again. Reveals and misses are announced to screen readers.",
+  "selectable_parts": [
+    "Pad",
+    "Prompt",
+    "Miss message",
+    "Shape buttons",
+    "Shape glyphs",
+    "Revealed panel",
+    "Revealed headline",
+    "Revealed text",
+    "Link button",
+    "Draw again button",
+    "Background shape outline"
+  ]
+}

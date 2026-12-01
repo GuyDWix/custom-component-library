@@ -1,14 +1,16 @@
 {
   "id": "c044",
   "name": "FoldedPaperHeadline",
-  "display_name": "Folded Paper Headline",
+  "display_name": "Folded Colour Cards",
   "category": "text",
   "tier": "showpiece",
-  "job": "A headline printed across a zig-zag folded paper strip that unfolds flat on click or hover, letters straightening with each crease",
+  "job": "A zig-zag folded paper strip of 5 flat colour cards (numbered tag, arrow, bold headline) that unfolds flat on click or hover",
   "visitor_action": "click or hover to unfold; readable at every stage",
   "owner_settings": [
-    "Headline text",
-    "Fold count",
+    "Items (tag and headline for each fold)",
+    "Title font and size",
+    "Number font and size",
+    "Fold colours (one per fold)",
     "Folded (on/off)",
     "Fold trigger (click, hover, none)"
   ],
@@ -21,17 +23,17 @@
   "mobile": "fewer folds; tap toggles",
   "motion": "spring-driven: facets flatten crease by crease when unfolded and fold back; no scroll link (reduced-motion: static flat strip, no trigger)",
   "scores": {
+    "reach": 2,
     "concept": 3,
-    "usefulness": 2,
     "uniqueness": 3,
-    "reach": 2
+    "usefulness": 2
   },
   "checks": {
     "tsc": "pass",
-    "render": "skipped",
-    "craft": "skipped"
+    "craft": "skipped",
+    "render": "skipped"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "True 3D accordion facets (CSS 3D, 52deg creases) driven by scroll; flat deep vermilion #b32914 planes, cream #f0e5cf Anton type, black #16120f index numerals and flat tone planes on shaded facets; no gloss"
+  "art_direction": "True 3D accordion facets (CSS 3D, 52deg creases); flat pastel cards, dark numbered uppercase tag top-left, outlined circle arrow top-right, tight bold sans headline bottom-left; rounded outer corners"
 }

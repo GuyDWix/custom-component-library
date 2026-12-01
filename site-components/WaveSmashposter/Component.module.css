@@ -1,0 +1,560 @@
+.root {
+  --accent: #c62f16;
+  container-type: inline-size;
+  inline-size: 100%;
+  font-family: 'Space Grotesk', sans-serif;
+  color: #f4f1ea;
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: clamp(14px, 1.6cqw, 22px);
+  padding-block-start: 76px;
+  min-block-size: clamp(470px, 74cqw, 790px);
+  background:
+    radial-gradient(118% 84% at 76% 0%, rgba(255, 250, 242, 0.115), transparent 56%),
+    radial-gradient(90% 70% at 14% 106%, rgba(198, 47, 22, 0.2), transparent 62%),
+    linear-gradient(#0d0d11, #08080a);
+}
+
+/* ---------- the uncovered message ---------- */
+
+.reveal {
+  grid-area: 1 / 1;
+  z-index: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: clamp(10px, 1.1cqw, 16px);
+  padding: clamp(24px, 5cqw, 66px);
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.28, 1);
+}
+
+.revealOn {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0.45s;
+}
+
+.reveal:focus {
+  outline: none;
+}
+
+.revealRule {
+  inline-size: clamp(42px, 5cqw, 72px);
+  block-size: 3px;
+  background: var(--accent);
+  margin-block-end: clamp(4px, 0.6cqw, 10px);
+}
+
+.revealHeadline {
+  margin: 0;
+  max-inline-size: 13ch;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(30px, 5cqw, 74px);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  color: #f4f1ea;
+  overflow-wrap: anywhere;
+}
+
+.revealHeadline::selection {
+  background: var(--accent);
+  color: #f4f1ea;
+}
+
+.revealText {
+  margin: 0;
+  max-inline-size: 40ch;
+  font-size: clamp(14px, 1.42cqw, 19px);
+  line-height: 1.55;
+  color: #b4b2ac;
+  overflow-wrap: anywhere;
+}
+
+.revealText::selection {
+  background: var(--accent);
+  color: #f4f1ea;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  margin-block-start: clamp(6px, 0.9cqw, 14px);
+  min-block-size: 46px;
+  padding-inline: clamp(18px, 1.9cqw, 26px);
+  border-radius: 3px;
+  background-color: var(--accent);
+  color: #f4f1ea;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: clamp(14px, 1.3cqw, 17px);
+  letter-spacing: 0.005em;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.action:focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 3px;
+}
+
+/* ---------- where the sheet hangs ---------- */
+
+.slot {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: end;
+  z-index: 2;
+  min-inline-size: 0;
+  display: flex;
+  inline-size: clamp(296px, 46cqw, 556px);
+  min-block-size: clamp(420px, 61cqw, 742px);
+  margin-block-end: -3.2cqw;
+  margin-inline-end: clamp(10px, 6cqw, 96px);
+  transform: rotate(-2.1deg);
+}
+
+.patch {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 3px;
+  opacity: 0;
+  background: linear-gradient(168deg, rgba(255, 248, 238, 0.1), rgba(255, 248, 238, 0.035) 58%, rgba(255, 248, 238, 0.065));
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 238, 0.09);
+  transition: opacity 0.75s ease 0.45s;
+}
+
+.patchOn {
+  opacity: 1;
+}
+
+/* The sheet's shadow narrows with it, so the fold stays believable. */
+.cast {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  box-shadow: 0 38px 70px -26px rgba(0, 0, 0, 0.86), 0 6px 18px -8px rgba(0, 0, 0, 0.6);
+  transform: scaleX(calc(1 - var(--squeeze, 0) * 0.66));
+  transition: transform 0.13s linear, opacity 0.5s ease;
+}
+
+.castGone {
+  opacity: 0;
+}
+
+.sheet {
+  position: relative;
+  flex: 1;
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.28, 1);
+}
+
+.sheet:focus-visible {
+  outline: 3px solid #f4f1ea;
+  outline-offset: 5px;
+}
+
+.sheetGone {
+  visibility: hidden;
+}
+
+/* ---------- the folding sheet ---------- */
+
+.band {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  transform: scaleY(calc(1 + var(--squeeze, 0) * 0.035));
+  transition: transform 0.13s linear;
+}
+
+.bandFalling {
+  animation: bandFall 1.15s cubic-bezier(0.34, 0.12, 0.6, 1) 0.14s both;
+}
+
+/* A flat wash behind the panels, so no hairline shows between them while the sheet is whole. */
+.bandBack {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background-color: var(--accent);
+  opacity: calc(1 - var(--squeeze, 0) * 8);
+}
+
+.panel {
+  position: absolute;
+  inset-block: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: inset -1px 0 0 rgb(0 0 0 / calc(var(--squeeze, 0) * 0.45));
+  transform: translate3d(calc(var(--shift) * var(--squeeze, 0) * 1%), 0, calc(var(--dir) * var(--squeeze, 0) * 7px))
+    rotateY(calc(var(--dir) * var(--squeeze, 0) * 72deg));
+  transition: transform 0.13s linear;
+}
+
+.panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: calc(var(--squeeze, 0) * 0.96);
+  transition: opacity 0.13s linear;
+}
+
+.panelLit::after {
+  background: linear-gradient(90deg, rgba(255, 247, 238, 0.54), rgba(255, 247, 238, 0.08));
+}
+
+.panelShade::after {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.74));
+}
+
+.panelFace {
+  position: absolute;
+  inset-block: 0;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: var(--accent);
+}
+
+.ink {
+  position: absolute;
+  inset-inline-end: -22%;
+  inset-block-end: -14%;
+  inline-size: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.42) 72%);
+  mix-blend-mode: multiply;
+}
+
+.halftone {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.5) 1.1px, transparent 1.3px);
+  background-size: 6px 6px;
+  -webkit-mask-image: radial-gradient(70% 58% at 76% 86%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(70% 58% at 76% 86%, #000 10%, transparent 72%);
+  opacity: 0.55;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 2px);
+  opacity: 0.75;
+}
+
+.sheetBody {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: clamp(18px, 4cqw, 40px);
+  padding: clamp(20px, 6cqw, 48px);
+  padding-block-end: clamp(44px, 13cqw, 104px);
+}
+
+.headline {
+  display: block;
+  font-family: 'Anton', sans-serif;
+  font-weight: 400;
+  font-size: calc(clamp(40px, 21cqw, 140px) * var(--headline-scale, 1));
+  line-height: 0.85;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  color: #f4f1ea;
+  margin-inline-start: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.headline::selection {
+  background: #0b0b0e;
+  color: #f4f1ea;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(7px, 1.6cqw, 13px);
+  inline-size: 100%;
+}
+
+.rule {
+  inline-size: 38%;
+  block-size: 2px;
+  background-color: #f4f1ea;
+  margin-block-end: clamp(2px, 1cqw, 7px);
+}
+
+.name {
+  font-weight: 500;
+  font-size: clamp(15px, 4.7cqw, 28px);
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  color: #f4f1ea;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  font-weight: 400;
+  font-size: clamp(13px, 3.4cqw, 19px);
+  line-height: 1.3;
+  letter-spacing: 0.015em;
+  font-variant-numeric: tabular-nums;
+  color: #f4f1ea;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- the fall ---------- */
+
+.dust {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: 4%;
+  z-index: 3;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+}
+
+.mote {
+  position: absolute;
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background-color: rgba(234, 217, 198, 0.75);
+  animation: motePuff 1.05s var(--dd) cubic-bezier(0.14, 0.72, 0.3, 1) both;
+}
+
+@keyframes bandFall {
+  0% {
+    transform: scaleY(1.035) translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  14% {
+    transform: scaleY(0.985) translate3d(0, 1.5%, 0) rotate(1.6deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.88) translate3d(-9%, 104%, 0) rotate(-17deg);
+    opacity: 0;
+  }
+}
+
+@keyframes motePuff {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(calc(var(--dx) * 1cqw), 6cqw, 0) scale(0.25);
+    opacity: 0;
+  }
+}
+
+/* ---------- the camera corner ---------- */
+
+.dock {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: clamp(14px, 2.2cqw, 28px);
+  inset-inline-start: clamp(14px, 2.2cqw, 28px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-inline-size: min(84%, 320px);
+}
+
+.lens {
+  position: relative;
+  display: block;
+  inline-size: clamp(96px, 9.4cqw, 132px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: #141418;
+}
+
+.lens[hidden] {
+  display: none;
+}
+
+.feed {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  filter: grayscale(0.78) contrast(1.06);
+}
+
+.mask {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  transform: scaleX(-1);
+  opacity: 0.85;
+}
+
+.lensRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  opacity: calc(0.24 + var(--squeeze, 0) * 0.76);
+}
+
+.camButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-block-size: 42px;
+  padding-inline: 15px 17px;
+  border: 1px solid rgba(244, 241, 234, 0.24);
+  border-radius: 999px;
+  background-color: #141418;
+  color: #f4f1ea;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: clamp(13px, 1.2cqw, 15px);
+  line-height: 1.2;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.camButton:disabled {
+  cursor: default;
+  color: #a5a39d;
+  border-color: rgba(244, 241, 234, 0.14);
+}
+
+.camButton:focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 3px;
+}
+
+.camDot {
+  inline-size: 7px;
+  block-size: 7px;
+  flex: none;
+  border-radius: 50%;
+  background-color: var(--accent);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.note {
+  margin: 0;
+  padding-block: 8px;
+  font-size: clamp(13px, 1.2cqw, 15px);
+  line-height: 1.4;
+  color: #c9c7c0;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- wide container ---------- */
+
+@container (min-width: 680px) {
+  .stage {
+    padding-block-start: clamp(34px, 3.4cqw, 54px);
+  }
+
+  .dock {
+    inset-block-start: auto;
+    inset-block-end: clamp(18px, 2.4cqw, 30px);
+    max-inline-size: min(40%, 360px);
+  }
+}
+
+@container (min-width: 760px) {
+  .reveal {
+    padding-inline-end: 24%;
+  }
+
+  .revealText {
+    font-size: clamp(16px, 1.42cqw, 19px);
+  }
+}
+
+@media (hover: hover) {
+  .sheet:hover {
+    transform: translateY(-3px);
+  }
+
+  .action:hover {
+    background-color: color-mix(in srgb, var(--accent) 84%, #ffffff);
+  }
+
+  .camButton:hover:enabled {
+    border-color: rgba(244, 241, 234, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .action,
+  .reveal,
+  .band,
+  .cast,
+  .panel,
+  .panel::after {
+    transition: none;
+  }
+
+  .bandFalling,
+  .mote,
+  .camDot {
+    animation: none;
+  }
+
+  .sheet:hover {
+    transform: none;
+  }
+}

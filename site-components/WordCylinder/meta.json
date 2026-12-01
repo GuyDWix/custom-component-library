@@ -1,0 +1,63 @@
+{
+  "id": "c0wcy",
+  "job": "A reel of large words turns like a rolodex: the word facing the visitor is sharp and bright with a short explanation beside it, the rest recede into fog, and the last turn lands and enlarges the headline.",
+  "name": "WordCylinder",
+  "tier": "showpiece",
+  "notes": "Scores are my own estimate, there was no concept card. 2026-11-29: rebuilt from the reference. One block, not a pinned multi-screen section: height comes from its own container width and its longest text, no viewport units. Default trigger is auto (plays once, rests on the headline) because a scroll-driven reel is dead anywhere the page cannot scroll (gallery, editor canvas); scroll and click are settings. Colours moved off props onto CSS; fog is now opacity rather than a colour mix. Eyebrow, the degree readout and the mono caption labels were dropped (eyebrows and mono-as-costume are banned); captions are Archivo, mono is kept for the counter only. Fonts changed from Inter Tight to Archivo (Wix catalog). Words and captions folded into one array of flat objects. Word size, weight, tracking and case are CSS, not settings. 2026-11-29 later: the owner asked for click and drag by default, so the reel is now clickable and draggable under every trigger setting, not only the click one; the click setting now just means it does not turn by itself. Known weakness: with the scroll trigger the block has only its own travel up the screen to cover every word, so the words flip past quickly; and it shares its accent colour with Split Word Reveal. 2026-11-29: phone layout fixed: counter moved to the top corner, rows spaced so neighbours clear the lines, one neighbour each side, caption starts below the reel; an unusually long word now shrinks on its own instead of shrinking the whole reel. 2026-11-29: mouse wheel and trackpad scrolling over the reel turn it (setting: Wheel turns, on by default; off when the trigger already follows the scroll). Studio: the reel words and the counter carry their font-size inline in px on purpose. Wix Studio auto-scales the font-size of styleable parts on mobile through class rules; inline sizes are the only thing that survives it, so keep them inline when building.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pending owner review",
+    "render": "pass"
+  },
+  "mobile": "Below 760px the block stacks top-down: reel, then the explanation under it, then the progress marks, with the counter moved to the right above the reel. The word size is fitted to the longest word so nothing runs off at 375, and the block's height grows with the longest explanation, so no text is cut. Progress marks are 28px-tall buttons and work by touch.",
+  "motion": "The reel turns in from two words back and snaps onto the first word with a small spring overshoot; each later turn does the same. Words above and below fade, dim and blur with their angle. The explanation for each word slides up and fades as its word passes the front. On the last turn the other words fade out, the headline grows from its left edge, the two lines move apart to make room and the subline rises in. All work stops while the block is off screen. Reduced motion shows the landed headline with no turning; the progress marks still jump straight to any word.",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "text",
+  "provenance": "rebuilt to the kit contract from a pasted Wix custom-element reference (Scrub.WordCylinder)",
+  "site_types": [
+    "studio",
+    "agency",
+    "portfolio",
+    "editorial"
+  ],
+  "craft_score": 2,
+  "display_name": "Word Cylinder",
+  "art_direction": "Near-black ground, off-white grotesk words, one vermilion accent on the headline mark, the counter dot and the active progress mark. The only depth is the reel itself; everything else is flat.",
+  "owner_settings": [
+    "Chapters",
+    "Final word",
+    "Headline mark",
+    "Subline",
+    "Footnote",
+    "Trigger",
+    "Speed",
+    "Spring",
+    "Density",
+    "Fog",
+    "Blur",
+    "Headline growth",
+    "Show lines",
+    "Show counter",
+    "Show progress",
+    "Wheel turns"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Watches the reel turn one word at a time and rest on the headline, or takes it over at any time: a click on the reel turns it to the next word, and dragging it up or down (or sideways, which is the touch-screen route, since an up-and-down drag there scrolls the page) turns it by hand and lets go onto the nearest word. On a computer, scrolling with a mouse wheel or trackpad over the reel turns it word by word, and at the first or last word the page scrolls on as usual. Any of these stops the reel turning by itself. Pressing any progress mark jumps the reel to that word, by pointer, touch or keyboard (each mark is a button named after its word), and a small pause control stops and resumes the turning. The reel can instead be set to follow the scroll, or to stay still until the visitor turns it. A screen reader gets the words and their explanations as one ordered list, then the headline and its sentence.",
+  "selectable_parts": [
+    "Reel words",
+    "Headline mark",
+    "Chapter caption",
+    "Subline",
+    "Footnote",
+    "Counter",
+    "Reel lines",
+    "Progress marks",
+    "Pause button"
+  ]
+}

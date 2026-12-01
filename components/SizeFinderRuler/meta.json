@@ -18,19 +18,19 @@
     "business"
   ],
   "mobile": "horizontal drag ruler with big readout",
-  "motion": "ruler scrolls with momentum and snaps to ticks, size badge swaps with a small pop (reduced-motion: no momentum, instant badge)",
+  "motion": "digits roll like a counter as the ruler moves, the size slides through a slot, ticks brighten under the beam, and the active size band lights up (reduced-motion: no momentum, no choreography, instant swaps)",
   "scores": {
+    "reach": 2,
     "concept": 3,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 2
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "deferred-to-QA",
-    "craft": "deferred-to-QA"
+    "craft": "deferred-to-QA",
+    "render": "deferred-to-QA"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Precision instrument: paper readout panel and graphite ground, one signal-yellow beam, a quiet ruler strip; the size is the single hero"
+  "art_direction": "Quiet instrument: one graphite surface, one signal-yellow beam, a ruler that lights up around it; the size is the single hero"
 }

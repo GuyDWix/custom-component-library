@@ -32,7 +32,8 @@ const stage = {
   boxSizing: 'border-box' as const,
   display: 'grid',
   placeItems: 'center',
-  padding: 0,
+  padding: 'clamp(16px, 4vw, 56px)',
+  background: '#e8e8eb',
 };
 
 export default function Preview() {

@@ -1,0 +1,352 @@
+/* Soft lilac card over a grainy colour-wash background. Pill tabs; the wash slides on each tab. */
+
+.root {
+  --accent: #1b1630;
+  --card: #e6defc;
+
+  container-type: inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
+  direction: ltr;
+  color: #1b1630;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage {
+  display: grid;
+}
+
+/* ---------------------------------------------------------------- scene */
+
+.art {
+  position: relative;
+  grid-area: 1 / 1;
+  overflow: clip;
+  border-radius: 28px;
+  /* One colour wash painted on the area itself, so its background can be restyled. It is oversized and slides on each tab. */
+  background:
+    radial-gradient(60% 55% at 28% 70%, #ff7a59 0, transparent 70%),
+    radial-gradient(45% 45% at 78% 28%, #7b5cff 0, transparent 70%),
+    radial-gradient(40% 40% at 55% 90%, #ffd24d 0, transparent 70%),
+    radial-gradient(50% 50% at 15% 15%, #ffc2e0 0, transparent 70%),
+    #fff3ea;
+  background-size: 125% 125%;
+  background-position: 30% 40%;
+  transition: background-position 0.9s ease;
+}
+
+.shift0 {
+  background-position: 30% 40%;
+}
+
+.shift1 {
+  background-position: 100% 20%;
+}
+
+.shift2 {
+  background-position: 0% 100%;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------------------------------------------------------------- card */
+
+.card {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 16px; /* gradient frames the card evenly: 16px on every side */
+  padding: 24px 22px 28px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 30px 60px -30px rgba(27, 22, 48, 0.35);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  flex-wrap: wrap;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.tab {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #5d5678;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.tab:hover {
+  color: #1b1630;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.tab:focus-visible,
+.button:focus-visible,
+.link:focus-visible,
+.navButton:focus-visible,
+.navButtonDark:focus-visible {
+  outline: 2px solid #6a3df0;
+  outline-offset: 3px;
+}
+
+.panels {
+  display: grid;
+  flex: 1;
+  margin-block-start: 28px;
+}
+
+.panel {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
+}
+
+.panel[hidden] {
+  display: flex;
+  visibility: hidden;
+}
+
+.panelOn {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.title {
+  margin: 0 0 14px;
+  color: #1b1630;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.description {
+  max-inline-size: 36ch;
+  margin: 0;
+  color: #5d5678;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-block-start: auto;
+  padding-block-start: 28px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 24px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #1b1630;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.icon {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iconSmall {
+  inline-size: 15px;
+  block-size: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------------------------------------------------------------- controls */
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-block-start: 24px;
+}
+
+.nav {
+  display: flex;
+  gap: 10px;
+}
+
+.navButton,
+.navButtonDark {
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  padding: 0;
+  border: 1.5px solid #d9d2e6;
+  border-radius: 16px;
+  background: #fff;
+  color: #1b1630;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.navButtonDark {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.navButton:hover,
+.navButtonDark:hover {
+  transform: translateY(-2px);
+}
+
+.progress {
+  flex: 1;
+  max-inline-size: 260px;
+  block-size: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #e4dfea;
+}
+
+.progressFill {
+  display: block;
+  block-size: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: inline-size 0.5s ease;
+}
+
+.count {
+  color: #5d5678;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- wide: card overlaps the scene from the right */
+
+@container (min-width: 760px) {
+  .art {
+    /* wash ~76% of the width, the card ~50%: together they span the full width, overlapping by about a quarter */
+    inline-size: 76%;
+    aspect-ratio: 1.45;
+    min-block-size: 380px;
+    border-radius: 36px;
+  }
+
+  .card {
+    justify-self: end;
+    align-self: center;
+    inline-size: min(max(50%, 440px), 100%);
+    min-block-size: 420px;
+    margin-block: 24px;
+    margin-inline: 0;
+    padding: 36px 40px 44px;
+    border-radius: 36px;
+  }
+
+  .tab {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+
+  .panels {
+    margin-block-start: 34px;
+  }
+
+  .title {
+    margin-block-end: 18px;
+    font-size: clamp(30px, 4.4cqi, 52px);
+  }
+
+  .description {
+    font-size: 17px;
+  }
+
+  .actions {
+    padding-block-start: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .panel,
+  .tab,
+  .button,
+  .navButton,
+  .navButtonDark,
+  .progressFill {
+    transition: none;
+  }
+}

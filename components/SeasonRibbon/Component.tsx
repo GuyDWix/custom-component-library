@@ -21,15 +21,15 @@ export interface SeasonRibbonProps {
 }
 
 export const defaultItems: SeasonItem[] = [
-  { name: 'English asparagus', firstMonth: 4, lastMonth: 6 },
-  { name: 'Apricots', firstMonth: 6, lastMonth: 8 },
-  { name: 'Damsons', firstMonth: 8, lastMonth: 10 },
-  { name: 'Brussels sprouts', firstMonth: 10, lastMonth: 2 },
-  { name: 'Blood oranges', firstMonth: 11, lastMonth: 3 },
+  { name: 'Forced rhubarb', firstMonth: 2, lastMonth: 4 },
+  { name: 'Strawberries', firstMonth: 5, lastMonth: 8 },
+  { name: 'Sweetcorn', firstMonth: 8, lastMonth: 9 },
+  { name: 'Pumpkins', firstMonth: 9, lastMonth: 11 },
+  { name: 'Clementines', firstMonth: 11, lastMonth: 2 },
 ];
 
 const DEFAULT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const TONE_COUNT = 3;
+const TONE_COUNT = 5;
 const MAX_STAGGER = 8;
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -50,11 +50,14 @@ const segmentsFor = (first: number, last: number): Seg[] =>
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
 type Phase = 'static' | 'hidden' | 'play';
+/* where a row's name sits: from its first month, from January of the next year, or ending with the bar */
+type LabelMode = 'start' | 'next' | 'end';
+
 
 export default function SeasonRibbon({
   items = defaultItems,
   showCurrentMonth = true,
-  showSeasonRange = true,
+  showSeasonRange = false,
   monthNames = DEFAULT_MONTHS,
   nowLabel = 'In season now',
   ariaLabel = 'Seasonal availability by month',
@@ -67,6 +70,9 @@ export default function SeasonRibbon({
   const [pinned, setPinned] = useState<number | null>(null);
   const rootRef = useRef<HTMLElement>(null);
   const hitRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const plotRef = useRef<HTMLDivElement>(null);
+  const measureRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [modes, setModes] = useState<LabelMode[]>([]);
 
   useIsoLayoutEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -104,14 +110,40 @@ export default function SeasonRibbon({
     const first = clampMonth(item.firstMonth);
     const last = clampMonth(item.lastMonth);
     const segs = segmentsFor(first, last);
-    const main = segs.length === 2 && segs[1].b - segs[1].a > segs[0].b - segs[0].a ? segs[1] : segs[0];
-    const s = (main.a - 1) / 12;
-    const e = main.b / 12;
-    const anchorEnd = 1 - s < e;
+    const wraps = segs.length === 2;
+    const mode: LabelMode = modes[i] ?? 'start';
+    const anchorEnd = mode === 'end';
+    const s = mode === 'next' ? 0 : (first - 1) / 12;
+    const e = last / 12;
     const range = first === last ? name(first) : `${name(first)} – ${name(last)}`;
     const live = now !== null && showCurrentMonth && inSeason(first, last, now);
-    return { item, i, first, last, segs, s, e, anchorEnd, range, live };
+    return { item, i, first, last, segs, wraps, s, e, anchorEnd, range, live };
   });
+
+  // Does each name fit from its first month to the edge? If not, start it in January (next year),
+  // or, for a season that doesn't run into next year, end it with the bar.
+  const measureKey = items.map((it) => `${it.name}|${it.firstMonth}|${it.lastMonth}`).join('~');
+  useIsoLayoutEffect(() => {
+    const plot = plotRef.current;
+    if (!plot) return;
+    const run = () => {
+      const w = plot.clientWidth;
+      const next: LabelMode[] = items.map((item, i) => {
+        const first = clampMonth(item.firstMonth);
+        const last = clampMonth(item.lastMonth);
+        const need = measureRefs.current[i]?.offsetWidth ?? 0;
+        const room = w * (1 - (first - 1) / 12) - 4;
+        if (need <= room) return 'start';
+        return first > last ? 'next' : 'end';
+      });
+      setModes((prev) => (prev.join() === next.join() ? prev : next));
+    };
+    run();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(run);
+    ro.observe(plot);
+    return () => ro.disconnect();
+  }, [measureKey, showSeasonRange, nowLabel, now, showCurrentMonth]);
 
   const active = hovered ?? focused ?? pinned;
   const activeRow = active !== null ? rows[active] : undefined;
@@ -151,8 +183,11 @@ export default function SeasonRibbon({
       data-tone={activeRow ? activeRow.i % TONE_COUNT : undefined}
       aria-label={ariaLabel}
     >
+
+      <div className={styles.sky} aria-hidden="true" />
+
       <div className={styles.sheet}>
-        <div className={styles.plot}>
+        <div className={styles.plot} ref={plotRef}>
           <div className={styles.ledger} aria-hidden="true">
             {Array.from({ length: 12 }, (_, m) => (
               <span
@@ -171,7 +206,11 @@ export default function SeasonRibbon({
             {Array.from({ length: 12 }, (_, m) => (
               <span
                 key={m}
-                className={cx(styles.month, activeRow && inSeason(activeRow.first, activeRow.last, m + 1) && styles.monthOn)}
+                className={cx(
+                  styles.month,
+                  activeRow && inSeason(activeRow.first, activeRow.last, m + 1) && styles.monthOn,
+                  nowOn && now === m + 1 && styles.monthHide,
+                )}
               >
                 <span className={styles.monthFull}>{name(m + 1)}</span>
                 <span className={styles.monthInit}>{(name(m + 1) || '').charAt(0)}</span>
@@ -193,12 +232,28 @@ export default function SeasonRibbon({
                 '--sr-rx': `${(1 - r.e) * 100}%`,
                 '--sr-lw': r.anchorEnd ? `${r.e * 100}%` : `${(1 - r.s) * 100}%`,
               } as CSSProperties;
+              const measure = (
+                <span
+                  className={styles.measure}
+                  aria-hidden="true"
+                  ref={(n) => {
+                    measureRefs.current[r.i] = n;
+                  }}
+                >
+                  <span className={styles.head}>
+                    <span className={styles.name}>{r.item.name}</span>
+                    {showSeasonRange && <span className={styles.range}>{r.range}</span>}
+                  </span>
+                  {r.live && nowLabel && <span className={styles.badge}>{nowLabel}</span>}
+                </span>
+              );
               return (
                 <li
                   key={r.i}
                   className={cx(styles.row, active === r.i && styles.rowOn, active !== null && active !== r.i && styles.rowDim)}
                   style={rowStyle}
                 >
+                  {measure}
                   <button
                     type="button"
                     ref={(n) => {
@@ -223,8 +278,10 @@ export default function SeasonRibbon({
                     onKeyDown={onKey(r.i)}
                   >
                     <span className={cx(styles.label, r.anchorEnd && styles.labelEnd)}>
-                      <span className={styles.name}>{r.item.name}</span>
-                      {showSeasonRange && <span className={styles.range}>{r.range}</span>}
+                      <span className={styles.head}>
+                        <span className={styles.name}>{r.item.name}</span>
+                        {showSeasonRange && <span className={styles.range}>{r.range}</span>}
+                      </span>
                       {r.live && nowLabel && <span className={styles.badge}>{nowLabel}</span>}
                     </span>
                     <span className={styles.lane}>
@@ -245,9 +302,6 @@ export default function SeasonRibbon({
                           </span>
                         </span>
                       ))}
-                      {r.live && now !== null && (
-                        <span className={styles.dot} style={{ '--sr-now': now - 1 } as CSSProperties} />
-                      )}
                     </span>
                   </button>
                 </li>

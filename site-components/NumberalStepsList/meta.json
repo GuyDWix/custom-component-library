@@ -1,0 +1,37 @@
+{
+  "id": "c039",
+  "job": "Explain a process as large outlined numerals that fill solid and bring their step text forward one at a time as the visitor reads down",
+  "name": "NumeralStepsList",
+  "tier": "everyday",
+  "checks": {
+    "tsc": "pass",
+    "craft": "skipped (token-saving directive, 2026-11-23)",
+    "render": "skipped (no screenshots, 2026-11-23 redo; runtime sanity via CDP only)"
+  },
+  "mobile": "numerals shrink beside the text (same two-column sequence), thread runs straight down the left",
+  "motion": "Thread draws from one numeral across the frame to the next with a droplet on its head and splashes into it; the numeral fills with spring-driven wet ink (meniscus, scroll-inertia slosh, ripple); on full it cures matte and thuds out in 3D (10-slice extrusion, overshoot, tilt, glint sweep) while its text rises in beside it. Reduced-motion: all cured, slightly extruded, thread drawn, text shown.",
+  "scores": {
+    "reach": 3,
+    "concept": 2,
+    "uniqueness": 2,
+    "usefulness": 3
+  },
+  "status": "built",
+  "category": "text",
+  "site_types": [
+    "services",
+    "business",
+    "store",
+    "events",
+    "restaurant"
+  ],
+  "display_name": "Numeral Steps List",
+  "art_direction": "Dark stage (#0d0d0d) with a faint lime glow in the bottom-right corner. Oversized Instrument Serif numerals (~42% of the frame width each) zigzag down the stage as flat cream (#f5f3ec) ink vessels with a grey (#7a7a74) 3D extrusion, each hosting its Instrument Serif title and Inter body text beside it. A lime (#d7f073) thread with a droplet on its head swings from numeral to numeral. The ink rises with a meniscus and sloshing surface, cures flat, then extrudes toward the reader with 3D tilt. No gradients on the numerals.",
+  "owner_settings": [
+    "Heading",
+    "Steps (title and text)",
+    "Show connecting line"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "scroll through it; click a numeral to jump to that step"
+}

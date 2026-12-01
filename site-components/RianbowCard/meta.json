@@ -1,0 +1,26 @@
+{
+  "id": "c041",
+  "job": "A white headline card that follows the pointer, pulling a long rainbow trail of stacked card outlines behind it (or travels along a path as the page scrolls)",
+  "name": "RainbowCardTrail",
+  "tier": "showpiece",
+  "mobile": "card drifts on its own, drag to steer it",
+  "motion": "card eases to the pointer and each layer follows the one before it, with an even tight gap (reduced-motion: fixed still trail)",
+  "status": "built",
+  "category": "text",
+  "site_types": [
+    "business",
+    "portfolio",
+    "events",
+    "blog"
+  ],
+  "display_name": "Rainbow Card Trail",
+  "art_direction": "Lilac poster: lilac grainy ground, white card with a thin black outline, trail of outlined layers shading green, blue, violet, pink",
+  "owner_settings": [
+    "Number",
+    "Headline",
+    "Caption",
+    "Number of layers in the trail",
+    "Card moves with pointer or scroll"
+  ],
+  "visitor_action": "move the pointer and the card follows, dragging the trail"
+}

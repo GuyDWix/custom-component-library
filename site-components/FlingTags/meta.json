@@ -1,0 +1,48 @@
+{
+  "id": "g07",
+  "job": "A playground of oversized tags (services, skills, values, categories) that drop into a panel and can be grabbed, swung and thrown; each tag can be a link.",
+  "name": "FlingTags",
+  "tier": "showpiece",
+  "notes": "Honest weak points: pills are simulated as capsules, so a long label that had to wrap onto two lines (only the 45-character worst case at 375) is treated as a capsule of its own height, which is right for its outline but its label is small (13px). In a very crowded, jammed pile a tag can keep creeping by a fraction of a pixel for a second or so before it sleeps. Dragging a tag blocks page scroll for touches that start on a tag. Scores are my own estimate, the card gave none. Measured in the preview pane: about 125 frames a second with 24 tags during the entrance at 375 wide, longest frame gap 14ms. Not tested on a real touch device. preview.tsx accepts ?gravity=none, ?size=medium and ?reduced=1 (shows the reduced-motion layout) for checking; none of these are component props. 2026-11-29: built.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pending owner review",
+    "render": "pass (1280, 375, worst case at both, gravity none, reduced-motion layout, drag, throw, arrow keys; no console errors)"
+  },
+  "mobile": "Everything sizes from the container. At 375 the tags shrink with the panel and the panel grows taller until the pile fits under the title (24 tags make it about 850px tall). A label wider than the panel is scaled down to a 13px floor and only then allowed to wrap at its hyphens, so nothing leaves the panel and there is no sideways scroll. Tags take touch drags themselves (touch-action none on the pills only), so the page scrolls from the title area and any gap between tags, not from a tag.",
+  "motion": "Hand-written rigid body simulation, pills as capsules, 4 sub-steps per frame, sequential impulses with friction and restitution, two contact points per pair so flat stacks do not rock, direct position correction so resting piles gain no energy, and sleeping so a settled pile is perfectly still and the frame loop stops. Beats: (1) staggered entrance when a fifth of the panel is in view: tags drop in from above one after another, each only where there is room, tumbling and landing on the growing pile (with gravity off they glide in from all four edges to scattered spots and keep drifting); (2) grab: the pill lifts, its shadow drops away and softens, and it swings from a spring joint at the grab point; (3) throw: release speed is read from the last ~110ms of pointer travel, an off-centre throw keeps its spin; (4) secondary: a damped squash along the impact axis on hard hits, rotation damping, a pill that comes to rest upside down turns its label over with a small pop. Pauses off-screen. Reduced motion: no simulation at all, a static wrapped scatter of the same pills with small fixed rotations along the bottom of the panel.",
+  "scores": {
+    "reach": 3,
+    "concept": 3,
+    "uniqueness": 2,
+    "usefulness": 3
+  },
+  "status": "built",
+  "category": "text",
+  "provenance": "original, built from concept card g07; physics written from scratch",
+  "site_types": [
+    "agency",
+    "studio",
+    "portfolio",
+    "freelancer",
+    "store"
+  ],
+  "craft_score": 3,
+  "display_name": "Fling Tags",
+  "art_direction": "Soft lilac ground, a deep violet Syne 700 title set very large behind the tags, pills in five flat colours cycled by index (tomato, ink, lemon, cobalt, white) with contrasting text. Flat, no gloss; the only depth is a low soft violet shadow under each pill that separates when a pill is lifted.",
+  "owner_settings": [
+    "Title",
+    "Tags",
+    "Gravity",
+    "Bounciness",
+    "Size"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Grabs any tag with mouse or finger: it hangs and swings from the exact point it is held, and on release flies off with the speed of the hand, spins, bounces off the panel edges and knocks the other tags about. A press that moves less than about 6px is a click and follows the tag's link; a drag never navigates. Keyboard: every tag is a link or a button in tab order, the arrow keys push the focused tag (up is a hop), Enter follows the link. Screen readers get a plain list of links and buttons under the heading.",
+  "selectable_parts": [
+    "Panel",
+    "Title",
+    "Tags",
+    "Tag shadows"
+  ]
+}

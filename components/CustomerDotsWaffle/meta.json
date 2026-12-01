@@ -22,17 +22,17 @@
   "mobile": "10 by 10 grid fits the width, dots settle faster",
   "motion": "dots fly in with spring settle, highlighted ones pulse once in a wave (reduced-motion: grid shown settled and lit)",
   "scores": {
+    "reach": 3,
     "concept": 3,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "deferred-to-QA",
-    "craft": "deferred-to-QA"
+    "craft": "deferred-to-QA",
+    "render": "deferred-to-QA"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Clinic mint: chalky white ground, soft slate dots, one saturated coral highlight, matte ceramic feel with a faint paper grain"
+  "art_direction": "Night glow: deep midnight ground with a violet haze, cool-white type, indigo dots, one electric lime highlight that glows"
 }

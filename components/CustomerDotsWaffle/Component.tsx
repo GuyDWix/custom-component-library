@@ -51,10 +51,10 @@ const INTRO_END = 3.5;
 
 const WHITE: RGB = [255, 255, 255];
 const FALLBACK: Tokens = {
-  ground: [241, 245, 242],
-  slate: [127, 142, 154],
-  ink: [28, 40, 50],
-  hi: [242, 80, 63],
+  ground: [7, 8, 15],
+  slate: [43, 46, 72],
+  ink: [0, 0, 0],
+  hi: [200, 255, 77],
 };
 
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -209,7 +209,7 @@ export default function CustomerDotsWaffle({
       tokens = {
         ground: resolveColor(ctx, cs.backgroundColor, FALLBACK.ground),
         slate: resolveColor(ctx, swatch ? getComputedStyle(swatch).backgroundColor : '', FALLBACK.slate),
-        ink: resolveColor(ctx, cs.color, FALLBACK.ink),
+        ink: FALLBACK.ink,
         hi: resolveColor(ctx, cs.getPropertyValue('--accent').trim(), FALLBACK.hi),
       };
     };
@@ -223,7 +223,7 @@ export default function CustomerDotsWaffle({
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, w, h);
       const { ground, ink } = tokens;
-      const slabTop = mix(ground, WHITE, 0.62);
+      const slabTop = mix(ground, [120, 110, 255], 0.14);
       const thick = SLAB_T * cosP * p;
       const outline = (dy: number) => {
         c.beginPath();
@@ -255,19 +255,19 @@ export default function CustomerDotsWaffle({
 
       // slab top face with a soft light falloff from the upper left
       const g = c.createLinearGradient(cx - 6 * p, cy - 5 * p * sinP, cx + 6 * p, cy + 6 * p * sinP);
-      g.addColorStop(0, rgba(mix(slabTop, WHITE, 0.55), 1));
+      g.addColorStop(0, rgba(mix(slabTop, WHITE, 0.08), 1));
       g.addColorStop(0.55, rgba(slabTop, 1));
       g.addColorStop(1, rgba(mix(slabTop, ink, 0.05), 1));
       c.fillStyle = g;
       outline(0);
       c.fill();
       c.lineWidth = 1;
-      c.strokeStyle = rgba(ink, 0.12);
+      c.strokeStyle = 'rgba(255,255,255,0.1)';
       c.stroke();
       c.save();
       c.clip();
       c.lineWidth = 2.4;
-      c.strokeStyle = 'rgba(255,255,255,0.9)';
+      c.strokeStyle = 'rgba(160,150,255,0.35)';
       outline(0);
       c.stroke();
       c.restore();
@@ -279,14 +279,14 @@ export default function CustomerDotsWaffle({
         const rx = WELL_R * p;
         const ry = rx * sinP;
         const wg = c.createLinearGradient(0, y - ry, 0, y + ry);
-        wg.addColorStop(0, rgba(ink, 0.24));
-        wg.addColorStop(1, rgba(ink, 0.05));
+        wg.addColorStop(0, rgba(ink, 0.75));
+        wg.addColorStop(1, rgba(ink, 0.35));
         c.fillStyle = wg;
         c.beginPath();
         c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
         c.fill();
         c.lineWidth = 1.2;
-        c.strokeStyle = 'rgba(255,255,255,0.95)';
+        c.strokeStyle = 'rgba(255,255,255,0.06)';
         c.beginPath();
         c.ellipse(x, y + 0.8, rx, ry, 0, 0.12 * Math.PI, 0.88 * Math.PI);
         c.stroke();
@@ -342,6 +342,21 @@ export default function CustomerDotsWaffle({
         ctx.beginPath();
         ctx.ellipse(x, y + 0.03 * p, rx * 0.8, rx * 0.8 * sinP, 0, 0, Math.PI * 2);
         ctx.fill();
+        if (LP[i] > 0.02 && Z[i] < 0.5) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.translate(x, y);
+          ctx.scale(1, sinP);
+          const gr = DOT_R * p * 2.6;
+          const gg = ctx.createRadialGradient(0, 0, 0, 0, 0, gr);
+          gg.addColorStop(0, rgba(hi, 0.34 * LP[i] * (1 - dim)));
+          gg.addColorStop(1, rgba(hi, 0));
+          ctx.fillStyle = gg;
+          ctx.beginPath();
+          ctx.arc(0, 0, gr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
         const env = Math.min(1, Math.max(0, ZP[i] / 0.32));
         if (env > 0.02 && Z[i] < 0.5) {
           const rr = DOT_R * p * (1.5 + 0.9 * (1 - env));

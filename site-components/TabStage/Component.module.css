@@ -1,0 +1,528 @@
+/* ============================== the frame ============================== */
+
+.root {
+  container-type: inline-size;
+  position: relative;
+  inline-size: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0c0c0d;
+  color: #fafaf9;
+  font-family: 'Inter', system-ui, sans-serif;
+  outline: none;
+  --accent: #d6c7ae;
+}
+
+.root::selection {
+  background: #d6c7ae;
+  color: #11110f;
+}
+
+/* The height lives on an in-flow spacer, not on the root: hosts that force the
+   root to height:auto and min-height:0 (Wix Studio) must not shrink it. */
+.heightCompact::before {
+  content: '';
+  display: block;
+  aspect-ratio: 16 / 8;
+  min-block-size: 560px;
+  max-block-size: 680px;
+}
+
+/* The height lives on an in-flow spacer, not on the root: hosts that force the
+   root to height:auto and min-height:0 (Wix Studio) must not shrink it. */
+.heightStandard::before {
+  content: '';
+  display: block;
+  aspect-ratio: 16 / 10;
+  min-block-size: 620px;
+  max-block-size: 840px;
+}
+
+/* The height lives on an in-flow spacer, not on the root: hosts that force the
+   root to height:auto and min-height:0 (Wix Studio) must not shrink it. */
+.heightTall::before {
+  content: '';
+  display: block;
+  aspect-ratio: 4 / 3;
+  min-block-size: 700px;
+  max-block-size: 1000px;
+}
+
+/* The stage is only the size container. A container query cannot restyle its own
+   container, so every token lives one level down on .sheet, where @container can
+   reach it. Keeping them off the root also keeps the editor's control list clean. */
+.stage {
+  position: absolute;
+  inset: 0;
+  container: stage / size;
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-clip: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --display-track: -0.012em;
+
+  --reveal-ms: 1000ms;
+  --stagger: 70ms;
+  --link-scale: 1;
+  --link-weight: 400;
+  --n: 5;
+
+  /* Entrances stay off until the component is in view. "none" is the resting
+     value, so content is never left hidden by an animation that never ran. */
+  --a-rise: none;
+  --a-lift: none;
+  --a-wipe: none;
+  --a-settle: none;
+  --a-reveal: none;
+
+  --pad: 44px;
+  --header-h: 96px;
+  --chrome: 268px;
+  --preview-w: min(30cqw, 400px);
+  --link-w: calc(8.2cqw * var(--link-scale));
+  --link-h: calc((100cqh - var(--chrome)) / var(--n) / 1.2);
+  --link-max: calc(132px * var(--link-scale));
+
+}
+
+.sheetPlay {
+  --a-rise: rise 1000ms var(--ease-out) both;
+  --a-lift: lift 900ms var(--ease-out) both;
+  --a-wipe: wipe 900ms var(--ease-clip) both;
+  --a-settle: settle 1300ms var(--ease-out) both;
+  --a-reveal: wipe 1100ms var(--ease-clip) both;
+}
+
+.sheetFraunces {
+  --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --display-track: -0.014em;
+}
+
+.sheetSans {
+  --display: 'Inter', system-ui, sans-serif;
+  --display-track: -0.042em;
+}
+
+/* ================================ panel ================================ */
+
+.panel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding-block: calc(var(--header-h) + 16px) 34px;
+  padding-inline: var(--pad);
+  background: #11110f;
+  color: #f5f5f4;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pad) * 2);
+}
+
+.nav {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  max-block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-block-size: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #4a4843 transparent;
+}
+
+.item {
+  overflow: hidden;
+  padding-block-end: 0.06em;
+}
+
+.link {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 18px;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  font-family: var(--display);
+  font-weight: var(--link-weight);
+  font-size: clamp(20px, min(var(--link-w), var(--link-h)), var(--link-max));
+  line-height: 1.04;
+  letter-spacing: var(--display-track);
+  animation: var(--a-rise);
+  animation-delay: calc(var(--i) * var(--stagger));
+}
+
+.linkActive {
+  --label-op: 1;
+}
+
+.link:hover {
+  --roll: -50%;
+  --label-op: 1;
+}
+
+.link:focus-visible {
+  --roll: -50%;
+  --label-op: 1;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+  text-decoration-color: var(--accent);
+}
+
+.num {
+  flex: 0 0 auto;
+  min-inline-size: 1.7em;
+  margin-block-start: 0.56em;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: max(12px, 0.13em);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: #a8a29e;
+  transition: color 400ms var(--ease-out);
+}
+
+.numActive {
+  color: var(--accent);
+}
+
+.label {
+  opacity: var(--label-op, 0.46);
+  transition: opacity 500ms var(--ease-out);
+}
+
+.word {
+  white-space: nowrap;
+}
+
+/* The space between two words sits in its own glyph box. An inline-block
+   collapses leading and trailing whitespace, so without `pre` that box measures
+   zero and the words run together. */
+.glyph {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  block-size: 1.04em;
+  padding-inline-end: 0.02em;
+  white-space: pre;
+}
+
+.roll {
+  display: block;
+  transform: translateY(var(--roll, 0%));
+  transition: transform 620ms var(--ease-io);
+  transition-delay: calc(var(--j) * 22ms);
+  will-change: transform;
+}
+
+.face {
+  display: block;
+  block-size: 1.04em;
+}
+
+.faceAlt {
+  display: block;
+  block-size: 1.04em;
+  font-style: italic;
+  color: var(--accent);
+}
+
+.faceAltPlain {
+  font-style: normal;
+  color: inherit;
+}
+
+/* =============================== preview =============================== */
+
+.preview {
+  flex: 0 0 auto;
+  inline-size: var(--preview-w);
+  max-block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.previewFrame {
+  position: relative;
+  flex: 0 1 auto;
+  min-block-size: 0;
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(158deg, #2b2a26 0%, #1a1a18 56%, #121211 100%);
+  animation: var(--a-reveal);
+  animation-delay: calc(var(--reveal-ms) * 0.22);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: var(--a-wipe);
+}
+
+.layerStill {
+  animation: none;
+}
+.layerBare {
+  background: linear-gradient(158deg, #2b2a26 0%, #1a1a18 56%, #121211 100%);
+}
+
+.layerImage {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  animation: var(--a-settle);
+}
+
+.layerImageStill {
+  animation: none;
+}
+
+.previewMeta {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-block-start: 16px;
+  overflow: hidden;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: #a8a29e;
+  animation: var(--a-lift);
+  animation-delay: calc(var(--reveal-ms) * 0.5);
+}
+
+.caption {
+  display: inline-block;
+  min-inline-size: 0;
+  animation: var(--a-rise);
+  animation-duration: 700ms;
+}
+
+.count {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  color: #f5f5f4;
+}
+
+.countTotal {
+  color: #a8a29e;
+}
+
+/* ================================ foot ================================= */
+
+.foot {
+  flex: 0 0 auto;
+  margin-block-start: 20px;
+  padding-block-start: 22px;
+  border-block-start: 1px solid rgba(245, 245, 244, 0.14);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  font-size: 13px;
+  color: #a8a29e;
+  animation: var(--a-lift);
+  animation-duration: 800ms;
+  animation-delay: calc(var(--reveal-ms) * 0.3 + var(--n) * var(--stagger));
+}
+
+.footGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 32px;
+  min-inline-size: 0;
+}
+
+.footLink {
+  color: inherit;
+  text-decoration: none;
+  transition: color 300ms var(--ease-out);
+}
+
+.footLink:hover {
+  color: #f5f5f4;
+}
+
+.footLink:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+  color: #f5f5f4;
+}
+
+.footText {
+  min-inline-size: 0;
+}
+
+/* =============================== header ================================ */
+
+.header {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: 3;
+  block-size: var(--header-h);
+  padding-inline: var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: #fafaf9;
+  pointer-events: none;
+}
+
+.logo {
+  min-inline-size: 0;
+  color: inherit;
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: var(--display-track);
+  line-height: 1.08;
+  max-inline-size: 62%;
+  overflow-wrap: anywhere;
+  animation: var(--a-lift);
+  animation-duration: 800ms;
+}
+
+/* ============================== keyframes ============================== */
+
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.28) translateY(4%);
+  }
+  to {
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ========================== container response ========================= */
+
+@container stage (max-width: 1023px) {
+  .sheet {
+    --preview-w: min(32cqw, 300px);
+  }
+}
+
+@container stage (max-width: 859px) {
+  .body {
+    gap: 0;
+  }
+
+  .preview {
+    display: none;
+  }
+}
+
+@container stage (max-width: 759px) {
+  .sheet {
+    --pad: 20px;
+    --header-h: 72px;
+    --chrome: 252px;
+    --link-w: calc(15cqw * var(--link-scale));
+    --link-max: calc(86px * var(--link-scale));
+  }
+
+  .panel {
+    padding-block-end: 22px;
+  }
+
+  .link {
+    gap: 10px;
+  }
+
+  .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-block-start: 16px;
+  }
+
+  .footGroup {
+    gap: 16px;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+}
+
+/* ============================ reduced motion =========================== */
+
+/* Every entrance is an animation that is simply never swapped in, so the resting
+   state is already the finished one: nothing has to be un-hidden here. */
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheetPlay {
+    --a-rise: none;
+    --a-lift: none;
+    --a-wipe: none;
+    --a-settle: none;
+    --a-reveal: none;
+  }
+
+  .label,
+  .num,
+  .roll,
+  .footLink {
+    transition: none;
+  }
+}

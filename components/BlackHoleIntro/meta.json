@@ -4,11 +4,14 @@
   "display_name": "Black Hole Intro",
   "category": "heroes",
   "tier": "showpiece",
-  "job": "A stretchable dark background overlay: hundreds of star trails orbit a centre label; clicking spreads the stars across the whole box. Stars only; the owner places their own content over it",
+  "job": "A stretchable dark background overlay: a star cluster on many tilted orbits is swallowed by a black hole around the centre label; clicking spreads the stars across the whole box. Stars only; the owner places their own content over it",
   "visitor_action": "hover or focus the centre to pull the stars into a ring; click, Enter or Space to open; Escape closes",
   "owner_settings": [
     "Centre label",
+    "Label font, size and colour",
     "Star density",
+    "Star size",
+    "Black hole size",
     "Content shown beneath (children)"
   ],
   "site_types": [
@@ -18,17 +21,17 @@
     "store"
   ],
   "mobile": "tap the centre to open; canvas scales to the container and DPR",
-  "motion": "orbiting star trails with per-star speed, ring contraction on hover, outward expansion on open; reduced motion: static ring",
+  "motion": "stars on individually tilted, slowly wobbling orbits pass behind the hole; edge stars spiral inward; far stars soft, focus-plane stars sharp, huge out-of-focus stars drift in front; hover pulls the ring in, open flattens every orbit and spreads the stars; reduced motion: static frame",
   "scores": {
+    "reach": 2,
     "concept": 3,
-    "usefulness": 2,
     "uniqueness": 3,
-    "reach": 2
+    "usefulness": 2
   },
   "checks": {
     "tsc": "pass",
-    "render": "see notes",
-    "craft": "self-review only"
+    "craft": "self-review only",
+    "render": "see notes"
   },
   "status": "built",
   "studio2_tested": false,

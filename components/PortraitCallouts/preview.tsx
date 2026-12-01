@@ -1,22 +1,20 @@
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
+import '@fontsource/public-sans/300.css';
+import '@fontsource/public-sans/400.css';
+import '@fontsource/public-sans/600.css';
+import '@fontsource/public-sans/700.css';
 import { useMemo } from 'react';
-import PortraitCallouts from './Component';
-import type { PortraitCalloutsProps } from './Component';
+import ProductCallouts from './Component';
+import type { ProductCalloutsProps } from './Component';
 
-const worst: PortraitCalloutsProps = {
+const worst: ProductCalloutsProps = {
   image: '',
-  name: 'Alexandria Montgomery-Vanderhoeven-Castellanos',
-  role: 'Founder, executive head chef and part-time forager-in-residence, The Long Table Supper Club and Cookery School',
   callouts: [
-    { label: 'Years in the trade', text: 'Twenty-seven years across eleven kitchens on three continents, from Lyon to Lima' },
-    { label: 'Favourite tool', text: 'A hand-forged carbon-steel gyuto knife, sharpened every single Sunday morning' },
-    { label: 'Signature piece', text: 'Smoked beetroot tartare with horseradish snow' },
-    { label: 'An unreasonably long label for a callout fact', text: 'Supercalifragilisticexpialidociouslyfermentedsourdough' },
-    { label: 'Off the clock', text: 'Wild swimming' },
-    { label: 'Sixth fact (should be hidden)', text: 'Only five callouts are shown' },
+    { label: 'Pump', text: 'Airless pump keeps the formula fresh to the very last drop, with no preservatives needed' },
+    { label: 'Key ingredients', text: 'Ceramides, squalane, panthenol and a fermented rice-water complex' },
+    { label: 'Texture', text: 'Rich balm that melts into a silky oil' },
+    { label: 'An unreasonably long label for a callout point', text: 'Supercalifragilisticexpialidociouslyhydrating' },
+    { label: 'Size', text: '50 ml' },
+    { label: 'Sixth point (should be hidden)', text: 'Only five callouts are shown' },
   ],
 };
 
@@ -26,6 +24,7 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
+  background: '#ffffff',
 };
 
 export default function Preview() {
@@ -35,7 +34,7 @@ export default function Preview() {
   return (
     <div style={stage}>
       <div style={{ width: '100%', maxWidth: 1200 }}>
-        <PortraitCallouts {...(isWorst ? worst : {})} />
+        <ProductCallouts {...(isWorst ? worst : {})} />
       </div>
     </div>
   );

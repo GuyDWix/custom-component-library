@@ -2,17 +2,28 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import styles from './Component.module.css';
 
+export interface FoldItem {
+  tag: string;
+  title: string;
+}
+
 export interface FoldedPaperHeadlineProps {
-  headline?: string;
-  foldCount?: number;
+  items?: FoldItem[];
   isFolded?: boolean;
   foldTrigger?: 'click' | 'hover' | 'none';
   onValueChange?: (isFolded: boolean) => void;
   className?: string;
 }
 
+const DEFAULT_ITEMS: FoldItem[] = [
+  { tag: 'Explore', title: 'Find your path.' },
+  { tag: 'Express', title: 'Make it bold.' },
+  { tag: 'Create', title: 'Build it new.' },
+  { tag: 'Connect', title: 'Bring people in.' },
+  { tag: 'Launch', title: 'Ship it today.' },
+];
+
 const FOLD_DEG = 52;
-const MIN_FONT = 22;
 const REST_LIT = 0.2;
 const REST_SHADE = 0.27;
 // each facet opens over this share of the scroll travel, staggered crease by crease
@@ -25,8 +36,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 export default function FoldedPaperHeadline({
-  headline = 'Folded Light',
-  foldCount = 5,
+  items = DEFAULT_ITEMS,
   isFolded = true,
   foldTrigger = 'click',
   onValueChange,
@@ -35,22 +45,23 @@ export default function FoldedPaperHeadline({
   const uid = useId();
   const headingId = `${uid}-heading`;
 
+  const [narrow, setNarrow] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [inView, setInView] = useState(true);
-  const [narrow, setNarrow] = useState(false);
-  const [fit, setFit] = useState<number | null>(null);
   const [folded, setFolded] = useState(isFolded);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
-  const probeRef = useRef<HTMLSpanElement>(null);
   const sceneWidth = useRef(0);
   const motion = useRef({ p: isFolded ? 0 : 1, v: 0 });
 
-  const folds = Math.max(1, Math.min(9, Math.round(foldCount)));
-  const effFolds = narrow ? Math.min(folds, 2) : folds;
-  const facetCount = effFolds + 1;
+  // always 5 folds; a phone shows 3 so the text stays readable
+  const source = items.length ? items : DEFAULT_ITEMS;
+  const facetCount = narrow ? 3 : 5;
+  const list = Array.from({ length: facetCount }, (_, i) => source[i % source.length]);
+  const summary = list.map((it) => it.title).join(', ');
+  const effFolds = facetCount - 1;
 
   useEffect(() => setFolded(isFolded), [isFolded]);
 
@@ -81,29 +92,58 @@ export default function FoldedPaperHeadline({
 
   useEffect(() => {
     const scene = sceneRef.current;
-    const probe = probeRef.current;
-    if (!scene || !probe) return;
+    if (!scene) return;
     const measure = () => {
-      const w = scene.getBoundingClientRect().width;
-      sceneWidth.current = w;
-      setNarrow(w < 520);
-      const pw = probe.getBoundingClientRect().width;
-      if (w > 0 && pw > 0) {
-        const avail = w * 0.92;
-        // the strip is the hero: wide frames set the headline big on one line; narrow frames stack it on two lines at a big size
-        const narrowFrame = w < 520;
-        const desired = narrowFrame ? Math.max(40, w * 0.4) : Math.min(320, Math.max(36, w * 0.22));
-        // one line when it fits at a decent size, otherwise 2 or 3 balanced lines (the strip grows to match) before shrinking further
-        const sizeFor = (lines: number) => Math.min(desired, (100 * avail * lines) / (pw * (1 + 0.04 * lines)));
-        const size = [1, 2, 3].map(sizeFor).find((v, i) => v >= desired * (i === 0 ? (narrowFrame ? 0.75 : 0.55) : 0.5)) ?? sizeFor(3);
-        setFit(Math.max(MIN_FONT, size));
-      }
+      sceneWidth.current = scene.getBoundingClientRect().width;
+      setNarrow(sceneWidth.current < 520);
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(scene);
     return () => ro.disconnect();
-  }, [headline]);
+  }, []);
+
+  // 3D mouse tracking: the strip leans toward the pointer anywhere on the page
+  useEffect(() => {
+    const scene = sceneRef.current;
+    const root = rootRef.current;
+    if (!scene || !root || reduced || !inView) {
+      scene?.style.setProperty('--track-x', '0deg');
+      scene?.style.setProperty('--track-y', '0deg');
+      return;
+    }
+    const target = { x: 0, y: 0 };
+    const cur = { x: 0, y: 0 };
+    let id = 0;
+    const step = () => {
+      cur.x += (target.x - cur.x) * 0.1;
+      cur.y += (target.y - cur.y) * 0.1;
+      scene.style.setProperty('--track-x', `${(cur.x * 20).toFixed(2)}deg`);
+      scene.style.setProperty('--track-y', `${(cur.y * -15).toFixed(2)}deg`);
+      const settled = Math.abs(target.x - cur.x) < 0.001 && Math.abs(target.y - cur.y) < 0.001;
+      id = settled ? 0 : requestAnimationFrame(step);
+    };
+    const onMove = (e: PointerEvent) => {
+      const r = root.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      target.x = clamp((e.clientX - cx) / (window.innerWidth * 0.35), -1, 1);
+      target.y = clamp((e.clientY - cy) / (window.innerHeight * 0.3), -1, 1);
+      if (!id) id = requestAnimationFrame(step);
+    };
+    const onLeave = () => {
+      target.x = 0;
+      target.y = 0;
+      if (!id) id = requestAnimationFrame(step);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+      cancelAnimationFrame(id);
+    };
+  }, [reduced, inView]);
 
   const paint = useCallback(
     (progress: number) => {
@@ -183,37 +223,37 @@ export default function FoldedPaperHeadline({
     return () => cancelAnimationFrame(id);
   }, [reduced, inView, folded, paint]);
 
-  const rootStyle = {
-    '--k': facetCount,
-    ...(fit !== null ? { '--fph-size': `${fit}px` } : {}),
-  } as CSSProperties;
+  const sceneStyle = { '--k': facetCount } as CSSProperties;
 
-  const renderFacet = (i: number): ReactNode => (
-    <div
-      className={i === 0 ? `${styles.facet} ${styles.lead}` : styles.facet}
-      style={
-        {
-          '--e': `var(--e${i}, 0)`,
-          '--lit': `var(--lit${i}, ${i % 2 === 0 ? '0.28' : '0'})`,
-          '--shd': `var(--shd${i}, ${i % 2 === 0 ? '0' : '0.35'})`,
-        } as CSSProperties
-      }
-    >
-      {i === 0 && (
-        <span className={styles.sizer} aria-hidden="true">
-          {headline}
-        </span>
-      )}
-      <span className={styles.slice} style={{ '--i': i } as CSSProperties}>
-        <span className={styles.sliceText}>{headline}</span>
-      </span>
-      <span className={styles.index} aria-hidden="true">
-        {String(i + 1).padStart(2, '0')}
-      </span>
-      <span className={styles.facetLit} aria-hidden="true" />
-      <span className={styles.facetShade} aria-hidden="true" />
-    </div>
-  );
+  const renderFacet = (i: number): ReactNode => {
+    const item = list[i];
+    const edge = i === 0 ? styles.first : i === facetCount - 1 ? styles.last : '';
+    return (
+      <div
+        className={[styles.facet, styles[`tone${i + 1}` as keyof typeof styles], edge].filter(Boolean).join(' ')}
+        style={
+          {
+            '--lit': `var(--lit${i}, ${i % 2 === 0 ? '0.28' : '0'})`,
+            '--shd': `var(--shd${i}, ${i % 2 === 0 ? '0' : '0.35'})`,
+          } as CSSProperties
+        }
+      >
+        <div className={styles.head}>
+          <span className={styles.tag}>
+            {String(i + 1).padStart(2, '0')} / {item.tag}
+          </span>
+          <span className={styles.arrow} aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </div>
+        <p className={styles.title}>{item.title}</p>
+        <span className={styles.facetLit} aria-hidden="true" />
+        <span className={styles.facetShade} aria-hidden="true" />
+      </div>
+    );
+  };
 
   let chain: ReactNode = null;
   for (let j = effFolds; j >= 1; j--) {
@@ -231,11 +271,11 @@ export default function FoldedPaperHeadline({
   }
 
   return (
-    <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle}>
+    <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')}>
       <h2 id={headingId} className={styles.heading}>
-        {headline}
+        {summary}
       </h2>
-      <div className={styles.scene} ref={sceneRef} aria-hidden="true">
+      <div className={styles.scene} ref={sceneRef} style={sceneStyle} aria-hidden="true">
         <span className={styles.castShadow} aria-hidden="true" />
         <div className={styles.strip} ref={stripRef}>
           <div className={styles.rig}>
@@ -248,7 +288,7 @@ export default function FoldedPaperHeadline({
         <button
           type="button"
           className={styles.trigger}
-          aria-label={headline}
+          aria-label={summary}
           aria-expanded={!folded}
           onClick={foldTrigger === 'click' ? () => changeFolded(!folded) : undefined}
           onPointerEnter={foldTrigger === 'hover' ? () => changeFolded(false) : undefined}
@@ -257,9 +297,6 @@ export default function FoldedPaperHeadline({
           onBlur={foldTrigger === 'hover' ? () => changeFolded(true) : undefined}
         />
       )}
-      <span ref={probeRef} className={styles.probe} aria-hidden="true">
-        {headline}
-      </span>
     </div>
   );
 }

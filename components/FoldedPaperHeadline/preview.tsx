@@ -1,11 +1,12 @@
-import '@fontsource/anton/400.css';
 import { useMemo } from 'react';
 import FoldedPaperHeadline from './Component';
 import type { FoldedPaperHeadlineProps } from './Component';
 
 const worst: FoldedPaperHeadlineProps = {
-  headline: 'Alexandria Montgomery-Vanderhoeven Presents the Annual Origami & Craft Symposium 2026',
-  foldCount: 9,
+  items: Array.from({ length: 5 }, (_, i) => ({
+    tag: i === 0 ? 'Extraordinarily long category name' : 'Express',
+    title: i === 0 ? 'An extraordinarily long headline that keeps going and going well past any sensible length' : i === 1 ? 'Go.' : 'Make it bold.',
+  })),
 };
 
 // The component is just the strip; the stage only supplies a cream page behind it.
@@ -15,6 +16,7 @@ const stage = {
   boxSizing: 'border-box' as const,
   display: 'grid',
   placeItems: 'center',
+  background: 'transparent',
 };
 
 export default function Preview() {

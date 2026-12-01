@@ -9,7 +9,10 @@
   "owner_settings": [
     "Headline text",
     "Light direction (follows the pointer or sweeps automatically)",
-    "Show the sun disc"
+    "Show the sun disc",
+    "Sun size (percent of the default, 100 is the default)",
+    "Sun colour",
+    "Shadow colour"
   ],
   "site_types": [
     "business",
@@ -20,17 +23,17 @@
   ],
   "mobile": "shadow arcs slowly on its own, scroll tilts it",
   "motion": "shadow length and angle ease to light position (reduced-motion: fixed 45-degree shadow)",
-  "art_direction": "Desert midday: sand-yellow ground, terracotta letters, plum-brown long shadow with crisp edge, flat poster finish",
+  "art_direction": "Sage-grey flat ground, with one striped green sun disc, black uppercase bold Futura letters, neon-green long shadow and sun disc cut into fine vertical stripes",
   "scores": {
+    "reach": 3,
     "concept": 3,
-    "usefulness": 2,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 2
   },
   "checks": {
     "tsc": "pass",
-    "render": "skipped (token saving, 2026-11-23)",
-    "craft": "skipped (token saving, 2026-11-23)"
+    "craft": "skipped (token saving, 2026-11-23)",
+    "render": "skipped (token saving, 2026-11-23)"
   },
   "status": "built",
   "studio2_tested": false

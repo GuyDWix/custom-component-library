@@ -21,7 +21,31 @@ const worst: ScanStripProps = {
         'Colours Many',
       ],
     },
-    { image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=640&h=800&fit=crop', imageAlt: 'Shoe', twinTitle: 'Tempo', twinLines: [] },
+    { image: 'https://static.wixstatic.com/media/11062b_8296ca498b8042a886fb3397d8197e18~mv2.jpg/v1/fill/w_640,h_800,al_c,q_85,enc_auto/11062b_8296ca498b8042a886fb3397d8197e18~mv2.jpg', imageAlt: 'Orange water bottle', twinTitle: 'Bottle', twinLines: [] },
+    {
+      image: 'https://static.wixstatic.com/media/11062b_a9adc0b443714a4db28360c1adc71695~mv2.jpg/v1/fill/w_640,h_800,al_c,q_85,enc_auto/11062b_a9adc0b443714a4db28360c1adc71695~mv2.jpg',
+      imageAlt: 'Smartwatch with a lime screen',
+      twinTitle: 'Halo Watch Series Two Limited Edition With Extended Battery and Titanium Case',
+      twinLines: ['Battery 9 days', 'Sapphire glass'],
+    },
+    {
+      image: 'https://static.wixstatic.com/media/11062b_6c962b3bfd6a447c9c4ce95609f88dfe~mv2.jpg/v1/fill/w_640,h_800,al_c,q_85,enc_auto/11062b_6c962b3bfd6a447c9c4ce95609f88dfe~mv2.jpg',
+      imageAlt: 'Puffer jacket laid flat',
+      twinTitle: 'Trail Puffer',
+      twinLines: ['Recycled ripstop shell', '650-fill down', 'Weight 720 g', 'Packs into its own pocket', 'Two-way zip', 'Storm hood', 'Sizes XS to 3XL'],
+    },
+    {
+      image: 'https://static.wixstatic.com/media/11062b_9c9bb203cd78431a8d3e8c7e5eab54f0~mv2.jpeg/v1/fill/w_640,h_800,al_c,q_85,enc_auto/11062b_9c9bb203cd78431a8d3e8c7e5eab54f0~mv2.jpeg',
+      imageAlt: 'Sport sunglasses',
+      twinTitle: 'Shield',
+      twinLines: ['UV400'],
+    },
+    {
+      image: 'https://static.wixstatic.com/media/11062b_45f1964719144628a288fe266b80a526~mv2.jpeg/v1/fill/w_640,h_800,al_c,q_85,enc_auto/11062b_45f1964719144628a288fe266b80a526~mv2.jpeg',
+      imageAlt: 'Fitness band',
+      twinTitle: 'Pulse Band Mini',
+      twinLines: ['Battery 10 days', 'Weight 19 g', 'Sleep tracking'],
+    },
   ],
 };
 

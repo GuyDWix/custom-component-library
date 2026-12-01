@@ -8,15 +8,22 @@ export interface StoryReelSlide {
   alt?: string;
 }
 
+export type StoryReelArrowButtons = 'hidden' | 'onPhoto' | 'belowPhoto';
+export type StoryReelColorMode = 'dark' | 'light';
+
 export interface StoryReelProps {
   slides?: StoryReelSlide[];
   secondsPerSlide?: number;
   autoPlay?: boolean;
   loop?: boolean;
+  arrowButtons?: StoryReelArrowButtons;
+  colorMode?: StoryReelColorMode;
+  showPauseButton?: boolean;
+  showSlideNumbers?: boolean;
+  showMoreLabel?: string;
+  showLessLabel?: string;
   className?: string;
 }
-
-const HOLD_MS = 240;
 
 export const defaultSlides: StoryReelSlide[] = [
   {
@@ -46,14 +53,47 @@ export const defaultSlides: StoryReelSlide[] = [
   },
 ];
 
+function Chevron({ dir }: { dir: -1 | 1 }) {
+  return (
+    <svg className={styles.toggleIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d={dir < 0 ? 'M14.5 5.5 8 12l6.5 6.5' : 'M9.5 5.5 16 12l-6.5 6.5'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function PlayPauseIcon({ paused }: { paused: boolean }) {
+  return paused ? (
+    <svg className={styles.toggleIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+    </svg>
+  ) : (
+    <svg className={styles.toggleIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M9 5v14M15 5v14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 const REEL_HELP =
-  'Story reel: tap the left or right side of the photo to move between photos, press and hold to pause, or use the left and right arrow keys.';
+  'Story reel: click the photo to pause or play, hover to pause, or use the left and right arrow keys to move between photos.';
 
 export default function StoryReel({
   slides = defaultSlides,
-  secondsPerSlide = 4,
+  secondsPerSlide = 5,
   autoPlay = true,
-  loop = false,
+  loop = true,
+  arrowButtons = 'belowPhoto',
+  colorMode = 'dark',
+  showPauseButton = true,
+  showSlideNumbers = true,
+  showMoreLabel = 'Show more',
+  showLessLabel = 'Show less',
   className,
 }: StoryReelProps) {
   const count = slides.length;
@@ -64,26 +104,34 @@ export default function StoryReel({
   const [inView, setInView] = useState(true);
   const [tabHidden, setTabHidden] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
-  const [held, setHeld] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [expandedIndex, setExpandedIndex] = useState(-1);
+  const [overflowing, setOverflowing] = useState(false);
+  const [fadeTop, setFadeTop] = useState(false);
+  const [fadeBottom, setFadeBottom] = useState(false);
+
+  const expanded = expandedIndex === index;
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const segRef = useRef<HTMLSpanElement>(null);
+  const segRef = useRef<HTMLSpanElement | null>(null);
+  const setActiveSeg = useCallback((el: HTMLSpanElement | null) => {
+    // Runs during React's commit, before paint: the bar that stops being
+    // active hands its progress over to its done/upcoming class, so it never
+    // shows an empty frame in between.
+    if (segRef.current && segRef.current !== el) segRef.current.style.removeProperty('--p');
+    if (el) el.style.removeProperty('--p');
+    segRef.current = el;
+  }, []);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const bankedRef = useRef(0);
   const resumedAtRef = useRef(0);
   const lastIndexRef = useRef(0);
-  const holdTimerRef = useRef(0);
-  const holdActiveRef = useRef(false);
 
   const duration = Math.min(15000, Math.max(1500, secondsPerSlide * 1000));
-  const playing =
-    autoPlay &&
-    count > 1 &&
-    !reduced &&
-    !userPaused &&
-    !held &&
-    inView &&
-    !tabHidden &&
-    (loop || index < count - 1);
+  const canPlay = autoPlay && count > 1 && !reduced;
+  const playing = canPlay && !userPaused && !ended && !hoverPaused && !expanded && inView && !tabHidden;
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -112,14 +160,48 @@ export default function StoryReel({
     return () => document.removeEventListener('visibilitychange', sync);
   }, []);
 
-  useEffect(() => () => window.clearTimeout(holdTimerRef.current), []);
+  // Does the active caption need more than 3 lines? Measured while clamped.
+  useEffect(() => {
+    if (expanded) return;
+    const el = textRef.current;
+    if (!el) {
+      setOverflowing(false);
+      return;
+    }
+    const measure = () => setOverflowing(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [index, slides, expanded]);
+
+  const syncFades = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el || !expanded) {
+      setFadeTop(false);
+      setFadeBottom(false);
+      return;
+    }
+    setFadeTop(el.scrollTop > 2);
+    setFadeBottom(el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+  }, [expanded]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = 0;
+    syncFades();
+    if (!el || !expanded) return;
+    const ro = new ResizeObserver(syncFades);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [expanded, index, syncFades]);
 
   const goTo = useCallback(
     (next: number) => {
       if (count === 0) return;
       const target = ((next % count) + count) % count;
       bankedRef.current = 0;
-      segRef.current?.style.removeProperty('--p');
+      setEnded(false);
       setRawIndex(target);
     },
     [count],
@@ -138,6 +220,7 @@ export default function StoryReel({
       segRef.current?.style.setProperty('--p', (elapsed / duration).toFixed(4));
       if (elapsed >= duration) {
         if (loop || index < count - 1) goTo(index + 1);
+        else setEnded(true);
         return;
       }
       id = requestAnimationFrame(tick);
@@ -152,23 +235,27 @@ export default function StoryReel({
     };
   }, [playing, index, duration, loop, count, goTo]);
 
-  const zoneDown = (e: PointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    holdActiveRef.current = false;
-    window.clearTimeout(holdTimerRef.current);
-    holdTimerRef.current = window.setTimeout(() => {
-      holdActiveRef.current = true;
-      setHeld(true);
-    }, HOLD_MS);
+  const showPaused = userPaused || ended;
+
+  const togglePause = () => {
+    if (ended) {
+      setUserPaused(false);
+      setHoverPaused(false);
+      goTo(0);
+    } else if (userPaused) {
+      setUserPaused(false);
+      setHoverPaused(false);
+    } else {
+      setUserPaused(true);
+    }
   };
 
-  const zoneEnd = (dir: number, cancelled: boolean) => {
-    window.clearTimeout(holdTimerRef.current);
-    const wasHold = holdActiveRef.current;
-    holdActiveRef.current = false;
-    setHeld(false);
-    if (!wasHold && !cancelled) goTo(index + dir);
+  const onViewportEnter = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse') setHoverPaused(true);
+  };
+
+  const onViewportLeave = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse') setHoverPaused(false);
   };
 
   const onFrameKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -189,20 +276,24 @@ export default function StoryReel({
 
   if (count === 0) return null;
 
-  const showToggle = autoPlay && count > 1 && !reduced;
   const pad = (n: number) => String(n).padStart(2, '0');
+  const hasArrows = count > 1;
+  const arrowsBelow = hasArrows && arrowButtons === 'belowPhoto';
+  const arrowsOnPhoto = hasArrows && arrowButtons === 'onPhoto';
+  const pauseBelow = showPauseButton && canPlay;
+  const showFooter = showSlideNumbers || pauseBelow || arrowsBelow;
+  const light = colorMode === 'light';
+  const tone = (base: string, lightClass: string) => (light ? `${base} ${lightClass}` : base);
+  const toggleClass = tone(styles.toggle, styles.toggleLight);
 
   return (
-    <div
-      ref={rootRef}
-      className={[styles.root, className].filter(Boolean).join(' ')}
-    >
+    <div ref={rootRef} className={[styles.root, light ? styles.rootLight : '', className].filter(Boolean).join(' ')}>
       <span className={styles.glowCool} aria-hidden="true" />
       <span className={styles.glowCoral} aria-hidden="true" />
       <span className={styles.grain} aria-hidden="true" />
 
       <section
-        className={styles.frame}
+        className={tone(styles.frame, styles.frameLight)}
         role="group"
         aria-roledescription="story reel"
         aria-label="Photo story reel"
@@ -213,12 +304,8 @@ export default function StoryReel({
           {slides.map((_, n) => (
             <span
               key={n}
-              ref={n === index ? segRef : undefined}
-              className={[
-                styles.seg,
-                n < index ? styles.segDone : '',
-                n === index ? styles.segActive : '',
-              ]
+              ref={n === index ? setActiveSeg : undefined}
+              className={[styles.seg, light ? styles.segLight : '', n < index ? styles.segDone : '', n === index ? styles.segActive : '']
                 .filter(Boolean)
                 .join(' ')}
             >
@@ -227,17 +314,13 @@ export default function StoryReel({
           ))}
         </div>
 
-        <div className={styles.viewport}>
-          <div className={styles.stack} aria-live={playing ? 'off' : 'polite'} aria-atomic="false">
+        <div className={tone(styles.viewport, styles.viewportLight)} onPointerEnter={onViewportEnter} onPointerLeave={onViewportLeave}>
+          <div className={styles.stack}>
             {slides.map((s, n) => {
               const active = n === index;
               const glyph = (s.caption ?? '').trim().charAt(0).toUpperCase();
               return (
-                <div
-                  key={n}
-                  className={active ? styles.slideActive : styles.slide}
-                  aria-hidden={!active}
-                >
+                <div key={n} className={active ? styles.slideActive : styles.slide} aria-hidden={!active}>
                   {s.image ? (
                     <img
                       className={styles.photo}
@@ -248,94 +331,140 @@ export default function StoryReel({
                       draggable={false}
                     />
                   ) : (
-                    <span className={styles.fallback} aria-hidden="true">
+                    <span className={tone(styles.fallback, styles.fallbackLight)} aria-hidden="true">
                       {glyph}
                     </span>
                   )}
                   <span className={styles.vignette} aria-hidden="true" />
                   {s.caption && <span className={styles.scrim} aria-hidden="true" />}
-                  {s.caption && <span className={styles.caption}>{s.caption}</span>}
                 </div>
               );
             })}
           </div>
 
-          <button
-            type="button"
-            className={[styles.zone, styles.zonePrev].join(' ')}
-            aria-label="Previous photo"
-            onPointerDown={zoneDown}
-            onPointerUp={() => zoneEnd(-1, false)}
-            onPointerCancel={() => zoneEnd(-1, true)}
-            onClick={(e) => {
-              if (e.detail === 0) goTo(index - 1);
-            }}
-          >
-            <svg className={styles.zoneGlyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path
-                d="M15.5 4 8 12l7.5 8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            className={[styles.zone, styles.zoneNext].join(' ')}
-            aria-label="Next photo"
-            onPointerDown={zoneDown}
-            onPointerUp={() => zoneEnd(1, false)}
-            onPointerCancel={() => zoneEnd(1, true)}
-            onClick={(e) => {
-              if (e.detail === 0) goTo(index + 1);
-            }}
-          >
-            <svg className={styles.zoneGlyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path
-                d="M8.5 4 16 12l-7.5 8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        </div>
-
-        <div className={styles.footer}>
-          <span className={styles.counter}>
-            {pad(index + 1)} / {pad(count)}
-          </span>
-          {showToggle && (
+          {canPlay && (
             <button
               type="button"
-              className={styles.toggle}
-              aria-label={userPaused ? 'Play reel' : 'Pause reel'}
-              onClick={() => setUserPaused((p) => !p)}
-            >
-              {userPaused ? (
-                <svg className={styles.toggleIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-                </svg>
-              ) : (
-                <svg className={styles.toggleIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path
-                    d="M9 5v14M15 5v14"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              )}
-            </button>
+              className={styles.imageToggle}
+              aria-label={showPaused ? 'Play reel' : 'Pause reel'}
+              aria-hidden={pauseBelow || undefined}
+              tabIndex={pauseBelow ? -1 : undefined}
+              onClick={togglePause}
+            />
+          )}
+
+          <div className={styles.captions} aria-live={playing ? 'off' : 'polite'}>
+            {slides.map((s, n) => {
+              if (!s.caption) return null;
+              const active = n === index;
+              const open = active && expanded;
+              return (
+                <div
+                  key={n}
+                  className={[
+                    active ? styles.captionBoxActive : styles.captionBox,
+                    open ? styles.captionBoxOpen : '',
+                    open && arrowsOnPhoto ? styles.captionBoxBelowArrows : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  aria-hidden={!active}
+                >
+                  <div
+                    ref={active ? scrollRef : undefined}
+                    className={[
+                      open ? styles.captionScrollOpen : styles.captionScroll,
+                      open && fadeTop && fadeBottom ? styles.fadeBoth : '',
+                      open && fadeTop && !fadeBottom ? styles.fadeTop : '',
+                      open && !fadeTop && fadeBottom ? styles.fadeBottom : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    onScroll={active ? syncFades : undefined}
+                    tabIndex={open && fadeBottom ? 0 : undefined}
+                  >
+                    <p
+                      ref={active ? textRef : undefined}
+                      className={open ? styles.captionTextOpen : styles.captionText}
+                    >
+                      {s.caption}
+                    </p>
+                  </div>
+                  {active && (overflowing || expanded) && (
+                    <button
+                      type="button"
+                      className={styles.more}
+                      aria-expanded={expanded}
+                      onClick={() => setExpandedIndex(expanded ? -1 : index)}
+                    >
+                      {expanded ? showLessLabel : showMoreLabel}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {arrowsOnPhoto && (
+            <>
+              <button
+                type="button"
+                className={[styles.navOnPhoto, styles.navOnPhotoPrev].join(' ')}
+                aria-label="Previous photo"
+                onClick={() => goTo(index - 1)}
+              >
+                <Chevron dir={-1} />
+              </button>
+              <button
+                type="button"
+                className={[styles.navOnPhoto, styles.navOnPhotoNext].join(' ')}
+                aria-label="Next photo"
+                onClick={() => goTo(index + 1)}
+              >
+                <Chevron dir={1} />
+              </button>
+            </>
           )}
         </div>
+
+        {showFooter && (
+          <div className={styles.footer}>
+            {showSlideNumbers ? (
+              <span className={tone(styles.counter, styles.counterLight)}>
+                {pad(index + 1)} / {pad(count)}
+              </span>
+            ) : (
+              <span />
+            )}
+            <div className={styles.controls}>
+              {arrowsBelow && (
+                <button
+                  type="button"
+                  className={toggleClass}
+                  aria-label="Previous photo"
+                  onClick={() => goTo(index - 1)}
+                >
+                  <Chevron dir={-1} />
+                </button>
+              )}
+              {arrowsBelow && (
+                <button type="button" className={toggleClass} aria-label="Next photo" onClick={() => goTo(index + 1)}>
+                  <Chevron dir={1} />
+                </button>
+              )}
+              {pauseBelow && (
+                <button
+                  type="button"
+                  className={toggleClass}
+                  aria-label={showPaused ? 'Play reel' : 'Pause reel'}
+                  onClick={togglePause}
+                >
+                  <PlayPauseIcon paused={showPaused} />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

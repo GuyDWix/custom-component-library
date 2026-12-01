@@ -1,0 +1,63 @@
+{
+  "id": "g06",
+  "job": "A call-to-action that has to be charged: the visitor holds the big disc while it fills with liquid and trembles, and letting go at full charge launches it.",
+  "name": "HoldToLaunch",
+  "tier": "showpiece",
+  "notes": "Weakest point: at rest the disc is an almost empty hairline circle with a small lime puddle, so the still is quieter than the motion; the payoff (letters inverting under the rising liquid) only shows while holding. Scores are placeholders, the card carried no judge scores. Not verified: real device vibration, real touch hold on a phone, reduced motion, and the linkUrl navigation. The acid lime on near-black is a strong default and will clash with warm sites; change --accent. 2026-11-29: built. 2026-11-29: touch-ups: visible label on the button (Button text, fades as charging starts); headline and button no longer overlap on desktop or phone, which retires the dark-letters-under-the-liquid effect; larger phone headline and smaller readout; liquid tops out under the rim so the surface shows at full charge; a very long headline word now shrinks to fit instead of breaking mid-word.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "self-assessed 3, no independent review",
+    "render": "pass (looked at 1280 and 375 wide, worst case, disabled, mid-charge, mid-launch, launched, reset)"
+  },
+  "mobile": "Below 720px of container width it stacks: headline, then the disc at three quarters of the width tucked up under the last headline line and pushed to the right, then the big number and the message. The hold works with a finger; vertical scrolling that starts on the disc still scrolls the page and simply cancels the hold. Vibration pulses get denser with the charge on devices that support it and only after a real touch.",
+  "motion": "Charging: the liquid level follows the charge on a spring, two sine layers form the meniscus and grow with the charge, the surface tilts randomly, the disc presses in to about 0.94 and trembles harder as it fills, the tick ring lights clockwise and the number counts in tabular numerals; wherever the liquid passes over the headline the letters turn dark, in exact register. Early release: the level overshoots downward and the surface tilts and rocks on a damped spring while it drains. Launch: 140ms squash, then the disc accelerates up and out of the frame with a stretch, two shockwave rings expand from the socket, a burst of short accent streaks with drag and gravity sprays out, a soft bloom flashes, then a tick draws itself in the empty socket and the launched message and the reset button rise in. Reset: the disc drops back in on a spring and the puddle sloshes on landing. Everything sleeps when settled and when off-screen. Reduced motion: no tremble, waves, squash or particles; the fill rises flat, the disc fades out and the confirmed state appears.",
+  "scores": {
+    "reach": 3,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 3
+  },
+  "status": "built",
+  "category": "controls",
+  "provenance": "original, built from a concept description",
+  "site_types": [
+    "launch page",
+    "store",
+    "waitlist",
+    "event",
+    "saas"
+  ],
+  "craft_score": 3,
+  "display_name": "Hold To Launch",
+  "art_direction": "Night launch console: near-black ground, off-white Sora, one acid lime. The liquid and its meniscus are the only material; rim, ticks and type are flat hairlines, with one restrained bloom at launch.",
+  "owner_settings": [
+    "Headline",
+    "Label",
+    "Button text",
+    "Charging label",
+    "Ready label",
+    "Launched label",
+    "Again label",
+    "Disabled label",
+    "Unit",
+    "Hold seconds",
+    "Vibrate",
+    "Link url",
+    "Disabled"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Presses and holds the disc with a mouse or a finger, or focuses it and holds Space or Enter. The charge rises on an eased ramp; letting go early drains it with a slosh, letting go at 100 launches it. Moving focus away or scrolling the page with the finger cancels the hold. After the launch a quiet text button resets it. A screen reader hears the label as the button name and three sparing announcements: charging, ready, launched.",
+  "selectable_parts": [
+    "Background",
+    "Headline",
+    "Button disc",
+    "Liquid fill",
+    "Tick ring",
+    "Charge number",
+    "Status line",
+    "Message",
+    "Again button",
+    "Confirmation tick",
+    "Button text"
+  ]
+}

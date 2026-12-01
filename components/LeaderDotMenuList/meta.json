@@ -4,13 +4,16 @@
   "display_name": "Leader Dot Menu List",
   "category": "text",
   "tier": "everyday",
-  "job": "Present menu items or services as a typeset price list with dotted leaders; focusing a row unfolds its description and lights its leader",
-  "visitor_action": "hover or focus a row to light its leader; click, tap or press Enter to unfold its description (one open at a time); arrow keys move between rows",
+  "job": "Present a menu or price list as a bold one-colour poster: a giant title with an oval name badge, opening notes on each side and dishes joined to their prices by dotted leaders; tapping a dish unfolds its description and fills its leader",
+  "visitor_action": "hover or focus a dish to light its leader; click, tap or press Enter to unfold its description (one open at a time); arrow keys move between dishes",
   "owner_settings": [
-    "Items (name, price, description)",
+    "Big title",
+    "Name in the oval badge",
+    "Note on the left (e.g. open days)",
+    "Note on the right (e.g. hours)",
+    "Dishes (name, price, description)",
     "Currency symbol",
-    "Heading",
-    "Small line above the heading"
+    "Footer details (address, phone, website)"
   ],
   "site_types": [
     "restaurant",
@@ -18,20 +21,31 @@
     "store",
     "events"
   ],
-  "mobile": "tap a row to expand, one open at a time; type steps down in narrow containers",
-  "motion": "leader dots fill in sequence toward the price, price warms to the accent, description unfolds with eased height (reduced-motion: all descriptions visible, no transitions)",
+  "mobile": "single column; the side notes move below the badge; tap a dish to expand, one open at a time",
+  "motion": "big title rises, oval badge pops in with a slight turn; leader dots fill into a solid line toward the price and the dish name and price thicken; description unfolds with eased height (reduced-motion: no entrance, all descriptions visible, no transitions)",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 2,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "pass (1 fix: removed IntersectionObserver entrance fade that left rows invisible in the 375 iframe shot)",
-    "craft": "pass (3, after 1 polish pass: narrower type and leader below 440px so names stop wrapping at 375)"
+    "craft": "pass (3, after 1 polish pass: narrower type and leader below 440px so names stop wrapping at 375)",
+    "render": "pass (1 fix: removed IntersectionObserver entrance fade that left rows invisible in the 375 iframe shot)"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Bistro ivory: ivory menu stock, ink-navy serif with small caps, brick-red leader dots, thin double rule"
+  "art_direction": "One-colour poster menu: pale grey stock, cobalt-blue Montserrat, a giant black-weight title, outlined oval badge, light dish names with dotted leaders",
+  "notes": "2026-11-26: redesigned to a one-colour cobalt poster style (giant title, oval badge) from an owner reference, with original content",
+  "selectable_parts": [
+    "Big title",
+    "Oval name badge",
+    "Side notes",
+    "Dish names",
+    "Leader dots",
+    "Prices",
+    "Dish descriptions",
+    "Footer details"
+  ]
 }

@@ -1,0 +1,27 @@
+{
+  "job": "A board of overlapping colorful sticky notes, each with a short handwritten message and an optional small tag, that visitors can drag around",
+  "name": "StickyNotesBoard",
+  "tier": "everyday",
+  "notes": "2026-11-29: rebuilt from a five-note board reference, replacing the single curl-corner note.",
+  "mobile": "the board scales with its container; notes drag with touch",
+  "motion": "the dragged note lifts and its shadow deepens; it stays where it is dropped (reduced-motion: no lift animation)",
+  "status": "backlog",
+  "category": "cards",
+  "site_types": [],
+  "display_name": "Sticky Notes Board",
+  "art_direction": "Plain white board, flat solid pastel notes (gold, pink, butter yellow, sky blue, mint) with a slightly darker sticky strip at the top, bold handwritten Caveat ink, small tags top-right, soft low shadow falling left and down",
+  "owner_settings": [
+    "Notes: add or remove notes, and set each note's text, small tag, color (9 papers), position and tilt",
+    "Allow dragging",
+    "Font style (handwritten or clean)",
+    "Note size"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "drags a note with mouse or finger to rearrange the board, or focuses a note and moves it with the arrow keys (Shift for bigger steps)",
+  "selectable_parts": [
+    "Notes",
+    "Note text",
+    "Note tag",
+    "Note paper colors"
+  ]
+}

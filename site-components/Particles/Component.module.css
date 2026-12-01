@@ -1,0 +1,54 @@
+.root {
+  container-type: inline-size;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(56px, 10cqi, 180px);
+  padding-inline: clamp(16px, 4cqi, 72px);
+  background: #7dff6b;
+  touch-action: pan-y;
+}
+
+/* The grain is drawn here; it covers the whole section so loose grains can drift past the letters. */
+.canvas {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.title {
+  position: relative;
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(40px, 19cqi, 420px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: #111111;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The real heading text: shown until the grain has been drawn, then kept for screen readers. */
+.text {
+  opacity: 1;
+}
+
+.textHidden {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas {
+    will-change: auto;
+  }
+}

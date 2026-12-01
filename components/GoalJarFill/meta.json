@@ -4,14 +4,16 @@
   "display_name": "Goal Jar Fill",
   "category": "data",
   "tier": "showpiece",
-  "job": "Show progress to a sales, donation or booking goal as a soft-UI liquid tablet: tinted liquid rises in a pressed clay well while a giant percentage numeral inverts ink at the waterline, with the label and raised amount printed beneath",
-  "visitor_action": "none; moving the pointer across the tablet sloshes the liquid, a tap makes a ripple, Enter stirs it when focused",
+  "job": "Show progress to a sales, donation or booking goal as a dark jar of deep-blue water: the rippled, glossy surface rises with cyan light streaks and tiny warm glints, and a giant percentage glows white as the water reaches it; the label, raised amount and an optional call-to-action button sit beneath",
+  "visitor_action": "press the button (for example Donate now) to give or book; moving the pointer over the jar sends refracting ripples through the liquid and the numeral, a tap drops a ripple, Enter sends one when focused",
   "owner_settings": [
     "Amount reached",
     "Goal amount",
     "Label",
     "Currency symbol",
-    "Goal-reached text"
+    "Goal-reached text",
+    "Button text (leave empty to hide the button)",
+    "Button link"
   ],
   "site_types": [
     "store",
@@ -19,20 +21,20 @@
     "business",
     "services"
   ],
-  "mobile": "tablet turns portrait (4:5), numeral scales to fit, tap makes a ripple",
-  "motion": "liquid rises with an eased fill while the spring-wave surface sloshes and idles; percent and amount count up; at 100% a goal-reached pill springs in (reduced-motion: filled tablet, still surface, no count)",
+  "mobile": "tablet turns portrait (4:5), numeral scales to fit, button spans the full width, tap makes a ripple",
+  "motion": "the liquid rises on a spring that overshoots once and settles with a gentle slosh while the rippled surface drifts and glints twinkle; percent and amount count up; label, amount and button rise in one after another; pointer ripples run across the water as bright rings and bend the numeral (WebGL, hand-written); at 100% the surface splashes and a goal-reached badge springs in; the glass button lifts on hover, its highlight follows the pointer with a slight tilt, and pressing squeezes it (reduced-motion or no WebGL: CSS/SVG filled jar, still surface, no count)",
   "scores": {
+    "reach": 3,
     "concept": 3,
-    "usefulness": 2,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 2
   },
   "checks": {
     "tsc": "pass",
-    "render": "compile-checked only (vite serves tsx/css/woff2 clean); screenshots skipped \u2014 shot.sh disabled by Guy 2026-11-23",
-    "craft": "not self-scored (shots disabled by Guy 2026-11-23); pending independent review"
+    "craft": "not self-scored (shots disabled by Guy 2026-11-23); pending independent review",
+    "render": "compile-checked only (vite serves tsx/css/woff2 clean); screenshots skipped — shot.sh disabled by Guy 2026-11-23"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Soft-UI liquid tablet: cool pressed well, blue-teal liquid with two wave layers, meniscus highlight, slow bubbles and depth; giant numeral flips from dark ink to cream along the wave line."
+  "art_direction": "Night pool water: deep azure-blue rippled surface lit from above, cyan streaks along the ridges, tiny warm glints, refracting ripple rings; dark ink jar on a navy panel; giant Space Grotesk Bold numeral (amount too), Google Sans for the label and button, a quiet blue ghost in the air and bright white with a soft dark halo under the water; clear liquid-glass pill button with bright rims and a pointer-following highlight, crisp white type."
 }

@@ -5,7 +5,7 @@
   "category": "galleries",
   "tier": "showpiece",
   "job": "A draggable auto-scrolling product strip where a beam at the centre turns each photo into its spec sheet as it passes",
-  "visitor_action": "watch, drag or flick the strip, scroll the wheel to nudge it, arrow keys to step",
+  "visitor_action": "watch, drag or flick the strip, swipe sideways on a trackpad to nudge it (vertical scroll stays with the page), arrow keys to step",
   "owner_settings": [
     "Cards (photo, alt text, spec title, spec lines)",
     "Particle density",
@@ -18,19 +18,27 @@
     "business"
   ],
   "mobile": "drag to scroll with momentum, vertical page scroll preserved",
-  "motion": "constant drift, drag sets velocity with 0.95 friction decay, per-frame clip-path split at the beam; tapered laser beam on canvas (white core, tinted glow, flicker, points at both ends) that intensifies while a card crosses it, with a particle spray off the beam into the incoming photo side (mirrors with direction) that scales with scroll speed (paused offscreen and when paused; reduced-motion: static CSS beam, no particles or drift, spec sheet shows on hover or focus)",
+  "motion": "constant drift, drag sets velocity with 0.95 friction decay, per-frame clip-path split at the beam; tapered laser beam on canvas (white core, tinted glow, flicker, points at both ends) at a steady full strength, with a full-card-height particle spray off the beam that thickens while a card crosses it into the incoming photo side (mirrors with direction) that scales with scroll speed, and a tinted afterglow on the scanned spec side that trails the beam and fades out once the card has passed, plus a glowing outline on the scanned side that is white-hot at the beam, crackles along the top and bottom edges there, and cools through the accent to a dim blue as it moves away, and spec text that leaves the beam tinted in the accent and cools back to dark ink further from it (paused offscreen and when paused; reduced-motion: static CSS beam, no particles or drift, spec sheet shows on hover or focus)",
   "scores": {
+    "reach": 2,
     "concept": 3,
-    "usefulness": 2,
     "uniqueness": 3,
-    "reach": 2
+    "usefulness": 2
   },
   "checks": {
     "tsc": "pass",
-    "render": "pass",
-    "craft": "pass (2)"
+    "craft": "pass (2)",
+    "render": "pass"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Survey sheet: graphite stage, grid-ruled paper twin with ink hairlines and mono spec rows, one signal-orange beam"
+  "art_direction": "Survey sheet: graphite stage, grid-ruled paper twin with ink hairlines and mono spec rows, one light-pink beam",
+  "selectable_parts": [
+    "Photo",
+    "Photo number tag",
+    "Spec sheet",
+    "Product title",
+    "Spec lines",
+    "Pause button"
+  ]
 }

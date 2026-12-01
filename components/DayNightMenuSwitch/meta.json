@@ -19,15 +19,15 @@
   "mobile": "toggle on top, menu below, swipe switches",
   "motion": "sun and moon pass each other, background crossfades, items slide (reduced-motion: instant swap)",
   "scores": {
+    "reach": 2,
     "concept": 3,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 2
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "deferred-to-QA",
-    "craft": "deferred-to-QA"
+    "craft": "deferred-to-QA",
+    "render": "deferred-to-QA"
   },
   "status": "built",
   "studio2_tested": false,

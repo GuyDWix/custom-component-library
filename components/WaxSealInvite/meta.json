@@ -4,13 +4,19 @@
   "display_name": "Wax Seal Invite",
   "category": "cards",
   "tier": "showpiece",
-  "job": "An envelope sealed with wax; opening it slides out a card with the owner's announcement or invitation",
-  "visitor_action": "click/tap or Enter on the seal to open; click again to close",
+  "job": "A see-through glassine envelope closed with a wax seal; opening it lifts the seal away whole with the flap and slides out a photo print and a matching portrait card with the owner's announcement, sale or invitation",
+  "visitor_action": "click/tap or Enter on the envelope to open; click again to close",
   "owner_settings": [
+    "Corner title (top left)",
+    "Corner text (top left)",
+    "Dates (top right)",
     "Card heading",
-    "Card text",
-    "Date line",
-    "Seal initials"
+    "Card text (put **stars** around words to make them bold)",
+    "Details (address, times)",
+    "Footer line",
+    "Seal initials",
+    "Photo",
+    "Photo description (for screen readers)"
   ],
   "site_types": [
     "events",
@@ -18,20 +24,49 @@
     "business",
     "store"
   ],
-  "mobile": "same, scaled to width",
-  "motion": "hover lifts the seal and tugs the flap; click: the seal cracks and its shards fall, the flap bends open in 3D to show the liner, the envelope sinks and the card rises out and swings forward to settle; closing reverses and presses a fresh seal (reduced-motion: instant state swap with a crossfade)",
+  "mobile": "same, scaled to width; finer type on phones",
+  "motion": "hover lifts the seal and tugs the flap; click: the seal lifts off the pocket whole, the glassine flap swings open in 3D carrying the seal with it, the envelope sinks, and the photo print and card rise out together and fan apart to settle; closing reverses and the flap brings the seal back down (reduced-motion: instant state swap with a crossfade)",
   "scores": {
+    "reach": 2,
     "concept": 3,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 2
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "pass (polish: seal enlarged to carry the closed still)",
-    "craft": "pass (3, after 1 polish pass)"
+    "craft": "pass (3, after 1 polish pass)",
+    "render": "pass (polish: seal enlarged to carry the closed still)"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Midnight post: ink-navy laid-paper envelope with fold thickness and shadows, vermilion poured wax seal with ridged rim, crisp emboss and translucent edge, vermilion lattice liner, cool laid-paper card with grotesk type, dark midnight stage"
+  "art_direction": "Holiday glassine: solid white paper envelope on a black stage; smooth wine-red poured wax seal with a rounded rim and a tone-on-tone script monogram; two identical portrait prints that grow as they come out, a borderless still-life photo behind and a cream card in front, red Pinyon Script heading with bold Montserrat corner blocks",
+  "notes": [
+    "2026-11-26: redesigned from midnight navy laid paper to a glassine holiday-mailer look",
+    "2026-11-26: portrait photo and card at the same size; seal restyled to smooth wine wax and no longer breaks, it travels with the flap",
+    "2026-11-26: photo has no white border, both prints grow once out of the envelope, envelope less see-through",
+    "2026-11-26: lighter default card (corner title, dates, heading low, one line); fixed closing so the cards never show in front of the flap or below the envelope",
+    "2026-11-26: full card text back with new supper-invitation copy, sized and weighted like the reference; **bold** words inside a line",
+    "2026-11-26: prints fan like the reference: photo leans left, card leans right",
+    "2026-11-26: open pair nudged right so it sits centred on the envelope",
+    "2026-11-26: envelope is solid paper (nothing shows through); phones get lighter 11px type and a centred pair",
+    "2026-11-26: phones use fine-print type at about half the desktop scale (7px small lines) with a 28px heading and the dates kept top-right, at the owner's request; below the usual 12px floor",
+    "2026-11-26: default photo is the owner's cherry still life on static.wixstatic.com (720x1008 JPEG, ~87 KB, verified 200)",
+    "2026-11-26: component always reserves its open height (closed envelope centred in it), so fixed-height host frames like the gallery never clip the cards; sturdier top row",
+    "2026-11-26: opening plans the envelope drop so the rising prints never pass the top edge at any width (frame-by-frame checked at 620/375/300/240px)",
+    "2026-11-29: smaller envelope (max 480px) and gentler card growth (1.1x) so the whole piece needs ~560px; if a fixed-height host is still shorter, the scene scales to fit",
+    "2026-11-29: envelope smaller (max 400px) while the prints keep their open size (grow 1.32x); re-centred"
+  ],
+  "selectable_parts": [
+    "Wax seal",
+    "Envelope",
+    "Photo print",
+    "Card",
+    "Corner title",
+    "Corner text",
+    "Dates",
+    "Heading",
+    "Card text",
+    "Details",
+    "Footer line"
+  ]
 }

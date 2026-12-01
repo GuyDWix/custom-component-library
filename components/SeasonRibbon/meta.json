@@ -9,7 +9,10 @@
   "owner_settings": [
     "Items (name, first month, last month)",
     "Current month marker on or off",
-    "Row labels (season range text on or off)"
+    "Season range text next to each name on or off (off by default)",
+    "Month names",
+    "In season now label",
+    "Accessible description for screen readers"
   ],
   "site_types": [
     "restaurant",
@@ -19,19 +22,29 @@
     "business"
   ],
   "mobile": "rows stack with compact month initials",
-  "motion": "ribbons unfurl across the months in a stagger, marker drops onto the current month (reduced-motion: static ribbons)",
+  "motion": "ribbons unfurl across the months in a stagger, the current month label drops into place and its column washes in, then the in-season tags fade in with a short pulse (reduced-motion: static)",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "deferred-to-QA",
-    "craft": "deferred-to-QA"
+    "craft": "deferred-to-QA",
+    "render": "deferred-to-QA"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Greengrocer: fresh-linen white, leaf green, blood-orange and plum bands, soft rounded ribbon with crisp ledger lines"
+  "art_direction": "Friendly data look: blue header band with white spaced uppercase months, light neutral ground, dashed month gridlines, flat bars in a five-colour market palette (rhubarb pink, leaf green, sweetcorn yellow, pumpkin orange, olive) with month divisions, soft grey column for this month, Fredoka",
+  "notes": "2026-11-26: restyled to a friendly data look (blue header band, dashed gridlines, month divisions in the bars, Fredoka); names start at their first month or move to January when they don't fit.",
+  "selectable_parts": [
+    "Sky header",
+    "Month labels",
+    "Current month label",
+    "Item names",
+    "Season ranges",
+    "In season now tags",
+    "Season ribbons"
+  ]
 }

@@ -20,20 +20,20 @@
     "portfolio",
     "business"
   ],
-  "mobile": "full-width, large drag handle, seam stays vertical",
+  "mobile": "full-width, portrait 4:5 crop, large drag handle, seam stays vertical",
   "motion": "stitches stretch and settle with spring as the seam moves (reduced-motion: seam moves with no stretch)",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 2,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "skipped (token saving, Guy 2026-11-23)",
-    "craft": "skipped (token saving, Guy 2026-11-23)"
+    "craft": "skipped (token saving, Guy 2026-11-23)",
+    "render": "skipped (token saving, Guy 2026-11-23)"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Tailor's table: oatmeal linen frame with blue and white tailor's chalk marks, selvedge tapes, waxed madder-red cross-lacing, sewn-on button handle, pinned paper labels"
+  "art_direction": "Clean rounded card: white frame with soft drop shadow, large rounded corners on the photos, a white seam with fine grey running stitches, a white round handle, and white pill labels in Inter over a soft dark fade"
 }

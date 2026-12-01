@@ -1,0 +1,45 @@
+{
+  "id": "ticketstubrsvp",
+  "job": "A run ticket whose photo stub runners tear off to join: the stub swings down off the perforation and falls away, and the ticket turns into a confirmation with an add-to-calendar button",
+  "name": "TicketStubRSVP",
+  "tier": "showpiece",
+  "notes": "2026-11-29: restyled to a gallery-ticket look from an owner reference: cool white paper, vertical barcode, huge stacked black grotesk name chopped into short rows, small uppercase details, and a photo on the tear-off stub, joined by a perforated tear line with round notches top and bottom. Monochrome; --paper and --ink are the two colour variables. Names over 24 characters wrap as a normal headline instead of the chopped stack. 2026-11-29: default content rewritten for a running group (Run Club, date, start time, distance, meeting point); default photo is a runner from the Wix Media Manager.",
+  "mobile": "ticket fills the column; the photo stub narrows, the name stack shrinks with the width, details wrap, and the tear button stays as a tap target",
+  "motion": "stub gives one small wiggle when first scrolled into view; while pulled it hinges from its top corner and the perforation strengthens; past the threshold it drops with gravity, rotates and fades while the ticket settles with a small bounce, the details lift out, the check pops in and draws, and the message and button rise in; released early, the stub springs back (reduced-motion: no wiggle, instant swap)",
+  "status": "built",
+  "category": "controls",
+  "site_types": [
+    "running club",
+    "fitness",
+    "sports",
+    "events",
+    "community"
+  ],
+  "display_name": "Ticket Stub RSVP",
+  "art_direction": "Gallery ticket: cool white paper, a vertical barcode down the left, huge stacked black Instrument Sans name, small uppercase details, a photo on the stub; monochrome, the photo brings the colour",
+  "owner_settings": [
+    "Event name",
+    "Details (label and value pairs such as date, start time, distance)",
+    "Meeting point (empty hides it)",
+    "Stub photo (empty shows a plain dark stub) and its description",
+    "Stub label",
+    "Tear button text",
+    "Confirmation message",
+    "Calendar button text (empty hides it) and link",
+    "Undo text"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "drag the photo stub downward to tear it off and join the run, or press the Tear to join button (keyboard and touch work too); Undo puts the stub back",
+  "selectable_parts": [
+    "Event name",
+    "Meeting point",
+    "Detail rows",
+    "Barcode",
+    "Stub photo",
+    "Stub label",
+    "Tear button",
+    "Confirmation message",
+    "Calendar button",
+    "Undo link"
+  ]
+}

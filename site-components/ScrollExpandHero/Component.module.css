@@ -1,0 +1,245 @@
+.root {
+  --accent: #ffffff;
+  position: relative;
+  container-type: inline-size;
+  inline-size: 100%;
+  background: #e9eaec;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The scroll length lives on an inner track, not on .root: hosts that force
+   the root to height:auto (Wix Studio) would otherwise remove the scroll room. */
+.track {
+  position: relative;
+}
+
+.short {
+  block-size: 220vh;
+  block-size: 220svh;
+}
+
+.medium {
+  block-size: 300vh;
+  block-size: 300svh;
+}
+
+.long {
+  block-size: 420vh;
+  block-size: 420svh;
+}
+
+.sticky {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100vh;
+  block-size: 100svh;
+  overflow: hidden;
+  background: #e9eaec;
+  isolation: isolate;
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #3a4254, #12151c 75%);
+  will-change: clip-path;
+}
+
+.mediaInner {
+  position: absolute;
+  inset: 0;
+}
+
+.fill {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(6, 8, 12, 0.86), rgba(6, 8, 12, 0.3) 55%, rgba(6, 8, 12, 0.12));
+}
+
+.headline {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding-inline: 3.5cqi;
+  color: #ffffff;
+  font-size: clamp(3.25rem, 14.2cqi, 15rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.clipOne {
+  display: block;
+  align-self: flex-start;
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 0;
+  padding-block: 0.04em 0.12em;
+  margin-block: -0.04em -0.12em;
+  white-space: nowrap;
+}
+
+.clipTwo {
+  align-self: flex-end;
+}
+
+.line {
+  display: block;
+}
+
+.corners {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 22px 3.5cqi;
+  color: #17181b;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.caption {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 3.5cqi clamp(36px, 6cqi, 72px);
+  color: #ffffff;
+}
+
+.title {
+  max-inline-size: 17ch;
+  margin: 0;
+  font-size: clamp(2rem, 5cqi, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.body {
+  max-inline-size: 46ch;
+  margin: 20px 0 0;
+  color: #e4e6ea;
+  font-size: clamp(1rem, 1.5cqi, 1.1875rem);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 52px;
+  margin-block-start: 28px;
+  padding-inline: 26px 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0c0d10;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cta:hover {
+  transform: scale(1.04);
+}
+
+.cta:active {
+  transform: scale(0.97);
+}
+
+.cta:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.ctaIcon {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  transform-origin: 0% 50%;
+}
+
+/* Reduced motion: one still, finished composition. */
+.rootStill {
+  --accent: #ffffff;
+  container-type: inline-size;
+  inline-size: 100%;
+  background: #e9eaec;
+  font-family: 'Bricolage Grotesque', sans-serif;
+}
+
+.headlineStill {
+  margin: 0;
+  padding: 6cqi 3.5cqi 4cqi;
+  color: #17181b;
+  font-size: clamp(3rem, 12cqi, 12rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.mediaStill {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-block-size: min(90vh, 80cqi);
+  overflow: hidden;
+  background: linear-gradient(160deg, #3a4254, #12151c 75%);
+}
+
+.mediaStill .fill {
+  position: absolute;
+  inset: 0;
+}
+
+.captionStill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 30cqi 3.5cqi clamp(36px, 6cqi, 72px);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta {
+    transition: none;
+  }
+}

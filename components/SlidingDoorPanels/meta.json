@@ -22,15 +22,15 @@
   "motion": "slabs glide apart staggered with a long ease and park fully off the photo; closed beat shows the photo ghosting through smoked glass; caption rises in once open (reduced-motion: slabs stay parked, photos crossfade)",
   "art_direction": "Dark cinematic architecture: full-bleed photo with no frame or card, seamless smoked-glass slabs (no grid lines), one big light Jost headline caption in pale ink #f1efe9 on near-black #07080a, Space Grotesk counter and bare arrow controls overlaid bottom-right",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 2,
     "uniqueness": 2,
-    "reach": 3
+    "usefulness": 2
   },
   "checks": {
     "tsc": "pass",
-    "render": "skipped",
-    "craft": "skipped"
+    "craft": "skipped",
+    "render": "skipped"
   },
   "status": "built",
   "studio2_tested": false

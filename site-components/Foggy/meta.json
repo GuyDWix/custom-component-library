@@ -1,0 +1,36 @@
+{
+  "job": "A live poster clock: the hour, minutes, month and day sit huge in the four corners of a bold colour field, with thin hands sweeping over a soft dark glow in the middle",
+  "name": "CornerClock",
+  "tier": "showpiece",
+  "notes": "2026-11-28: first build from the owner's 'Coming Soon' clock video. Known weakness: the video's typeface is wider than any allowed catalog font, so the numbers are stretched slightly taller to match.",
+  "mobile": "in narrow columns the frame turns tall (3:4) so the corner numbers stay big; long month names shrink to fit beside the day; never wider than its column",
+  "motion": "on load the four numbers drop into their corners one after another and the hands swing in from twelve; the second hand glides continuously; when a number changes the new one drops in from above with a small overshoot while the old one falls and fades from the bottom up; pauses when off-screen (reduced-motion: no drops, the second hand ticks once a second)",
+  "status": "built",
+  "category": "data",
+  "site_types": [
+    "portfolio",
+    "agency",
+    "event",
+    "studio",
+    "personal"
+  ],
+  "display_name": "Corner Clock",
+  "art_direction": "pure red field, black poster numerals in a wide heavy grotesk (Zalando Sans SemiExpanded Black, stretched a little taller), a black dot grid that turns red inside the soft black glow, thin red hands with round tips",
+  "owner_settings": [
+    "Time zone (leave empty to show each visitor's own time)",
+    "Use 12-hour time",
+    "Show the second hand",
+    "Smooth second hand (glides instead of ticking)",
+    "Month names (twelve, separated by commas)"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "watches; each time the minute (or hour, or day) changes, the new number drops in from above while the old one falls away and fades; screen readers hear the time and date",
+  "selectable_parts": [
+    "Hour number",
+    "Minute number",
+    "Month name",
+    "Day number",
+    "Dark glow",
+    "Clock hands"
+  ]
+}

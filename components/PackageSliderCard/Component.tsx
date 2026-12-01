@@ -64,8 +64,6 @@ const toNumber = (price: string) => {
 const formatPrice = (value: number, decimals: number) =>
   value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
 const FACES = Array.from({ length: 10 }, (_, d) => d);
 
 function OdometerColumn({ index, char }: { index: number; char: string | undefined }) {
@@ -110,12 +108,12 @@ export default function PackageSliderCard({
   const stopPos = useCallback((i: number) => (i + 0.5) / Math.max(1, count), [count]);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const tapeRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
   const inView = useRef(true);
   const spring = useRef({ pos: stopPos(startIndex), vel: 0, goal: stopPos(startIndex), drag: false, raf: 0 });
 
   const paint = useCallback(() => {
-    tapeRef.current?.style.setProperty('--pos', spring.current.pos.toFixed(4));
+    innerRef.current?.style.setProperty('--pos', spring.current.pos.toFixed(4));
   }, []);
 
   const run = useCallback(() => {
@@ -291,23 +289,16 @@ export default function PackageSliderCard({
 
   const priceText = target === null ? stop.price : formatPrice(target, decimals);
   const fitLength = target === null ? stop.price.length : priceText.length;
-  const tapeStyle = { '--pos': stopPos(active) } as CSSProperties;
+  const posStyle = { '--pos': stopPos(active) } as CSSProperties;
   const valueText = `${stop.name}, ${target === null ? stop.price : `${currencySymbol}${priceText}`}`;
 
   return (
     <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')}>
-      <div className={styles.inner}>
+      <div ref={innerRef} className={styles.inner} style={posStyle}>
+        <span className={styles.glow} aria-hidden="true" />
         <div className={styles.measure}>
-          <p className={styles.topline} aria-hidden="true">
-            <span>Package</span>
-            <span>
-              {pad(active + 1)} / {pad(count)}
-            </span>
-          </p>
           <div
-            ref={tapeRef}
             className={styles.tape}
-            style={tapeStyle}
             data-dragging={dragging || undefined}
             role="slider"
             tabIndex={0}
@@ -410,7 +401,11 @@ export default function PackageSliderCard({
                       style={{ '--d': `${delay}ms` } as CSSProperties}
                     >
                       <span className={styles.itemText}>{item}</span>
-                      <span className={styles.mark} aria-hidden="true" />
+                      <span className={styles.mark} aria-hidden="true">
+                        <svg className={styles.check} viewBox="0 0 12 12">
+                          <path d="M2.5 6.4 5 8.9l4.5-5.3" pathLength={1} />
+                        </svg>
+                      </span>
                       <span className={styles.srOnly}>{on ? ', included' : ', not included'}</span>
                     </li>
                   );

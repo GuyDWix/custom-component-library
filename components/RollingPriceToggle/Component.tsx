@@ -71,6 +71,7 @@ interface Rect {
 interface Ghost extends Rect {
   key: string;
   text: string;
+  num: string;
 }
 interface Pending {
   rects: Map<string, Rect>;
@@ -103,6 +104,8 @@ const cleanPrice = (v: number) => (Number.isFinite(v) ? Math.round(Math.abs(v) *
 
 const formatPrice = (v: number, decimals: number) =>
   cleanPrice(v).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+const pad = (n: number) => String(n).padStart(2, '0');
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
@@ -175,9 +178,9 @@ export default function RollingPriceToggle({
       });
       const nextKeys = new Set(lists[next].map((i) => i.key));
       const gone: Ghost[] = [];
-      lists[idx].forEach((i) => {
+      lists[idx].forEach((i, n) => {
         const rect = rects.get(i.key);
-        if (rect && !nextKeys.has(i.key)) gone.push({ key: i.key, text: i.text, ...rect });
+        if (rect && !nextKeys.has(i.key)) gone.push({ key: i.key, text: i.text, num: pad(n + 1), ...rect });
       });
       pending.current = { rects, height: ul.offsetHeight };
       setGhosts(gone);
@@ -306,21 +309,14 @@ export default function RollingPriceToggle({
             ))}
           </div>
         </div>
+        <span className={styles.counter} aria-hidden="true">
+          {pad(idx + 1)} <span className={styles.counterOf}>/ {pad(opts.length)}</span>
+        </span>
       </div>
 
       <section className={styles.card} aria-labelledby={labelId}>
-        <span className={styles.sheen} aria-hidden="true" />
-        <span className={styles.grain} aria-hidden="true" />
-        <span className={styles.rosette} aria-hidden="true">
-          <span className={styles.ringsA} />
-          <span className={styles.fan} />
-          <span className={styles.turn}>
-            <span className={styles.ringsB} />
-          </span>
-        </span>
-
         <div className={styles.hero}>
-          <span className={styles.rule} aria-hidden="true" />
+          <span className={styles.grain} aria-hidden="true" />
           <div className={styles.price} aria-hidden="true">
             <span className={styles.currency}>{currency}</span>
             <span className={styles.digits}>
@@ -373,7 +369,7 @@ export default function RollingPriceToggle({
         </div>
 
         <ul ref={listRef} id={listId} className={styles.ledger} aria-label={`Included with ${current.label}`}>
-          {feats.map((f) => (
+          {feats.map((f, i) => (
             <li
               key={f.key}
               ref={(el) => {
@@ -383,9 +379,7 @@ export default function RollingPriceToggle({
               className={styles.item}
             >
               <span className={styles.tick} aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
-                  <path d="M3.4 8.4l3 3 6.2-6.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                {pad(i + 1)}
               </span>
               <span className={styles.text}>{f.text}</span>
             </li>
@@ -397,11 +391,7 @@ export default function RollingPriceToggle({
               aria-hidden="true"
               style={{ insetBlockStart: g.y, insetInlineStart: g.x, inlineSize: g.w, blockSize: g.h }}
             >
-              <span className={styles.tick}>
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
-                  <path d="M3.4 8.4l3 3 6.2-6.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
+              <span className={styles.tick}>{g.num}</span>
               <span className={styles.text}>{g.text}</span>
             </li>
           ))}

@@ -1,6 +1,3 @@
-import '@fontsource/archivo/400.css';
-import '@fontsource/archivo/700.css';
-import '@fontsource/archivo/900.css';
 import { useMemo } from 'react';
 import SundialShadowHeadline from './Component';
 
@@ -8,11 +5,13 @@ const WORST_TEXT =
   'The longest afternoon drifts sideways through heat haze, salt flats and the slow arithmetic of daylight';
 
 const stage = {
-  minHeight: '100vh',
+  height: '100vh',
+  overflow: 'hidden' as const,
   boxSizing: 'border-box' as const,
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
+  background: 'transparent',
 };
 
 export default function Preview() {
@@ -21,11 +20,12 @@ export default function Preview() {
     []
   );
   const worst = params.get('worst') === '1';
+  const sun = Number(params.get('sun')) || undefined;
 
   return (
     <div style={stage}>
-      <div style={{ width: '100%', maxWidth: 1200 }}>
-        <SundialShadowHeadline text={worst ? WORST_TEXT : undefined} />
+      <div style={{ width: '100%', maxWidth: 1200, maxHeight: '100%' }}>
+        <SundialShadowHeadline text={worst ? WORST_TEXT : undefined} sunSize={sun} />
       </div>
     </div>
   );

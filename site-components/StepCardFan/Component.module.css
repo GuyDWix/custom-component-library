@@ -1,0 +1,266 @@
+/* Step Card Fan: a loose spread of numbered step cards that squares up around the one you pick. */
+
+.root {
+  --accent: #3166b0;
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding-block: clamp(28px, 5cqi, 56px) clamp(36px, 6cqi, 72px);
+  padding-inline: clamp(18px, 4cqi, 48px);
+  background: #efeeeb;
+  color: #161616;
+  border-radius: 20px;
+  font-family: 'Manrope', sans-serif;
+  overflow: hidden;
+}
+
+.root ::selection {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.heading {
+  position: relative;
+  z-index: 0;
+  margin: 0;
+  max-inline-size: 18ch;
+  color: #11151c;
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(30px, 6.4cqi, 76px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Card length setting: short and long change the card's height against its width. */
+.lengthShort {
+  --card-ratio: 1;
+}
+
+.lengthLong {
+  --card-ratio: 1.65;
+}
+
+/* The table the cards lie on. Every card sits in the same grid cell, so the stage is as tall as the tallest card. */
+.stage {
+  --cw: clamp(200px, 25cqi, 300px);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  margin: 0;
+  padding: clamp(72px, 8.5cqi, 112px) 0 clamp(20px, 3cqi, 40px);
+  list-style: none;
+}
+
+.slot {
+  grid-area: 1 / 1;
+  align-self: start;
+  inline-size: var(--cw);
+  display: flex;
+  translate: calc(var(--t) * (100cqi - var(--cw))) var(--y);
+  rotate: var(--r);
+  scale: var(--s);
+  transform-origin: 50% 85%;
+  transition-property: translate, rotate, scale;
+  transition-duration: var(--dur);
+  transition-delay: var(--d);
+  transition-timing-function: cubic-bezier(0.3, 1.32, 0.45, 1);
+}
+
+/* While a card is held it follows the pointer at once; only its tilt and size ease. */
+.dragging {
+  transition-property: rotate, scale;
+  transition-duration: 160ms, 220ms;
+  transition-delay: 0ms;
+  transition-timing-function: ease-out;
+}
+
+/* The card is the hero: a flat coloured sheet with a soft light falloff, a fine edge and a low shadow. */
+.card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+  inline-size: 100%;
+  min-block-size: calc(var(--cw) * var(--card-ratio, 1.3));
+  margin: 0;
+  padding: clamp(18px, 2cqi, 24px);
+  background-color: #4e6d55;
+  color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px -10px rgba(30, 26, 20, 0.35);
+  cursor: pointer;
+  outline: none;
+  transition-property: box-shadow;
+  transition-duration: 420ms;
+  transition-timing-function: ease-out;
+}
+
+
+.lifted {
+  box-shadow: 0 18px 30px -18px rgba(30, 26, 20, 0.45);
+}
+
+.card:focus-visible {
+  box-shadow:
+    0 0 0 3px #efeeeb,
+    0 0 0 6px #161616,
+    0 18px 30px -18px rgba(30, 26, 20, 0.45);
+}
+
+.tone0 {
+  background-color: #4e6d55;
+  color: #ffffff;
+}
+
+.tone1 {
+  background-color: #9b5e50;
+  color: #ffffff;
+}
+
+.tone2 {
+  background-color: #db5229;
+  color: #1a0904;
+}
+
+.tone3 {
+  background-color: #e0768f;
+  color: #1f0b10;
+}
+
+.tone4 {
+  background-color: #f0bd42;
+  color: #1d1505;
+}
+
+.tone5 {
+  background-color: #3166b0;
+  color: #ffffff;
+}
+
+.tone6 {
+  background-color: #8c86bd;
+  color: #100e1f;
+}
+
+.tone7 {
+  background-color: #b9b8b6;
+  color: #161616;
+}
+
+.tone8 {
+  background-color: #4396a3;
+  color: #0b1a1d;
+}
+
+.number {
+  position: relative;
+  font-size: clamp(56px, 7.5cqi, 100px);
+  font-weight: 500;
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+/* The body's title and text join the card's own column: title under the number, text pushed to the bottom. */
+.body {
+  display: contents;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(18px, 1.9cqi, 23px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.text {
+  margin: auto 0 0;
+  padding-block-start: 8px;
+  border-block-start: 1px solid currentColor;
+  font-size: 14px;
+  line-height: 1.4;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+/* Designed empty state: three faint outlines where the cards would lie. */
+.empty {
+  position: relative;
+  block-size: 280px;
+  margin-block-start: 24px;
+}
+
+.emptyCard {
+  position: absolute;
+  inset-block-start: 20px;
+  inset-inline-start: 50%;
+  inline-size: 200px;
+  block-size: 220px;
+  margin-inline-start: -100px;
+  border: 1px dashed rgba(17, 21, 28, 0.25);
+  border-radius: 14px;
+}
+
+.emptyLeft {
+  rotate: -8deg;
+  translate: -60px 10px;
+}
+
+.emptyRight {
+  rotate: 7deg;
+  translate: 60px 14px;
+}
+
+@container (max-width: 560px) {
+  .stage {
+    --cw: clamp(210px, 72cqi, 280px);
+    margin-block-start: 0;
+    padding-block-start: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .card {
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+  }
+}
+
+.still .slot {
+  transition-duration: 0ms;
+  transition-delay: 0ms;
+}
+
+/* Drag to reorder: comes after .card so its cursor wins. */
+.draggable {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.draggable:active {
+  cursor: grabbing;
+}

@@ -19,42 +19,43 @@ export interface ScanStripProps {
 
 export const defaultCards: ScanStripCard[] = [
   {
-    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=640&h=800&fit=crop',
-    imageAlt: 'Over-ear headphones on a pale surface',
-    twinTitle: 'Studio Over-Ear',
-    twinLines: ['Drivers 40 mm beryllium', 'Response 8 Hz to 40 kHz', 'Weight 265 g', 'Battery 38 h, USB-C'],
+    image: 'https://static.wixstatic.com/media/11062b_45f1964719144628a288fe266b80a526~mv2.jpeg/v1/fill/w_640,h_800,al_c,q_85,enc_auto/11062b_45f1964719144628a288fe266b80a526~mv2.jpeg',
+    imageAlt: 'Peach fitness band with a black screen on a grey background',
+    twinTitle: 'Pulse Band',
+    twinLines: ['AMOLED 1.6 in display', 'Battery 14 days', 'Water resistance 50 m', 'Weight 27 g'],
   },
   {
-    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=640&h=800&fit=crop',
-    imageAlt: 'Red running shoe tilted on a red background',
-    twinTitle: 'Tempo Runner',
-    twinLines: ['Drop 8 mm', 'Midsole nitrogen foam', 'Weight 238 g', 'Sizes EU 36 to 47'],
+    image: 'https://static.wixstatic.com/media/11062b_6c962b3bfd6a447c9c4ce95609f88dfe~mv2.jpg/v1/fill/w_640,h_800,al_c,q_85,enc_auto/11062b_6c962b3bfd6a447c9c4ce95609f88dfe~mv2.jpg',
+    imageAlt: 'Orange, tan and brown puffer jacket laid flat',
+    twinTitle: 'Trail Puffer',
+    twinLines: ['Recycled ripstop shell', '650-fill down', 'Weight 720 g', 'Packs into its own pocket'],
   },
   {
-    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=640&h=800&fit=crop',
-    imageAlt: 'Wristwatch with a white dial',
-    twinTitle: 'Field Watch 38',
-    twinLines: ['Case 38 mm steel', 'Movement automatic, 42 h', 'Glass sapphire', 'Water resistance 100 m'],
+    image: 'https://static.wixstatic.com/media/11062b_8296ca498b8042a886fb3397d8197e18~mv2.jpg/v1/fill/w_640,h_800,al_c,q_85,enc_auto/11062b_8296ca498b8042a886fb3397d8197e18~mv2.jpg',
+    imageAlt: 'Orange water bottle floating on a pale blue background',
+    twinTitle: 'Daily Bottle',
+    twinLines: ['Double-wall steel', 'Volume 500 ml', 'Cold 24 h, hot 12 h', 'Leak-proof cap'],
   },
   {
-    image: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=640&h=800&fit=crop',
-    imageAlt: 'Camera lens and body on a table',
-    twinTitle: 'Frame Mk II',
-    twinLines: ['Sensor 24 MP full frame', 'Burst 12 fps', 'Weight 640 g', 'Weather sealed body'],
+    image: 'https://static.wixstatic.com/media/11062b_9c9bb203cd78431a8d3e8c7e5eab54f0~mv2.jpeg/v1/fill/w_640,h_800,al_c,q_85,enc_auto/11062b_9c9bb203cd78431a8d3e8c7e5eab54f0~mv2.jpeg',
+    imageAlt: 'Close-up of black sport sunglasses with a green lens',
+    twinTitle: 'Shield Sport',
+    twinLines: ['Polarised wraparound lens', 'UV400 protection', 'Weight 28 g', 'Rubber nose grips'],
   },
   {
-    image: 'https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=640&h=800&fit=crop',
-    imageAlt: 'White sneaker on a grey backdrop',
-    twinTitle: 'Court Low',
-    twinLines: ['Upper full-grain leather', 'Sole natural rubber', 'Weight 310 g', 'Resoleable'],
+    image: 'https://static.wixstatic.com/media/11062b_a9adc0b443714a4db28360c1adc71695~mv2.jpg/v1/fill/w_640,h_800,al_c,q_85,enc_auto/11062b_a9adc0b443714a4db28360c1adc71695~mv2.jpg',
+    imageAlt: 'Smartwatch with a lime screen and a grey strap',
+    twinTitle: 'Halo Watch',
+    twinLines: ['Case 41 mm aluminium', 'Battery 7 days', 'Water resistance 50 m', 'Silicone quick-release strap'],
   },
 ];
 
 const FRICTION = 0.95;
-const BEAM_HALF = 2;
+const BEAM_HALF = 0;
 const MAX_VELOCITY = 2400;
 
 type Rgb = [number, number, number];
+type Edge = { x: number; g: number };
 type Dust = { x: number; y: number; vx: number; vy: number; r: number; a: number; life: number; decay: number; t: number; tw: number; amb: boolean };
 
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
@@ -70,6 +71,11 @@ function parseColor(ctx: CanvasRenderingContext2D, css: string): Rgb {
   const m = v.match(/[\d.]+/g);
   return m ? [+m[0], +m[1], +m[2]] : [255, 91, 46];
 }
+
+const noise = (i: number, seed: number) => {
+  const v = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
+  return (v - Math.floor(v)) * 2 - 1;
+};
 
 const gauss = (d: number, k = 4) => (Math.exp(-d * d * k) - Math.exp(-k)) / (1 - Math.exp(-k));
 
@@ -89,9 +95,21 @@ function makeSprite(c: Rgb): HTMLCanvasElement {
   return cv;
 }
 
+const WOBBLE_MS = 88;
+const hash01 = (n: number) => {
+  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+const valueNoise = (y: number, seed: number) => {
+  const i = Math.floor(y);
+  const f = y - i;
+  const u = f * f * (3 - 2 * f);
+  return hash01(i + seed * 91.3) * (1 - u) + hash01(i + 1 + seed * 91.3) * u;
+};
+
 function useBeamLayer(
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  st: MutableRefObject<{ vel: number; scanning: boolean }>,
+  st: MutableRefObject<{ vel: number; scanning: boolean; edges: Edge[]; cardW: number }>,
   opts: { active: boolean; density: number; baseSpeed: number; side: 1 | -1 },
 ) {
   const { active, density, baseSpeed, side } = opts;
@@ -102,10 +120,13 @@ function useBeamLayer(
     const col = parseColor(ctx, getComputedStyle(cv).getPropertyValue('--accent'));
     const light = mixWhite(col, 0.6);
     const sprite = makeSprite(col);
+    const cool = [col[0] + (110 - col[0]) * 0.75, col[1] + (150 - col[1]) * 0.75, col[2] + (255 - col[2]) * 0.75] as Rgb;
+    const warm = mixWhite(col, 0.45);
     const pool: Dust[] = [];
     let w = 0;
     let h = 0;
-    let glow = 1;
+    let band = 0;
+    let glow = 1.5;
     let acc = 0;
     let scan = 0;
     let raf = 0;
@@ -114,6 +135,7 @@ function useBeamLayer(
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       w = cv.clientWidth;
       h = cv.clientHeight;
+      band = Math.max(0, (h - (cv.parentElement?.clientHeight ?? h)) / 2);
       cv.width = Math.max(1, Math.round(w * dpr));
       cv.height = Math.max(1, Math.round(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -121,9 +143,9 @@ function useBeamLayer(
 
     type Layer = { half: number; alpha: number; widen: number; core?: boolean; img?: HTMLCanvasElement };
     const layers: Layer[] = [
-      { half: 56, alpha: 0.1, widen: 0.9 },
-      { half: 20, alpha: 0.2, widen: 0.7 },
-      { half: 6, alpha: 0.42, widen: 0.5 },
+      { half: 56, alpha: 0.06, widen: 0.9 },
+      { half: 22, alpha: 0.12, widen: 0.7 },
+      { half: 5, alpha: 0.22, widen: 0.3 },
       { half: 1.3, alpha: 1, widen: 0.1, core: true },
     ];
     const smooth = (e: number) => e * e * (3 - 2 * e);
@@ -138,7 +160,7 @@ function useBeamLayer(
         if (!g) return;
         const cx = img.width / 2;
         const c = L.core ? light : col;
-        for (let y = 0; y < img.height; y++) {
+        for (let y = 0; y < img.height; y += 3) {
           const e = clamp(Math.min(y, img.height - 1 - y) / pad, 0, 1);
           const fade = smooth(e);
           const half = cx * Math.max(0.04, Math.pow(e, 0.8));
@@ -149,7 +171,7 @@ function useBeamLayer(
             grad.addColorStop(t, L.core ? `rgba(255,255,255,${a})` : rgba(c, a));
           }
           g.fillStyle = grad;
-          g.fillRect(cx - half, y, half * 2, 1);
+          g.fillRect(cx - half, y, half * 2, 3);
         }
         L.img = img;
       });
@@ -169,23 +191,144 @@ function useBeamLayer(
       ctx.globalAlpha = 1;
     };
 
+    const wobbleLight = mixWhite(col, 0.55);
+    const drawWobble = (t: number) => {
+      const lo = 110;
+      const hi = h - 110;
+      const tt = t / WOBBLE_MS;
+      const x = w / 2;
+      ctx.globalCompositeOperation = 'lighter';
+      ([-1, 1] as const).forEach((side) => {
+        let y = lo;
+        let n = 0;
+        while (y < hi) {
+          const r = (i: number) => hash01(side * 3.7 + n * 5.1 + i);
+          const len = Math.min(5 + r(0) * 9, hi - y);
+          const live = clamp((valueNoise(tt + n * 2.3, side + 5) - 0.3) / 0.7, 0, 1);
+          n++;
+          if (live > 0) {
+            const fade = smooth(clamp(Math.min(y - lo, hi - y) / 60, 0, 1));
+            const amp = (0.69 + r(2) * 1.61) * smooth(live);
+            ctx.beginPath();
+            for (let i = 0; i <= 3; i++) {
+              const d = i / 3;
+              const jit = i && i < 3 ? (valueNoise(tt * 1.3 + n * 4.1 + i, side + 9) - 0.5) * 0.92 : 0;
+              const px = x + side * (0.8 + Math.sin(Math.PI * d) * amp + jit);
+              if (i) ctx.lineTo(px, y + d * len);
+              else ctx.moveTo(px, y);
+            }
+            ([[2, 0.092, col], [1, 0.37, wobbleLight]] as const).forEach(([lw, a, c]) => {
+              ctx.lineWidth = lw;
+              ctx.strokeStyle = rgba(c, 1);
+              ctx.globalAlpha = a * fade * live;
+              ctx.stroke();
+            });
+          }
+          y += len;
+        }
+      });
+      ctx.globalAlpha = 1;
+    };
+
+    const cardPath = (x: number, y: number, cw: number, ch: number, r: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + cw, y, x + cw, y + ch, r);
+      ctx.arcTo(x + cw, y + ch, x, y + ch, r);
+      ctx.arcTo(x, y + ch, x, y, r);
+      ctx.arcTo(x, y, x + cw, y, r);
+      ctx.closePath();
+    };
+
+    const drawEdges = (t: number) => {
+      const { edges, cardW: cw } = st.current;
+      if (!edges?.length || cw <= 0) return;
+      const bx = w / 2;
+      const out = -side;
+      const top = band;
+      const ch = h - band * 2;
+      const r = 14;
+      const seed = Math.floor(t / 55);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      edges.forEach((e) => {
+        ctx.save();
+        ctx.beginPath();
+        if (out < 0) ctx.rect(e.x - 20, 0, bx - e.x + 21.5, h);
+        else ctx.rect(bx - 1.5, 0, e.x + cw + 21.5 - bx, h);
+        ctx.clip();
+        const reach = cw * 1.1;
+        const grad = ctx.createLinearGradient(bx, 0, bx + out * reach, 0);
+        grad.addColorStop(0, rgba(warm, 0.8));
+        grad.addColorStop(0.12, rgba(warm, 0.9));
+        grad.addColorStop(0.28, rgba(col, 0.9));
+        grad.addColorStop(0.6, rgba(cool, 0.7));
+        grad.addColorStop(1, rgba(cool, 0));
+        ctx.strokeStyle = grad;
+        cardPath(e.x, top, cw, ch, r);
+        [
+          [12, 0.14],
+          [4.5, 0.38],
+          [1.6, 1],
+        ].forEach(([lw, a]) => {
+          ctx.lineWidth = lw;
+          ctx.globalAlpha = a * e.g;
+          ctx.stroke();
+        });
+        const inside = bx > e.x + r && bx < e.x + cw - r;
+        if (inside && t > 0) {
+          const far = out < 0 ? e.x + r : e.x + cw - r;
+          const len = Math.min(Math.abs(bx - far), cw * 0.4);
+          const steps = Math.max(2, Math.round(len / 5));
+          [top, top + ch].forEach((y, k) => {
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+              const d = i / steps;
+              const amp = 3.2 * Math.min(1, d / 0.28) * Math.pow(1 - d, 1.6);
+              const px = bx + out * d * len;
+              const py = y + noise(i + k * 97, seed) * amp;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            const zg = ctx.createLinearGradient(bx, 0, bx + out * len, 0);
+            zg.addColorStop(0, rgba(warm, 0.55));
+            zg.addColorStop(0.25, 'rgba(255,255,255,0.75)');
+            zg.addColorStop(0.45, rgba(warm, 0.8));
+            zg.addColorStop(1, rgba(cool, 0));
+            ctx.strokeStyle = zg;
+            ctx.lineWidth = 3;
+            ctx.globalAlpha = 0.3 * e.g;
+            ctx.stroke();
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = 0.9 * e.g;
+            ctx.stroke();
+          });
+        }
+        ctx.restore();
+      });
+      ctx.globalAlpha = 1;
+    };
+
     const spawn = (amb: boolean, scan: number, boost: number) => {
       const x = w / 2;
       pool.push(
         amb
-          ? { x: x + side * rand(20, w * 0.35), y: rand(h * 0.2, h * 0.8), vx: -side * rand(0.08, 0.35), vy: rand(-0.06, 0.06), r: rand(0.4, 0.9), a: rand(0.12, 0.35), life: 1, decay: rand(0.004, 0.01), t: 0, tw: rand(0.02, 0.06), amb }
-          : { x: x + rand(-1.5, 1.5), y: rand(h * 0.2, h * 0.8), vx: side * rand(0.3, 1.6) * boost * (1 + scan * 0.6), vy: rand(-0.2, 0.2), r: (0.4 + Math.pow(Math.random(), 3.5) * 2.2) * (1 + scan * 0.3), a: rand(0.35, 1), life: 1, decay: rand(0.008, 0.03) * (2 - scan * 0.5), t: 0, tw: rand(0.03, 0.09), amb },
+          ? { x: x + side * rand(20, w * 0.35), y: rand(band, h - band), vx: -side * rand(0.08, 0.35), vy: rand(-0.06, 0.06), r: rand(0.7, 1.4), a: rand(0.12, 0.35), life: 1, decay: rand(0.004, 0.01), t: 0, tw: rand(0.02, 0.06), amb }
+          : { x: x + rand(-1.5, 1.5), y: rand(band, h - band), vx: side * rand(0.3, 1.6) * boost * (1 + scan * 0.6), vy: rand(-0.2, 0.2), r: (0.7 + Math.pow(Math.random(), 3.5) * 3.2) * (1 + scan * 0.3), a: rand(0.35, 1), life: 1, decay: rand(0.008, 0.03) * (2 - scan * 0.5), t: 0, tw: rand(0.03, 0.09), amb },
       );
     };
 
     const frame = (now: number, dt: number) => {
       const scanTarget = st.current.scanning ? 1 : 0;
       scan += (scanTarget - scan) * Math.min(1, dt * 3);
-      glow += ((1 + scan * 0.9) - glow) * Math.min(1, dt * 3);
+      glow = 1.5;
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, w, h);
-      drawBeam(now, scan);
+      drawEdges(now);
+      drawBeam(now, 1);
+      drawWobble(now);
       if (density <= 0) return;
       const boost = 1 + clamp(Math.abs(st.current.vel) / baseSpeed - 1, 0, 3) * 0.5;
       const cap = Math.round((80 + density * 12) * (1 + scan * 2.2));
@@ -198,7 +341,7 @@ function useBeamLayer(
       if (ambCount < density * 0.5 && Math.random() < 0.3) spawn(true, scan, 1);
       ctx.globalCompositeOperation = 'source-over';
       const bx = w / 2;
-      const fz = h * 0.3;
+      const fz = Math.max(12, band * 0.5);
       const f = dt * 60;
       for (let i = pool.length - 1; i >= 0; i--) {
         const p = pool[i];
@@ -211,7 +354,7 @@ function useBeamLayer(
           pool.pop();
           continue;
         }
-        const edge = Math.min(1, p.y / fz, (h - p.y) / fz);
+        const edge = Math.min(1, (p.y - band + fz) / fz, (h - band - p.y + fz) / fz);
         const a = (p.a * p.life + Math.sin(p.t * p.tw) * 0.15) * Math.max(0, edge);
         if (a <= 0.01) continue;
         ctx.globalAlpha = Math.min(1, a);
@@ -222,10 +365,19 @@ function useBeamLayer(
 
     size();
     buildLayers();
+    let lastW = cv.clientWidth;
+    let lastH = cv.clientHeight;
+    let rebuild = 0;
     const ro = new ResizeObserver(() => {
-      size();
-      buildLayers();
-      if (!active) frame(0, 0.016);
+      if (cv.clientWidth === lastW && cv.clientHeight === lastH) return;
+      lastW = cv.clientWidth;
+      lastH = cv.clientHeight;
+      cancelAnimationFrame(rebuild);
+      rebuild = requestAnimationFrame(() => {
+        size();
+        buildLayers();
+        if (!active) frame(0, 0.016);
+      });
     });
     ro.observe(cv);
 
@@ -244,6 +396,7 @@ function useBeamLayer(
     }
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(rebuild);
       ro.disconnect();
     };
   }, [canvasRef, st, active, density, baseSpeed, side]);
@@ -263,11 +416,13 @@ export default function ScanStrip({
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cardEls = useRef<(HTMLDivElement | null)[]>([]);
+  const glowVals = useRef<number[]>([]);
+  const lastPaint = useRef(0);
   const [reduced, setReduced] = useState(false);
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(true);
   const [dims, setDims] = useState({ w: 0, card: 280, gap: 28 });
-  const st = useRef({ pos: 0, vel: 0, drag: false, lastX: 0, lastT: 0, mv: 0, step: 0, scanned: new Set<number>(), scanning: false });
+  const st = useRef({ pos: 0, vel: 0, drag: false, lastX: 0, lastT: 0, mv: 0, step: 0, scanned: new Set<number>(), scanning: false, edges: [] as Edge[], cardW: 0 });
 
   const stride = dims.card + dims.gap;
   const loop = Math.max(1, cards.length) * stride;
@@ -290,7 +445,7 @@ export default function ScanStrip({
     const measure = () => {
       const w = el.clientWidth;
       const card = Math.round(Math.min(300, Math.max(190, w * 0.62)));
-      setDims({ w, card, gap: Math.round(card * 0.1) });
+      setDims((d) => (d.w === w && d.card === card ? d : { w, card, gap: Math.round(card * 0.1) }));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -311,8 +466,12 @@ export default function ScanStrip({
     const { w, card } = dims;
     const beamX = w / 2;
     const total = loop * copies;
-    s.pos = ((s.pos % loop) + loop) % loop;
+    s.pos = ((s.pos % total) + total) % total;
     let scanning = false;
+    const edges: Edge[] = [];
+    const now = performance.now();
+    const dt = lastPaint.current ? Math.min(0.1, (now - lastPaint.current) / 1000) : 0;
+    lastPaint.current = now;
     items.forEach((it, n) => {
       const el = cardEls.current[n];
       if (!el) return;
@@ -326,14 +485,15 @@ export default function ScanStrip({
       el.style.setProperty('--cut-r', `${((right / card) * 100).toFixed(2)}%`);
       const crossing = left > 0 && left < card;
       if (crossing) scanning = true;
-      if (crossing && !el.dataset.scanned) {
-        el.dataset.scanned = '1';
-        el.classList.remove(styles.sweep);
-        void el.offsetWidth;
-        el.classList.add(styles.sweep);
-      } else if (!crossing) delete el.dataset.scanned;
+      const g = glowVals.current[n] ?? 0;
+      const next = crossing ? Math.min(1, g + dt / 0.35) : Math.max(0, g - dt / 1.8);
+      glowVals.current[n] = next;
+      if (next !== g) el.style.setProperty('--glow', next.toFixed(3));
+      if (next > 0.01) edges.push({ x, g: next });
     });
     s.scanning = scanning;
+    s.edges = edges;
+    s.cardW = card;
   }, [dims, items.length, loop, copies, reduced, stride]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -396,9 +556,8 @@ export default function ScanStrip({
     if (Math.abs(s.mv) > speed) s.vel = Math.min(MAX_VELOCITY, Math.abs(s.mv));
   };
   const onWheel = (e: WheelEvent<HTMLDivElement>) => {
-    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (!d) return;
-    st.current.pos -= Math.sign(d) * 20;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    st.current.pos -= clamp(e.deltaX, -40, 40);
     if (reduced || paused) paint();
   };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -445,7 +604,20 @@ export default function ScanStrip({
               aria-label={it.hidden ? undefined : `${it.i + 1} of ${cards.length}: ${c.twinTitle}`}
             >
               <div className={styles.photo}>
-                <img className={styles.img} src={c.image} alt={c.imageAlt} draggable={false} loading="lazy" />
+                <span className={styles.placeholder} aria-hidden="true">
+                  {c.twinTitle}
+                </span>
+                {c.image ? (
+                  <img
+                    className={styles.img}
+                    src={c.image}
+                    alt={c.imageAlt}
+                    draggable={false}
+                    onError={(e) => {
+                      e.currentTarget.style.visibility = 'hidden';
+                    }}
+                  />
+                ) : null}
                 <span className={styles.tag}>{pad(it.i + 1)}</span>
               </div>
               <div className={styles.twin}>

@@ -1,0 +1,44 @@
+{
+  "id": "c015",
+  "job": "Show many photos as a fanned stack of cards where the centre card is sharp and the neighbours melt into a soft blur",
+  "font": "Instrument Serif",
+  "name": "HoneycombLens",
+  "tier": "everyday",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pass (3, after 1 polish pass: glass edges amplified to read at 2x)",
+    "render": "pass (CDP device-emulation shots; 375 fixed: single instance, hero in frame, no top/left clip; no console errors or vite overlay)"
+  },
+  "mobile": "centre card scales to 62% of the width so its neighbours stay visible; swipe to move, tap a side card to bring it forward",
+  "motion": "cards fan out from one stack with a spring ease; neighbours rotate, drop and blur with distance; the stack follows the finger while dragging (reduced-motion: no transitions)",
+  "scores": {
+    "reach": 3,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 3
+  },
+  "status": "built",
+  "category": "media",
+  "site_types": [
+    "portfolio",
+    "store",
+    "restaurant",
+    "events"
+  ],
+  "display_name": "Blur Fan",
+  "art_direction": "Soft focus: white ground, rounded cards with deep soft shadows, dreamy blurred flower photography; the centre card is the only sharp one, caption below in quiet grey",
+  "owner_settings": [
+    "Photos (image, caption, alt text)",
+    "Card size",
+    "Card height",
+    "Blur strength",
+    "Gallery label",
+    "Photo fallback label"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "drag or swipe to move through the photos; click a side card to bring it forward; arrow keys move",
+  "selectable_parts": [
+    "Card photos",
+    "Caption"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "job": "A three-section tabbed feature block: each tab swaps the headline, text and buttons on a card that overlaps a colour-wash background, with previous/next arrows and a progress counter",
+  "name": "TabsShowcase",
+  "tier": "everyday",
+  "notes": "2026-11-26: first React version. Background area is one gradient painted on the area itself (restyle it in the editor's Background panel); no per-tab images by design. Limited to three sections (extra tabs ignored). If the owner replaces the wash, the sliding motion only applies to image or gradient backgrounds.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "not-run",
+    "render": "pass (1280, 375 and worst case checked by eye before the background change; re-checked 1280 after)"
+  },
+  "mobile": "the card sits inside the colour-wash background like a frame (16px on every side, slightly rounded corners), three tabs share the full width; layout switches by container width, not viewport",
+  "motion": "colour wash slides across the background area on each tab, panel text fades and rises 10px, progress bar grows (reduced-motion: instant swap)",
+  "scores": {
+    "reach": 3,
+    "concept": 2,
+    "uniqueness": 2,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "cards",
+  "provenance": "originally a loose HTML mock inspired by a tab-component reference image, rebuilt from that mock as a gallery component (this kit was cloned from the Day / Night Menu Switch kit; nothing of that component remains)",
+  "site_types": [
+    "store",
+    "portfolio",
+    "services",
+    "saas"
+  ],
+  "craft_score": 2,
+  "display_name": "Tabs Showcase",
+  "art_direction": "Soft lilac card on a grainy colour-wash background (coral, violet, yellow, pink; its colour, gradient or image can be restyled in the editor's background panel), near-black ink, DM Sans UI with Fraunces headlines",
+  "owner_settings": [
+    "Up to 3 tabs (label, title, description, button text and link, text link and its address)",
+    "Previous arrow label",
+    "Next arrow label"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "click a tab or the previous/next arrows; Left/Right arrow keys, Home and End move between tabs",
+  "selectable_parts": [
+    "Background area",
+    "Tab bar",
+    "Tab buttons",
+    "Title",
+    "Description",
+    "Main button",
+    "Text link",
+    "Previous arrow",
+    "Next arrow",
+    "Progress bar",
+    "Counter"
+  ]
+}

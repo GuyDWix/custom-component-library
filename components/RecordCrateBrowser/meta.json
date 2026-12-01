@@ -4,11 +4,11 @@
   "display_name": "Record Crate Browser",
   "category": "media",
   "tier": "everyday",
-  "job": "Browse items like flicking through a record crate: sleeves tip forward one by one so the front one is readable",
-  "visitor_action": "prev/next buttons, arrow keys, wheel or swipe, click a neighbouring sleeve or the 02 / 06 counter to jump; click the front sleeve to open",
+  "job": "Browse records in a crate: the front record stands in the middle with the others fanned out on both sides behind it, and each flick slides the front one out to the side and back to the end of the stack, or brings the last one back to the front",
+  "visitor_action": "right/left buttons or arrow keys, mouse wheel or vertical swipe to flip through; click a record in the fan or the 02 / 06 counter to jump; click the front record to slide it out",
   "owner_settings": [
-    "Items (image, title, subtitle)",
-    "Sleeve count visible"
+    "Items (image, title, subtitle or price label)",
+    "Records visible in the fan (default 6)"
   ],
   "site_types": [
     "store",
@@ -16,20 +16,31 @@
     "events",
     "blog"
   ],
-  "mobile": "vertical swipe flicks sleeves",
-  "motion": "sleeves rock forward with eased overshoot and settle (reduced-motion: front sleeve swaps without tilt)",
+  "mobile": "fits any width; the crate and the reserved title area scale with the container, vertical swipe flips records",
+  "motion": "right arrow: the front record slides out to the right and goes to the back of the stack; left arrow: the last record comes out on the left and returns to the front; the other records step along with a soft overshoot; mouse movement shifts the fan and the big title in parallax; clicking the front record slides the record out (reduced-motion: records swap without the slide or parallax)",
   "scores": {
+    "reach": 2,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 2,
-    "reach": 2
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "skipped",
-    "craft": "skipped"
+    "craft": "skipped",
+    "render": "skipped"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Record shop: matte graphite crate with a hairline edge light, card sleeves, mustard and teal accents, small flat price labels"
+  "art_direction": "Record shop at night: dark graphite crate with a hairline edge light, handle cut-outs and a back wall, sleeves fanned in depth and dimmed toward the back, mustard price label, a large mustard title behind the fan that is always fully visible",
+  "notes": "2026-11-29: redesigned: real crate, symmetric fan, reserved title area, direction-aware slide animation (right arrow sends the front record to the back, left arrow brings the last one to the front), Montserrat font. Known gaps: jump by counter has no slide; animation judged by the owner on screen",
+  "selectable_parts": [
+    "Big title behind the records",
+    "Record sleeve image",
+    "Price label",
+    "Crate",
+    "Title under the crate",
+    "Counter",
+    "Previous and next buttons",
+    "Jump-to list"
+  ]
 }

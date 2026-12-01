@@ -1,0 +1,44 @@
+{
+  "job": "Photo panels in a row; one is open with its story, the others wait as narrow black-and-white slices.",
+  "name": "PanelAccordion",
+  "tier": "showpiece",
+  "notes": "2026-11-29: first build used framer-motion; rewritten the same day as dependency-free React + CSS after owner feedback. craft_score left empty on purpose (self-scores are not trusted here).",
+  "checks": {
+    "tsc": "pass",
+    "craft": "self-review only, no independent QA",
+    "render": "pass (1280, 375, worst case, reduced motion captured headless)"
+  },
+  "mobile": "Under 700px the panels stack and open downward, growing to fit their text.",
+  "motion": "Panels spring wider; photo returns to colour and settles from a zoom; title rises from a clip with a slight turn; text and button follow. Reduced motion: instant.",
+  "scores": null,
+  "status": "built",
+  "category": "cards",
+  "provenance": "original; look inspired by Framer Motion demos, 21st.dev and Awwwards, no library and no code copied",
+  "site_types": [
+    "architecture",
+    "portfolio",
+    "hospitality",
+    "services"
+  ],
+  "craft_score": null,
+  "display_name": "Panel Accordion",
+  "art_direction": "Daylight gallery: colour photography, white serif titles, no chrome.",
+  "owner_settings": [
+    "Items",
+    "Button label",
+    "Open trigger",
+    "Size"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Click or tap a closed panel (or hover, if set); Tab and Enter work on every panel.",
+  "selectable_parts": [
+    "Panels",
+    "Photo",
+    "Corner label",
+    "Title",
+    "Detail text",
+    "Button",
+    "Closed panel title",
+    "Plus icon"
+  ]
+}

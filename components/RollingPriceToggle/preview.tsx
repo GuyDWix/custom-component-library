@@ -1,9 +1,4 @@
-import '@fontsource/bricolage-grotesque/400.css';
-import '@fontsource/manrope/400.css';
-import '@fontsource/manrope/600.css';
-import '@fontsource/manrope/700.css';
-import '@fontsource/manrope/800.css';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import RollingPriceToggle from './Component';
 import type { RollingPriceOption } from './Component';
 
@@ -72,11 +67,22 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
+  background: '#f4f4f4',
 };
 
 export default function Preview() {
   const params = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
   const isWorst = params.get('worst') === '1';
+
+  // Showcase only: load Inter (a Wix catalog font; Studio 2 loads it itself after paste).
+  useEffect(() => {
+    if (document.getElementById('rp-inter')) return;
+    const link = document.createElement('link');
+    link.id = 'rp-inter';
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
+    document.head.appendChild(link);
+  }, []);
 
   return (
     <div style={stage}>

@@ -47,18 +47,13 @@ const DEFAULT_ITEMS: CrateItem[] = [
   },
 ];
 
-const SLOTS = [
-  { lean: 34, shift: 0, lift: 2 },
-  { lean: 56, shift: 18, lift: 6 },
-  { lean: 61, shift: -14, lift: 10 },
-  { lean: 65, shift: 30, lift: 14 },
-  { lean: 68, shift: -26, lift: 18 },
-  { lean: 71, shift: 40, lift: 22 },
-  { lean: 74, shift: -38, lift: 25 },
-  { lean: 77, shift: 48, lift: 28 },
-] as const;
+// Fan: the front sleeve stands upright in the middle, the rest alternate right and left behind it.
+const SLOTS = Array.from({ length: 8 }, (_, rel) => ({
+  lean: rel === 0 ? 8 : 13,
+  fan: rel === 0 ? 0 : (rel % 2 === 1 ? 1 : -1) * Math.ceil(rel / 2) * 10,
+}));
 
-const HIDDEN_SLOT = { lean: 82, shift: 0, lift: 36 } as const;
+const HIDDEN_SLOT = { lean: 20, fan: 0 } as const;
 
 const HELP =
   'Use the previous and next buttons, arrow keys, scroll or swipe to flick through the crate. Press Enter or Space to open the front sleeve, Escape to put it back.';
@@ -69,7 +64,7 @@ const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean
 
 export default function RecordCrateBrowser({
   items = DEFAULT_ITEMS,
-  visibleCount = 5,
+  visibleCount = 6,
   className,
 }: RecordCrateBrowserProps) {
   const [index, setIndex] = useState(0);
@@ -79,6 +74,7 @@ export default function RecordCrateBrowser({
   const [dragging, setDragging] = useState(false);
   const [nudge, setNudge] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mover, setMover] = useState<{ i: number; k: number; dir: number } | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -97,21 +93,29 @@ export default function RecordCrateBrowser({
     (dir: number) => {
       if (n < 2) return;
       setOpen(false);
+      setMover((m) => ({ i: dir > 0 ? index : (index - 1 + n) % n, k: (m?.k ?? 0) + 1, dir }));
       setIndex((i) => (i + dir + n) % n);
       setNudge((k) => k + 1);
     },
-    [n],
+    [n, index],
   );
 
   const goTo = useCallback(
     (target: number) => {
       if (target === index) return;
       setOpen(false);
+      setMover(null);
       setIndex(target);
       setNudge((k) => k + 1);
     },
     [index],
   );
+
+  useEffect(() => {
+    if (!mover) return;
+    const t = window.setTimeout(() => setMover(null), 1000);
+    return () => window.clearTimeout(t);
+  }, [mover]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -179,7 +183,14 @@ export default function RecordCrateBrowser({
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d.active) return;
+    if (!d.active) {
+      if (e.pointerType === 'mouse' && !reduced && sceneRef.current) {
+        const r = sceneRef.current.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        sceneRef.current.style.setProperty('--px', px.toFixed(3));
+      }
+      return;
+    }
     const dy = d.y - e.clientY;
     if (Math.abs(dy) > 8) d.moved = true;
     if (d.moved && !reduced) {
@@ -195,6 +206,7 @@ export default function RecordCrateBrowser({
     const dy = d.y - e.clientY;
     setDragging(false);
     sceneRef.current?.style.setProperty('--sceneDrag', '0deg');
+    sceneRef.current?.style.setProperty('--px', '0');
     if (d.moved && Math.abs(dy) > 44) advance(dy > 0 ? 1 : -1);
   };
 
@@ -234,8 +246,8 @@ export default function RecordCrateBrowser({
   };
 
 
-  const renderFace = (item: CrateItem, visible: boolean) => (
-    <>
+  const renderFace = (item: CrateItem, visible: boolean, flip?: string) => (
+    <span className={cx(styles.flip, flip)}>
       <span className={styles.sleeveFace}>
         {item.image ? (
           <img className={styles.sleeveImg} src={item.image} alt="" loading="lazy" draggable={false} />
@@ -251,7 +263,7 @@ export default function RecordCrateBrowser({
         </span>
       ) : null}
       <span className={styles.sleeveRim} />
-    </>
+    </span>
   );
 
   return (
@@ -279,6 +291,8 @@ export default function RecordCrateBrowser({
           </span>
         </span>
 
+        <span className={styles.crateBack} aria-hidden="true" />
+
         <div className={styles.stack}>
           <span className={styles.disc} aria-hidden="true">
             <span className={styles.discLabel}>
@@ -291,41 +305,57 @@ export default function RecordCrateBrowser({
             const isFront = rel === 0;
             const visible = rel < vis;
             const slot = visible ? SLOTS[rel] : HIDDEN_SLOT;
+            const isMover = !reduced && mover?.i === i;
+            const flip = undefined;
+            // Next (right arrow): the front sleeve slides out to the right, then goes to the back.
+            // Previous (left arrow): the last sleeve comes out on the left and returns to the front.
+            const moverCls = isMover
+              ? cx(
+                  mover.dir > 0 ? styles.moverOut : styles.moverIn,
+                  mover.dir > 0 ? (mover.k % 2 ? styles.outA : styles.outB) : mover.k % 2 ? styles.inA : styles.inB,
+                )
+              : undefined;
+            const fromRel = mover?.dir && mover.dir > 0 ? 0 : n - 1;
+            const fromSlot = fromRel < vis ? SLOTS[fromRel] : HIDDEN_SLOT;
             const style = {
               '--lean': `${slot.lean}deg`,
-              '--shift': `${slot.shift}px`,
-              '--lift': `${-slot.lift}px`,
+              '--fan': `${slot.fan}deg`,
               '--rel': rel,
+              ...(isMover
+                ? {
+                    '--from-lean': `${fromSlot.lean}deg`,
+                    '--from-fan': `${fromSlot.fan}deg`,
+                    '--from-z': `${Math.min(fromRel, vis) * -20}px`,
+                  }
+                : null),
               zIndex: visible ? 100 - rel : 1,
               opacity: visible ? 1 : 0,
             } as CSSProperties;
 
-            if (isFront && current) {
-              return (
-                <button
-                  key={`${item.title}-${i}`}
-                  type="button"
-                  className={cx(styles.sleeve, styles.isFront)}
-                  style={style}
-                  aria-expanded={open}
-                  aria-label={`${current.title} — record ${index + 1} of ${n}`}
-                  aria-description={HELP}
-                  onClick={onFrontClick}
-                >
-                  {renderFace(item, visible)}
-                </button>
-              );
-            }
-
+            // One element type for every sleeve (a stable div), so a sleeve that moves between the
+            // front and the back is animated instead of being re-created.
             return (
               <div
                 key={`${item.title}-${i}`}
-                className={cx(styles.sleeve, visible && styles.neighbour)}
+                className={cx(styles.sleeve, isFront && styles.isFront, !isFront && visible && styles.neighbour, moverCls)}
                 style={style}
-                aria-hidden="true"
-                onClick={visible ? () => onNeighbourClick(i) : undefined}
+                aria-hidden={isFront ? undefined : true}
+                onClick={!isFront && visible ? () => onNeighbourClick(i) : undefined}
               >
-                {renderFace(item, visible)}
+                {isFront && current ? (
+                  <button
+                    type="button"
+                    className={styles.frontBtn}
+                    aria-expanded={open}
+                    aria-label={`${current.title} — record ${index + 1} of ${n}`}
+                    aria-description={HELP}
+                    onClick={onFrontClick}
+                  >
+                    {renderFace(item, visible, flip)}
+                  </button>
+                ) : (
+                  renderFace(item, false, flip)
+                )}
               </div>
             );
           })}
@@ -336,6 +366,8 @@ export default function RecordCrateBrowser({
         <div ref={crateRef} className={styles.crate} aria-hidden="true">
           <span className={styles.crateFace} />
           <span className={styles.crateLip} />
+          <span className={cx(styles.crateHandle, styles.crateHandleStart)} />
+          <span className={cx(styles.crateHandle, styles.crateHandleEnd)} />
         </div>
       </div>
 

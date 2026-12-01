@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import RedlineRevisionText from './Component';
 import type { RedlineSegment } from './Component';
 
@@ -31,6 +31,17 @@ export default function Preview() {
   const params = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
   const worst = params.get('worst') === '1';
 
+  // Showcase only: load the same Wix catalog faces the component names (codegen loads them itself).
+  useEffect(() => {
+    const id = 'rrt-fonts';
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Mansalva&display=swap';
+    document.head.appendChild(link);
+  }, []);
+
   return (
     <div style={stage}>
       <div style={{ width: '100%', maxWidth: 980 }}>
@@ -38,7 +49,6 @@ export default function Preview() {
           {...(worst
             ? {
                 segments: worstSegments,
-                label: 'Galley proof · Corporate capabilities statement, revised draft four for client sign-off',
                 note: 'Much better — but please trim this before it goes to the printer on Thursday morning. R.',
               }
             : {})}

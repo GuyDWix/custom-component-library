@@ -8,27 +8,45 @@ export interface LeaderDotMenuItem {
   description?: string;
 }
 
+export interface LeaderDotMenuFooterItem {
+  text: string;
+}
+
 export interface LeaderDotMenuListProps {
-  eyebrow?: string;
   heading?: string;
+  badge?: string;
+  leftNote?: string;
+  rightNote?: string;
   items?: LeaderDotMenuItem[];
   currencySymbol?: string;
+  footerItems?: LeaderDotMenuFooterItem[];
   className?: string;
 }
 
 export const defaultItems: LeaderDotMenuItem[] = [
-  { name: 'Soupe à l’oignon', price: '14', description: 'Slow-caramelised onion broth, toasted country bread, a lid of melted Gruyère.' },
-  { name: 'Moules marinières', price: '24', description: 'Rope-grown mussels in white wine, garlic and parsley, with grilled sourdough for the juices.' },
-  { name: 'Steak frites', price: '32', description: 'Hanger steak cooked to your liking, shallot butter, hand-cut fries and peppery watercress.' },
-  { name: 'Confit de canard', price: '29', description: 'Crisp duck leg on Puy lentils with roasted plums and a thyme jus.' },
-  { name: 'Tarte Tatin', price: '12', description: 'Upside-down caramelised apples on butter pastry, served warm with crème fraîche.' },
+  { name: 'Smoked mackerel toast', price: '11', description: 'Whipped horseradish, pickled cucumber and dill on rye.' },
+  { name: 'Tuna crudo', price: '15', description: 'Blood orange, chili oil, toasted sesame and sea salt.' },
+  { name: 'Fried calamari', price: '13', description: 'Light semolina crust, charred lemon and garlic yogurt.' },
+  { name: 'Scallop skewers', price: '17', description: 'Grilled over charcoal with brown butter and capers.' },
+  { name: 'Shrimp tacos', price: '12', description: 'Corn tortillas, mango salsa, lime crema and cilantro.' },
+  { name: 'Seaweed fries', price: '7', description: 'Hand-cut potatoes, nori salt and spicy mayo.' },
 ];
 
+export const defaultFooterItems: LeaderDotMenuFooterItem[] = [
+  { text: '8 Wharf Street, Monterey' },
+  { text: '(831) 555-0147' },
+  { text: 'harbortable.com' },
+];
+
+
 export default function LeaderDotMenuList({
-  eyebrow = 'Served from six',
-  heading = 'Le Dîner',
+  heading = 'Menu',
+  badge = 'Harbor Table',
+  leftNote = 'Open every day',
+  rightNote = 'Noon - 10 pm',
   items = defaultItems,
   currencySymbol = '$',
+  footerItems = defaultFooterItems,
   className,
 }: LeaderDotMenuListProps) {
   const [open, setOpen] = useState<number | null>(0);
@@ -58,84 +76,108 @@ export default function LeaderDotMenuList({
     buttons.current[next]?.focus();
   };
 
-
   const formatPrice = (price?: string) => (price ? `${currencySymbol}${price}` : '');
+  // Scale the big title so short words fill the width and long ones still fit.
+  const long = heading.length > 10;
+  const fit = Math.min(27, 112 / Math.max(heading.length, 1));
+  const footer = footerItems.filter((f) => f.text);
 
   return (
     <div className={[styles.root, className].filter(Boolean).join(' ')}>
-      <span className={styles.grain} aria-hidden="true" />
-      <span className={styles.vignette} aria-hidden="true" />
-
       <div className={styles.sheet}>
-        {(eyebrow || heading) && (
-          <header className={styles.header}>
-            {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
-            {heading && <h2 className={styles.heading}>{heading}</h2>}
-            <span className={styles.fleuron} aria-hidden="true" />
-          </header>
-        )}
+        <header className={styles.header}>
+          {heading && (
+            <h2
+              className={[styles.heading, long ? styles.headingLong : ''].filter(Boolean).join(' ')}
+              style={long ? undefined : { fontSize: `clamp(34px, ${fit}cqi, 230px)` }}
+            >
+              {heading}
+            </h2>
+          )}
+          {(leftNote || badge || rightNote) && (
+            <div className={[styles.infoRow, long ? styles.infoRowLoose : ''].filter(Boolean).join(' ')}>
+              <p className={styles.note}>{leftNote}</p>
+              {badge ? <p className={styles.badge}>{badge}</p> : <span />}
+              <p className={styles.noteEnd}>{rightNote}</p>
+            </div>
+          )}
+        </header>
 
-        <ul className={styles.list}>
-          {items.map((item, i) => {
-            const isOpen = reduced || open === i;
-            const nameId = `${uid}-n${i}`;
-            const panelId = `${uid}-p${i}`;
-            const price = formatPrice(item.price);
-            const hasDescription = Boolean(item.description);
-            const line = (
-              <>
-                <span id={nameId} className={styles.name}>
-                  {item.name}
-                </span>
-                <span className={styles.leader} aria-hidden="true">
-                  <span className={styles.leaderFill} />
-                </span>
-                {price && <span className={styles.price}>{price}</span>}
-              </>
-            );
+        <section className={styles.section}>
+          <ul className={styles.list}>
+            {items.map((item, i) => {
+              const isOpen = reduced || open === i;
+              const nameId = `${uid}-n${i}`;
+              const panelId = `${uid}-p${i}`;
+              const price = formatPrice(item.price);
+              const hasDescription = Boolean(item.description);
+              const line = (
+                <>
+                  <span id={nameId} className={styles.name}>
+                    {item.name}
+                  </span>
+                  <span className={styles.leader} aria-hidden="true">
+                    <span className={styles.leaderFill} />
+                  </span>
+                  {price && <span className={styles.price}>{price}</span>}
+                </>
+              );
 
-            return (
-              <li
-                key={i}
-                className={[styles.item, isOpen && !reduced ? styles.itemOpen : ''].filter(Boolean).join(' ')}
-              >
-                {hasDescription && !reduced ? (
-                  <button
-                    ref={(el) => {
-                      buttons.current[i] = el;
-                    }}
-                    type="button"
-                    className={styles.row}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    aria-description="Shows the description. Arrow keys move between dishes."
-                    onClick={() => setOpen(isOpen ? null : i)}
-                    onKeyDown={(e) => onKeyDown(e, i)}
-                  >
-                    {line}
-                  </button>
-                ) : (
-                  <div className={styles.rowStatic}>{line}</div>
-                )}
+              return (
+                <li
+                  key={i}
+                  className={[styles.item, isOpen && !reduced ? styles.itemOpen : ''].filter(Boolean).join(' ')}
+                >
+                  {hasDescription && !reduced ? (
+                    <button
+                      ref={(el) => {
+                        buttons.current[i] = el;
+                      }}
+                      type="button"
+                      className={styles.row}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      aria-description="Shows the description. Arrow keys move between dishes."
+                      onClick={() => setOpen(isOpen ? null : i)}
+                      onKeyDown={(e) => onKeyDown(e, i)}
+                    >
+                      {line}
+                    </button>
+                  ) : (
+                    <div className={styles.rowStatic}>{line}</div>
+                  )}
 
-                {hasDescription && (
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={nameId}
-                    className={[styles.panel, isOpen ? styles.panelOpen : ''].filter(Boolean).join(' ')}
-                    aria-hidden={!isOpen}
-                  >
-                    <div className={styles.panelInner}>
-                      <p className={styles.description}>{item.description}</p>
+                  {hasDescription && (
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={nameId}
+                      className={[styles.panel, isOpen ? styles.panelOpen : ''].filter(Boolean).join(' ')}
+                      aria-hidden={!isOpen}
+                    >
+                      <div className={styles.panelInner}>
+                        <p className={styles.description}>{item.description}</p>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
+
+      {footer.length > 0 && (
+        <footer className={styles.footer}>
+          <ul className={styles.footerList}>
+            {footer.map((f, i) => (
+              <li key={i} className={styles.footerItem}>
+                {f.text}
+              </li>
+            ))}
+          </ul>
+        </footer>
+      )}
     </div>
   );
 }

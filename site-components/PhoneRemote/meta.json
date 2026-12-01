@@ -1,0 +1,69 @@
+{
+  "id": "g10",
+  "job": "A big-screen lookbook the visitor drives from their phone: scan the code, and swipes, a trackpad pointer and a tap on the phone change the slide, move a spotlight over the photograph and open the details on the big screen.",
+  "name": "PhoneRemote",
+  "tier": "showpiece",
+  "notes": "HONEST LIMIT: two devices cannot talk without a relay and this component ships no backend. WITHOUT relayUrl THE PHONE LINK IS NOT LIVE ACROSS DEVICES: the default transport is BroadcastChannel, which only connects tabs and windows of the same browser on the same machine, so a real phone that scans the code will open the remote and stay on 'Looking for the big screen'. A cross-device link needs the owner to set relayUrl to a WebSocket relay. Relay protocol (JSON text frames): the first frame after open is {\"type\":\"join\",\"room\":\"<pairing code>\"}; every later frame carries \"room\" and the relay forwards it unchanged to every OTHER socket in that room. Messages carry from (sender id) and role (stage|remote|mini): hello, ping (every 1.5s), bye, nav {dir: 1|-1, v: pad widths per second}, point {x, y: 0..1, on}, details (toggle) from a remote; state {index, count, open, title} from the stage (on change, on hello, every 2s). A remote counts as connected while heard from within 5s. The relay path was exercised once against a throwaway 40-line local Node relay (join, forward, state echo, reconnect after failed attempts); no public relay is provided or implied. The mini remote and the stage's own buttons, keys and swipes always use the local channel, so the piece is fully usable on one device. Remote mode is the same component when the address has ?remote=<code> (read after mount; other parameters kept); the code target is the current page or remoteUrl plus that parameter. QR: hand-written encoder, byte mode, level M, versions 1 to 10 (up to 213 bytes); a longer address shows the panel with the pairing code but no code image. Verified two ways: an independent decoder script (format word against the published level-M table, version word against the published table, unmask, zigzag read, de-interleave, Reed-Solomon syndromes all zero, payload equal) over 25 strings covering every version 1 to 10 and all eight masks; and the browser's own BarcodeDetector read the rendered rounded-module SVG back as the exact address. Not verified: a physical phone camera scan, real touch and navigator.vibrate on a device (Chrome blocks it without a real tap; iOS Safari has no vibrate), prefers-reduced-motion in a browser, Safari and Firefox. Known weak points: in the preview the code points at localhost, which a phone cannot reach; the pairing code is kept in sessionStorage so two instances on one page share a room; the default stage is deliberately dim until a phone pairs or the visitor touches a control; craft is an honest 2 until the owner sees it, the mini remote is functional but visually plain. The dark default will not suit a light site without restyling.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pending owner review",
+    "render": "pass (1280, 375, worst case, remote mode at 375, two-tab drive)"
+  },
+  "mobile": "Below 720px of container width the stage becomes a tall frame and the pairing panel and the mini remote sit side by side under it, overlapping its bottom edge; the stage grows with long titles and text instead of clipping. Opened with ?remote=<code> the component turns into the remote itself: a fixed full-screen trackpad with the slide counter and title, a status line with the pairing code, three large keys and a disconnect button, padded for the safe areas. Checked at 375 in both modes with no sideways scroll.",
+  "motion": "Pairing: the code panel folds shut into a small dark chip while a mint comet runs once round the stage edge from the chip's corner, the edge settles to a mint hairline and the stage brightens a beat later; disconnecting unfolds the panel and dims the stage again. Slides are a filmstrip on a spring (semi-implicit, slightly under-damped) seeded with the flick's velocity, so a hard flick travels faster and overshoots a little while a key press eases in; the photograph inside each slide counter-slides for parallax, the title cross-fades in from the travel direction a moment behind, and the counter ticks. The spotlight eases after the finger with exponential smoothing and fades about a second after release. On the remote the counter digit rises, a soft band sweeps the trackpad in the swipe direction and a glow follows the finger. The loop only runs while something is moving, stops off-screen and when the tab is hidden. Reduced motion: slides and spotlight snap, no comet or sweep, transitions collapse to instant; all information stays.",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "media",
+  "provenance": "original, built from concept card g10",
+  "site_types": [
+    "store",
+    "fashion",
+    "portfolio",
+    "showroom",
+    "event"
+  ],
+  "craft_score": 2,
+  "display_name": "Phone Remote",
+  "art_direction": "Dark showroom at night: deep aubergine-black stage, off-white Manrope type, the photograph is the hero and fills the frame. One cool mint accent, used only for connection state (status dot, the pairing comet, the connected hairline). Flat controls with hairlines; the off-white pairing panel overlaps the stage corner; Geist Mono for the pairing code only.",
+  "owner_settings": [
+    "Slides",
+    "Relay URL",
+    "Remote URL",
+    "Scan label",
+    "Waiting label",
+    "Connected label",
+    "Searching label",
+    "Previous label",
+    "Next label",
+    "Details label",
+    "Close label",
+    "Disconnect label",
+    "Show mini remote",
+    "Glide"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Scans the code (or opens the page with ?remote=<code>) and gets a full-height trackpad: a sideways flick changes the slide, a slow drag moves a soft spotlight over the photograph, a tap opens the slide text, and two large keys step back and forward with a haptic tick. With no phone, the small on-screen remote docked on the stage does exactly the same over the same message path with a mouse or finger, the stage itself can be swiped, and the keyboard works from the stage or any control: Left and Right arrows change slide, Enter or Space opens the details, Escape closes them.",
+  "selectable_parts": [
+    "Stage",
+    "Slide photograph",
+    "Slide title",
+    "Slide text",
+    "Slide counter",
+    "Details button",
+    "Previous and next buttons",
+    "Pairing panel",
+    "QR code",
+    "Scan label",
+    "Pairing code",
+    "Connection status",
+    "Mini remote",
+    "Trackpad",
+    "Remote keys",
+    "Disconnect button"
+  ]
+}

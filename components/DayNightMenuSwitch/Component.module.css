@@ -495,8 +495,8 @@
   background: transparent;
   color: color-mix(in srgb, #2a1234 88%, #000);
   font-family: var(--dn-font-display);
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.005em;
   text-align: start;
@@ -593,8 +593,8 @@
   align-items: center;
   gap: 10px;
   margin: 16px 0 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
   unicode-bidi: plaintext;
@@ -612,7 +612,7 @@
 .note {
   margin: 4px 0 0;
   color: var(--dn-soft);
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.4;
   unicode-bidi: plaintext;
 }
@@ -678,8 +678,8 @@
   margin: 0;
   min-inline-size: 0;
   font-family: var(--dn-font-display);
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -694,8 +694,8 @@
   grid-row: 1;
   color: var(--dn-price);
   font-family: var(--dn-font-display);
-  font-size: 19px;
-  font-weight: 600;
+  font-size: 23px;
+  font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   text-align: end;
@@ -707,8 +707,8 @@
   max-inline-size: 48ch;
   margin: 0;
   color: var(--dn-soft);
-  font-size: 16px;
-  line-height: 1.45;
+  font-size: 19px;
+  line-height: 1.4;
   text-wrap: pretty;
   unicode-bidi: plaintext;
 }
@@ -787,11 +787,11 @@
   }
 
   .name {
-    font-size: 22px;
+    font-size: 27px;
   }
 
   .price {
-    font-size: 20px;
+    font-size: 25px;
   }
 
   .item {

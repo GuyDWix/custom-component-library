@@ -24,12 +24,12 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 const cx = (...c: (string | undefined)[]) => c.filter(Boolean).join(' ');
 
 export default function StitchedCompare({
-  beforeImage = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1400&h=900&fit=crop&auto=format&q=80',
-  beforeAlt = 'The sitting room before the re-upholstery refresh',
-  beforeLabel = 'Before — the sitting room',
-  afterImage = 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=1400&h=900&fit=crop&auto=format&q=80',
-  afterAlt = 'The restored armchair after the re-upholstery refresh',
-  afterLabel = 'After — restyled & re-upholstered',
+  beforeImage = 'https://static.wixstatic.com/media/2245eb_6a41e16f24714c17864442b0929646fe~mv2.png/v1/fit/w_1200,h_1600,q_85/before.jpg',
+  beforeAlt = 'A translucent open flower in black and white on a grey background',
+  beforeLabel = 'Before',
+  afterImage = 'https://static.wixstatic.com/media/2245eb_4626fe2f94034c61a5c1e9a4219b0488~mv2.png/v1/fit/w_1200,h_1600,q_85/after.jpg',
+  afterAlt = 'The same translucent flower in full colour, with a warm orange centre on a teal background',
+  afterLabel = 'After',
   className,
 }: StitchedCompareProps) {
   const [reduced, setReduced] = useState(false);
@@ -211,7 +211,7 @@ export default function StitchedCompare({
         <span className={styles.swatch} role="img" aria-label={alt} />
       )}
       <span className={cx(styles.label, side === 'Before' ? styles.labelBefore : styles.labelAfter)}>
-        {label}
+        <span className={styles.labelText}>{label}</span>
       </span>
     </div>
   );

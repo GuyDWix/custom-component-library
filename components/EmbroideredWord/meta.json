@@ -4,11 +4,16 @@
   "display_name": "Embroidered Word",
   "category": "text",
   "tier": "showpiece",
-  "job": "A word or short phrase that is sewn onto fabric stitch by stitch, with thread texture and a needle leading the line",
+  "job": "A word or short phrase in flowing script, hand-embroidered in red stranded cotton backstitch across a warm still life of whipped cream in a silver coupe, framed by small corner captions, sewn stitch by stitch by a needle",
   "visitor_action": "none (stitches itself when scrolled into view); hovering or tapping a letter sews it again",
   "owner_settings": [
     "Text",
-    "Stitch style (filled or outline)",
+    "Text position (top; middle, default; bottom)",
+    "Frame shape (landscape, default; portrait)",
+    "Top-left caption (small text in the corner; leave empty to hide)",
+    "Top-right caption (leave empty to hide)",
+    "Bottom-left caption (leave empty to hide)",
+    "Bottom-right caption (leave empty to hide)",
     "Re-sew a letter on hover (on/off, default off)"
   ],
   "site_types": [
@@ -18,20 +23,25 @@
     "business",
     "restaurant"
   ],
-  "mobile": "same, wraps to more lines with larger stitches; tap a letter to re-sew it",
-  "motion": "A steel needle swings in from the spool and pierces the denim; each pierce dimples the fabric, pulls a loop that springs tight, and a Verlet-rope thread trails from the eye to the spool; the stitch rate accelerates across the word, then the thread is snipped (recoil, flying fibres, frayed tail) and the needle lifts away, about 4.8s in all. Hovering or tapping a letter re-sews it; Enter re-sews the word; the sheen follows the pointer. Reduced motion shows the finished embroidery.",
+  "mobile": "landscape frame grows a little taller when needed so the words never touch the corner captions; words wrap onto more lines; tap a letter to re-sew it",
+  "motion": "A steel needle swings in and sews each script letter in backstitch, stitch after stitch along the line; each pierce dimples the surface, each stitch springs tight, and a thread trails from the needle to the spool. The pace speeds up across the phrase, then the thread is snipped and the needle lifts away. Hovering or tapping a letter re-sews it; Enter re-sews the phrase. Reduced motion shows the finished embroidery.",
   "scores": {
+    "reach": 3,
     "concept": 3,
-    "usefulness": 2,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 2
   },
   "checks": {
     "tsc": "pass",
-    "render": "pass (1 fix: stray space-column slivers + frame-starved progress; headless 1280/worst shots catch the run mid-stitch because virtual time barely fires rAF, finished state verified in a real browser and in the 375/reduced shots)",
-    "craft": "pass (3, after 1 polish pass)"
+    "craft": "pass (3, after 1 polish pass)",
+    "render": "pass (1 fix: stray space-column slivers + frame-starved progress; headless 1280/worst shots catch the run mid-stitch because virtual time barely fires rAF, finished state verified in a real browser and in the 375/reduced shots)"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Denim chainstitch: indigo 3/1 twill drawn thread by thread, a yoke seam with marigold twin topstitching, and lettering built as real geometry (distance-field contour rows of individual chain links: marigold outline row, cream fill rows) with twisted-strand shading, cast shadows, fabric pucker, stray fibres and a pointer-following thread sheen."
+  "art_direction": "Warm celebration still life in a wide landscape panel (portrait is a setting): whipped cream in a silver footed coupe on a soft beige backdrop; Sacramento script traced to a single centre line and sewn large across the cream in chunky red backstitch of matte six-strand cotton floss: each stitch is three slightly separated twisted strands with fine twist hatching, a few stray fibres and a soft cast shadow, with tiny needle holes in the small gaps between stitches. The photo is a CSS background on the panel (beige fallback colour), so owners can swap it and move the text to top, middle or bottom to suit; with no photo, the panel shows its plain background colour. Editorial poster typography: four small dark Manrope captions sit in the corners on the beige, framing the stitched title; the title always stays clear of the captions.",
+  "selectable_parts": [
+    "Embroidered panel (background photo or colour, thread colour, font, corner radius)",
+    "Top corner captions (font, size, colour)",
+    "Bottom corner captions (font, size, colour)"
+  ]
 }

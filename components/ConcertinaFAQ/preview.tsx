@@ -1,68 +1,67 @@
-import '@fontsource/bricolage-grotesque/400.css';
-import '@fontsource/bricolage-grotesque/600.css';
-import '@fontsource/bricolage-grotesque/700.css';
+import '@fontsource/corben/400.css';
+import '@fontsource/corben/700.css';
 import { useMemo } from 'react';
-import ConcertinaFAQ from './Component';
-import type { ConcertinaFAQProps } from './Component';
+import CollapsibleConcertina from './Component';
+import type { CollapsibleConcertinaProps } from './Component';
 
-const worst: ConcertinaFAQProps = {
+const worst: CollapsibleConcertinaProps = {
   allowMultipleOpen: true,
-  questions: [
+  items: [
     {
-      question:
+      title:
         'What happens to the deposit, the delivery schedule and the cancellation terms if my event date moves after the contract has been signed?',
-      answer:
+      content:
         'Nothing is lost. A date change made more than thirty days before the event carries over the full deposit at no charge, and we hold your original slot for fourteen days while we find a new one. Inside thirty days we move the booking where the calendar allows and pass on only the costs we cannot recover from suppliers, itemised line by line so you can see every figure. Cancellations follow the same schedule, with the deposit credited against a future date for up to eighteen months. Please note that seasonal peaks, public holidays and venue closures can shorten these windows, and we always confirm the exact terms in writing before anything changes.',
     },
-    { question: 'Do you cater for dietary requirements?', answer: 'Yes.' },
+    { title: 'Do you cater for dietary requirements?', content: 'Yes.' },
     {
-      question: 'Is there step-free access, parking and a quiet room for guests who need a break?',
-      answer:
+      title: 'Is there step-free access, parking and a quiet room for guests who need a break?',
+      content:
         'All three. The main hall, restrooms and garden terrace are step-free, there are twelve accessible bays beside the entrance, and the first-floor library is kept as a quiet room throughout every event.',
     },
     {
-      question: 'Can we bring our own photographer, florist, musicians and decorators?',
-      answer:
+      title: 'Can we bring our own photographer, florist, musicians and decorators?',
+      content:
         'Of course. We only ask that outside suppliers share their insurance certificate a week ahead and arrive during the load-in window we agree together, so setup stays calm for everyone.',
     },
     {
-      question: 'Who do I speak to on the day itself?',
-      answer:
+      title: 'Who do I speak to on the day itself?',
+      content:
         'Your named coordinator stays on site from the first delivery to the last guest, with a direct mobile number for you and one person you nominate.',
     },
     {
-      question: 'How far ahead should we book for a summer weekend?',
-      answer:
+      title: 'How far ahead should we book for a summer weekend?',
+      content:
         'Saturdays between June and September usually go twelve to eighteen months ahead. Midweek and Sunday dates are far more flexible and often available within three months.',
     },
     {
-      question: 'Do you offer tastings before we choose a menu?',
-      answer:
+      title: 'Do you offer tastings before we choose a menu?',
+      content:
         'Every confirmed booking includes a tasting for up to four people, scheduled in the kitchen about eight weeks before the event.',
     },
     {
-      question: 'What is the latest the music can run?',
-      answer:
+      title: 'What is the latest the music can run?',
+      content:
         'Amplified music finishes at midnight; acoustic sets and quiet conversation are welcome until one in the morning.',
     },
     {
-      question: 'Are children welcome, and is there anything for them?',
-      answer:
+      title: 'Are children welcome, and is there anything for them?',
+      content:
         'Children are very welcome. We can set up a supervised craft table, a separate early supper and a quiet corner with beanbags and books.',
     },
     {
-      question: 'Can the space be hired for an evening workshop or a small launch?',
-      answer:
+      title: 'Can the space be hired for an evening workshop or a small launch?',
+      content:
         'Yes, the library and garden terrace can be booked on their own for groups of up to forty, with simple catering available.',
     },
     {
-      question: 'How do I pay, and when is the balance due?',
-      answer:
+      title: 'How do I pay, and when is the balance due?',
+      content:
         'A quarter of the total secures your date. The balance is due four weeks before the event, by bank transfer or card, and we send a reminder two weeks ahead.',
     },
     {
-      question: 'Where can I read the full terms and conditions?',
-      answer:
+      title: 'Where can I read the full terms and conditions?',
+      content:
         'The complete terms are sent with your quote and again with the contract, and we are happy to talk through any clause by phone.',
     },
   ],
@@ -81,7 +80,7 @@ export default function Preview() {
   return (
     <div style={stage}>
       <div style={{ width: '100%', maxWidth: 1200, marginInline: 'auto' }}>
-        <ConcertinaFAQ {...(isWorst ? worst : {})} />
+        <CollapsibleConcertina {...(isWorst ? worst : {})} />
       </div>
     </div>
   );

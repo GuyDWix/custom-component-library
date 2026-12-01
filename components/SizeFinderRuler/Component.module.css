@@ -1,17 +1,13 @@
-/* Precision instrument: graphite ground, a pale readout panel, one signal-yellow beam. The size is the hero. */
+/* Quiet instrument: one graphite surface, one signal-yellow beam. The size is the hero; the ruler lights up around the beam. */
 
 .root {
-  --sfr-font-display: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
-  --sfr-font-text: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
-  --accent: #f5e02d;
-  --sfr-spring: cubic-bezier(0.34, 1.45, 0.5, 1);
-  --sfr-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --accent: #e4ff1a;
 
   container: sfr / inline-size;
   display: block;
   box-sizing: border-box;
   inline-size: 100%;
-  font-family: var(--sfr-font-text);
+  font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   color: #f3f4f2;
   -webkit-font-smoothing: antialiased;
 }
@@ -22,78 +18,32 @@
 }
 
 .card {
-  --needle: 38cqw;
-  --ruler-h: 136px;
-  --avail: calc(100cqw - var(--needle) - 96px);
-  --glyph-max: min(24cqw, 300px);
-  --num-avail: calc(var(--needle) - 72px);
-  --num-max: 72px;
-  --muted: #aeb5b8;
+  --needle: 50cqw;
+  --ruler-h: 176px;
+  --avail: calc(60cqw - 112px);
+  --glyph-max: min(32cqw, 380px);
+  --muted: #9aa2a6;
 
   position: relative;
   display: grid;
-  grid-template-columns: var(--needle) minmax(0, 1fr);
-  grid-template-rows: minmax(clamp(280px, 30cqw, 380px), auto) var(--ruler-h);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: minmax(clamp(300px, 34cqw, 420px), auto) var(--ruler-h);
   box-sizing: border-box;
-  border-radius: 28px;
+  border-radius: 32px;
   overflow: hidden;
   isolation: isolate;
-  background: #14181a;
+  background:
+    radial-gradient(ellipse 60% 80% at 22% 40%, rgba(255, 255, 255, 0.055), transparent 70%),
+    linear-gradient(180deg, #181c1f 0%, #0e1113 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* ───────── Paper readout (left of the beam): what is being measured ───────── */
-
-.slab {
-  grid-column: 1;
-  grid-row: 1;
-  box-sizing: border-box;
-  inline-size: calc(var(--needle) - 2px);
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 40px 40px 36px 44px;
-  color: #14171a;
-  background: #eef0ed;
-}
-
-.measure {
-  margin: 0;
-  max-inline-size: 24ch;
-  font: 500 16px/1.4 var(--sfr-font-text);
-  color: #4d5357;
-  text-wrap: balance;
-}
-
-.readout {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  font-family: var(--sfr-font-display);
-  font-weight: 600;
-  font-size: min(var(--num-max), calc(var(--num-avail) / var(--ems)));
-  line-height: 0.9;
-  white-space: nowrap;
-  color: #14171a;
-}
-
-.value {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-}
-
-.unit {
-  margin-inline-start: 0.14em;
-  font-size: 0.4em;
-  color: #4d5357;
-}
-
-/* ───────── Size result (right of the beam): the hero ───────── */
+/* ───────── Result: the size is the hero ───────── */
 
 .info {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
   min-inline-size: 0;
   box-sizing: border-box;
@@ -101,8 +51,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  padding: 40px 56px 36px 56px;
-  color: #f3f4f2;
+  padding: 44px 24px 40px 56px;
 }
 
 .infoLabel {
@@ -111,44 +60,161 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 16px;
-  font: 500 16px/1.3 var(--sfr-font-text);
+  font: 500 16px/1.3 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   color: var(--muted);
 }
 
 .range {
   font-variant-numeric: tabular-nums;
-  animation: sfrRise 380ms var(--sfr-ease) 40ms both;
+  animation: sfrRise 380ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
 
 .fit {
+  display: grid;
   min-inline-size: 0;
+  /* the slot the size rolls through */
+  overflow: clip;
+  padding-block: 0.02em;
 }
 
 .glyph {
+  grid-area: 1 / 1;
   display: block;
   max-inline-size: 100%;
-  font-family: var(--sfr-font-display);
-  font-weight: 600;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 400;
   font-size: min(var(--glyph-max), calc(var(--avail) / var(--chars) * 1.85));
-  line-height: 0.9;
-  letter-spacing: -0.02em;
+  line-height: 1;
+  letter-spacing: -0.05em;
   color: #f3f4f2;
   text-wrap: balance;
   overflow-wrap: normal;
   word-break: normal;
-  transform-origin: 0 100%;
-  animation: sfrPop 480ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.rollUp {
+  animation: sfrRollUp 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rollDown {
+  animation: sfrRollDown 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.noteStack {
+  display: grid;
+}
+
+.off {
+  visibility: hidden;
 }
 
 .note {
+  grid-area: 1 / 1;
   margin: 0;
-  max-inline-size: 44ch;
-  font: 400 16px/1.55 var(--sfr-font-text);
+  max-inline-size: min(42ch, 38cqw);
+  font: 400 16px/1.55 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   color: var(--muted);
   text-wrap: pretty;
 }
 
-/* ───────── The ruler: one quiet strip on the ink ground ───────── */
+/* ───────── What is being measured, and the live number ───────── */
+
+.slab {
+  grid-column: 2;
+  grid-row: 1;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 44px 56px 40px 24px;
+  color: #f3f4f2;
+}
+
+.measure {
+  margin: 0;
+  max-inline-size: 24ch;
+  font: 500 16px/1.4 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--muted);
+  text-align: end;
+  text-wrap: balance;
+}
+
+.flagAt {
+  position: absolute;
+  inset-block-start: -22px;
+  inset-inline-start: var(--needle);
+  inline-size: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.flag {
+  display: flex;
+  align-items: center;
+  block-size: 44px;
+  padding-inline: 18px 16px;
+  border-radius: 22px;
+  background: var(--accent);
+  color: #14171a;
+  box-shadow: 0 6px 24px rgba(228, 255, 26, 0.18);
+}
+
+.readout {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.value {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.digit {
+  display: inline-block;
+  block-size: 1em;
+  overflow: hidden;
+  /* soft fade where the digits slide out of the window */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+
+.reel {
+  display: block;
+  transform: translate3d(0, calc(var(--d) * -1em), 0);
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cell {
+  display: block;
+  block-size: 1em;
+  line-height: 1;
+  text-align: center;
+}
+
+.point {
+  display: inline-block;
+  line-height: 1;
+  color: rgba(20, 23, 26, 0.6);
+}
+
+.unit {
+  margin-inline-start: 0.16em;
+  font-size: 0.62em;
+  font-weight: 400;
+  color: rgba(20, 23, 26, 0.62);
+}
+
+/* ───────── The ruler: dim ticks everywhere, a bright lens around the beam ───────── */
 
 .ruler {
   grid-column: 1 / -1;
@@ -164,21 +230,23 @@
   user-select: none;
   -webkit-user-select: none;
   outline: none;
-  border-block-start: 1px solid rgba(243, 244, 242, 0.14);
 }
 
 .ruler:active {
   cursor: grabbing;
 }
 
-.ruler:focus-visible::after {
-  content: '';
+.ruler:focus-visible {
+  outline: 2px solid #f3f4f2;
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+
+.fade {
   position: absolute;
   inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  border: 2px solid #f3f4f2;
-  box-shadow: inset 0 0 0 2px #14181a;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
 }
 
 .track {
@@ -199,11 +267,11 @@
 
 .ticks {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: 34px;
   /* ticks run the full track length; tile phase stays locked to the scale origin */
   inset-inline-start: calc(-100cqw - 2px);
   inline-size: calc(var(--span) * var(--ppu) + 200cqw + 4px);
-  block-size: 28px;
+  block-size: 24px;
 }
 
 .tickMinor,
@@ -216,58 +284,95 @@
 }
 
 .tickMinor {
-  block-size: 10px;
-  background-image: linear-gradient(90deg, transparent 0 1px, rgba(243, 244, 242, 0.32) 1px 2px, transparent 2px);
-  background-size: calc(var(--ppu) / 10) 100%;
+  block-size: 8px;
+  background-image: none;
 }
 
 .tickMajor {
-  block-size: 24px;
-  background-image: linear-gradient(90deg, transparent 0 1px, #f3f4f2 1px 3px, transparent 3px);
+  block-size: 14px;
+  background-image: linear-gradient(90deg, transparent 0 1px, rgba(243, 244, 242, 0.28) 1px 2px, transparent 2px);
   background-size: var(--ppu) 100%;
+}
+
+/* The lens: the same ticks, longer and brighter, only visible near the beam. It stays put while its pattern slides. */
+.lens {
+  position: absolute;
+  inset-block-start: 34px;
+  inset-inline: 0;
+  block-size: 52px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, transparent 0 1px, #f3f4f2 1px 2px, transparent 2px),
+    linear-gradient(90deg, transparent 0 1px, rgba(243, 244, 242, 0.6) 1px 2px, transparent 2px);
+  background-size:
+    var(--ppu) 52px,
+    calc(var(--ppu) / 10) 22px;
+  background-repeat: repeat-x, repeat-x;
+  background-position:
+    calc(var(--needle) - var(--off) * var(--ppu) - 2px) 0,
+    calc(var(--needle) - var(--off) * var(--ppu) - 2px) 0;
+  -webkit-mask-image: radial-gradient(ellipse 15cqw 100% at var(--needle) 0, #000 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 15cqw 100% at var(--needle) 0, #000 25%, transparent 100%);
 }
 
 .numeral {
   position: absolute;
-  inset-block-start: 36px;
+  inset-block-start: 104px;
   inset-inline-start: calc(var(--at) * var(--ppu));
   transform: translateX(-50%);
-  font: 500 14px/1 var(--sfr-font-text);
+  font: 400 14px/1 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
+/* size bands: a label over a thin bar; the active one lights up */
 .chip,
 .chipOn {
   position: absolute;
-  inset-block-start: 74px;
-  block-size: 40px;
-  inset-inline-start: calc(var(--at) * var(--ppu) + 2px);
-  inline-size: calc(var(--w) * var(--ppu) - 4px);
+  inset-block-start: 132px;
+  block-size: 28px;
+  inset-inline-start: calc(var(--at) * var(--ppu) + 3px);
+  inline-size: calc(var(--w) * var(--ppu) - 6px);
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  border-radius: 8px;
-  font: 600 14px/1 var(--sfr-font-text);
+  font: 500 14px/1 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: var(--muted);
-  box-shadow: inset 0 0 0 1px rgba(243, 244, 242, 0.18);
+  color: rgba(154, 162, 166, 0.7);
+  transition: color 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chip::after,
+.chipOn::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 4px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: transparent;
+  transform-origin: 50% 100%;
+  transition:
+    background-color 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 360ms cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 
 .chipOn {
-  color: #14171a;
-  background: var(--accent);
-  box-shadow: none;
-  animation: sfrChip 360ms var(--sfr-ease) both;
+  color: var(--accent);
+  font-weight: 600;
 }
+
+
 
 /* ───────── The signal beam: the only accent ───────── */
 
 .needleLayer {
   position: absolute;
-  inset: 0;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--ruler-h);
   z-index: 3;
   direction: ltr;
   pointer-events: none;
@@ -275,9 +380,9 @@
 
 .needle {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(var(--needle) - 1.5px);
-  inline-size: 3px;
+  inset-block: 22px 0;
+  inset-inline-start: calc(var(--needle) - 1px);
+  inline-size: 2px;
   background: var(--accent);
   transform-origin: 50% 0;
 }
@@ -293,27 +398,27 @@
 }
 
 .needleDrop {
-  animation: sfrDrop 680ms var(--sfr-ease) both;
+  animation: sfrDrop 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .rulerIn {
-  animation: sfrRuler 780ms var(--sfr-ease) 80ms both;
+  animation: sfrRuler 800ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
 }
 
 .slabIn {
-  animation: sfrRise 720ms var(--sfr-ease) 260ms both;
+  animation: sfrRise 720ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
 }
 
 .riseA {
-  animation: sfrRise 620ms var(--sfr-ease) 420ms both;
+  animation: sfrRise 620ms cubic-bezier(0.16, 1, 0.3, 1) 380ms both;
 }
 
 .riseB {
-  animation: sfrRise 640ms var(--sfr-ease) 500ms both;
+  animation: sfrRise 700ms cubic-bezier(0.16, 1, 0.3, 1) 460ms both;
 }
 
 .riseC {
-  animation: sfrRise 640ms var(--sfr-ease) 600ms both;
+  animation: sfrRise 640ms cubic-bezier(0.16, 1, 0.3, 1) 620ms both;
 }
 
 @keyframes sfrDrop {
@@ -328,7 +433,7 @@
 @keyframes sfrRuler {
   from {
     opacity: 0;
-    transform: translateY(40px);
+    transform: translateY(36px);
   }
   to {
     opacity: 1;
@@ -339,7 +444,7 @@
 @keyframes sfrRise {
   from {
     opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -347,40 +452,35 @@
   }
 }
 
-@keyframes sfrPop {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.94);
-  }
-  60% {
-    opacity: 1;
-    transform: translateY(-1px) scale(1.01);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes sfrChip {
+@keyframes sfrRollUp {
   from {
-    opacity: 0.4;
+    opacity: 0;
+    transform: translateY(72%);
   }
   to {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* ───────── Narrow containers: one column, beam only through the ruler ───────── */
+@keyframes sfrRollDown {
+  from {
+    opacity: 0;
+    transform: translateY(-72%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ───────── Narrow containers: live number beside the label, result below ───────── */
 
 @container sfr (max-width: 639px) {
   .card {
-    --needle: 50cqw;
-    --ruler-h: 128px;
+    --ruler-h: 168px;
     --avail: calc(100cqw - 56px);
-    --glyph-max: 34cqw;
-    --num-avail: calc(100cqw - 56px);
-    --num-max: 56px;
+    --glyph-max: 36cqw;
 
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto var(--ruler-h);
@@ -390,42 +490,33 @@
   .slab {
     grid-column: 1;
     grid-row: 1;
-    inline-size: auto;
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 28px;
+    align-items: flex-start;
+    padding: 28px 28px 0;
   }
 
   .measure {
-    max-inline-size: 18ch;
+    max-inline-size: 30ch;
     font-size: 14px;
+    text-align: start;
   }
 
   .info {
     grid-column: 1;
     grid-row: 2;
     gap: 16px;
-    padding: 28px;
+    padding: 20px 28px 28px;
   }
 
   .ruler {
     grid-row: 3;
   }
-
-  .needleLayer {
-    inset-block-start: auto;
-    block-size: var(--ruler-h);
-  }
 }
 
-/* ───────── Reduced motion: no momentum (handled in script), no choreography, instant swaps ───────── */
+/* ───────── Reduced motion: no choreography, instant swaps ───────── */
 
 @media (prefers-reduced-motion: reduce) {
   .glyph,
   .range,
-  .chipOn,
   .needleDrop,
   .rulerIn,
   .slabIn,
@@ -435,4 +526,11 @@
     animation: none;
   }
 
+  .reel,
+  .chip,
+  .chipOn,
+  .chip::after,
+  .chipOn::after {
+    transition: none;
+  }
 }

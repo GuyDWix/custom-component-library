@@ -1,15 +1,24 @@
 {
   "name": "QuoteMarquee",
-  "display_name": "Quote Marquee",
+  "display_name": "Glass Quote Deck",
   "category": "social",
-  "tier": "everyday",
-  "job": "Compact drop-in slider of customer quote cards gliding endlessly in a row, sitting inside any section, so social proof feels abundant and alive",
-  "visitor_action": "hover/focus pauses and lifts a card; drag to scrub on touch; pause button for accessibility",
+  "tier": "showpiece",
+  "job": "Frosted-glass testimonial cards fanned in a 3D deck over a photo, turning one quote to the front at a time, so social proof feels premium and alive",
+  "visitor_action": "drag or swipe the deck, click a side card, use the next/previous buttons or arrow keys; hover or focus pauses; pause button stops auto-turning",
   "owner_settings": [
-    "Quotes (text, person name, role, photo, star rating)",
-    "Speed",
-    "Direction",
-    "Number of rows (1 by default, or 2)"
+    "Quotes (text with **bold** words, person name, role, photo, star rating)",
+    "Seconds per quote",
+    "Auto-play",
+    "Side card tilt",
+    "Side card blur",
+    "Background image",
+    "Heading",
+    "Section label",
+    "Previous button label",
+    "Next button label",
+    "Pause button label",
+    "Play button label",
+    "Rating label"
   ],
   "site_types": [
     "business",
@@ -18,14 +27,30 @@
     "course",
     "app"
   ],
-  "mobile": "one row, swipe to scrub",
-  "motion": "continuous seamless glide with soft edge fades and depth/tilt on the focused card (reduced-motion: static scrollable row)",
+  "mobile": "front card fills the width with side cards peeking at the edges; swipe to turn",
+  "motion": "cards slide, tilt and blur into depth with a soft spring; the front card's quote mark, quote and person row rise in a stagger and a light sheen crosses the glass; progress line fills while auto-playing (reduced-motion: instant change, no auto-play)",
   "scores": null,
   "checks": {
-    "build_tsc": "pass",
-    "render": "pending",
-    "craft": "pending"
+    "craft": "pending",
+    "render": "pass",
+    "build_tsc": "pass"
   },
   "status": "built",
-  "studio2_tested": false
+  "studio2_tested": false,
+  "notes": "2026-11-29: redesigned from a gliding marquee to a 3D glass depth deck, styled after the owner's glass reference image; 2026-11-29: person photo (initials fallback) replaces the arrow; removed the in-card next button and source text; 2026-11-29: quote mark replaces the tag pill; 2026-11-29: background is the owner's tulip photo; 2026-11-29: small uppercase heading above the deck; 2026-11-29: removed the asterisk",
+  "art_direction": "frosted glass panels over a backlit orange-tulip photo; Inter light with bold highlights, all caps; white hairlines, flat controls",
+  "selectable_parts": [
+    "Background image",
+    "Heading",
+    "Quote cards",
+    "Quote mark",
+    "Quote text",
+    "Bold quote words",
+    "Person photo",
+    "Person name",
+    "Person role",
+    "Star rating",
+    "Navigation buttons",
+    "Counter"
+  ]
 }

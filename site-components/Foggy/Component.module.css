@@ -1,0 +1,236 @@
+.root {
+  --accent: #ff0000;
+  --ink: #000000;
+  container-type: inline-size;
+  inline-size: 100%;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+/* the clock face: wide on desktop, taller in narrow columns */
+.frame {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* The dot grid, centred on the clock */
+.dots,
+.dotsLit {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at center, currentColor 0 0.2cqi, transparent calc(0.2cqi + 0.6px));
+  background-size: 9.9cqi 9.9cqi;
+  background-position: center;
+  pointer-events: none;
+}
+
+.dots {
+  color: var(--ink);
+}
+
+/* The dots inside the dark glow light up in the accent colour */
+.dotsLit {
+  z-index: 2;
+  color: var(--accent);
+  mask-image: radial-gradient(circle at center, #000 0, #000 13cqi, transparent 19cqi);
+  -webkit-mask-image: radial-gradient(circle at center, #000 0, #000 13cqi, transparent 19cqi);
+}
+
+/* The soft dark glow behind the hands */
+.glow {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 42cqi;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  z-index: 1;
+  border-radius: 50%;
+  color: var(--ink);
+  background: radial-gradient(
+    closest-side,
+    currentColor 0,
+    currentColor 54%,
+    color-mix(in srgb, currentColor 82%, transparent) 64%,
+    color-mix(in srgb, currentColor 48%, transparent) 76%,
+    color-mix(in srgb, currentColor 18%, transparent) 89%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.face {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 42cqi;
+  block-size: 42cqi;
+  translate: -50% -50%;
+  z-index: 3;
+  overflow: visible;
+}
+
+.hand,
+.secondHand {
+  stroke: var(--accent);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+
+.secondHand {
+  stroke-width: 0.8;
+}
+
+.handTip {
+  fill: var(--accent);
+}
+
+.secondTip {
+  fill: var(--ink);
+  stroke: var(--accent);
+  stroke-width: 0.5;
+}
+
+/* The four big numbers in the corners */
+.hours,
+.minutes,
+.month,
+.day {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  font-family: 'Zalando Sans SemiExpanded', sans-serif;
+  font-weight: 900;
+  font-size: 17cqi;
+  line-height: 0.74;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ink);
+  /* tall, squared-off numbers like a poster */
+  scale: 1 1.14;
+}
+
+.hours {
+  inset-block-start: 0.9cqi;
+  inset-inline-start: 0.8cqi;
+  transform-origin: top left;
+}
+
+.minutes {
+  inset-block-start: 0.9cqi;
+  inset-inline-end: 0.8cqi;
+  justify-items: end;
+  transform-origin: top right;
+}
+
+.month {
+  /* long month names shrink so they never reach the day */
+  font-size: min(17cqi, calc(68cqi / var(--letters, 3)));
+  inset-block-end: 0.9cqi;
+  inset-inline-start: 0.8cqi;
+  transform-origin: bottom left;
+}
+
+.day {
+  inset-block-end: 0.9cqi;
+  inset-inline-end: 0.8cqi;
+  justify-items: end;
+  transform-origin: bottom right;
+}
+
+.valueIn,
+.valueOut {
+  grid-area: 1 / 1;
+  padding-block: 0.06em;
+}
+
+.valueIn {
+  animation: dropIn 720ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.minutes .valueIn {
+  animation-delay: 90ms;
+}
+
+.month .valueIn {
+  animation-delay: 160ms;
+}
+
+.day .valueIn {
+  animation-delay: 230ms;
+}
+
+/* the old number falls away, darkest at the top, and fades into the background */
+.valueOut {
+  animation: fallOut 760ms cubic-bezier(0.4, 0, 0.6, 1) both;
+  mask-image: linear-gradient(to bottom, #000 10%, transparent 95%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 95%);
+}
+
+@keyframes dropIn {
+  from {
+    transform: translateY(-105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fallOut {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+}
+
+/* Narrow columns: a taller frame so the numbers stay big */
+@container (max-width: 640px) {
+  .frame {
+    aspect-ratio: 3 / 4;
+  }
+
+  .dots,
+  .dotsLit {
+    background-size: 16cqi 16cqi;
+    background-image: radial-gradient(circle at center, currentColor 0 0.45cqi, transparent calc(0.45cqi + 0.6px));
+  }
+
+  .dotsLit {
+    mask-image: radial-gradient(circle at center, #000 0, #000 22cqi, transparent 32cqi);
+    -webkit-mask-image: radial-gradient(circle at center, #000 0, #000 22cqi, transparent 32cqi);
+  }
+
+  .glow,
+  .face {
+    inline-size: 74cqi;
+    block-size: 74cqi;
+  }
+
+  .hours,
+  .minutes,
+  .month,
+  .day {
+    font-size: 25cqi;
+  }
+
+  .month {
+    font-size: min(21cqi, calc(58cqi / var(--letters, 3)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .valueIn {
+    animation: none;
+  }
+
+  .valueOut {
+    display: none;
+  }
+}

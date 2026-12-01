@@ -1,0 +1,34 @@
+{
+  "job": "A field of fine sand that keeps settling into wavy line patterns, like sand on a vibrating plate; the visitor's cursor sweeps the grains into a trail that slowly finds its way back, and a click shuffles the sand into a new pattern",
+  "name": "ChladniSand",
+  "tier": "showpiece",
+  "notes": "2026-11-29: first build from the owner's Pattern Noise video. Sand colour is the canvas text colour, plate colour is the frame background. Known weakness: very heavy sand on large screens can cost frame rate on older laptops. 2026-11-29: all text removed at the owner's request; clicking the sand now shuffles the pattern. 2026-11-29: recoloured to dark grey sand on a light grey plate to move away from the reference. 2026-11-29: settings cut down to pattern size, cursor size and show cursor; background, pattern and cursor colours are set by selecting those parts (the background can be transparent). 2026-11-29: corner button can be hidden or switched to shuffle; with it hidden or set to shuffle there is no pause control, so the motion runs non-stop (reduced-motion visitors still get a still pattern).",
+  "mobile": "16:9 on wide screens and 4:5 in narrow columns; a finger sweeps the sand like the cursor and a tap shuffles it; vertical scrolling still works",
+  "motion": "grains start scattered and slide into soft, grainy bands along the still lines of the pattern; every few seconds the pattern blends into a new one and the sand migrates; the cursor drags grains along and bunches them into a bright trail, which drifts back into the lines over about a second; a click scatters the sand and it reforms (reduced motion: the sand appears already settled, a click shows the new pattern settled)",
+  "status": "built",
+  "category": "ambient",
+  "site_types": [
+    "portfolio",
+    "agency",
+    "music",
+    "event",
+    "studio"
+  ],
+  "display_name": "Chladni Sand",
+  "art_direction": "light grey plate and dark grey sand, no text; the sand is the whole piece",
+  "owner_settings": [
+    "Pattern size (size of the circles in the pattern)",
+    "Cursor size",
+    "Show cursor",
+    "Show button",
+    "Button action (auto play: pause and play / shuffle pattern)"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "moves the mouse over the pattern, where a thin circle replaces the cursor and sweeps the sand (a finger sweeps it on touch screens); clicks or taps the pattern to scatter it into a new one (keyboard: Tab to it, Enter or Space); a small corner button either pauses and resumes the motion or shuffles the pattern, and can be hidden",
+  "selectable_parts": [
+    "Background",
+    "Pattern",
+    "Cursor circle",
+    "Corner button"
+  ]
+}

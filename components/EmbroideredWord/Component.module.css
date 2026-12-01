@@ -1,29 +1,29 @@
 .root {
-  --accent: #eaa233;
-  --ew-font: 'Arial Rounded MT Bold', 'Nunito', 'Varela Round', 'Helvetica Neue', Arial, sans-serif;
-  --ew-radius: 20px;
+  --ew-font: 'Sacramento', cursive;
+  --ew-radius: 18px;
 
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
   inline-size: 100%;
+  container-type: inline-size;
   min-block-size: 220px;
   overflow: clip;
   border-radius: var(--ew-radius);
-  background: #253f69;
-  color: #efe4c8;
+  background: #d8c9b6 url('https://static.wixstatic.com/media/2245eb_add36420548e4e86ac430578f8738101~mv2.jpg') 50% 46% / 142% auto no-repeat;
+  color: #cf2430;
   box-shadow:
-    0 1px 2px rgba(8, 14, 30, 0.18),
-    0 28px 60px -34px rgba(8, 14, 30, 0.7);
+    0 1px 2px rgba(28, 26, 8, 0.18),
+    0 24px 56px -34px rgba(28, 26, 8, 0.45);
   touch-action: manipulation;
   outline: none;
 }
 
 .root:focus-visible {
   box-shadow:
-    0 0 0 3px #f6f2e8,
-    0 0 0 6px var(--accent),
-    0 28px 60px -34px rgba(8, 14, 30, 0.7);
+    0 0 0 3px #ffffff,
+    0 0 0 5px currentColor,
+    0 24px 56px -34px rgba(28, 26, 8, 0.45);
 }
 
 .layer {
@@ -57,11 +57,10 @@
   min-block-size: 220px;
   padding: 48px 24px;
   font-family: var(--ew-font);
-  font-weight: 800;
-  font-size: 44px;
+  font-weight: 400;
+  font-size: 64px;
   line-height: 1.1;
   text-align: center;
-  color: #efe4c8;
 }
 
 .srOnly {
@@ -74,4 +73,51 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+.caption {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  max-inline-size: 42%;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 400;
+  font-size: clamp(12px, 1.7cqi, 13px);
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.capTop {
+  color: #3a2e25;
+}
+
+.capBottom {
+  color: #3a2e25;
+}
+
+.capTopLeft {
+  inset-block-start: clamp(16px, 5cqi, 40px);
+  inset-inline-start: clamp(16px, 6cqi, 48px);
+  text-align: start;
+}
+
+.capTopRight {
+  inset-block-start: clamp(16px, 5cqi, 40px);
+  inset-inline-end: clamp(16px, 6cqi, 48px);
+  text-align: end;
+}
+
+.capBottomLeft {
+  inset-block-end: clamp(16px, 5cqi, 40px);
+  inset-inline-start: clamp(16px, 6cqi, 48px);
+  text-align: start;
+}
+
+.capBottomRight {
+  inset-block-end: clamp(16px, 5cqi, 40px);
+  inset-inline-end: clamp(16px, 6cqi, 48px);
+  text-align: end;
 }

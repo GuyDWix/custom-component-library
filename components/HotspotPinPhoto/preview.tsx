@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import '@fontsource/sora/400.css';
+import '@fontsource/sora/600.css';
 import HotspotPinPhoto from './Component';
 import type { HotspotPinPhotoPin } from './Component';
 
@@ -26,8 +28,6 @@ const worstPins: HotspotPinPhotoPin[] = [
 ];
 
 const worst = {
-  caption:
-    'The complete autumn lookbook, photographed over three days at Studio Nordheim in Copenhagen by Alexandria Montgomery-Vanderhoeven-Castellanos',
   pins: worstPins,
 };
 

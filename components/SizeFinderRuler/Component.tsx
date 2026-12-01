@@ -1,8 +1,15 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
-import styles from './Component.module.css';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
+import styles from "./Component.module.css";
 
-export type RulerUnit = 'cm' | 'in';
+export type RulerUnit = "cm" | "in";
 
 export interface SizeRange {
   from: number;
@@ -19,25 +26,75 @@ export interface SizeFinderRulerProps {
 }
 
 const DEFAULT_RANGES: SizeRange[] = [
-  { from: 21.5, to: 22.1, size: '35', note: 'Our smallest last. Leave a thumb of room beyond your longest toe.' },
-  { from: 22.2, to: 22.8, size: '36', note: 'Runs true to size. Pairs well with thin socks and light liners.' },
-  { from: 22.9, to: 23.5, size: '37', note: 'True to size. A comfortable fit for narrow and regular feet.' },
-  { from: 23.6, to: 24.2, size: '38', note: 'True to size. If your foot is wide, try a 39 for extra room.' },
-  { from: 24.3, to: 24.9, size: '39', note: 'True to size. The most popular size for everyday wear.' },
-  { from: 25.0, to: 25.6, size: '40', note: 'True to size. Roomy through the toe box, snug at the heel.' },
-  { from: 25.7, to: 26.3, size: '41', note: 'True to size. Add a half size up if you wear thick socks.' },
-  { from: 26.4, to: 27.0, size: '42', note: 'Runs slightly large. Go down a size if you are between two.' },
-  { from: 27.1, to: 27.7, size: '43', note: 'True to size. A relaxed fit with a little room to spare.' },
-  { from: 27.8, to: 28.4, size: '44', note: 'Our largest last. Cushioned insoles come as standard.' },
+  {
+    from: 21.5,
+    to: 22.1,
+    size: "35",
+    note: "Our smallest last. Leave a thumb of room beyond your longest toe.",
+  },
+  {
+    from: 22.2,
+    to: 22.8,
+    size: "36",
+    note: "Runs true to size. Pairs well with thin socks and light liners.",
+  },
+  {
+    from: 22.9,
+    to: 23.5,
+    size: "37",
+    note: "True to size. A comfortable fit for narrow and regular feet.",
+  },
+  {
+    from: 23.6,
+    to: 24.2,
+    size: "38",
+    note: "True to size. If your foot is wide, try a 39 for extra room.",
+  },
+  {
+    from: 24.3,
+    to: 24.9,
+    size: "39",
+    note: "True to size. The most popular size for everyday wear.",
+  },
+  {
+    from: 25.0,
+    to: 25.6,
+    size: "40",
+    note: "True to size. Roomy through the toe box, snug at the heel.",
+  },
+  {
+    from: 25.7,
+    to: 26.3,
+    size: "41",
+    note: "True to size. Add a half size up if you wear thick socks.",
+  },
+  {
+    from: 26.4,
+    to: 27.0,
+    size: "42",
+    note: "Runs slightly large. Go down a size if you are between two.",
+  },
+  {
+    from: 27.1,
+    to: 27.7,
+    size: "43",
+    note: "True to size. A relaxed fit with a little room to spare.",
+  },
+  {
+    from: 27.8,
+    to: 28.4,
+    size: "44",
+    note: "Our largest last. Cushioned insoles come as standard.",
+  },
 ];
 
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 const snap = (n: number) => Math.round(n * 10) / 10;
 const labelWidth = (text: string) => text.length * 7.6 + 24;
 
-type Phase = 'static' | 'armed' | 'play' | 'done';
+type Phase = "static" | "armed" | "play" | "done";
 
 interface Model {
   list: SizeRange[];
@@ -66,9 +123,12 @@ function buildModel(input: SizeRange[] | undefined): Model {
   if (hi <= lo) hi = lo + 1;
 
   let need = 100;
-  for (const r of list) need = Math.max(need, labelWidth(r.size) / (r.to - r.from + 0.1));
+  for (const r of list)
+    need = Math.max(need, labelWidth(r.size) / (r.to - r.from + 0.1));
   const ppu = Math.min(240, Math.ceil(need / 10) * 10);
-  const labelsFit = list.every((r) => labelWidth(r.size) <= (r.to - r.from + 0.1) * ppu);
+  const labelsFit = list.every(
+    (r) => labelWidth(r.size) <= (r.to - r.from + 0.1) * ppu,
+  );
 
   const mid = list[Math.floor(list.length / 2)];
   const start = clamp(snap((mid.from + mid.to) / 2), min, max);
@@ -94,9 +154,9 @@ function rubber(raw: number, min: number, max: number) {
 }
 
 export default function SizeFinderRuler({
-  measurementLabel = 'Foot length, heel to longest toe',
-  unit = 'cm',
-  sizeLabel = 'Your size',
+  measurementLabel = "Foot length, heel to longest toe",
+  unit = "cm",
+  sizeLabel = "Your size",
   ranges = DEFAULT_RANGES,
 }: SizeFinderRulerProps) {
   const model = useMemo(() => buildModel(ranges), [ranges]);
@@ -105,7 +165,6 @@ export default function SizeFinderRuler({
   const labelId = useId();
   const rootRef = useRef<HTMLElement | null>(null);
   const rulerRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
   const needleRef = useRef<HTMLSpanElement | null>(null);
 
   const xRef = useRef(start);
@@ -128,15 +187,26 @@ export default function SizeFinderRuler({
   cfg.current = { lo, min, max, ppu };
 
   const [tenths, setTenths] = useState(Math.round(start * 10));
-  const [phase, setPhase] = useState<Phase>('static');
+  const [phase, setPhase] = useState<Phase>("static");
 
   const commit = useCallback((x: number) => {
     const c = cfg.current;
-    trackRef.current?.style.setProperty('--off', (x - c.lo).toFixed(4));
+    rulerRef.current?.style.setProperty("--off", (x - c.lo).toFixed(4));
     const t = Math.round(clamp(x, c.min, c.max) * 10);
     if (t !== tenthsRef.current) {
       tenthsRef.current = t;
       setTenths(t);
+      if (
+        dragRef.current?.moved &&
+        typeof navigator !== "undefined" &&
+        "vibrate" in navigator
+      ) {
+        try {
+          navigator.vibrate(3);
+        } catch {
+          /* haptics unavailable */
+        }
+      }
     }
   }, []);
 
@@ -206,35 +276,52 @@ export default function SizeFinderRuler({
     const onMq = () => {
       reducedRef.current = mq.matches;
     };
-    mq.addEventListener('change', onMq);
+    mq.addEventListener("change", onMq);
 
     const timers: number[] = [];
     let io: IntersectionObserver | null = null;
-    if (!mq.matches && typeof IntersectionObserver !== 'undefined') {
-      const lead = Math.min(2.1, Math.max(0.8, (cfg.current.max - cfg.current.min) / 2));
+    if (!mq.matches) {
+      const lead = Math.min(
+        2.1,
+        Math.max(0.8, (cfg.current.max - cfg.current.min) / 2),
+      );
       xRef.current = clamp(start - lead, cfg.current.min, cfg.current.max);
       commit(xRef.current);
-      setPhase('armed');
-      io = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((e) => e.isIntersecting)) return;
-          io?.disconnect();
-          setPhase('play');
-          timers.push(
-            window.setTimeout(() => {
-              if (!interactedRef.current) run(start, 0, 6.4, 0.74);
-            }, 220),
-          );
-          timers.push(window.setTimeout(() => setPhase('done'), 1900));
-        },
-        { threshold: 0.12 },
-      );
-      io.observe(root);
+      setPhase("armed");
+      let started = false;
+      const begin = () => {
+        if (started) return;
+        started = true;
+        io?.disconnect();
+        setPhase("play");
+        timers.push(
+          window.setTimeout(() => {
+            if (!interactedRef.current) run(start, 0, 6.4, 0.74);
+          }, 260),
+        );
+        timers.push(window.setTimeout(() => setPhase("done"), 2000));
+      };
+      const r = root.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight * 0.92) {
+        timers.push(window.setTimeout(begin, 60));
+      } else if (typeof IntersectionObserver !== "undefined") {
+        io = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) begin();
+          },
+          { threshold: 0.12 },
+        );
+        io.observe(root);
+      } else {
+        begin();
+      }
+      /* safety net: never leave the card blank */
+      timers.push(window.setTimeout(begin, 4000));
     } else {
-      setPhase('done');
+      setPhase("done");
     }
     return () => {
-      mq.removeEventListener('change', onMq);
+      mq.removeEventListener("change", onMq);
       io?.disconnect();
       timers.forEach((t) => window.clearTimeout(t));
       halt();
@@ -252,24 +339,29 @@ export default function SizeFinderRuler({
       interactedRef.current = true;
       halt();
       const c = cfg.current;
-      const x = rubber(xRef.current + e.deltaX / c.ppu, c.min, c.max);
+      const x = rubber(xRef.current + (e.deltaX * 0.6) / c.ppu, c.min, c.max);
       xRef.current = x;
       targetRef.current = null;
       commit(x);
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        run(clamp(snap(xRef.current), cfg.current.min, cfg.current.max), 0, 11, 0.9);
+        run(
+          clamp(snap(xRef.current), cfg.current.min, cfg.current.max),
+          0,
+          11,
+          0.9,
+        );
       }, 140);
     };
-    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener("wheel", onWheel, { passive: false });
     return () => {
-      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener("wheel", onWheel);
       window.clearTimeout(timer);
     };
   }, [commit, halt, run]);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     interactedRef.current = true;
     halt();
     targetRef.current = null;
@@ -327,8 +419,8 @@ export default function SizeFinderRuler({
       run(target, 0, 9, 0.9);
       return;
     }
-    const v = now - d.lt > 90 ? 0 : clamp(d.v, -30, 30);
-    const target = clamp(snap(xRef.current + v * 0.35), c.min, c.max);
+    const v = now - d.lt > 90 ? 0 : clamp(d.v, -18, 18);
+    const target = clamp(snap(xRef.current + v * 0.18), c.min, c.max);
     targetRef.current = target;
     run(target, v, 9, 0.86);
   };
@@ -345,24 +437,24 @@ export default function SizeFinderRuler({
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const big = e.shiftKey ? 1 : 0.1;
     switch (e.key) {
-      case 'ArrowRight':
-      case 'ArrowUp':
+      case "ArrowRight":
+      case "ArrowUp":
         nudge(big);
         break;
-      case 'ArrowLeft':
-      case 'ArrowDown':
+      case "ArrowLeft":
+      case "ArrowDown":
         nudge(-big);
         break;
-      case 'PageUp':
+      case "PageUp":
         nudge(1);
         break;
-      case 'PageDown':
+      case "PageDown":
         nudge(-1);
         break;
-      case 'Home':
+      case "Home":
         nudge(0, cfg.current.min);
         break;
-      case 'End':
+      case "End":
         nudge(0, cfg.current.max);
         break;
       default:
@@ -376,34 +468,31 @@ export default function SizeFinderRuler({
   const active = list[index];
   const valueText = value.toFixed(1);
   const rangeText = `${active.from.toFixed(1)}\u2013${active.to.toFixed(1)} ${unit}`;
-  const valueEms = (valueText.length - 1) * 0.5 + 0.25 + 0.42;
+  const valueChars = valueText.split("");
+  const prevIndexRef = useRef(index);
+  const dir = index >= prevIndexRef.current ? "Up" : "Down";
+  useEffect(() => {
+    prevIndexRef.current = index;
+  }, [index]);
   const sizeChars = Math.max(2, active.size.length);
 
   const trackStyle = {
-    '--ppu': `${ppu}px`,
-    '--off': start - lo,
-    '--span': model.hi - lo,
+    "--ppu": `${ppu}px`,
+    "--off": start - lo,
+    "--span": model.hi - lo,
   } as CSSProperties;
 
-  const armed = phase === 'armed';
-  const play = phase === 'play';
+  const armed = phase === "armed";
+  const play = phase === "play";
   const pick = (base: string, armedCls: string, playCls: string) =>
     armed ? `${base} ${armedCls}` : play ? `${base} ${playCls}` : base;
 
   return (
-    <section
-      ref={rootRef}
-      className={styles.root}
-      aria-labelledby={labelId}
-    >
+    <section ref={rootRef} className={styles.root} aria-labelledby={labelId}>
       <div className={styles.card}>
         <div className={pick(styles.slab, styles.hidden, styles.slabIn)}>
           <p id={labelId} className={styles.measure}>
             {measurementLabel}
-          </p>
-          <p className={styles.readout} style={{ '--ems': valueEms } as CSSProperties}>
-            <span className={styles.value}>{valueText}</span>
-            <span className={styles.unit}>{unit}</span>
           </p>
         </div>
 
@@ -415,13 +504,36 @@ export default function SizeFinderRuler({
             </span>
           </p>
           <div className={pick(styles.fit, styles.hidden, styles.riseB)}>
-            <span key={active.size} className={styles.glyph} style={{ '--chars': sizeChars } as CSSProperties}>
-              {active.size}
-            </span>
+            {list.map((r, i) => (
+              <span
+                key={`${r.from}-${i}`}
+                className={
+                  i === index
+                    ? `${styles.glyph} ${styles[`roll${dir}`]}`
+                    : `${styles.glyph} ${styles.off}`
+                }
+                style={
+                  { "--chars": Math.max(2, r.size.length) } as CSSProperties
+                }
+                aria-hidden={i === index ? undefined : true}
+              >
+                {r.size}
+              </span>
+            ))}
           </div>
-          <p key={`note-${index}`} className={pick(styles.note, styles.hidden, styles.riseC)}>
-            {active.note}
-          </p>
+          <div className={pick(styles.noteStack, styles.hidden, styles.riseC)}>
+            {list.map((r, i) => (
+              <p
+                key={`${r.from}-${i}`}
+                className={
+                  i === index ? styles.note : `${styles.note} ${styles.off}`
+                }
+                aria-hidden={i === index ? undefined : true}
+              >
+                {r.note}
+              </p>
+            ))}
+          </div>
         </div>
 
         <div
@@ -441,33 +553,88 @@ export default function SizeFinderRuler({
           onPointerUp={(e) => endDrag(e, false)}
           onPointerCancel={(e) => endDrag(e, true)}
           onKeyDown={onKeyDown}
+          style={trackStyle}
         >
-          <div ref={trackRef} className={styles.track} style={trackStyle}>
-            <div className={styles.scale}>
-              <div className={styles.ticks}>
-                <div className={styles.tickMinor} />
-                <div className={styles.tickMajor} />
+          <div className={styles.fade}>
+            <div className={styles.track}>
+              <div className={styles.scale}>
+                <div className={styles.ticks}>
+                  <div className={styles.tickMinor} />
+                  <div className={styles.tickMajor} />
+                </div>
+                {numerals.map((n) => (
+                  <span
+                    key={n}
+                    className={styles.numeral}
+                    style={{ "--at": n - lo } as CSSProperties}
+                  >
+                    {n}
+                  </span>
+                ))}
+                {list.map((r, i) => (
+                  <span
+                    key={`${r.from}-${i}`}
+                    className={i === index ? styles.chipOn : styles.chip}
+                    style={
+                      {
+                        "--at": r.from - 0.05 - lo,
+                        "--w": r.to - r.from + 0.1,
+                      } as CSSProperties
+                    }
+                  >
+                    {labelsFit ? r.size : ""}
+                  </span>
+                ))}
               </div>
-              {numerals.map((n) => (
-                <span key={n} className={styles.numeral} style={{ '--at': n - lo } as CSSProperties}>
-                  {n}
-                </span>
-              ))}
-              {list.map((r, i) => (
-                <span
-                  key={`${r.from}-${i}`}
-                  className={i === index ? styles.chipOn : styles.chip}
-                  style={{ '--at': r.from - 0.05 - lo, '--w': r.to - r.from + 0.1 } as CSSProperties}
-                >
-                  {labelsFit ? r.size : ''}
-                </span>
-              ))}
             </div>
+            <div className={styles.lens} aria-hidden="true" />
           </div>
         </div>
 
         <div className={styles.needleLayer} aria-hidden="true">
-          <span ref={needleRef} className={pick(styles.needle, styles.needleHidden, styles.needleDrop)} />
+          <span
+            ref={needleRef}
+            className={pick(
+              styles.needle,
+              styles.needleHidden,
+              styles.needleDrop,
+            )}
+          />
+          <div className={styles.flagAt}>
+            <div className={pick(styles.flag, styles.hidden, styles.riseB)}>
+              <p className={styles.readout} aria-hidden="true">
+                <span className={styles.value}>
+                  {valueChars.map((ch, i) =>
+                    ch === "." ? (
+                      <span
+                        key={`p${valueChars.length - i}`}
+                        className={styles.point}
+                      >
+                        .
+                      </span>
+                    ) : (
+                      <span
+                        key={`d${valueChars.length - i}`}
+                        className={styles.digit}
+                      >
+                        <span
+                          className={styles.reel}
+                          style={{ "--d": Number(ch) } as CSSProperties}
+                        >
+                          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                            <span key={n} className={styles.cell}>
+                              {n}
+                            </span>
+                          ))}
+                        </span>
+                      </span>
+                    ),
+                  )}
+                </span>
+                <span className={styles.unit}>{unit}</span>
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

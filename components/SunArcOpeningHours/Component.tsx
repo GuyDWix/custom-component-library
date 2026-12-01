@@ -351,10 +351,12 @@ export default function SunArcOpeningHours({
     const p = pt(g, sx);
     const sy = p.y + (1 - lift) * Math.max(g.R * 2.6, g.stageH - p.y + 120);
 
-    box.style.setProperty('--sx', `${p.x.toFixed(1)}px`);
-    box.style.setProperty('--sb', `${(g.stageH - sy).toFixed(1)}px`);
-    box.style.setProperty('--phase', clamp(sx * 0.82 + (1 - lift1) * 0.22, 0, 1).toFixed(3));
-    box.style.setProperty('--lift', lift1.toFixed(3));
+    const rs = rootRef.current?.style ?? box.style;
+    rs.setProperty('--sx', `${p.x.toFixed(1)}px`);
+    rs.setProperty('--sb', `${(g.stageH - sy).toFixed(1)}px`);
+    rs.setProperty('--phase', clamp(sx * 0.82 + (1 - lift1) * 0.22, 0, 1).toFixed(3));
+    rs.setProperty('--lift', lift1.toFixed(3));
+    rs.setProperty('--elev', (Math.sin(Math.PI * clamp(sx, 0, 1)) * lift1).toFixed(3));
     if (sunRef.current) sunRef.current.style.transform = `translate3d(${p.x.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
 
     const sa = clamp(e.ga.x, 0, 1);
@@ -377,7 +379,7 @@ export default function SunArcOpeningHours({
       if (h === undefined) return;
       const s = (h - marks.start) / span;
       const lit = amt > 0.05 && s >= sa - 0.002 && s <= el + 0.002;
-      c.setAttribute('fill', lit ? '#fff4d6' : 'currentColor');
+      c.style.fill = lit ? 'var(--sa-arc)' : '';
       c.setAttribute('fill-opacity', lit ? '1' : '0.4');
     });
 
@@ -495,6 +497,7 @@ export default function SunArcOpeningHours({
     };
     const intro = e.intro && !reduced;
     e.intro = false;
+
 
     if (dm.open) {
       aim(e.amt, 1, 90, 15, intro ? 420 : 0);
@@ -655,9 +658,8 @@ export default function SunArcOpeningHours({
       className={[styles.root, g.compact ? styles.rootCompact : '', className].filter(Boolean).join(' ')}
       style={rootStyle}
     >
+      <span className={styles.glow} aria-hidden="true" />
       <div ref={boxRef} className={styles.box}>
-        <span className={styles.sky} aria-hidden="true" />
-        <span className={styles.skyGlow} aria-hidden="true" />
 
         <div className={styles.header}>
           <h3 className={styles.title}>{title}</h3>
@@ -687,8 +689,8 @@ export default function SunArcOpeningHours({
             focusable="false"
           >
             <path className={styles.track} d={arcD(g, 0, 1)} />
-            <path ref={coreRemainRef} fill="none" stroke="#f3d9b0" strokeLinecap="round" opacity="0" />
-            <path ref={coreBrightRef} fill="none" stroke="#fff6e0" strokeLinecap="round" opacity="0" />
+            <path ref={coreRemainRef} className={styles.coreRemain} opacity="0" />
+            <path ref={coreBrightRef} className={styles.coreBright} opacity="0" />
             <g className={styles.dots}>
               {model.hourMarks.map((h, i) => {
                 const p = pt(g, (h - model.start) / span);

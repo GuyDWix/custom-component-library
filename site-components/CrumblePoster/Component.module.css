@@ -1,0 +1,314 @@
+.root {
+  --accent: #e2ff1c;
+  container-type: inline-size;
+  position: relative;
+  inline-size: 100%;
+  background: transparent;
+  color: #f1f1ee;
+  font-family: 'Anton', 'Arial Narrow', sans-serif;
+}
+
+.root ::selection {
+  background: var(--accent);
+  color: #111111;
+}
+
+.defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+
+/* The stage: posters are stacked in one grid cell so the tallest one sets the height */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 100cqi;
+  padding-block: 8cqi;
+  overflow: clip;
+  overflow-clip-margin: 8px;
+  touch-action: manipulation;
+}
+
+.slot {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  display: flex;
+  position: relative;
+  inline-size: 74cqi;
+  will-change: transform, opacity;
+  transform-origin: 50% 50%;
+}
+
+/* One poster sheet */
+.sheet {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4%;
+  inline-size: 100%;
+  min-block-size: 100%;
+  aspect-ratio: 3 / 4;
+  box-sizing: border-box;
+  padding: 7% 6.5% 7.5%;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+}
+
+/* The balled-up copy sits exactly on top; each sheet is its own layer so its crumple is drawn once */
+.sheet,
+.ballSheet {
+  will-change: transform;
+}
+
+.ballSheet {
+  position: absolute;
+  inset: 0;
+  min-block-size: 0;
+  aspect-ratio: auto;
+  pointer-events: none;
+}
+
+.ballSheet .volume {
+  opacity: 1;
+}
+
+.inkFade {
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Poster colours: each poster gets its own paper and ink */
+.tone1 {
+  background: #e2ff1c;
+  color: #151515;
+}
+
+.tone2 {
+  background: #f1eee5;
+  color: #e3321b;
+}
+
+.tone3 {
+  background: #2a3cf4;
+  color: #e2ff1c;
+}
+
+.tone4 {
+  background: #d42a14;
+  color: #f1eee5;
+}
+
+.tone5 {
+  background: #ff86c0;
+  color: #151515;
+}
+
+.tone6 {
+  background: #f1eee5;
+  color: #2a3cf4;
+}
+
+.title {
+  margin: 0;
+  font-family: 'Anton', 'Arial Narrow', sans-serif;
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+.middle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5cqi;
+}
+
+.paragraph {
+  margin: 0;
+  max-inline-size: 52%;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: max(12px, 6.4cqi);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  flex: none;
+  max-inline-size: 44%;
+  margin: 0;
+  padding: 1.6cqi 4cqi;
+  border: max(1px, 0.45cqi) solid currentColor;
+  border-radius: 999px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: max(12px, 4.6cqi);
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+/* Creases and light, painted from the crumple map */
+.shade {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  mix-blend-mode: hard-light;
+  pointer-events: none;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Round light and shadow that give the balled-up paper its volume (sits right on the ball) */
+.volume {
+  position: absolute;
+  inset-inline-start: 7%;
+  inset-block-start: 50%;
+  inline-size: 86%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 36%,
+    rgb(255 255 255 / 0.42) 0%,
+    rgb(128 128 128 / 0) 30%,
+    rgb(0 0 0 / 0) 48%,
+    rgb(0 0 0 / 0.3) 76%,
+    rgb(0 0 0 / 0.36) 100%
+  );
+  mix-blend-mode: hard-light;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The folding 3D paper that plays during the switch */
+.paper {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Clicking the paper also crumples it into the next poster */
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hit:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -6px;
+  border-radius: 12px;
+}
+
+/* Crumple it with your hand: a small round camera view and a pill button under the poster */
+.handBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  padding-block-start: 10px;
+}
+
+.handView {
+  display: none;
+  inline-size: 36px;
+  block-size: 36px;
+  border: 1px solid #ffffff;
+  border-radius: 50%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  background: #000000;
+}
+
+.handView[data-on='true'] {
+  display: block;
+}
+
+.handHint {
+  margin: 0;
+  max-inline-size: 30ch;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #f1f1ee;
+  opacity: 0.8;
+}
+
+.handButton {
+  margin: 0;
+  padding: 6px 12px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #ffffff;
+  border-radius: 999px;
+  background-color: transparent;
+  color: #ffffff;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+
+.handButton:hover,
+.handButton[aria-pressed='true'] {
+  opacity: 0.75;
+}
+
+.handButton:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+@container (min-width: 640px) {
+  .stage {
+    min-block-size: 64cqi;
+    padding-block: 5cqi;
+  }
+
+  .slot {
+    inline-size: 38cqi;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot {
+    transition: opacity 400ms ease;
+  }
+}

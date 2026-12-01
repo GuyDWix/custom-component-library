@@ -4,11 +4,14 @@
   "display_name": "Rolling Price Toggle",
   "category": "controls",
   "tier": "everyday",
-  "job": "A billing or option toggle whose prices roll like odometer digits and whose included-features list reorders to match the choice",
+  "job": "A billing or option toggle whose prices roll like odometer digits and whose numbered list of included features reorders to match the choice",
   "visitor_action": "click/tap or arrow keys to switch options",
   "owner_settings": [
-    "Options (label, price, billing period, saving badge text, included features one per line)",
-    "Currency symbol"
+    "Options (label, price, billing period, saving text, included features one per line)",
+    "Currency symbol",
+    "Accent colour (toggle thumb, focus ring)",
+    "Glow: the price panel's own background, one fluid gradient (four colour points and a colour behind them), edited in the Background panel",
+    "Every other colour (card, price, period, saving tag, feature text, lines, toggle track) is a normal colour on its own element"
   ],
   "site_types": [
     "business",
@@ -16,20 +19,20 @@
     "store",
     "events"
   ],
-  "mobile": "toggle full width above the price block",
-  "motion": "thumb slides with spring, digits roll to new values, features slide and fade (reduced-motion: instant swap)",
+  "mobile": "toggle full width above the price; position counter hidden; features in one column",
+  "motion": "black thumb slides with spring, digits roll to new values, numbered features glide and fade (reduced-motion: instant swap)",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 2,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "deferred-to-QA",
-    "craft": "deferred-to-QA"
+    "craft": "deferred-to-QA",
+    "render": "deferred-to-QA"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Savings bank: fresh mint-white card, deep pine toggle thumb, tabular figures in dark slate, small gold saving badge"
+  "art_direction": "Soft editorial light: white card with wide soft shadow, grainy blue-coral-peach glow behind big black Inter figures, black pill toggle, grey hairline rows"
 }

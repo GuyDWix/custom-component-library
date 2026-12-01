@@ -1,0 +1,403 @@
+/* Split Word Reveal
+   Display face: Archivo (Wix catalog). Captions: JetBrains Mono (Wix catalog).
+   Named here only - the face is never loaded from this file. */
+
+.root {
+  --accent: #d9480f;
+
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  inline-size: 100%;
+  overflow: hidden;
+  background: #edece8;
+  color: #0b0b0c;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The block takes focus when it opens on hover, so keyboard users get the
+   same reveal; the ring belongs to the palette. */
+.root:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.measure {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  block-size: 0;
+  inline-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.measureSpan {
+  position: absolute;
+  white-space: pre;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 100px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.scene {
+  position: relative;
+  overflow: hidden;
+  min-block-size: 0;
+}
+
+/* ----------------------------- the band ---------------------------- */
+
+.band {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--band-width) * 1px);
+  block-size: calc(var(--gap) * 1px);
+  transform: translate3d(calc(var(--band-left) * 1px), calc(var(--top-y) * 1px), 0);
+  overflow: hidden;
+  z-index: 1;
+  opacity: var(--band-op, 1);
+  will-change: transform, opacity;
+}
+
+.bandFill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(176deg, #c9d3dc 0%, #90a1af 40%, #46566a 76%, #2b3644 100%);
+}
+
+.bandImage {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: calc(var(--img-height) * 1px);
+  max-inline-size: none;
+  display: block;
+  object-fit: cover;
+  transform: translateY(-50%) scale(var(--img-scale));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.bandImageMuted {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: calc(var(--img-height) * 1px);
+  max-inline-size: none;
+  display: block;
+  object-fit: cover;
+  transform: translateY(-50%) scale(var(--img-scale));
+  transform-origin: 50% 50%;
+  filter: saturate(0.55) contrast(0.98);
+  will-change: transform;
+}
+
+.bandImageGray {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: calc(var(--img-height) * 1px);
+  max-inline-size: none;
+  display: block;
+  object-fit: cover;
+  transform: translateY(-50%) scale(var(--img-scale));
+  transform-origin: 50% 50%;
+  filter: grayscale(1) contrast(1.05);
+  will-change: transform;
+}
+
+.bandWord {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  text-align: center;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-size: calc(var(--inner-size) * 1px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: pre;
+  color: var(--accent);
+  transform: translateY(-50%) scale(var(--img-scale));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* Keeps caption type legible over any owner photograph on a narrow frame. */
+.bandScrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.62) 0,
+      rgba(0, 0, 0, 0.55) var(--scrim-top, 34px),
+      rgba(0, 0, 0, 0) calc(var(--scrim-top, 34px) + 36px)
+    ),
+    linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.62) 0,
+      rgba(0, 0, 0, 0.55) var(--scrim-bottom, 34px),
+      rgba(0, 0, 0, 0) calc(var(--scrim-bottom, 34px) + 36px)
+    );
+  pointer-events: none;
+}
+
+/* ----------------------------- the word ---------------------------- */
+
+.heading {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wordTop {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-size: calc(var(--word-size) * 1px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: pre;
+  color: #0b0b0c;
+  transform: translate3d(
+    calc(var(--word-left) * 1px),
+    calc((var(--word-top) - var(--gap) / 2) * 1px),
+    0
+  );
+  clip-path: inset(-30% -10% calc((var(--word-size) - var(--cut)) * 1px) -10%);
+  will-change: transform;
+}
+
+.wordBottom {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-size: calc(var(--word-size) * 1px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: pre;
+  color: #0b0b0c;
+  transform: translate3d(
+    calc(var(--word-left) * 1px),
+    calc((var(--word-top) + var(--gap) / 2) * 1px),
+    0
+  );
+  clip-path: inset(calc(var(--cut) * 1px) -10% -30% -10%);
+  will-change: transform;
+}
+
+.wordInkUp {
+  display: inline-block;
+  opacity: var(--entered);
+  transform: translateY(calc((1 - var(--entered)) * -0.18em));
+  transition:
+    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1) 100ms,
+    transform 1100ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
+}
+
+.wordInkDown {
+  display: inline-block;
+  opacity: var(--entered);
+  transform: translateY(calc((1 - var(--entered)) * 0.18em));
+  transition:
+    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1) 100ms,
+    transform 1100ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
+}
+
+/* ---------------------------- the cut line -------------------------- */
+
+.cutLine {
+  position: absolute;
+  inset-inline-start: calc(var(--margin) * 1px);
+  inset-inline-end: calc(var(--margin) * 1px);
+  inset-block-start: calc((var(--cy) - 0.5) * 1px);
+  block-size: 1px;
+  z-index: 3;
+  opacity: var(--cut-op);
+  pointer-events: none;
+}
+
+.cutLineFill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(var(--entered));
+  transition: transform 1300ms cubic-bezier(0.65, 0, 0.35, 1) 350ms;
+}
+
+/* ---------------------------- the captions -------------------------- */
+
+.capRowTop {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--margin) * 1px);
+  inset-inline-end: calc(var(--margin) * 1px);
+  display: grid;
+  grid-template-columns: var(--cap-cols);
+  column-gap: 16px;
+  align-items: end;
+  padding-inline: 14px;
+  z-index: 4;
+  opacity: var(--cap-opacity);
+  transform: translateY(calc(var(--top-y) * 1px)) translateY(var(--cap-top-shift));
+  pointer-events: none;
+}
+
+.capRowBottom {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--margin) * 1px);
+  inset-inline-end: calc(var(--margin) * 1px);
+  display: grid;
+  grid-template-columns: var(--cap-cols);
+  column-gap: 16px;
+  align-items: start;
+  padding-inline: 14px;
+  z-index: 4;
+  opacity: var(--cap-opacity);
+  transform: translateY(calc((var(--cy) * 2 - var(--top-y)) * 1px))
+    translateY(var(--cap-bottom-shift));
+  pointer-events: none;
+}
+
+.capGroupStart {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  text-align: start;
+  min-inline-size: 0;
+}
+
+.capGroupEnd {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  text-align: end;
+  min-inline-size: 0;
+}
+
+.capSpacer {
+  inline-size: 100%;
+  block-size: 1px;
+}
+
+.caption {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  overflow-wrap: break-word;
+}
+
+/* ----------------------------- the footnote ------------------------- */
+
+.footRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-inline: calc(var(--margin, 20) * 1px);
+  padding-block: 0 24px;
+  opacity: var(--entered, 1);
+  transform: translateY(calc((1 - var(--entered, 1)) * 12px));
+  transition:
+    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1) 550ms,
+    transform 1100ms cubic-bezier(0.22, 1, 0.36, 1) 550ms;
+}
+
+.footnote {
+  margin: 0;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.005em;
+  color: #6e6a62;
+  max-inline-size: 46ch;
+}
+
+/* ------------------------- wider frames only ------------------------ */
+
+@container (min-width: 760px) {
+  .caption {
+    color: #6e6a62;
+    letter-spacing: 0.08em;
+  }
+
+  .bandScrim {
+    display: none;
+  }
+
+  .capRowTop {
+    padding-inline: 0;
+  }
+
+  .capRowBottom {
+    padding-inline: 0;
+  }
+
+  .footnote {
+    font-size: 14px;
+    max-inline-size: 58ch;
+  }
+
+  .footRow {
+    padding-block-end: 30px;
+  }
+}
+
+/* ------------------------- reduced motion --------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .wordInkUp,
+  .wordInkDown,
+  .cutLineFill,
+  .footRow {
+    transition: none;
+  }
+
+  .band,
+  .bandImage,
+  .bandImageMuted,
+  .bandImageGray,
+  .bandWord,
+  .wordTop,
+  .wordBottom {
+    will-change: auto;
+  }
+}

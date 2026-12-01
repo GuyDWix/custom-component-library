@@ -2,7 +2,7 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/700.css';
 import { useMemo } from 'react';
 import StoryReel from './Component';
-import type { StoryReelSlide } from './Component';
+import type { StoryReelArrowButtons, StoryReelSlide } from './Component';
 
 const worstSlides: StoryReelSlide[] = [
   {
@@ -71,11 +71,20 @@ const stage = {
 export default function Preview() {
   const params = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
   const isWorst = params.get('worst') === '1';
+  const arrows = params.get('arrows') as StoryReelArrowButtons | null;
 
   return (
     <div style={stage}>
       <div style={{ width: '100%', maxWidth: 1200 }}>
-        <StoryReel {...(isWorst ? { slides: worstSlides, secondsPerSlide: 1.5 } : {})} />
+        <StoryReel
+          {...(isWorst ? { slides: worstSlides, secondsPerSlide: 1.5 } : {})}
+          {...(arrows ? { arrowButtons: arrows } : {})}
+          {...(params.get('pause') === '0' ? { showPauseButton: false } : {})}
+          {...(params.get('numbers') === '0' ? { showSlideNumbers: false } : {})}
+          {...(params.get('loop') === '0' ? { loop: false } : {})}
+          {...(params.get('mode') === 'light' ? { colorMode: 'light' as const } : {})}
+          {...(params.get('secs') ? { secondsPerSlide: Number(params.get('secs')) } : {})}
+        />
       </div>
     </div>
   );

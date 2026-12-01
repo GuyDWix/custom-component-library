@@ -21,15 +21,15 @@
   "mobile": "slider above card, thumb snaps to stops",
   "motion": "thumb snaps with spring, price digits roll as 3D drums (units fastest), included items check in one by one (reduced-motion: instant swap, no roll)",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "pass (1 fix: worst-case stop labels showed a clipped third line)",
-    "craft": "pass (3, no polish pass needed)"
+    "craft": "pass (3, no polish pass needed)",
+    "render": "pass (1 fix: worst-case stop labels showed a clipped third line)"
   },
   "status": "built",
   "studio2_tested": false,

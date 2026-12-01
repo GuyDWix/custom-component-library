@@ -1,0 +1,53 @@
+{
+  "id": "g01",
+  "job": "An announcement reveal: a giant headline made of fine dust that the visitor blows off the screen, and the grains settle back as the next message.",
+  "name": "BlowAwayHeadline",
+  "tier": "showpiece",
+  "notes": "Scores are the builder's estimate, no judge scores came with the card. Weakest point: the microphone path could not be exercised with a real microphone here, so the breath detector (low-band level against a rolling floor, a flatness gate against speech, 150ms sustain) is untuned on real hardware; reduced motion was also not seen rendered. Very small type (a 45-character hyphenated word at 375) reads as rough solid lettering rather than visible grains. The headline heading is in the page at opacity 0 and the dust copies its font, weight, tracking and colour, so restyling the heading restyles the dust. 2026-11-29: polish pass 1 - the intro and the storm no longer fill the frame with evenly spread grains; grains park when blown clear or faded and re-enter from upwind, and the tear is a wind front crossing the word.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pending owner review",
+    "render": "pass (1280, 375, worst case; intro frames at about 0.5s and 0.85s, storm frames through one full cycle, Space and Enter hold, assistive click, denied-mic state looked at)"
+  },
+  "mobile": "At 375 the frame is 440px tall, the headline is refitted to the narrower box (largest size at which whole words fit, breaking only at spaces and after hyphens), the grain count drops with the area and the controls wrap, with long labels wrapping inside the buttons. The hold button is a 48px touch target that takes the press without scrolling; horizontal swipes over the headline are gusts while vertical scrolling still works.",
+  "motion": "The first message is written by a narrow sweep from the upwind side: grains enter a short way upwind of their place, already moving, and a spring that stiffens over half a second catches each one with a slight overshoot, so the word forms left to right in about 1.2s while most of the frame stays black. A soft blow lifts only the loose edge grains against a spring; they flutter in turbulence and fall back. A sustained one sends a wind front across the word: each grain lets go as the front reaches it, streaks downwind and thins out with distance until it is gone, so the storm is a plume ahead of a moving edge, never a filled frame. The next message then streams in from upwind the same way while the old tail is still leaving. The button carries a fill that follows blow strength. Reduced motion: no particles, the headline is drawn solid and cross-fades to the next message.",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "text",
+  "provenance": "original, built from a concept description",
+  "site_types": [
+    "launch",
+    "event",
+    "store",
+    "portfolio",
+    "music"
+  ],
+  "craft_score": 3,
+  "display_name": "Blow Away Headline",
+  "art_direction": "Near-black ink ground, bone-white dust in three opacities and varied grain sizes, Bricolage Grotesque 800 set as large as the frame allows with tight tracking; the only colour is a lime accent on the hold button. Controls are flat.",
+  "owner_settings": [
+    "Messages",
+    "Hold label",
+    "Mic label",
+    "Mic on label",
+    "Mic denied label",
+    "Sensitivity",
+    "Particle density",
+    "Loop"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Presses and holds the main button to blow: a short press ruffles the edges of the letters and they spring back, a longer hold tears the word off and the next message assembles. Space or Enter held on the button does the same; a click sent by assistive tech with no press behind it gives one full gust. A fast pointer or finger swipe across the headline is a gust in the swipe direction, and slow pointer movement stirs the grains under it. Optionally, a quiet second button asks for the microphone so the visitor can really blow at the screen.",
+  "selectable_parts": [
+    "Headline",
+    "Frame",
+    "Hold button",
+    "Microphone button",
+    "Microphone note",
+    "Message counter"
+  ]
+}
