@@ -9,7 +9,8 @@
     "dev": "vite site --port 5188",
     "typecheck": "tsc --noEmit",
     "build": "vite build site",
-    "start": "node server/index.mjs"
+    "start": "node server/index.mjs",
+    "sync-db": "node scripts/sync-db.mjs"
   },
   "dependencies": {
     "pg": "8.23.1",
