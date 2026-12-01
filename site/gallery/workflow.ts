@@ -11,7 +11,7 @@ const FALLBACK_STATUSES: StatusDef[] = [
   { key: 'backlog', label: 'Backlog', tone: 'muted', custom: false, locked: true },
   { key: 'in_progress', label: 'In progress', tone: 'accent', custom: false, locked: true },
   { key: 'approved', label: 'Approved', tone: 'good', custom: false, locked: true },
-  { key: 'rejected', label: 'Rejected', tone: 'bad', custom: false, locked: true },
+  { key: 'rejected', label: 'Archived', tone: 'bad', custom: false, locked: true },
 ];
 
 let statuses = FALLBACK_STATUSES;

@@ -45,7 +45,7 @@ const BUILTIN_STATUSES = [
   ['final_display_design', 'Final display design', 'good'],
   ['ready_to_scan', 'Ready to scan', 'good'],
   ['approved', 'Approved', 'good'],
-  ['rejected', 'Rejected', 'bad'],
+  ['rejected', 'Archived', 'bad'],
 ].map(([key, label, tone]) => ({ key, label, tone, custom: false }));
 const BUILTIN_KEYS = new Set(BUILTIN_STATUSES.map((s) => s.key));
 const LOCKED_STATUSES = new Set(['backlog', 'in_progress']);
