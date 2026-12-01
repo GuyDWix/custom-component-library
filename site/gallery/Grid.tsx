@@ -1,30 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StudioLogo } from './StudioLogo';
 import { SHOW_REVIEW, metaLine, type Entry } from './data';
-import { STATUS_FILTERS, matchesSearch, matchesStatus, readFilters, writeFilters, type Filters } from './filters';
+import { matchesSearch, statusFilters, matchesStatus, readFilters, writeFilters, type Filters } from './filters';
 import Badges from './Badges';
 import { useCatalog } from './catalog';
 import { authorOf, relativeTime, type VersionSummary } from './edits';
 import NewComponent from './NewComponent';
 import Thumb from './Thumb';
-import { statusOf, useMe, useStates, type WorkState } from './workflow';
+import { statusOf, useMe, useStates, useStatuses, type WorkState } from './workflow';
 
-function StatusChips({ value, counts, onChange }: {
+function StatusFilterSelect({ value, counts, options, onChange }: {
   value: Filters['status'];
   counts: Record<string, number>;
+  options: ReturnType<typeof statusFilters>;
   onChange: (v: Filters['status']) => void;
 }) {
   return (
-    <ul className="g-statuses" aria-label="Status">
-      {STATUS_FILTERS.map((o) => (
-        <li key={o.value}>
-          <button type="button" className="g-status-chip" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
-            {o.label}
-            <span className="g-status-chip__count">{counts[o.value] ?? 0}</span>
-          </button>
-        </li>
+    <select className="g-filter-select" aria-label="Filter by status" value={value} onChange={(e) => onChange(e.target.value)}>
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>{`${o.label} (${counts[o.value] ?? 0})`}</option>
       ))}
-    </ul>
+    </select>
   );
 }
 
@@ -55,14 +51,20 @@ export default function Grid() {
   const { entries, versions } = useCatalog();
   const states = useStates();
   const me = useMe();
+  const statuses = useStatuses();
+  const filterOptions = useMemo(() => {
+    const options = statusFilters(statuses);
+    const stale = !options.some((o) => o.value === filters.status);
+    return stale ? [...options, { value: filters.status, label: filters.status }] : options;
+  }, [statuses, filters.status]);
   const found = useMemo(() => entries.filter((e) => matchesSearch(e, filters.q)), [entries, filters.q]);
   const shown = useMemo(
     () => (SHOW_REVIEW ? found.filter((e) => matchesStatus(filters.status, states[e.name], me)) : found),
     [found, filters.status, states, me],
   );
   const counts = useMemo(
-    () => Object.fromEntries(STATUS_FILTERS.map((o) => [o.value, found.filter((e) => matchesStatus(o.value, states[e.name], me)).length])),
-    [found, states, me],
+    () => Object.fromEntries(filterOptions.map((o) => [o.value, found.filter((e) => matchesStatus(o.value, states[e.name], me)).length])),
+    [filterOptions, found, states, me],
   );
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
 
@@ -91,7 +93,7 @@ export default function Grid() {
           value={filters.q}
           onChange={(e) => set({ q: e.target.value })}
         />
-        {SHOW_REVIEW && <StatusChips value={filters.status} counts={counts} onChange={(status) => set({ status })} />}
+        {SHOW_REVIEW && <StatusFilterSelect value={filters.status} counts={counts} options={filterOptions} onChange={(status) => set({ status })} />}
       </div>
 
       {shown.length ? (

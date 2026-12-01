@@ -31,7 +31,24 @@ const STATE_COOKIE = 'oauth_state';
 const SESSION_TTL_S = 7 * 24 * 3600;
 const MAX_BODY = 2 * 1024 * 1024;
 const NAME_RE = /^[A-Za-z0-9]+$/;
-const STATUSES = ['backlog', 'in_progress', 'need_fixes', 'approved', 'rejected'];
+const STATUS_TONES = ['muted', 'accent', 'info', 'warn', 'good', 'bad'];
+const BUILTIN_STATUSES = [
+  ['backlog', 'Backlog', 'muted'],
+  ['in_progress', 'In progress', 'accent'],
+  ['need_fixes', 'Need fixes', 'warn'],
+  ['ready_design_review', 'Ready for design review', 'info'],
+  ['design_fixes', 'Design fixes', 'warn'],
+  ['ready_qa', 'Ready for QA', 'info'],
+  ['qa_in_progress', 'QA in progress', 'accent'],
+  ['qa_fixes', 'QA fixes (in prompt)', 'warn'],
+  ['qa_after_fixes', 'QA after fixes', 'accent'],
+  ['final_display_design', 'Final display design', 'good'],
+  ['ready_to_scan', 'Ready to scan', 'good'],
+  ['approved', 'Approved', 'good'],
+  ['rejected', 'Rejected', 'bad'],
+].map(([key, label, tone]) => ({ key, label, tone, custom: false }));
+const CUSTOM_STATUS_AT = BUILTIN_STATUSES.findIndex((s) => s.key === 'approved');
+const MAX_STATUS_LABEL = 40;
 const COMPONENT_FILES = { tsx: 'Component.tsx', css: 'Component.module.css', preview: 'preview.tsx', meta: 'meta.json' };
 const PUBLIC_PATHS = [/^\/auth\//, /^\/sandbox\.html$/, /^\/frame-probe\.js$/, /^\/component-assets\//, /^\/(favicon\.(ico|svg)|apple-touch-icon\.png|icon-(192|512)\.png|site\.webmanifest)$/];
 
@@ -97,6 +114,15 @@ await pool.query(`
     body text not null,
     updated_by_email text not null,
     updated_by_name text,
+    updated_at timestamptz default now()
+  );
+  CREATE TABLE IF NOT EXISTS custom_statuses (
+    key text primary key,
+    label text not null,
+    tone text not null,
+    created_by text not null,
+    created_at timestamptz default now(),
+    updated_by text,
     updated_at timestamptz default now()
   );
 `);
@@ -364,7 +390,6 @@ function nextState(current, body, user) {
     case 'release':
       return { status, assignee_email: null, assignee_name: null };
     case 'status':
-      if (!STATUSES.includes(body.status)) throw new HttpError(400, `status must be one of ${STATUSES.join(', ')}`);
       return { status: body.status, ...assignee };
     default: throw new HttpError(400, 'action must be claim, release or status');
   }
@@ -372,6 +397,7 @@ function nextState(current, body, user) {
 
 async function changeState(name, body, user) {
   await assertExists(name);
+  if (body?.action === 'status' && !(await isStatus(body.status))) throw new HttpError(400, 'Unknown status');
   return transaction(name, async (client) => {
     const current = (await client.query('SELECT * FROM component_state WHERE component = $1', [name])).rows[0];
     const next = nextState(current, body, user);
@@ -388,6 +414,64 @@ async function changeState(name, body, user) {
     );
     return toState(rows[0]);
   });
+}
+
+async function listStatuses() {
+  const { rows } = await pool.query('SELECT key, label, tone FROM custom_statuses ORDER BY created_at, key');
+  const custom = rows.map((row) => ({ ...row, custom: true }));
+  return [...BUILTIN_STATUSES.slice(0, CUSTOM_STATUS_AT), ...custom, ...BUILTIN_STATUSES.slice(CUSTOM_STATUS_AT)];
+}
+
+const isStatus = async (key) =>
+  typeof key === 'string' && (await listStatuses()).some((s) => s.key === key);
+
+async function parseStatusBody(body, key = null) {
+  const label = typeof body?.label === 'string' ? body.label.trim().replace(/\s+/g, ' ') : '';
+  if (!label || label.length > MAX_STATUS_LABEL) throw new HttpError(400, `label must be 1-${MAX_STATUS_LABEL} chars`);
+  if (!STATUS_TONES.includes(body?.tone)) throw new HttpError(400, `tone must be one of ${STATUS_TONES.join(', ')}`);
+  const taken = (await listStatuses()).some((s) => s.key !== key && s.label.toLowerCase() === label.toLowerCase());
+  if (taken) throw new HttpError(409, 'A status with this name already exists');
+  return { label, tone: body.tone };
+}
+
+async function createStatus(body, user) {
+  const { label, tone } = await parseStatusBody(body);
+  const { rows } = await pool.query(
+    'INSERT INTO custom_statuses (key, label, tone, created_by, updated_by) VALUES ($1, $2, $3, $4, $4) RETURNING key, label, tone',
+    [`c_${randomBytes(4).toString('hex')}`, label, tone, user.email],
+  );
+  return { ...rows[0], custom: true };
+}
+
+async function updateStatus(key, body, user) {
+  const { label, tone } = await parseStatusBody(body, key);
+  const { rows } = await pool.query(
+    'UPDATE custom_statuses SET label = $2, tone = $3, updated_by = $4, updated_at = now() WHERE key = $1 RETURNING key, label, tone',
+    [key, label, tone, user.email],
+  );
+  if (!rows[0]) throw new HttpError(404, 'Only custom statuses can be edited');
+  return { ...rows[0], custom: true };
+}
+
+async function deleteStatus(key) {
+  const { rowCount } = await pool.query(
+    'DELETE FROM custom_statuses WHERE key = $1 AND NOT EXISTS (SELECT 1 FROM component_state WHERE status = $1)',
+    [key],
+  );
+  if (rowCount) return { ok: true };
+  const exists = (await pool.query('SELECT 1 FROM custom_statuses WHERE key = $1', [key])).rowCount;
+  throw exists ? new HttpError(409, 'Status is in use; move those components first') : new HttpError(404, 'Only custom statuses can be deleted');
+}
+
+async function statusRoute(req, res, key, user) {
+  if (!key) {
+    if (req.method === 'GET') return sendJson(res, 200, await listStatuses());
+    if (req.method === 'POST') return sendJson(res, 201, await createStatus(await readJson(req), user));
+  } else {
+    if (req.method === 'PUT') return sendJson(res, 200, await updateStatus(key, await readJson(req), user));
+    if (req.method === 'DELETE') return sendJson(res, 200, await deleteStatus(key));
+  }
+  throw new HttpError(405, 'Method not allowed');
 }
 
 async function listEvents(name) {
@@ -625,6 +709,7 @@ async function api(req, res, url, user) {
     const { rows } = await pool.query('SELECT * FROM component_state ORDER BY component');
     return sendJson(res, 200, rows.map(toState));
   }
+  if (resource === 'statuses' && !sub) return statusRoute(req, res, name, user);
   if (resource === 'kit' && name && !sub) return kit(req, res, url, name);
   if (resource !== 'components') throw new HttpError(404, 'Not found');
   if (!name) {

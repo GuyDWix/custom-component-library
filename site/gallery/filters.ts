@@ -1,21 +1,18 @@
 import type { Entry } from './data';
-import { STATUSES, STATUS_LABEL, statusOf, type Me, type WorkState, type WorkStatus } from './workflow';
+import { statusOf, type Me, type StatusDef, type WorkState, type WorkStatus } from './workflow';
 
 export type StatusFilter = 'all' | WorkStatus | 'mine';
 export type Filters = { q: string; status: StatusFilter };
 
-export const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  ...STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] })),
+export const statusFilters = (statuses: StatusDef[]): { value: StatusFilter; label: string }[] => [
+  { value: 'all', label: 'All statuses' },
   { value: 'mine', label: 'Mine' },
+  ...statuses.map((s) => ({ value: s.key, label: s.label })),
 ];
-
-const isStatusFilter = (v: string | null): v is StatusFilter => STATUS_FILTERS.some((o) => o.value === v);
 
 export function readFilters(): Filters {
   const p = new URLSearchParams(location.search);
-  const status = p.get('status');
-  return { q: p.get('q') ?? '', status: isStatusFilter(status) ? status : 'all' };
+  return { q: p.get('q') ?? '', status: p.get('status') || 'all' };
 }
 
 export function writeFilters(f: Filters) {

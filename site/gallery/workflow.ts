@@ -1,24 +1,58 @@
 import { useCallback, useEffect, useState } from 'react';
 import { request } from './edits';
 
-export const STATUSES = ['backlog', 'in_progress', 'need_fixes', 'approved', 'rejected'] as const;
-export type WorkStatus = (typeof STATUSES)[number];
+export const STATUS_TONES = ['muted', 'accent', 'info', 'warn', 'good', 'bad'] as const;
+export type StatusTone = (typeof STATUS_TONES)[number];
+export type WorkStatus = string;
+export type StatusDef = { key: WorkStatus; label: string; tone: StatusTone; custom: boolean };
+export type StatusDraft = Pick<StatusDef, 'label' | 'tone'>;
 
-export const STATUS_LABEL: Record<WorkStatus, string> = {
-  backlog: 'Backlog',
-  in_progress: 'In progress',
-  need_fixes: 'Need fixes',
-  approved: 'Approved',
-  rejected: 'Rejected',
+const FALLBACK_STATUSES: StatusDef[] = [
+  { key: 'backlog', label: 'Backlog', tone: 'muted', custom: false },
+  { key: 'in_progress', label: 'In progress', tone: 'accent', custom: false },
+  { key: 'approved', label: 'Approved', tone: 'good', custom: false },
+  { key: 'rejected', label: 'Rejected', tone: 'bad', custom: false },
+];
+
+let statuses = FALLBACK_STATUSES;
+let loading: Promise<void> | undefined;
+const listeners = new Set<(list: StatusDef[]) => void>();
+const publish = (list: StatusDef[]) => {
+  statuses = list;
+  listeners.forEach((l) => l(list));
 };
 
-export const STATUS_TONE: Record<WorkStatus, string> = {
-  backlog: 'muted',
-  in_progress: 'accent',
-  need_fixes: 'warn',
-  approved: 'good',
-  rejected: 'bad',
+export const reloadStatuses = () =>
+  (loading = request<StatusDef[]>('/api/statuses').then((list) => {
+    if (Array.isArray(list)) publish(list);
+  }, () => {}));
+
+const statusRequest = async <T>(path: string, init: RequestInit) => {
+  const result = await request<T>(path, init);
+  await reloadStatuses();
+  return result;
 };
+
+export const createStatus = (draft: StatusDraft) =>
+  statusRequest<StatusDef>('/api/statuses', { method: 'POST', body: JSON.stringify(draft) });
+export const updateStatus = (key: WorkStatus, draft: StatusDraft) =>
+  statusRequest<StatusDef>(`/api/statuses/${encodeURIComponent(key)}`, { method: 'PUT', body: JSON.stringify(draft) });
+export const deleteStatus = (key: WorkStatus) =>
+  statusRequest<{ ok: true }>(`/api/statuses/${encodeURIComponent(key)}`, { method: 'DELETE' });
+
+export function useStatuses() {
+  const [list, setList] = useState(statuses);
+  useEffect(() => {
+    listeners.add(setList);
+    if (!loading) reloadStatuses();
+    setList(statuses);
+    return () => void listeners.delete(setList);
+  }, []);
+  return list;
+}
+
+export const statusDef = (list: StatusDef[], key: WorkStatus): StatusDef =>
+  list.find((s) => s.key === key) ?? { key, label: key, tone: 'muted', custom: false };
 
 export type Me = { email: string; name: string };
 
@@ -44,8 +78,7 @@ export type WorkEvent = {
 export type StateAction = { action: 'claim' | 'release' } | { action: 'status'; status: WorkStatus };
 
 const LEGACY_STATUS: Record<string, WorkStatus> = { done: 'in_progress' };
-export const statusOf = (s?: WorkState): WorkStatus =>
-  !s ? 'backlog' : STATUSES.includes(s.status) ? s.status : LEGACY_STATUS[s.status] ?? 'backlog';
+export const statusOf = (s?: WorkState): WorkStatus => (!s ? 'backlog' : LEGACY_STATUS[s.status] ?? s.status);
 export const firstName = (name?: string | null, email?: string | null) =>
   name?.trim().split(/\s+/)[0] || email?.split('@')[0] || '';
 
