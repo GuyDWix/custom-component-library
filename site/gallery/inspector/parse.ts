@@ -11,7 +11,7 @@ export type Control =
 
 export type Field = { name: string; label: string; control: Control };
 
-export type DesignKind = 'color' | 'length' | 'number' | 'angle' | 'select' | 'unsupported';
+export type DesignKind = 'color' | 'length' | 'number' | 'angle' | 'select' | 'font' | 'text' | 'unsupported';
 
 export type CssVar = {
   name: string;
@@ -298,11 +298,32 @@ export function parseProps(tsx: string) {
   };
 }
 
-const COLOR_PROPS = /(^|-)color$|^(fill|stroke)$/;
-const LENGTH_PROPS =
-  /^(width|height|(min|max)-(width|height|inline-size|block-size)|inline-size|block-size|(padding|margin|inset)(-.+)?|top|right|bottom|left|gap|row-gap|column-gap|font-size|letter-spacing|word-spacing|text-indent|border(-.+)?-(width|radius)|border-radius|outline-(width|offset)|flex-basis)$/;
-const NUMBER_PROPS = /^(opacity|z-index|flex-grow|flex-shrink|order|font-weight)$/;
-const TIME_PROPS = /(duration|delay)$/;
+const wordSet = (s: string) => new Set(s.trim().split(/\s+/));
+// @wix/react-component-schema CSS_PROPERTY_TYPE: zero-config types a var by its usage property when it is one of these
+const CSS_PROPERTY_TYPES = wordSet(`
+  background backgroundSize backgroundColor backgroundImage backgroundClip backgroundOrigin backgroundPosition backgroundRepeat backgroundAttachment
+  margin marginTop marginRight marginBottom marginLeft marginInlineStart marginInlineEnd
+  padding paddingTop paddingRight paddingBottom paddingLeft paddingInlineStart paddingInlineEnd
+  border borderWidth borderStyle borderColor borderTop borderTopColor borderTopWidth borderTopStyle borderRight borderRightColor borderRightWidth borderRightStyle
+  borderBottom borderBottomColor borderBottomWidth borderBottomStyle borderLeft borderLeftColor borderLeftWidth borderLeftStyle
+  borderInlineStart borderInlineStartColor borderInlineStartWidth borderInlineStartStyle borderInlineEnd borderInlineEndColor borderInlineEndWidth borderInlineEndStyle
+  borderRadius borderTopLeftRadius borderTopRightRadius borderBottomRightRadius borderBottomLeftRadius borderStartStartRadius borderStartEndRadius borderEndStartRadius borderEndEndRadius
+  font fontFamily fontSize fontStretch fontStyle fontVariant fontWeight lineHeight color letterSpacing writingMode textAlign textTransform textShadow textOverflow textIndent
+  textDecoration textDecorationColor textDecorationLine textDecorationStyle textDecorationThickness boxShadow opacity overflow display alignSelf justifyContent alignItems flexDirection
+  height width gap columnGap rowGap filter backdropFilter objectFit objectPosition mixBlendMode isolation stroke strokeWidth strokeOpacity fill fillOpacity fillRule
+  mask maskImage maskMode maskRepeat maskPosition maskClip maskOrigin maskSize maskComposite
+`);
+// editor-elements-panel-service supportedTypesData: the property types Studio's Design panel draws
+const DESIGN_TYPES = wordSet(`
+  backdropFilter background backgroundColor backgroundImage border borderBottom borderBottomColor borderBottomLeftRadius borderBottomRightRadius borderBottomStyle borderBottomWidth
+  borderColor borderEndEndRadius borderEndStartRadius borderInlineEnd borderInlineEndColor borderInlineEndStyle borderInlineEndWidth borderInlineStart borderInlineStartColor
+  borderInlineStartStyle borderInlineStartWidth borderLeft borderLeftColor borderLeftStyle borderLeftWidth borderRadius borderRight borderRightColor borderRightStyle borderRightWidth
+  borderStartEndRadius borderStartStartRadius borderStyle borderTop borderTopColor borderTopLeftRadius borderTopRightRadius borderTopStyle borderTopWidth borderWidth boxShadow
+  color columnGap fill fillOpacity filter flexDirection font fontFamily fontSize fontStyle fontWeight gap height justifyContent letterSpacing lineHeight opacity
+  padding paddingBottom paddingInlineEnd paddingInlineStart paddingLeft paddingRight paddingTop rowGap stroke strokeOpacity strokeWidth textAlign textDecorationLine
+  textIndent textShadow textTransform width
+`);
+const camel = (prop: string) => prop.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
 
 const NAMED_COLORS = new Set(
   'transparent currentcolor black white red green blue yellow orange purple pink gray grey silver maroon olive lime teal navy aqua fuchsia brown gold beige ivory khaki coral salmon tomato crimson indigo violet orchid plum tan wheat linen snow azure lavender mintcream'.split(' '),
@@ -313,9 +334,10 @@ const NUMBER = '-?(\\d*\\.)?\\d+';
 
 function valueKind(v: string): { kind: DesignKind; type: string } {
   const value = v.trim().toLowerCase();
+  if (value.includes('var(')) return { kind: 'unsupported', type: 'string' };
   if (/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(value) || COLOR_FN.test(value) || NAMED_COLORS.has(value)) return { kind: 'color', type: 'color' };
   if (new RegExp(`^${NUMBER}${LENGTH_UNITS}$`).test(value) || value === '0') return { kind: 'length', type: 'length' };
-  if (/^(calc|clamp|min|max)\(/.test(value) && new RegExp(`\\d${LENGTH_UNITS}\\b`).test(value)) return { kind: 'length', type: 'length' };
+  if (/^(calc|clamp|min|max|round|abs|mod|rem)\(/.test(value)) return { kind: 'length', type: 'length' };
   if (new RegExp(`^${NUMBER}(deg|rad|grad|turn)$`).test(value)) return { kind: 'angle', type: 'angle' };
   if (new RegExp(`^${NUMBER}m?s$`).test(value)) return { kind: 'unsupported', type: 'time' };
   if (new RegExp(`^${NUMBER}$`).test(value)) return { kind: 'number', type: 'number' };
@@ -324,12 +346,14 @@ function valueKind(v: string): { kind: DesignKind; type: string } {
 }
 
 function propertyKind(prop: string): { kind: DesignKind; type: string } | undefined {
-  if (COLOR_PROPS.test(prop)) return { kind: 'color', type: 'color' };
-  if (LENGTH_PROPS.test(prop)) return { kind: 'length', type: 'length' };
-  if (NUMBER_PROPS.test(prop)) return { kind: 'number', type: 'number' };
-  if (prop === 'rotate') return { kind: 'angle', type: 'angle' };
-  if (TIME_PROPS.test(prop)) return { kind: 'unsupported', type: 'time' };
-  return undefined;
+  const type = camel(prop);
+  if (!CSS_PROPERTY_TYPES.has(type)) return undefined;
+  if (!DESIGN_TYPES.has(type)) return { kind: 'unsupported', type };
+  if (/Color$|^(color|fill|stroke)$/.test(type)) return { kind: 'color', type };
+  if (/Opacity$|^opacity$/.test(type)) return { kind: 'number', type };
+  if (/Width$|Radius$|^(width|height|fontSize|letterSpacing|textIndent|gap|rowGap|columnGap|padding\w*)$/.test(type)) return { kind: 'length', type };
+  if (type === 'fontFamily') return { kind: 'font', type };
+  return { kind: 'text', type };
 }
 
 function syntaxKind(syntax: string): { kind: DesignKind; type: string; options?: Option[] } | undefined {
@@ -344,15 +368,18 @@ function syntaxKind(syntax: string): { kind: DesignKind; type: string; options?:
     '<length-percentage>': { kind: 'unsupported', type: 'length-percentage' },
     '<time>': { kind: 'unsupported', type: 'time' },
   };
-  if (known[s]) return known[s];
+  const first = s.split('|').map((x) => x.trim().replace(/[+#]$/, '')).find((x) => known[x]);
+  if (first) return known[first];
   const idents = s.split('|').map((x) => x.trim());
   if (idents.length >= 2 && idents.every((x) => /^[a-z][\w-]*$/i.test(x))) return { kind: 'select', type: 'enum', options: options(idents) };
   return undefined;
 }
 
-type Rule = { selector: string; decls: [string, string][] };
+const STATE_SELECTOR = /:(hover|focus|focus-visible|focus-within|active|checked|disabled|target|visited)\b/;
 
-function cssRules(css: string, parent = ''): { rules: Rule[]; registered: Record<string, string> } {
+type Rule = { selector: string; decls: [string, string][]; secondary: boolean };
+
+function cssRules(css: string, parent = '', inAtRule = false): { rules: Rule[]; registered: Record<string, string> } {
   const rules: Rule[] = [];
   const registered: Record<string, string> = {};
   const decls: [string, string][] = [];
@@ -379,7 +406,7 @@ function cssRules(css: string, parent = ''): { rules: Rule[]; registered: Record
       }
       if (/^@(keyframes|font-face|-webkit-keyframes)/.test(prelude)) continue;
       const selector = prelude.startsWith('@') ? parent : prelude.includes('&') ? prelude.replace(/&/g, parent) : parent ? `${parent} ${prelude}` : prelude;
-      const inner = cssRules(body, selector);
+      const inner = cssRules(body, selector, inAtRule || prelude.startsWith('@'));
       rules.push(...inner.rules);
       Object.assign(registered, inner.registered);
     }
@@ -387,17 +414,19 @@ function cssRules(css: string, parent = ''): { rules: Rule[]; registered: Record
   const tail = css.slice(start).trim();
   const colon = tail.indexOf(':');
   if (colon > 0) decls.push([tail.slice(0, colon).trim().toLowerCase(), tail.slice(colon + 1).trim()]);
-  if (parent && decls.length) rules.unshift({ selector: parent, decls });
+  if (parent && decls.length) rules.unshift({ selector: parent, decls, secondary: inAtRule || STATE_SELECTOR.test(parent) });
   return { rules, registered };
 }
 
 export function parseCssVars(css: string): CssVar[] {
   const { rules, registered } = cssRules(css.replace(/\/\*[\s\S]*?\*\//g, ''));
-  const declared = new Map<string, { value: string; selector: string }>();
+  const declared = new Map<string, { value: string; selector: string; secondary: boolean }>();
   const uses = new Map<string, Set<string>>();
   for (const rule of rules) {
     for (const [prop, value] of rule.decls) {
-      if (prop.startsWith('--') && !declared.has(prop)) declared.set(prop, { value, selector: rule.selector });
+      const prev = declared.get(prop);
+      if (prop.startsWith('--') && (!prev || (prev.secondary && !rule.secondary) || prev.selector === rule.selector))
+        declared.set(prop, { value, selector: rule.selector, secondary: rule.secondary });
       for (const [, v] of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
         if (!uses.has(v)) uses.set(v, new Set());
         uses.get(v)!.add(prop);

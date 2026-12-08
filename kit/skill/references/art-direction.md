@@ -70,7 +70,7 @@ Theme `::selection`, `:focus-visible` ring, scrollbars (if any scroll), `accent-
 Studio 2 turns every root variable into a Design-panel control labelled with its name (`--dp-milk-lo` → "Dp Milk Lo"), and real CSS properties into Wix's own panels (Background with solid, gradient and image). Verified by paste test, 2026-11-26.
 - Put each owner colour on a real property of a named element: the surface's `background`, the text's `color`, the frame's `background-color`. Keep a surface to one background layer; move glows and sheens to a `::before` or a child.
 - At most 2 root colour variables, only for a colour reused across elements (focus ring, selection, an SVG stroke). Name them in plain owner words with no prefix: `--accent`, not `--ft-accent`.
-- Shades, edges, shadows, textures and `url()` stay literal in the rule that uses them, or come from `color-mix()` on a variable. Never declare them on the root.
+- Shades, edges, shadows, textures and `url()` stay literal in the rule that uses them, or come from `color-mix()` on a variable. Never declare them on the root, or as a variable anywhere.
 - Colours are never props: a string prop becomes a plain text field.
 The defaults must look finished, not placeholder grey.
 
