@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Code } from '../edits';
+import Segmented from '../Segmented';
 import type { SandboxOverrides } from '../SandboxFrame';
 import { defaultsSnippet, overrideCss, parseSchema, type Control, type CssVar, type Field, type Schema } from './parse';
 
@@ -274,8 +275,13 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 export const controlCount = (schema: Schema) => schema.settings.length + schema.items.length + schema.design.length;
 
+type InspectorTab = 'design' | 'settings';
+const TABS = [{ value: 'design', label: 'Design' }, { value: 'settings', label: 'Settings' }] as const;
+
 export default function Inspector({ schema, inspector }: { schema: Schema; inspector: InspectorState }) {
   const parts = [...new Set(schema.design.map((v) => v.selector))];
+  const [tab, setTab] = useState<InspectorTab>(parts.length ? 'design' : 'settings');
+  const empty = tab === 'design' ? !parts.length : !schema.settings.length && !schema.items.length;
 
   return (
     <div className="g-insp">
@@ -283,21 +289,23 @@ export default function Inspector({ schema, inspector }: { schema: Schema; inspe
         <p className="g-muted">As Studio would show them. Changes play in the preview and are not saved.</p>
         <button type="button" className="g-btn g-btn--ghost g-btn--sm" disabled={!inspector.dirty} onClick={inspector.reset}>Reset</button>
       </div>
-      {schema.settings.length > 0 && (
+      <Segmented label="Inspector panel" value={tab} options={TABS} onChange={setTab} />
+      {empty && <p className="g-muted">No {tab} controls in Studio.</p>}
+      {tab === 'settings' && schema.settings.length > 0 && (
         <Section title="Settings">
           {schema.settings.map((f) => (
             <PropControl key={f.name} field={f} value={inspector.prop(f.name)} onChange={(v) => inspector.setProp(f.name, v)} />
           ))}
         </Section>
       )}
-      {schema.items.length > 0 && (
+      {tab === 'settings' && schema.items.length > 0 && (
         <Section title="Manage Items">
           {schema.items.map((f) => (
             <ItemList key={f.name} field={f} value={inspector.prop(f.name)} onChange={(v) => inspector.setProp(f.name, v)} />
           ))}
         </Section>
       )}
-      {parts.length > 0 && (
+      {tab === 'design' && parts.length > 0 && (
         <Section title="Design">
           {parts.map((part) => (
             <div key={part} className="g-insp__part">
