@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Code } from '../edits';
 import type { SandboxOverrides } from '../SandboxFrame';
-import { defaultsSnippet, overrideCss, parseSchema, type Control, type CssVar, type Field } from './parse';
+import { defaultsSnippet, overrideCss, parseSchema, type Control, type CssVar, type Field, type Schema } from './parse';
 
 type Values = Record<string, unknown>;
 type Overrides = { props: Values; vars: Record<string, string> };
@@ -265,27 +265,24 @@ const partName = (selector: string) => selector.replace(/^\./, '');
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="g-group" open>
-      <summary className="g-group__title">{title}</summary>
-      <div className="g-group__body g-insp__body">{children}</div>
-    </details>
+    <section className="g-insp__section">
+      <h3 className="g-insp__heading">{title}</h3>
+      <div className="g-insp__body">{children}</div>
+    </section>
   );
 }
 
-export default function Inspector({ code, inspector }: { code?: Code | null; inspector: InspectorState }) {
-  if (code === undefined) return <p className="g-muted">Loading inspector…</p>;
-  const { schema } = inspector;
-  if (!code || !schema) return <p className="g-muted">No code for this component yet.</p>;
+export const controlCount = (schema: Schema) => schema.settings.length + schema.items.length + schema.design.length;
+
+export default function Inspector({ schema, inspector }: { schema: Schema; inspector: InspectorState }) {
   const parts = [...new Set(schema.design.map((v) => v.selector))];
-  const empty = !schema.settings.length && !schema.items.length && !schema.design.length;
 
   return (
-    <div className="g-groups">
+    <div className="g-insp">
       <div className="g-insp__bar">
-        <p className="g-muted">Mock of the Studio inspector, read from this code. Changes play in the preview and are not saved.</p>
+        <p className="g-muted">As Studio would show them. Changes play in the preview and are not saved.</p>
         <button type="button" className="g-btn g-btn--ghost g-btn--sm" disabled={!inspector.dirty} onClick={inspector.reset}>Reset</button>
       </div>
-      {empty && <p className="g-muted">Studio would show no settings for this code.</p>}
       {schema.settings.length > 0 && (
         <Section title="Settings">
           {schema.settings.map((f) => (

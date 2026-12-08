@@ -3,7 +3,7 @@ import { SHOW_REVIEW, isRepoName, metaLine, type Entry } from './data';
 import { entryFor, useCatalog } from './catalog';
 import { fetchVersion, loadRepoCode, type Code, type Version } from './edits';
 import Editor from './Editor';
-import Inspector, { useInspector, type InspectorFrame, type InspectorState } from './inspector/Inspector';
+import Inspector, { controlCount, useInspector, type InspectorFrame, type InspectorState } from './inspector/Inspector';
 import { galleryHref } from './filters';
 import Notes from './Notes';
 import { CodePanel, PromptPanel } from './PromptPanel';
@@ -28,7 +28,7 @@ const DATA = [
   { value: 'extreme', label: 'Extreme case' },
 ] as const;
 
-const TABS = ['Details', 'Inspector', 'Prompt', 'Code'] as const;
+const TABS = ['Details', 'Prompt', 'Code'] as const;
 
 type Device = (typeof DEVICES)[number]['value'];
 type Data = (typeof DATA)[number]['value'];
@@ -38,7 +38,9 @@ const viewHref = (e: Entry) => `?view=${encodeURIComponent(e.name)}`;
 const previewHref = (e: Entry) => `?c=${encodeURIComponent(e.name)}`;
 const sentence = (s?: string) => (s ? s[0].toUpperCase() + s.slice(1) : undefined);
 
-function Preview({ entry, code, label, inspect }: { entry: Entry; code?: Code; label?: string; inspect?: InspectorFrame }) {
+type PreviewProps = { entry: Entry; code?: Code; label?: string; inspect?: InspectorFrame; fullPage?: boolean };
+
+function Preview({ entry, code, label, inspect, fullPage = !code }: PreviewProps) {
   const [device, setDevice] = useState<Device>('desktop');
   const [data, setData] = useState<Data>('optimal');
   const src = previewHref(entry) + (data === 'extreme' ? '&worst=1' : '');
@@ -69,9 +71,8 @@ function Preview({ entry, code, label, inspect }: { entry: Entry; code?: Code; l
       <div className="g-preview__bar">
         <Segmented label="Viewport" value={device} options={DEVICES} onChange={setDevice} />
         {hasData && <Segmented label="Data" value={data} options={DATA} onChange={setData} />}
-        {code ? (
-          label && <span className="g-pill g-pill--edited">{label}</span>
-        ) : (
+        {label && <span className="g-pill g-pill--edited">{label}</span>}
+        {fullPage && (
           <a className="g-link g-preview__open" href={src} target="_blank" rel="noreferrer">
             Open full page ↗
           </a>
@@ -107,9 +108,11 @@ function Field({ label, children }: { label: string; children?: ReactNode }) {
   );
 }
 
-function Details({ entry, history }: { entry: Entry; history?: ReactNode }) {
+function Details({ entry, history, inspector }: { entry: Entry; history?: ReactNode; inspector: InspectorState }) {
   const behavior = [entry.visitorAction, entry.motion, entry.mobile].some(Boolean);
-  const look = entry.artDirection || entry.siteTypes.length > 0;
+  const { schema } = inspector;
+  const controls = schema ? controlCount(schema) : 0;
+  const owner = controls || entry.ownerSettings.length;
   return (
     <div className="g-groups">
       {behavior && (
@@ -121,26 +124,18 @@ function Details({ entry, history }: { entry: Entry; history?: ReactNode }) {
           </dl>
         </Group>
       )}
-      {entry.ownerSettings.length > 0 && (
-        <Group title={`Owner settings (${entry.ownerSettings.length})`} open>
-          <ul className="g-list">{entry.ownerSettings.map((s) => <li key={s}>{s}</li>)}</ul>
+      {owner > 0 && (
+        <Group title={`Owner settings (${owner})`} open>
+          {schema && controls ? (
+            <Inspector schema={schema} inspector={inspector} />
+          ) : (
+            <ul className="g-list">{entry.ownerSettings.map((s) => <li key={s}>{s}</li>)}</ul>
+          )}
         </Group>
       )}
       {entry.selectableParts.length > 0 && (
         <Group title={`Selectable parts (${entry.selectableParts.length})`} open>
           <ul className="g-list">{entry.selectableParts.map((s) => <li key={s}>{s}</li>)}</ul>
-        </Group>
-      )}
-      {look && (
-        <Group title="Look and fit">
-          <dl className="g-fields">
-            <Field label="Art direction">{sentence(entry.artDirection)}</Field>
-            <Field label="Site types">
-              {entry.siteTypes.length > 0 && (
-                <ul className="g-chips">{entry.siteTypes.map((t) => <li key={t} className="g-chip">{t}</li>)}</ul>
-              )}
-            </Field>
-          </dl>
         </Group>
       )}
       {history}
@@ -154,12 +149,11 @@ type PanelProps = {
   history?: ReactNode;
   kit?: ReactNode;
   onEdit?: () => void;
-  tab: Tab;
-  onTab: (t: Tab) => void;
   inspector: InspectorState;
 };
 
-function Panel({ entry, code, history, kit, onEdit, tab, onTab, inspector }: PanelProps) {
+function Panel({ entry, code, history, kit, onEdit, inspector }: PanelProps) {
+  const [tab, setTab] = useState<Tab>('Details');
   const actions = (kit || onEdit) && (
     <div className="g-panel__actions">
       {kit}
@@ -168,10 +162,9 @@ function Panel({ entry, code, history, kit, onEdit, tab, onTab, inspector }: Pan
   );
   return (
     <section className="g-panel" aria-label="Component information">
-      <Tabs label="Component information" tabs={TABS} value={tab} onChange={onTab} end={actions} />
+      <Tabs label="Component information" tabs={TABS} value={tab} onChange={setTab} end={actions} />
       <TabPanel tab={tab}>
-        {tab === 'Details' && <Details entry={entry} history={history} />}
-        {tab === 'Inspector' && <Inspector code={code} inspector={inspector} />}
+        {tab === 'Details' && <Details entry={entry} history={history} inspector={inspector} />}
         {tab === 'Prompt' && <PromptPanel entry={entry} code={code} />}
         {tab === 'Code' && <CodePanel code={code} />}
       </TabPanel>
@@ -211,15 +204,13 @@ export default function Detail({ name }: { name: string }) {
   const { saved, setSaved, current } = useCode(name);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Code>();
-  const [tab, setTab] = useState<Tab>('Details');
   const inspector = useInspector(current);
   const inRepo = isRepoName(name);
   const isNew = !inRepo && saved === null;
   const wantsNew = new URLSearchParams(location.search).get('new') === '1';
   const entry = inRepo || saved ? entryFor(name, saved?.meta) : isNew && wantsNew ? entryFor(name) : undefined;
   const index = entries.findIndex((e) => e.name === name);
-  const inspecting = !editing && (tab === 'Inspector' || inspector.dirty);
-  const previewCode = draft ?? saved ?? (inspecting ? current : undefined) ?? undefined;
+  const previewCode = draft ?? saved ?? (editing ? undefined : current) ?? undefined;
   const holder = work.state?.assigneeEmail;
   const showState = SHOW_REVIEW && !isNew && work.state !== undefined;
   const canEdit = work.state !== undefined && (!holder || holder === me?.email);
@@ -272,8 +263,6 @@ export default function Detail({ name }: { name: string }) {
         history={SHOW_REVIEW && <History name={name} version={work.changes} />}
         kit={kit}
         onEdit={SHOW_REVIEW && canEdit ? () => { inspector.reset(); setEditing(true); } : undefined}
-        tab={tab}
-        onTab={setTab}
         inspector={inspector}
       />
     );
@@ -296,14 +285,17 @@ export default function Detail({ name }: { name: string }) {
       </header>
       <div className="g-detail__layout">
         {(!isNew || previewCode) && (
-          <Preview
-            entry={entry}
-            code={previewCode}
-            label={draft ? 'Unsaved preview' : inspector.dirty ? 'Inspector changes' : saved ? 'Edited' : undefined}
-            inspect={editing ? undefined : inspector.frame}
-          />
+          <div className="g-detail__main">
+            <Preview
+              entry={entry}
+              code={previewCode}
+              label={draft ? 'Unsaved preview' : inspector.dirty ? 'Inspector changes' : saved ? 'Edited' : undefined}
+              inspect={editing ? undefined : inspector.frame}
+              fullPage={!draft && !saved}
+            />
+            {SHOW_REVIEW && !isNew && <Notes name={name} />}
+          </div>
         )}
-        {SHOW_REVIEW && !isNew && <Notes name={name} />}
         {side}
       </div>
       {index >= 0 && <Pager entries={entries} index={index} />}
