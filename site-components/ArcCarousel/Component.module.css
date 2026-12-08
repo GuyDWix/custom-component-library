@@ -4,6 +4,7 @@
   container-type: inline-size;
   inline-size: 100%;
   overflow: hidden;
+  overflow: clip;
   background: #0b0c10;
   color: #f4f2ec;
   font-family: 'DM Sans', sans-serif;
@@ -87,6 +88,15 @@
   pointer-events: none;
 }
 
+.sheen {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -40%;
+  background: linear-gradient(104deg, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0) 64%);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .shade {
   position: absolute;
   inset: 0;
@@ -115,8 +125,11 @@
 
 .titleClip {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   inline-size: 100%;
-  min-block-size: 7.2rem;
+  min-block-size: 6.2rem;
 }
 
 .titleBlock {
@@ -129,7 +142,7 @@
 
 .titleOut {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-end: 0;
   inset-inline: 0;
   animation: titleOut 0.2s ease-in both;
   pointer-events: none;
@@ -153,15 +166,15 @@
 
 @container (min-width: 900px) {
   .titleClip {
-    min-block-size: 10.4rem;
+    min-block-size: 6.3rem;
   }
 }
 
 .title {
   margin: 0;
-  font-family: 'Syne', sans-serif;
-  font-size: clamp(1.75rem, 4.6cqi, 3.5rem);
-  font-weight: 700;
+  font-family: 'Inter Tight', sans-serif;
+  font-size: clamp(1.875rem, 4.8cqi, 3.75rem);
+  font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.04;
   text-wrap: balance;

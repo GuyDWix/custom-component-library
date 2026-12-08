@@ -2,14 +2,14 @@
   "job": "A wheel of photo cards the visitor drags or flicks; the title follows the card at the top.",
   "name": "ArcCarousel",
   "tier": "showpiece",
-  "notes": "2026-11-29: first build used framer-motion; rewritten the same day as dependency-free React + CSS after owner feedback. craft_score left empty on purpose (self-scores are not trusted here).",
+  "notes": "2026-11-29: first build used framer-motion; rewritten the same day as dependency-free React + CSS after owner feedback. craft_score left empty on purpose (self-scores are not trusted here). 2026-12-03: after design review (Naama: add skew or 3D to the selected photo, change the font) the top card got a hand-written 3D tilt with speed lean, pointer follow and a light sweep; titles moved from Syne to Inter Tight 500 at the owner's request (Inter Tight is not in the Wix catalog list in wix-fonts.md); the root now uses overflow: clip so it cannot be scrolled internally.",
   "checks": {
     "tsc": "pass",
     "craft": "self-review only, no independent QA",
-    "render": "pass (1280, 375, worst case, reduced motion captured headless)"
+    "render": "pass (1280, 375, worst case; reduced motion not re-captured after the 2026-12-03 change)"
   },
   "mobile": "Three cards in view at 375; vertical scrolling passes through, horizontal drags turn the wheel.",
-  "motion": "Wheel swings in on first view; drag with inertia and spring snap; the apex card scales up and brightens; title swaps with a blur rise. Reduced motion: instant snaps, no entrance.",
+  "motion": "Wheel swings in on first view; drag with inertia and spring snap; the card at the top turns in 3D, leans and skews with the wheel's speed, follows a mouse pointer and catches a soft sweep of light, while its neighbours stay flat and dimmed; title swaps with a blur rise. Reduced motion: instant snaps, no entrance, the top card holds a fixed turned pose.",
   "scores": null,
   "status": "built",
   "category": "media",
@@ -22,7 +22,7 @@
   ],
   "craft_score": null,
   "display_name": "Arc Carousel",
-  "art_direction": "Blue-black night stage, soft overhead glow, vermilion accent, wide Syne titles.",
+  "art_direction": "Blue-black night stage, soft overhead glow, vermilion accent, tight Inter Tight Medium titles over DM Sans; the selected photo sits turned in depth.",
   "owner_settings": [
     "Items",
     "Button label",

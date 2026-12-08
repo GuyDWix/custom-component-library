@@ -1,0 +1,751 @@
+.root {
+  container-type: inline-size;
+  inline-size: 100%;
+  background: transparent;
+  font-family: 'Wix Madefor Display', system-ui, sans-serif;
+}
+
+.defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+
+.board {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  min-block-size: 300px;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  font-size: clamp(12px, 2.35cqi, 28px);
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* One sticker: a button placed on the board */
+.sticker {
+  position: absolute;
+  display: block;
+  inline-size: max-content;
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: -50% -50%;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Default text styling for everything on a sticker. Soft (no weight), so the editor's
+   Sticker settings win over these, and Word stickers / Round badges / Sticker text win below that */
+:where(.sticker) {
+  font-family: 'Wix Madefor Display', system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: #f79ac6;
+  text-align: center;
+}
+
+:where(.sticker[data-caps='true']) { text-transform: uppercase; }
+:where(.sticker[data-shape='plain']) { color: #e3141f; line-height: 0.9; text-align: start; }
+:where(.sticker[data-shape='oval']) { color: #f7d21e; }
+:where(.sticker[data-shape='tag']) { color: #e3141f; text-align: start; }
+:where(.sticker[data-shape='card']) { color: #3d170f; }
+:where(.sticker[data-shape='box']) { line-height: 0.92; }
+:where(.sticker[data-shape='ticket']) { color: #e3141f; text-align: start; }
+:where(.sticker[data-shape='banner']) { color: #0f6b36; }
+:where(.sticker[data-shape='circle']) { color: #0f6b36; }
+:where(.sticker[data-color='red']) { color: #f79ac6; }
+:where(.sticker[data-color='pink']) { color: #e3141f; }
+:where(.sticker[data-color='yellow']) { color: #0f6b36; }
+:where(.sticker[data-color='green']) { color: #f7d21e; }
+:where(.sticker[data-color='brown']) { color: #f79ac6; }
+:where(.sticker[data-shape='plain'][data-color='red']) { color: #e3141f; }
+:where(.sticker[data-shape='plain'][data-color='pink']) { color: #f79ac6; }
+:where(.sticker[data-shape='plain'][data-color='yellow']) { color: #f7d21e; }
+:where(.sticker[data-shape='plain'][data-color='green']) { color: #0f6b36; }
+:where(.sticker[data-shape='plain'][data-color='brown']) { color: #3d170f; }
+
+.sticker[data-movable='false'] {
+  cursor: default;
+}
+
+.sticker[data-held='true'] {
+  cursor: grabbing;
+}
+
+.sticker:focus-visible {
+  outline: none;
+}
+
+.sticker:focus-visible .peel {
+  outline: 2px solid #8fa4ff;
+  outline-offset: 10px;
+  border-radius: 10px;
+}
+
+/* Beat 1: slapped onto the page, one after another */
+.slap {
+  display: block;
+  font-size: calc(var(--s) * 1em);
+}
+
+.root[data-phase='wait'] .slap {
+  opacity: 0;
+}
+
+.root[data-phase='in'] .slap {
+  animation: slapOn 560ms cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--delay) both;
+}
+
+/* Tilt, and the squash when a sticker is pressed back down */
+.land {
+  display: block;
+  rotate: var(--r);
+  perspective: 520px;
+  transition: rotate 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.sticker[data-held='true'] .land {
+  transition: rotate 120ms ease-out;
+}
+
+.land[data-landing='true'] {
+  animation: pressDown 480ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+/* Beat 2: peel. A corner curls back first; once pulled far enough the sticker comes free */
+.peel {
+  position: relative;
+  display: block;
+  perspective: 700px;
+  transition:
+    scale 460ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    translate 460ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    filter 300ms ease;
+}
+
+.sticker[data-free='true'] .peel {
+  animation: popFree 320ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  scale: 1.07;
+  translate: 0 -5px;
+  filter: drop-shadow(0 8px 8px rgb(61 23 15 / 0.12));
+  transition:
+    scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 200ms ease;
+}
+
+@media (hover: hover) {
+  .sticker[data-movable='true']:hover .peel {
+    scale: 1.03;
+  }
+
+  .sticker[data-free='true']:hover .peel {
+    scale: 1.07;
+  }
+}
+
+/* The folded-over corner, seen from its paper back */
+.flap {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-origin: 0 0;
+  pointer-events: none;
+  backface-visibility: visible;
+  filter: drop-shadow(0 0 1.5px rgb(61 23 15 / 0.2)) drop-shadow(0 0 5px rgb(61 23 15 / 0.08));
+}
+
+.flapClip {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.flapBack {
+  display: block;
+}
+
+/* Shading on the paper back: darker away from the fold, a bright line on the bend */
+.flapShade {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: block;
+}
+
+/* The material filter (paper edge, crinkle, gloss, grain, shadow) is applied here */
+.die {
+  display: block;
+}
+
+/* Shared ink colour on drawings */
+.ink {
+  fill: #3d170f;
+}
+
+.inkStroke {
+  stroke: #3d170f;
+}
+
+/* Picture stickers */
+.picture {
+  position: relative;
+  display: block;
+  inline-size: 5em;
+  aspect-ratio: 1;
+}
+
+.picture[data-shape='eyes'] {
+  inline-size: 6.4em;
+  aspect-ratio: 100 / 60;
+}
+
+.picture[data-shape='checker'] {
+  inline-size: 8em;
+  aspect-ratio: 100 / 40;
+}
+
+.art {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.smileyFace {
+  fill: #f7d21e;
+}
+
+.eyeWhite {
+  fill: #fff8ea;
+  stroke: #3d170f;
+}
+
+.sparkleFill {
+  fill: #0f6b36;
+}
+
+.spikyFill {
+  fill: #f79ac6;
+  stroke: #f79ac6;
+}
+
+.daisyFill {
+  fill: #f79ac6;
+}
+
+.raysDisc {
+  fill: #f79ac6;
+}
+
+.raysLine {
+  stroke: #e3141f;
+}
+
+.raysCore {
+  fill: #e3141f;
+}
+
+.checkerLight {
+  fill: #fff8ea;
+}
+
+.cursorFill {
+  fill: #e3141f;
+}
+
+.holoArt {
+  filter: hue-rotate(var(--holo)) saturate(1.15);
+}
+
+.heartFill {
+  fill: #f79ac6;
+}
+
+.imageFallback {
+  position: absolute;
+  inset: 14%;
+  border-radius: 28%;
+  background: linear-gradient(135deg, #dfe6ff, #c9d4ff);
+}
+
+.image {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Word stickers */
+.face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  max-inline-size: min(9em, 70cqi);
+  padding: 0.75em 1.1em;
+  background: #e3141f;
+}
+
+/* The words on a word sticker: all text styling lives here, not on the shape */
+.wordText {
+  position: relative;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.text {
+  position: relative;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Text-only sticker: the paper edge hugs the letters */
+.lettering {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: min(7.5em, 70cqi);
+  font-size: 1.5em;
+}
+
+.face[data-shape='pill'] {
+  border-radius: 999px;
+  padding-inline: 1.4em;
+}
+
+.face[data-shape='oval'] {
+  min-inline-size: 7em;
+  min-block-size: 4em;
+  padding: 1.1em 1.9em;
+  border-radius: 50%;
+  background: #0f6b36;
+}
+
+.face[data-shape='oval']::after {
+  content: '';
+  position: absolute;
+  inset: 0.32em;
+  border: 0.09em solid rgb(247 210 30 / 0.85);
+  border-radius: 50%;
+}
+
+.face[data-shape='tag'] {
+  max-inline-size: min(10em, 70cqi);
+  min-block-size: 4.2em;
+  padding-block: 0.9em;
+  padding-inline: 3.4em 1.3em;
+  border-radius: 999px 0.35em 0.35em 999px;
+  background: #f79ac6;
+  justify-content: flex-start;
+}
+
+.face[data-shape='tag']::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 1.15em;
+  inset-block-start: 50%;
+  inline-size: 1.3em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e3141f;
+  translate: 0 -50%;
+}
+
+.face[data-shape='card'] {
+  max-inline-size: min(5.6em, 70cqi);
+  min-block-size: 8em;
+  padding: 1.2em 0.9em 2.6em;
+  border-radius: 0.7em;
+  background: #f79ac6;
+  font-size: 0.9em;
+}
+
+.face[data-shape='card']::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0.9em;
+  inset-inline-start: 50%;
+  inline-size: 0.9em;
+  aspect-ratio: 1;
+  background: #e3141f;
+  translate: -50% 0;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.face[data-shape='box'] {
+  max-inline-size: min(6.5em, 70cqi);
+  padding: 0.8em 1em;
+  border-radius: 0.6em;
+  background: #e3141f;
+  font-size: 1.15em;
+}
+
+.face[data-shape='ticket'] {
+  max-inline-size: min(10em, 70cqi);
+  padding: 0.75em 1.5em;
+  border-radius: 0.3em;
+  background: #f7d21e;
+  font-size: 0.85em;
+  -webkit-mask:
+    radial-gradient(circle at 0 50%, #0000 0.55em, #000 calc(0.55em + 0.5px)) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, #0000 0.55em, #000 calc(0.55em + 0.5px)) 100% 0 / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 50%, #0000 0.55em, #000 calc(0.55em + 0.5px)) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, #0000 0.55em, #000 calc(0.55em + 0.5px)) 100% 0 / 51% 100% no-repeat;
+}
+
+.face[data-shape='banner'] {
+  max-inline-size: min(10em, 70cqi);
+  padding-inline: 2em 1.8em;
+  background: #f7d21e;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.9em) 50%, 100% 100%, 0 100%, 0.9em 50%);
+}
+
+/* Round badges: drawn shape, text inside or around. Their words follow the badge's own text settings */
+.badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 6.4em;
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+/* The badge shapes are cut from the background itself, so any background colour fills only the badge */
+.badge[data-shape='circle'] {
+  border-radius: 50%;
+  background: #f7d21e;
+}
+
+.badge[data-shape='starburst'] {
+  background: #e3141f;
+  clip-path: polygon(50.0% 1.0%, 58.7% 12.0%, 71.3% 5.9%, 74.3% 19.5%, 88.3% 19.4%, 85.1% 33.1%, 97.8% 39.1%, 89.0% 50.0%, 97.8% 60.9%, 85.1% 66.9%, 88.3% 80.6%, 74.3% 80.5%, 71.3% 94.1%, 58.7% 88.0%, 50.0% 99.0%, 41.3% 88.0%, 28.7% 94.1%, 25.7% 80.5%, 11.7% 80.6%, 14.9% 66.9%, 2.2% 60.9%, 11.0% 50.0%, 2.2% 39.1%, 14.9% 33.1%, 11.7% 19.4%, 25.7% 19.5%, 28.7% 5.9%, 41.3% 12.0%);
+}
+
+.badgeArt {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.circleText {
+  fill: currentColor;
+  font-size: 10px;
+}
+
+.circleStar {
+  fill: #e3141f;
+}
+
+.badgeText {
+  position: relative;
+  max-inline-size: 3.9em;
+  font-size: 0.82em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Palette colour chosen per sticker: main colour and its partner for text and details */
+.tint,
+.tintStroke,
+.accent,
+.accentStroke {
+  transition: fill 200ms ease, stroke 200ms ease;
+}
+
+.face[data-color='red'] {
+  background: #e3141f;
+}
+
+[data-color='red'] .tint {
+  fill: #e3141f;
+}
+
+[data-color='red'] .tintStroke {
+  stroke: #e3141f;
+}
+
+[data-color='red'] .accent {
+  fill: #f79ac6;
+}
+
+[data-color='red'] .accentStroke {
+  stroke: #f79ac6;
+}
+
+.badge[data-color='red'] {
+  background: #e3141f;
+}
+
+.face[data-color='pink'] {
+  background: #f79ac6;
+}
+
+[data-color='pink'] .tint {
+  fill: #f79ac6;
+}
+
+[data-color='pink'] .tintStroke {
+  stroke: #f79ac6;
+}
+
+[data-color='pink'] .accent {
+  fill: #e3141f;
+}
+
+[data-color='pink'] .accentStroke {
+  stroke: #e3141f;
+}
+
+.badge[data-color='pink'] {
+  background: #f79ac6;
+}
+
+.face[data-color='yellow'] {
+  background: #f7d21e;
+}
+
+[data-color='yellow'] .tint {
+  fill: #f7d21e;
+}
+
+[data-color='yellow'] .tintStroke {
+  stroke: #f7d21e;
+}
+
+[data-color='yellow'] .accent {
+  fill: #0f6b36;
+}
+
+[data-color='yellow'] .accentStroke {
+  stroke: #0f6b36;
+}
+
+.badge[data-color='yellow'] {
+  background: #f7d21e;
+}
+
+.face[data-color='green'] {
+  background: #0f6b36;
+}
+
+[data-color='green'] .tint {
+  fill: #0f6b36;
+}
+
+[data-color='green'] .tintStroke {
+  stroke: #0f6b36;
+}
+
+[data-color='green'] .accent {
+  fill: #f7d21e;
+}
+
+[data-color='green'] .accentStroke {
+  stroke: #f7d21e;
+}
+
+.badge[data-color='green'] {
+  background: #0f6b36;
+}
+
+.face[data-color='brown'] {
+  background: #3d170f;
+}
+
+[data-color='brown'] .tint {
+  fill: #3d170f;
+}
+
+[data-color='brown'] .tintStroke {
+  stroke: #3d170f;
+}
+
+[data-color='brown'] .accent {
+  fill: #f79ac6;
+}
+
+[data-color='brown'] .accentStroke {
+  stroke: #f79ac6;
+}
+
+.badge[data-color='brown'] {
+  background: #3d170f;
+}
+
+/* Details follow the text colour so they stay visible in any palette colour */
+.face[data-color='red'][data-shape='tag']::before,
+.face[data-color='red'][data-shape='card']::after {
+  background: #f79ac6;
+}
+
+.face[data-color='red'][data-shape='oval']::after {
+  border-color: #f79ac6;
+  opacity: 0.85;
+}
+
+.face[data-color='pink'][data-shape='tag']::before,
+.face[data-color='pink'][data-shape='card']::after {
+  background: #e3141f;
+}
+
+.face[data-color='pink'][data-shape='oval']::after {
+  border-color: #e3141f;
+  opacity: 0.85;
+}
+
+.face[data-color='yellow'][data-shape='tag']::before,
+.face[data-color='yellow'][data-shape='card']::after {
+  background: #0f6b36;
+}
+
+.face[data-color='yellow'][data-shape='oval']::after {
+  border-color: #0f6b36;
+  opacity: 0.85;
+}
+
+.face[data-color='green'][data-shape='tag']::before,
+.face[data-color='green'][data-shape='card']::after {
+  background: #f7d21e;
+}
+
+.face[data-color='green'][data-shape='oval']::after {
+  border-color: #f7d21e;
+  opacity: 0.85;
+}
+
+.face[data-color='brown'][data-shape='tag']::before,
+.face[data-color='brown'][data-shape='card']::after {
+  background: #f79ac6;
+}
+
+.face[data-color='brown'][data-shape='oval']::after {
+  border-color: #f79ac6;
+  opacity: 0.85;
+}
+
+/* Quiet reset control: a small icon button, only shown once something has moved */
+.reset {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: 10px;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #3d170f;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 160ms ease, background-color 160ms ease, rotate 300ms ease;
+}
+
+.resetIcon {
+  inline-size: 14px;
+  block-size: 14px;
+  stroke: currentColor;
+}
+
+@media (hover: hover) {
+  .reset:hover {
+    opacity: 1;
+    background: rgb(61 23 15 / 0.07);
+    rotate: -40deg;
+  }
+}
+
+.reset:focus-visible {
+  opacity: 1;
+  outline: 2px solid #e3141f;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reset {
+    transition: none;
+  }
+}
+
+@keyframes slapOn {
+  0% {
+    opacity: 0;
+    scale: 1.4;
+    translate: 0 -12px;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+/* The moment a fully peeled sticker comes free: it turns over from its paper back to its front */
+@keyframes popFree {
+  0% {
+    transform: rotateY(-75deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes pressDown {
+  0% {
+    scale: 1.06;
+  }
+  35% {
+    scale: 0.95 0.97;
+  }
+  70% {
+    scale: 1.015;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@container (max-width: 640px) {
+  .board {
+    aspect-ratio: 3 / 4;
+    font-size: clamp(10px, 3.3cqi, 18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-phase='in'] .slap,
+  .land[data-landing='true'] {
+    animation: none;
+  }
+
+  .land,
+  .peel {
+    transition: none;
+  }
+
+  .sticker[data-free='true'] .peel {
+    animation: none;
+  }
+}

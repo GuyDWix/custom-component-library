@@ -49,6 +49,13 @@ const DEFAULT_ITEMS: ArcCarouselItem[] = [
 const RATIO = { portrait: 4 / 3, square: 1, landscape: 3 / 4 } as const;
 const SNAP = { k: 130, c: 21 };
 const SWING = { k: 46, c: 15 };
+// Resting pose of the card at the top of the arc, in degrees: [turn, lean back].
+const REST = { ry: -22, rx: 9 };
+const DEPTH = 820;
+
+function clamp1(n: number) {
+  return Math.max(-1, Math.min(1, n));
+}
 
 function wrapDeg(a: number) {
   return ((((a + 180) % 360) + 360) % 360) - 180;
@@ -68,6 +75,7 @@ export default function ArcCarousel({
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const shadeRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const sheenRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [width, setWidth] = useState(1200);
   const [title, setTitle] = useState<{ seq: number; cur: number; prev: number | null }>({ seq: 0, cur: 0, prev: null });
   const [entered, setEntered] = useState(false);
@@ -91,22 +99,44 @@ export default function ArcCarousel({
   const apex = 30;
 
   // The wheel angle lives outside React so dragging and springing never re-render.
-  const sim = useRef({ x: 0, v: 0, target: 0, k: SNAP.k, c: SNAP.c, raf: 0, last: 0 });
-  const geo = useRef({ step, total, count });
-  geo.current = { step, total, count };
+  // The apex card's tilt (ry, rx), its goal and the lean it picks up from speed live here too.
+  const sim = useRef({
+    x: 0, v: 0, target: 0, k: SNAP.k, c: SNAP.c, raf: 0, last: 0,
+    ry: REST.ry, rx: REST.rx, goalRy: REST.ry, goalRx: REST.rx, lean: 0,
+  });
+  const geo = useRef({ step, total, count, cardH, degPerPx, reduce });
+  geo.current = { step, total, count, cardH, degPerPx, reduce };
   const drag = useRef({ down: false, locked: false, moved: false, startX: 0, startY: 0, lastX: 0, lastT: 0, vel: 0 });
 
   const paint = useCallback(() => {
-    const { x } = sim.current;
+    const s = sim.current;
+    const { x } = s;
     const g = geo.current;
+    const ry = g.reduce ? REST.ry : s.ry + s.lean * 16;
+    const rx = g.reduce ? REST.rx : s.rx;
+    const skew = g.reduce ? 0 : s.lean * -7;
+    const half = g.cardH / 2;
     if (wheelRef.current) wheelRef.current.style.transform = `rotate(${x}deg)`;
     for (let k = 0; k < g.total; k++) {
       const d = Math.min(1, Math.abs(wrapDeg(k * g.step + x)) / g.step);
+      // Only the card at the top of the arc turns in depth; it flattens as it leaves.
+      const e = 1 - d;
+      const w = e * e * (3 - 2 * e);
       const card = cardRefs.current[k];
       const shade = shadeRefs.current[k];
+      const sheen = sheenRefs.current[k];
       const layer = layerRefs.current[k];
-      if (card) card.style.transform = `translateX(-50%) scale(${1.16 - 0.16 * d})`;
+      if (card) {
+        card.style.transform =
+          w > 0.001
+            ? `translateX(-50%) scale(${1.16 - 0.16 * d}) translateY(${half}px) perspective(${DEPTH}px) rotateX(${(rx * w).toFixed(2)}deg) rotateY(${(ry * w).toFixed(2)}deg) skewX(${(skew * w).toFixed(2)}deg) translateY(${-half}px)`
+            : 'translateX(-50%) scale(1)';
+      }
       if (shade) shade.style.opacity = String(0.52 * d);
+      if (sheen) {
+        sheen.style.opacity = String(w);
+        if (w > 0.001) sheen.style.transform = `translateX(${(-ry * 1.6).toFixed(2)}%)`;
+      }
       if (layer) layer.style.zIndex = d < 0.5 ? '2' : '1';
     }
   }, []);
@@ -124,13 +154,39 @@ export default function ArcCarousel({
   const tick = useCallback(
     (now: number) => {
       const s = sim.current;
+      const d = drag.current;
       const dt = Math.min(0.032, Math.max(0.001, (now - s.last) / 1000));
       s.last = now;
-      s.v += (-s.k * (s.x - s.target) - s.c * s.v) * dt;
-      s.x += s.v * dt;
-      if (Math.abs(s.x - s.target) < 0.01 && Math.abs(s.v) < 0.02) {
-        s.x = s.target;
-        s.v = 0;
+      const dragging = d.down && d.locked;
+      let speed = 0;
+      if (dragging) {
+        // A held, unmoving pointer lets the lean fall away.
+        if (now - d.lastT > 70) d.vel *= Math.exp(-dt * 14);
+        speed = d.vel * geo.current.degPerPx;
+      } else {
+        s.v += (-s.k * (s.x - s.target) - s.c * s.v) * dt;
+        s.x += s.v * dt;
+        if (Math.abs(s.x - s.target) < 0.01 && Math.abs(s.v) < 0.02) {
+          s.x = s.target;
+          s.v = 0;
+        }
+        speed = s.v;
+      }
+      // The tilt eases to its goal and leans with the wheel's speed.
+      const ease = 1 - Math.exp(-dt * 9);
+      s.lean += (clamp1(speed / 90) - s.lean) * ease;
+      s.ry += (s.goalRy - s.ry) * ease;
+      s.rx += (s.goalRx - s.rx) * ease;
+      const still =
+        !dragging &&
+        s.x === s.target &&
+        Math.abs(s.lean) < 0.004 &&
+        Math.abs(s.goalRy - s.ry) < 0.03 &&
+        Math.abs(s.goalRx - s.rx) < 0.03;
+      if (still) {
+        s.lean = 0;
+        s.ry = s.goalRy;
+        s.rx = s.goalRx;
         s.raf = 0;
         paint();
         return;
@@ -139,6 +195,22 @@ export default function ArcCarousel({
       s.raf = requestAnimationFrame(tick);
     },
     [paint],
+  );
+
+  const wake = useCallback(() => {
+    const s = sim.current;
+    if (s.raf || geo.current.reduce) return;
+    s.last = performance.now();
+    s.raf = requestAnimationFrame(tick);
+  }, [tick]);
+
+  const aim = useCallback(
+    (ry: number, rx: number) => {
+      sim.current.goalRy = ry;
+      sim.current.goalRx = rx;
+      wake();
+    },
+    [wake],
   );
 
   const settle = useCallback(
@@ -155,12 +227,9 @@ export default function ArcCarousel({
         paint();
         return;
       }
-      if (!s.raf) {
-        s.last = performance.now();
-        s.raf = requestAnimationFrame(tick);
-      }
+      wake();
     },
-    [indexAt, paint, reduce, show, tick],
+    [indexAt, paint, reduce, show, wake],
   );
 
   const go = useCallback(
@@ -225,7 +294,16 @@ export default function ArcCarousel({
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d.down) return;
+    if (!d.down) {
+      // The top card turns to follow a mouse pointer.
+      if (e.pointerType === 'mouse' && !reduce) {
+        const r = e.currentTarget.getBoundingClientRect();
+        const px = clamp1((e.clientX - r.left - r.width / 2) / (cardW * 1.5));
+        const py = clamp1((e.clientY - r.top - apex - cardH * 0.58) / (cardH * 0.75));
+        aim(px * 16, py * -9);
+      }
+      return;
+    }
     const dx = e.clientX - d.startX;
     const dy = e.clientY - d.startY;
     if (!d.locked) {
@@ -233,9 +311,8 @@ export default function ArcCarousel({
         d.locked = true;
         d.moved = true;
         e.currentTarget.setPointerCapture(e.pointerId);
-        cancelAnimationFrame(sim.current.raf);
-        sim.current.raf = 0;
         sim.current.v = 0;
+        aim(REST.ry, REST.rx);
       } else if (Math.abs(dy) > 10) {
         d.down = false;
         return;
@@ -294,11 +371,12 @@ export default function ArcCarousel({
     >
       <div
         className={entered || reduce ? `${styles.stage} ${styles.stageIn}` : styles.stage}
-        style={{ height: apex + cardH * 1.16 + 26 }}
+        style={{ height: apex + cardH * 1.16 + 44 }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onPointerLeave={() => aim(REST.ry, REST.rx)}
         aria-hidden="true"
       >
         <div ref={wheelRef} className={styles.wheel} style={{ top: apex + radius }}>
@@ -338,6 +416,12 @@ export default function ArcCarousel({
                         loading={near ? 'eager' : 'lazy'}
                       />
                     ) : null}
+                    <span
+                      ref={(el) => {
+                        sheenRefs.current[k] = el;
+                      }}
+                      className={styles.sheen}
+                    />
                     <span
                       ref={(el) => {
                         shadeRefs.current[k] = el;

@@ -4,12 +4,12 @@
   "display_name": "Hotspot Pin Photo",
   "category": "media",
   "tier": "everyday",
-  "job": "Annotate a single photo (room, outfit, venue) with pulsing pins that open small notes with name, price or link",
-  "visitor_action": "click, tap or focus a pin to open its note; Tab and arrow keys move between pins; Escape or clicking elsewhere closes",
+  "job": "Annotate a single photo (room, outfit, venue) with pins that open small notes with name, price or link, and a clickable item list",
+  "visitor_action": "click, tap or focus a pin to open its note; click the item chip to open a list and pick a product; Tab and arrow keys move between pins; Escape or clicking elsewhere closes",
   "owner_settings": [
     "Image",
     "Image description",
-    "Item count label (the word after the number; leave empty to hide the chip)",
+    "Item count label (the word after the number; leave empty to hide the chip and the item list)",
     "Pins (position, title, text, link, which side the note opens from)"
   ],
   "site_types": [
@@ -19,8 +19,8 @@
     "events"
   ],
   "mobile": "notes open as a bottom card, pins enlarge",
-  "motion": "pin sends out a soft ripple, centre dot turns red when open, note scales from pin with spring (reduced-motion: no ripple, instant note)",
-  "art_direction": "Showroom tags: neutral photo with warm paper note cards, translucent white ring pins with a soft-pink centre that turns tomato-red when open, dark-brown text",
+  "motion": "pin sends out a soft ripple, note scales from pin with spring, item list fades down from the chip (reduced-motion: no ripple, instant note)",
+  "art_direction": "Showroom tags: neutral photo with frosted see-through note cards in a monospace voice, translucent white ring pins with a white centre, dark-brown text",
   "scores": {
     "reach": 3,
     "concept": 2,
@@ -37,6 +37,7 @@
   "selectable_parts": [
     "Photo",
     "Item count chip",
+    "Item list",
     "Pin",
     "Note card",
     "Note title",

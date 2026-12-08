@@ -1,16 +1,16 @@
 {
   "id": "g02",
-  "job": "A gallery in a dark exhibition room: one clap switches the spot on or off over the work in front of you, two quick claps walk to the next work.",
+  "job": "A gallery shown as an endless ring of pictures standing in a pale studio, lit like a rendered frame: the work at the front turns to face the visitor and steps forward while its neighbours fold away.",
   "name": "ClapGallery",
   "tier": "showpiece",
-  "notes": "Scores are the builder's estimate (the card carried none). Honest weak points: clap detection was only exercised with synthetic audio (noise bursts toggled and advanced correctly; a held 220Hz tone and half a second of hiss were ignored), never with a real microphone in a real room, so sensitivity defaults may need tuning; a snare hit or a loud consonant close to the mic can pass as a clap. Frame proportions cycle by position rather than following each picture, so pictures are cropped to the frame. With the lights off the label is deliberately dim (about 4.5:1 for the title, slightly under for the medium line). Right-to-left pages keep a left-to-right wall. 2026-11-29: built.",
+  "notes": "Honest weak points: frame rate was not measured (the preview pane throttles animation), and 60 cards with reflections and focus blur are the heavy part on slower phones. Reflections use -webkit-box-reflect, which Firefox does not draw (the ring simply has no reflection there). Cards are a fixed portrait shape, so pictures are cropped to it. With very few works the same pictures repeat close together around the ring; it looks best from about 16 works. The internal name stays ClapGallery so it replaces the same gallery entry, although there is no clapping any more. 2026-11-29: built as a dark exhibition wall with clap control. 2026-12-03: redesigned as the Ring, Lights switch removed. 2026-12-07: clap and microphone removed and the counter dropped at the owner's request; the ring is endless. 2026-12-07 (later): turn reworked after owner review: the old version enlarged the leaving and arriving works at the same time so they collided mid-turn, side cards flipped abruptly when crossing the front, and neighbours cut through the front picture; the 120ms pause before each turn was removed.",
   "checks": {
     "tsc": "pass",
     "craft": "builder's view 3, pending owner review",
-    "render": "pass (looked at 1280, 375 and worst case in the browser pane; no console errors)"
+    "render": "pass (looked at 1280 and 375, default and worst case; arrows wrap past the last work; keys, drag and click on a card; no console errors of its own)"
   },
-  "mobile": "Below 960px of container width the wall label drops under the wall in normal flow, so long text grows the room instead of covering the work; the work takes about 55 percent of the width with the next one peeking at the right edge. Below 560px the clap control takes its own row. The wall drags horizontally with touch (vertical page scroll is kept), and every control is at least 40px.",
-  "motion": "Lights on is four overlapping beats over about 1.25s: the lens and the wall stutter twice like a filament catching, the pool widens out from the spot while it brightens, the frame's cast shadow drops and settles with a small overshoot from 420ms, and the wall label comes up to reading brightness from 640ms; the neighbouring work picks up a little spill last. Lights off is quicker, and the lens cools more slowly than the wall darkens. Walking: the lights dip for 190ms, the label steps back, the wall travels on a slightly under-damped spring (a flick carries its speed in), and the lights return just before the wall has come to rest. Reduced motion: no flicker and no travel, the wall jumps and the light cross-fades in 160ms.",
+  "mobile": "Everything sizes from the container. The stage is 60 percent of the width tall; under 720px of container width the ring is drawn 1.3 times larger and under 480px 1.6 times larger, so the stage grows taller and the far sides of the ring run off the edges. The caption sits under the stage in normal flow, so long text grows the component instead of covering the ring, and the two arrow buttons stay beside it. The ring drags horizontally with touch (vertical page scroll is kept) and every control is 44px.",
+  "motion": "The ring holds about 64 cards: each work has one card, and when there are fewer works their pictures are repeated around the ring to fill it. Turning runs on a smooth spring (a flick carries its speed in); the ring keeps an open gap at the front, so the cards beside the work being shown never cut through it. Only one work is large at a time: the leaving work shrinks back and turns away before the next one turns to face the visitor, lifts and grows into the gap. Every card's place and twist follows one continuous curve around the ring, so nothing jumps or flips while it turns. Every frame each card gets its own highlight, shadow, distance haze and a little focus blur from one fixed key light, plus a floor shadow and a faint reflection. When the gallery first scrolls into view the ring starts as blank white cards gathered together, then spreads out and reveals the pictures over about 1.1s. The whole ring drifts slowly and leans slightly toward the pointer; the drift pauses off screen. Reduced motion: no drift, no lean, the ring jumps and the pictures show at once.",
   "scores": {
     "reach": 2,
     "concept": 3,
@@ -19,7 +19,7 @@
   },
   "status": "built",
   "category": "media",
-  "provenance": "original, built from a concept description",
+  "provenance": "original; redesigned from the Clap Gallery design directions, direction M (Ring), chosen by the owner",
   "site_types": [
     "portfolio",
     "gallery",
@@ -29,31 +29,22 @@
   ],
   "craft_score": 3,
   "display_name": "Clap Gallery",
-  "art_direction": "Cool charcoal exhibition wall, cool-white spot, Instrument Sans wall label, museum restraint. The lit pool on the wall and the frame's cast shadow are the only material moment; rail, spot head, controls and label are flat.",
+  "art_direction": "Pale studio cove, soft floor shadow, film grain and a light vignette, so the ring reads like a rendered frame rather than a web carousel. Inter for a quiet caption under the stage; the only controls are two thin outlined arrow circles.",
   "owner_settings": [
     "Works",
-    "Start lit",
-    "Sensitivity",
-    "Listen label",
-    "Listening label",
-    "Mic denied label",
-    "Lights label",
     "Previous label",
     "Next label"
   ],
   "studio2_tested": false,
-  "visitor_action": "Flips the light switch and uses the previous and next buttons, drags or flicks the wall, or clicks the work peeking at the edge. With the wall focused, L or Space switches the lights, the arrow keys walk, Home and End jump to the ends. Optionally presses Listen for claps: after that one clap toggles the lights and two claps within about half a second move on (clapping wraps from the last work to the first).",
+  "visitor_action": "Uses the previous and next buttons, drags or flicks the ring, or clicks any card to bring its work to the front. With the ring focused the left and right arrow keys turn it. The ring has no end and no counter: it keeps turning past the last work to the first, in both directions.",
   "selectable_parts": [
-    "Gallery wall",
-    "Framed work",
+    "Studio stage",
+    "Ring of cards",
+    "Front work",
     "Work title",
     "Artist and year",
     "Medium",
-    "Light switch",
     "Previous and next buttons",
-    "Counter",
-    "Listen for claps button",
-    "Microphone note",
-    "Control bar"
+    "Caption bar"
   ]
 }

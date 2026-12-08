@@ -36,10 +36,10 @@ const page: CSSProperties = {
 export default function Preview() {
   useEffect(() => {
     document.body.style.margin = '0';
-    document.body.style.background = '#0b120b';
+    document.body.style.background = '#ecd5e6';
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;700&display=swap';
+    link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;700&display=swap';
     document.head.appendChild(link);
     return () => link.remove();
   }, []);

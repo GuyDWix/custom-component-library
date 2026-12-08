@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
-import '@fontsource/sora/400.css';
-import '@fontsource/sora/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
 import HotspotPinPhoto from './Component';
 import type { HotspotPinPhotoPin } from './Component';
 

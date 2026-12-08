@@ -89,6 +89,9 @@ const NARROW_LABEL_BUDGET = 3;
 const ARC_SAMPLES = 48;
 const DOT_BUCKETS = 8;
 const SWEEP_SECONDS = 2;
+const FLIGHT_SPREAD = 1.6;
+const FLIGHT_TRAVEL = 1.9;
+const FLIGHT_END = FLIGHT_SPREAD + FLIGHT_TRAVEL + 0.5;
 const TRAVEL_SHARE = 0.68;
 
 let landMask: Uint8Array | null = null;
@@ -528,7 +531,7 @@ export default function WorldConnectionsMap({
     let visible = true;
     let introStart = -1;
     let introTime = reduced.matches ? 99 : 0;
-    let colors = { dot: '#46536b', arc: '#46f59c', core: '#f2fff8', additive: true };
+    let colors = { dot: '#8f8b86', arc: '#f3f0ea', core: '#ffffff', additive: true };
     const cam: Cam = { x: WORLD_W / 2, y: WORLD_H / 2, ls: Math.log(3) };
     const velocity: Cam = { x: 0, y: 0, ls: 0 };
     let target: Cam = { ...cam };
@@ -607,7 +610,7 @@ export default function WorldConnectionsMap({
       const sx = (x: number) => (x - cam.x) * scale + width / 2;
       const sy = (y: number) => (y - cam.y) * scale + height / 2;
       baseCtx.clearRect(0, 0, width, height);
-      const front = introTime < SWEEP_SECONDS + 0.3 ? sx((introTime / SWEEP_SECONDS) * WORLD_W) : Infinity;
+      const front = Infinity;
       baseCtx.save();
       baseCtx.beginPath();
       baseCtx.rect(0, 0, Math.min(front, width), height);
@@ -629,33 +632,71 @@ export default function WorldConnectionsMap({
 
       const set = dotSetFor(scale);
       const radius = clamp(set.step * scale * 0.3, 0.7, 3.2);
-      baseCtx.fillStyle = colors.dot;
-      set.buckets.forEach((bucket, b) => {
-        baseCtx.globalAlpha = (b + 0.6) / DOT_BUCKETS;
-        baseCtx.beginPath();
-        for (const i of bucket) {
-          const x = sx(set.xs[i]);
-          const y = sy(set.ys[i]);
-          if (x < -4 || y < -4 || x > width + 4 || y > height + 4) continue;
-          baseCtx.moveTo(x + radius, y);
-          baseCtx.arc(x, y, radius, 0, TAU);
+      // Stippled land: each cell is scattered with fine specks, flowing along a slow wave field.
+      // Dim cells get a few grey specks, bright cells fill in dense and white.
+      const cell = set.step * scale;
+      baseCtx.lineCap = 'round';
+      baseCtx.lineWidth = clamp(cell * 0.24, 0.9, 1.9);
+      const hash = (i: number, k: number) => {
+        const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+        return v - Math.floor(v);
+      };
+      const flying = introTime < FLIGHT_END;
+      const speck = (i: number, x: number, y: number, k: number) => {
+        const h1 = hash(i, k);
+        const h2 = hash(i, k + 9);
+        const h3 = hash(i, k + 50);
+        const flow = Math.sin(x * 0.012 + y * 0.02) * 0.9 + Math.cos(y * 0.014) * 0.5;
+        let hx = x + (h1 - 0.5) * cell * 1.1;
+        let hy = y + (h2 - 0.5) * cell * 1.1;
+        if (!reduced.matches) {
+          // gentle drift along the flow once settled
+          const sway = Math.sin(introTime * 0.9 + h3 * TAU) * cell * 0.28;
+          hx += Math.cos(flow) * sway;
+          hy += Math.sin(flow) * sway;
         }
-        baseCtx.fill();
-      });
+        if (flying) {
+          // a loose, slowly turning cloud in the middle of the frame; each dot launches from it
+          // towards its place on the map (west first) on a curved path
+          const delay = (set.xs[i] / WORLD_W) * FLIGHT_SPREAD + h3 * 0.5;
+          const p = easeInOut(clamp((introTime - delay) / FLIGHT_TRAVEL, 0, 1));
+          if (p < 1) {
+            const reach = Math.sqrt(h2) * Math.min(width, height) * 0.5;
+            const turn = h1 * TAU + introTime * (0.9 + h3 * 0.5);
+            const cx = width / 2 + Math.cos(turn) * reach * 1.5;
+            const cy = height / 2 + Math.sin(turn) * reach * 0.8;
+            const bend = Math.sin(p * Math.PI) * (h3 - 0.5) * 140;
+            const tx = hx - cx;
+            const ty = hy - cy;
+            const dist = Math.hypot(tx, ty) || 1;
+            hx = cx + tx * p - (ty / dist) * bend;
+            hy = cy + ty * p + (tx / dist) * bend;
+          }
+        }
+        baseCtx.moveTo(hx, hy);
+        baseCtx.lineTo(hx + 0.01, hy);
+      };
+      const SPECKS = 4;
+      for (const tone of [colors.dot, colors.arc]) {
+        baseCtx.strokeStyle = tone;
+        set.buckets.forEach((bucket, b) => {
+          const t = (b + 0.6) / DOT_BUCKETS;
+          const strong = clamp((t - 0.35) / 0.4, 0, 1);
+          const density = 0.25 + 0.75 * t;
+          baseCtx.globalAlpha = tone === colors.dot ? 0.55 : 0.35 + 0.65 * strong;
+          if (tone === colors.arc && strong < 0.03) return;
+          baseCtx.beginPath();
+          for (const i of bucket) {
+            const x = sx(set.xs[i]);
+            const y = sy(set.ys[i]);
+            if (x < -4 || y < -4 || x > width + 4 || y > height + 4) continue;
+            for (let k = 0; k < SPECKS; k++) if (hash(i, k + 30) < density) speck(i, x, y, k);
+          }
+          baseCtx.stroke();
+        });
+      }
       baseCtx.restore();
 
-      if (front < width + 60) {
-        baseCtx.fillStyle = colors.arc;
-        const band = 70;
-        for (let i = 0; i < set.xs.length; i++) {
-          const x = sx(set.xs[i]);
-          if (x > front || x < front - band) continue;
-          baseCtx.globalAlpha = Math.pow(1 - (front - x) / band, 2) * 0.85;
-          baseCtx.beginPath();
-          baseCtx.arc(x, sy(set.ys[i]), radius * 1.15, 0, TAU);
-          baseCtx.fill();
-        }
-      }
       baseCtx.globalAlpha = 1;
       baseDirty = false;
     };
@@ -762,7 +803,7 @@ export default function WorldConnectionsMap({
           busy = true;
         }
         const fromX = arc.pts[0];
-        const introDelay = 0.2 + (fromX / WORLD_W) * SWEEP_SECONDS + 0.2;
+        const introDelay = 1.9 + (fromX / WORLD_W) * SWEEP_SECONDS + 0.2;
         const reveal = easeOut(clamp((introTime - introDelay) / 1.2, 0, 1));
         if (reveal < 1) busy = true;
         if (reveal <= 0) return;
@@ -873,7 +914,7 @@ export default function WorldConnectionsMap({
         if (cam.x !== target.x || cam.y !== target.y || cam.ls !== target.ls) baseDirty = true;
         Object.assign(cam, target);
       } else moving = stepCamera(dt);
-      if (moving || baseDirty || introTime < SWEEP_SECONDS + 0.4) drawBase();
+      if (moving || baseDirty || introTime < FLIGHT_END + 0.1 || (!snap && stateRef.current.isPlayOn)) drawBase();
       placeMarkers();
       const busy = drawFx(dt, snap);
       const introRunning = introTime < SWEEP_SECONDS + 2.2;
@@ -998,7 +1039,7 @@ export default function WorldConnectionsMap({
             isActive ? styles.labelActive : '',
           ].join(' ');
           const p = project(location.latitude, location.longitude);
-          const markerStyle = { '--pop': `${0.1 + (p.x / WORLD_W) * SWEEP_SECONDS}s`, '--i': index } as CSSProperties;
+          const markerStyle = { '--pop': `${1.6 + (p.x / WORLD_W) * SWEEP_SECONDS}s`, '--i': index } as CSSProperties;
           const labelStyle = spot
             ? ({ '--lx': `${spot.x}px`, '--ly': `${spot.y}px`, transformOrigin: spot.origin } as CSSProperties)
             : undefined;

@@ -270,6 +270,7 @@ export default function RollingPriceToggle({
 
   const rootStyle = {
     '--rp-n': widthUnits,
+    '--rp-c': currency.trim().length * 0.66,
     '--rp-opts': opts.length,
     '--rp-i': idx,
     '--rp-rows': Math.ceil(maxFeatures / 2),
@@ -316,8 +317,37 @@ export default function RollingPriceToggle({
 
       <section className={styles.card} aria-labelledby={labelId}>
         <div className={styles.hero}>
-          <span className={styles.grain} aria-hidden="true" />
-          <div className={styles.price} aria-hidden="true">
+          {/* Phones only: invisible stand-in for the notch, so the price always starts below it. */}
+          <span className={styles.savingSpacer} aria-hidden="true">
+            {opts.map((o, oi) =>
+              o.saving ? (
+                <span key={`gap-${oi}`} className={`${styles.savingText} ${styles.savingSizer}`}>
+                  {o.saving}
+                </span>
+              ) : null,
+            )}
+          </span>
+          <div className={styles.priceWrap}>
+          {/* Invisible copies of every option's price block: the tallest sets a fixed panel height. */}
+          {opts.map((o, oi) => (
+            <div key={`size-${oi}`} className={`${styles.priceBlock} ${styles.sizer}`} aria-hidden="true">
+              <div className={styles.price}>
+              <span className={styles.currency}>{currency}</span>
+              <span className={styles.digits}>
+                {texts[oi].split('').map((ch, ci) => (
+                  <span key={ci} className={`${styles.slot} ${/[0-9]/.test(ch) ? styles.slotDigit : styles.slotPunc}`}>
+                    <span className={styles.digit}>{ch}</span>
+                  </span>
+                ))}
+              </span>
+              <span className={styles.side}>
+                <span className={styles.period}>{o.period}</span>
+              </span>
+              </div>
+            </div>
+          ))}
+          <div className={styles.priceBlock} aria-hidden="true">
+          <div className={styles.price}>
             <span className={styles.currency}>{currency}</span>
             <span className={styles.digits}>
               {slots.map((s) => {
@@ -351,23 +381,47 @@ export default function RollingPriceToggle({
               })}
             </span>
             <span className={styles.side}>
-              {current.saving ? (
-                <span key={`s${idx}`} className={styles.saving}>
-                  {current.saving}
-                </span>
-              ) : (
-                <span className={styles.savingGap} />
-              )}
               <span key={`p${idx}`} className={styles.period}>
                 {current.period}
               </span>
             </span>
+          </div>
+          </div>
           </div>
           <p id={labelId} className={styles.sr} aria-live="polite">
             {`${current.label}: ${currency}${priceText} ${current.period}.${current.saving ? ` ${current.saving}.` : ''}`}
           </p>
         </div>
 
+        {/* The notch cut into the price panel's top-right corner. It sits above the panel, not inside it, so its edge stays clean. */}
+        <span className={styles.saving} aria-hidden="true">
+          {/* Invisible copies of every option's saving text: the longest sets one fixed notch size, so it never changes. */}
+          {opts.map((o, oi) =>
+            o.saving ? (
+              <span key={`size-${oi}`} className={`${styles.savingText} ${styles.savingSizer}`}>
+                {o.saving}
+              </span>
+            ) : null,
+          )}
+          {current.saving ? (
+            <span key={`s${idx}`} className={`${styles.savingText} ${styles.savingLive}`}>
+              {current.saving}
+            </span>
+          ) : null}
+        </span>
+
+        <div className={styles.ledgerWrap}>
+        {/* Invisible copies of every option's list: the tallest one sets a fixed height, so the card never changes size. */}
+        {lists.map((l, li) => (
+          <ul key={`size-${li}`} className={`${styles.ledger} ${styles.sizer}`} aria-hidden="true">
+            {l.map((f, i) => (
+              <li key={f.key} className={styles.item}>
+                <span className={styles.tick}>{pad(i + 1)}</span>
+                <span className={styles.text}>{f.text}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
         <ul ref={listRef} id={listId} className={styles.ledger} aria-label={`Included with ${current.label}`}>
           {feats.map((f, i) => (
             <li
@@ -396,6 +450,7 @@ export default function RollingPriceToggle({
             </li>
           ))}
         </ul>
+        </div>
       </section>
     </div>
   );

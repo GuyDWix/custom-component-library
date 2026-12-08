@@ -1,0 +1,122 @@
+.root {
+  --accent: #9d5cff;
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  inline-size: 100%;
+}
+
+.button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-block-size: 60px;
+  padding-block: 18px;
+  padding-inline: 36px 30px;
+  border-radius: 999px;
+  overflow: hidden;
+  font-family: 'Wix Madefor Display', system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 260ms ease;
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background-color: var(--accent);
+  background-image: linear-gradient(90deg, rgb(10 4 18 / 0.92) 0%, rgb(10 4 18 / 0.55) 45%, rgb(10 4 18 / 0) 100%);
+}
+
+.canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.button[data-shader='on'] .canvas {
+  opacity: 1;
+}
+
+.rim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 25%, transparent), inset 0 0 18px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.label {
+  min-inline-size: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.45);
+}
+
+.arrow {
+  flex: none;
+  inline-size: 12px;
+  block-size: 12px;
+  opacity: 0.85;
+  filter: drop-shadow(0 1px 4px rgb(0 0 0 / 0.4));
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 36px -14px rgb(0 0 0 / 0.7);
+}
+
+.button:hover .arrow {
+  transform: translateY(2px);
+}
+
+.button:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@container (max-width: 240px) {
+  .button {
+    padding-inline: 24px 20px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .arrow,
+  .canvas {
+    transition: none;
+  }
+
+  .button:hover,
+  .button:active {
+    transform: none;
+  }
+
+  .button:hover .arrow {
+    transform: none;
+  }
+}

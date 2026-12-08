@@ -3,21 +3,17 @@
   "display_name": "Glass Quote Deck",
   "category": "social",
   "tier": "showpiece",
-  "job": "Frosted-glass testimonial cards fanned in a 3D deck over a photo, turning one quote to the front at a time, so social proof feels premium and alive",
-  "visitor_action": "drag or swipe the deck, click a side card, use the next/previous buttons or arrow keys; hover or focus pauses; pause button stops auto-turning",
+  "job": "Frosted glass testimonial cards in a looping row, one quote centred and larger at a time, over a soft blurred colour background, so social proof feels premium and alive",
+  "visitor_action": "drag or swipe the row, click a side card, use the previous/next buttons or the left/right arrow keys; moving the mouse over the front card tilts it slightly; focus pauses auto-play",
   "owner_settings": [
     "Quotes (text with **bold** words, person name, role, photo, star rating)",
     "Seconds per quote",
     "Auto-play",
-    "Side card tilt",
-    "Side card blur",
     "Background image",
     "Heading",
-    "Section label",
+    "Section label (for screen readers)",
     "Previous button label",
     "Next button label",
-    "Pause button label",
-    "Play button label",
     "Rating label"
   ],
   "site_types": [
@@ -27,8 +23,8 @@
     "course",
     "app"
   ],
-  "mobile": "front card fills the width with side cards peeking at the edges; swipe to turn",
-  "motion": "cards slide, tilt and blur into depth with a soft spring; the front card's quote mark, quote and person row rise in a stagger and a light sheen crosses the glass; progress line fills while auto-playing (reduced-motion: instant change, no auto-play)",
+  "mobile": "front card fills most of the width with side cards peeking behind it; swipe to turn",
+  "motion": "9 cards in an endless loop; every few seconds the row slides one card, easing out over about one second; the centre card is largest, side cards shrink, fade and sit behind it; a thin white rim glint and a light sheen sweep across the front card only while moving; the front card tilts a little towards the mouse; progress line fills while auto-playing (reduced motion: instant change, no tilt, no auto-play)",
   "scores": null,
   "checks": {
     "craft": "pending",
@@ -37,20 +33,19 @@
   },
   "status": "built",
   "studio2_tested": false,
-  "notes": "2026-11-29: redesigned from a gliding marquee to a 3D glass depth deck, styled after the owner's glass reference image; 2026-11-29: person photo (initials fallback) replaces the arrow; removed the in-card next button and source text; 2026-11-29: quote mark replaces the tag pill; 2026-11-29: background is the owner's tulip photo; 2026-11-29: small uppercase heading above the deck; 2026-11-29: removed the asterisk",
-  "art_direction": "frosted glass panels over a backlit orange-tulip photo; Inter light with bold highlights, all caps; white hairlines, flat controls",
+  "notes": "2026-12-07: redesigned to loop deck of frosted glass cards with thin white light-catching rim, white text without shadows, person photo moved beside the name, heading moved lower with equal spacing; the photo background in the preview is not part of the component (set Background image)",
+  "art_direction": "clear frosted glass cards (blur, grain, soft inner depth) with a thin white rim that catches light, over a backlit pastel colour blur or a photo; all text white; Inter light quote in quotation marks with bold highlighted words, Inter uppercase name and role, small round person photo next to the name at bottom left, white star rating",
   "selectable_parts": [
     "Background image",
     "Heading",
     "Quote cards",
-    "Quote mark",
     "Quote text",
     "Bold quote words",
     "Person photo",
     "Person name",
     "Person role",
     "Star rating",
-    "Navigation buttons",
-    "Counter"
+    "Previous and next buttons",
+    "Counter and progress line"
   ]
 }

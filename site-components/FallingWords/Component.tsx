@@ -39,6 +39,8 @@ interface Body {
   /* Where the drawn shape's centre sits inside the element; the element turns around it. */
   ox: number; oy: number; ew: number; eh: number;
   im: number; ii: number; drag: boolean; held: boolean; in: boolean; box: boolean;
+  /* While docking after a reset, a piece no longer bumps into others. */
+  ghost: boolean;
 }
 
 interface World { bodies: Body[]; w: number; h: number; bounce: number; overlap: number; gravity: number; }
@@ -155,10 +157,10 @@ function stepWorld(world: World, dt: number) {
   for (let iter = 0; iter < 6; iter += 1) {
     for (let i = 0; i < bodies.length; i += 1) {
       const A = bodies[i];
-      if (A.held) continue;
+      if (A.held || A.ghost) continue;
       for (let j = i + 1; j < bodies.length; j += 1) {
         const B = bodies[j];
-        if (B.held) continue;
+        if (B.held || B.ghost) continue;
         const reach = A.r + B.r;
         if (Math.abs(B.x - A.x) > reach || Math.abs(B.y - A.y) > reach) continue;
         cores(A, B, e);
@@ -166,7 +168,7 @@ function stepWorld(world: World, dt: number) {
         cornersInto(B, A, e, world);
       }
     }
-    for (const b of bodies) if (!b.held) cornersOnWalls(b, world, e);
+    for (const b of bodies) if (!b.held && !b.ghost) cornersOnWalls(b, world, e);
   }
 }
 
@@ -177,6 +179,57 @@ function kick(b: Body) {
   b.vx = dir * (40 + Math.random() * 160);
   b.vy = -60 - Math.random() * 140;
   b.w = dir * (b.box ? 0.4 + Math.random() * 0.6 : 0.6 + Math.random() * 1.4);
+}
+
+interface FloatItem { hx: number; hy: number; delay: number; started: boolean; seed: number; }
+interface FloatState { start: number; items: FloatItem[]; }
+
+/* Zero gravity, like loose things in a spaceship. Gravity switches off and each piece gets a soft
+   push off the pile, then drifts at a steady pace, keeps its slow spin and nudges whatever it touches.
+   After a moment it steers smoothly home, with no spring and no overshoot, and only stops bumping
+   into others for the last few pixels so it can slot into place. */
+function floatStep(world: World, float: FloatState, now: number, dt: number) {
+  let done = true;
+  const elapsed = (now - float.start) / 1000;
+  world.bodies.forEach((b, i) => {
+    const f = float.items[i];
+    if (!f) return;
+    const t = elapsed - f.delay;
+    if (t < 0) { done = false; return; }
+    if (!f.started) {
+      f.started = true;
+      b.vx += (Math.random() - 0.5) * 60;
+      b.vy += -70 - Math.random() * 70;
+      b.w += (Math.random() - 0.5) * 1.2;
+      const turns = Math.round(b.a / (Math.PI * 2));
+      b.a -= turns * Math.PI * 2;
+    }
+    const dx = f.hx - b.x; const dy = f.hy - b.y;
+    const dist = Math.hypot(dx, dy);
+    if (t > 0.7) {
+      /* Steer home: cruise at a steady speed, slow down on arrival. */
+      const ease = Math.min(1, (t - 0.7) / 0.8);
+      const speed = Math.min(240, dist * 1.4);
+      const tvx = dist > 0.01 ? (dx / dist) * speed : 0;
+      const tvy = dist > 0.01 ? (dy / dist) * speed : 0;
+      b.vx += (tvx - b.vx) * 2.8 * ease * dt;
+      b.vy += (tvy - b.vy) * 2.8 * ease * dt;
+      const tw = clamp(-b.a * 1.1, -1.2, 1.2);
+      b.w += (tw - b.w) * 2 * ease * dt;
+    }
+    b.ghost = dist < 30 || t > 1.8;
+    const near = dist < 1 && Math.abs(b.a) < 0.01 && Math.abs(b.vx) + Math.abs(b.vy) < 8 && Math.abs(b.w) < 0.04;
+    if (!near) done = false;
+  });
+  /* Safety: if anything is still adrift long after the last push, finish anyway (the rebuild snaps it home). */
+  const last = float.items.reduce((m, f) => Math.max(m, f.delay), 0);
+  if (elapsed > last + 8) done = true;
+  /* No gravity: pieces not yet pushed rest where they are unless something nudges them. */
+  const g = world.gravity;
+  world.gravity = 0;
+  stepWorld(world, dt);
+  world.gravity = g;
+  return done;
 }
 
 export default function BreakTheLimits({
@@ -218,6 +271,9 @@ export default function BreakTheLimits({
   const [dropped, setDropped] = useState(false);
   const [resetTick, setResetTick] = useState(0);
   const lastResetRef = useRef(0);
+  const homeRef = useRef<{ x: number; y: number }[]>([]);
+  const floatRef = useRef<FloatState | null>(null);
+  const skipFadeRef = useRef(false);
   const typeRef = useRef<HTMLDivElement>(null);
 
   const words = useMemo(
@@ -244,6 +300,21 @@ export default function BreakTheLimits({
     const world = worldRef.current;
     const dt = Math.min((t - lastRef.current) / 1000 || 1 / 60, 0.1);
     lastRef.current = t;
+    const float = floatRef.current;
+    if (float) {
+      let done = false;
+      for (let s = 0; s < 4; s += 1) done = floatStep(world, float, t, dt / 4);
+      paint();
+      if (done) {
+        floatRef.current = null;
+        runningRef.current = false;
+        skipFadeRef.current = true;
+        setResetTick((n) => n + 1);
+        return;
+      }
+      rafRef.current = requestAnimationFrame(tick);
+      return;
+    }
     const drag = dragRef.current;
     const sub = Math.max(4, Math.ceil(dt / (1 / 240)));
     for (let s = 0; s < sub; s += 1) {
@@ -431,7 +502,7 @@ export default function BreakTheLimits({
         x: r.left - sr.left + ox, y: r.top - sr.top + oy, vx: 0, vy: 0, a: 0, w: 0,
         hw, hh, r: Math.hypot(hw, hh), base: isBox ? tiltRad : 0, ox, oy, ew: bw, eh: bh,
         im: 1 / mass, ii: 3 / (mass * (hw * hw + hh * hh)),
-        drag: false, held: true, in: true, box: isBox,
+        drag: false, held: true, in: true, box: isBox, ghost: false,
       };
     });
     els.forEach((el, i) => {
@@ -442,6 +513,8 @@ export default function BreakTheLimits({
         el.setAttribute('data-physics', 'true');
       }
     });
+    homeRef.current = world.bodies.map((b) => ({ x: b.x, y: b.y }));
+    floatRef.current = null;
     orderRef.current = world.bodies.map((_, i) => i).sort((a, b) => ((a * 7919) % 31) - ((b * 7919) % 31) || a - b);
     window.clearInterval(restRef.current);
     releasedRef.current = 0;
@@ -453,7 +526,9 @@ export default function BreakTheLimits({
     /* After a reset the headline fades back in, letter by letter. */
     if (resetTick !== lastResetRef.current) {
       lastResetRef.current = resetTick;
-      if (!reducedRef.current) {
+      if (skipFadeRef.current) {
+        skipFadeRef.current = false;
+      } else if (!reducedRef.current) {
         els.forEach((el, i) => {
           if (el && typeof el.animate === 'function') {
             el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: i * 18, easing: 'ease-out', fill: 'backwards' });
@@ -498,6 +573,7 @@ export default function BreakTheLimits({
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (floatRef.current) return;
     if (trigger === 'click' || trigger === 'hover') dropAll();
     const world = worldRef.current;
     const p = localPoint(e);
@@ -571,7 +647,29 @@ export default function BreakTheLimits({
   const reset = () => {
     progressRef.current = 0;
     scrolledRef.current = false;
-    setResetTick((n) => n + 1);
+    window.clearInterval(restRef.current);
+    window.clearTimeout(idleRef.current);
+    const world = worldRef.current;
+    const homes = homeRef.current;
+    if (reducedRef.current || homes.length !== world.bodies.length) { setResetTick((n) => n + 1); return; }
+    /* Float home: the top of the pile lifts off first. */
+    const byDepth = world.bodies.map((b, i) => ({ i, y: b.y })).sort((p, q) => p.y - q.y);
+    const items: FloatItem[] = world.bodies.map(() => ({ hx: 0, hy: 0, delay: 0, started: false, seed: 0 }));
+    byDepth.forEach(({ i }, rank) => {
+      items[i] = { hx: homes[i].x, hy: homes[i].y, delay: rank * 0.07 + Math.random() * 0.15, started: false, seed: Math.random() * 6.28 };
+    });
+    world.bodies.forEach((b) => { b.drag = false; b.held = false; });
+    dragRef.current = null;
+    if (stageRef.current) delete stageRef.current.dataset.grabbing;
+    releasedRef.current = world.bodies.length;
+    floatRef.current = { start: performance.now(), items };
+    setDropped(false);
+    calmRef.current = 0;
+    if (!runningRef.current && inViewRef.current) {
+      runningRef.current = true;
+      lastRef.current = performance.now();
+      rafRef.current = requestAnimationFrame(tick);
+    }
   };
 
   const rootClass = [styles.root, className].filter(Boolean).join(' ');

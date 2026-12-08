@@ -4,13 +4,18 @@
   "display_name": "World Connections Map",
   "category": "data",
   "tier": "showpiece",
-  "job": "Show where a business operates or ships to, as a dotted world map with glowing arcs linking locations",
+  "job": "Show where a business operates or ships to, as a world map made of tiny white dots that fly in and settle into the continents, with glowing routes linking locations",
   "visitor_action": "hover/focus a location to highlight its connections and show its label; keyboard tab through locations",
   "owner_settings": [
     "Locations (name, latitude, longitude)",
     "Connections (from location, to location)",
     "Background style (dark | light)",
-    "Show labels"
+    "Show labels",
+    "Map description for screen readers",
+    "Connected-to wording",
+    "Distance unit",
+    "Pause button wording",
+    "Play button wording"
   ],
   "site_types": [
     "business",
@@ -20,19 +25,27 @@
     "nonprofit"
   ],
   "mobile": "map scales to container width; camera eases to the selection and pushes the map above a bottom telemetry panel; collision-aware labels show only the active location plus up to 3 that fit",
-  "motion": "Dots sweep west\u2192east like a scanner with a lit band, markers popping in behind the sweep; arcs trace in once the band passes, then comet heads run the routes with trailing light and a landing ring at each destination; hover/focus springs the camera to the selected route, a light pool warms the dots around the city and its arcs re-trace outward from it (reduced-motion: fully-drawn static map with lit rails, no sweep, comets or rings)",
+  "motion": "Opens with a loose turning cloud of dots; the dots launch west to east on curved paths and settle into the continents, then keep a slow drift. Routes and city markers arrive once the land has formed, comets run the routes with trailing light, hover/focus springs the camera to the selected route and brightens the dots around it (reduced-motion: fully-formed static map, no flight, drift or comets)",
   "scores": {
+    "reach": 3,
     "concept": 3,
-    "usefulness": 2,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 2
   },
   "checks": {
     "tsc": "pass",
-    "render": "skipped 2026-11-23 (Guy: token saving \u2014 no shot.sh, no screenshots)",
-    "craft": "pending (Guy reviews in the gallery; no self-scoring per token-saving decision 2026-11-23)"
+    "craft": "pending (Guy reviews in the gallery; no self-scoring per token-saving decision 2026-11-23)",
+    "render": "skipped 2026-11-23 (Guy: token saving — no shot.sh, no screenshots)"
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Mission control: near-black blue console ground with a faint green-teal atmosphere, slate land dots lit brighter near the cities, routes as phosphor-green light trails with white-hot comet heads and landing rings, a spring camera that eases to the selected route, and a flat telemetry HUD (self-hosted Wix Madefor grotesk for names, tabular mono for coordinates and distances) with hairline borders and no glass. Light variant: day chart-room paper, deep-green routes, additive glow off."
+  "art_direction": "Stippled monochrome: warm charcoal ground, land made of fine off-white dots that are dense and bright near the cities and sparse elsewhere, white routes with white-hot comet heads, flat hairline info panel, no colour accents. Light variant: white ground with blue dots.",
+  "notes": "2026-12-07: restyled to a stippled flying-dot look (dark default). Light variant is a blue stitch-era palette and is less tuned. Not yet checked at 375 or ?worst=1.",
+  "selectable_parts": [
+    "Map dots",
+    "Location markers",
+    "Location labels",
+    "Info panel",
+    "Pause button"
+  ]
 }

@@ -1,8 +1,8 @@
 {
-  "job": "An area where the visitor's pointer leaves a soft, twinkling trail of near-white stardust that drifts, swirls and slowly fades",
+  "job": "An area where the visitor's pointer leaves a soft, twinkling trail of stardust that drifts, swirls and slowly fades, and adjusts itself to the background behind it",
   "name": "StardustTrailArea",
   "tier": "showpiece",
-  "notes": "2026-11-29: first build, a sparkler-style sibling of Smoke Cursor Area. Spark colour is the sparks part's text colour. 2026-11-29: motion rebuilt to be more organic: spring-eased tip, buoyancy then gravity, swirling air, wake, bounces, click shockwave; swirl setting added. 2026-11-29: turned into a calm stardust trail: click burst, cracking embers and bounces removed; light-blue/white colour, night-blue background. 2026-11-29: settings cut to stardust size, intensity, show cursor and glow size; motion fixed at its tuned values; background transparent by default; halo softer and quicker to fade.",
+  "notes": "2026-11-29: first build, a sparkler-style sibling of Smoke Cursor Area. Spark colour is the sparks part's text colour. 2026-11-29: motion rebuilt to be more organic: spring-eased tip, buoyancy then gravity, swirling air, wake, bounces, click shockwave; swirl setting added. 2026-11-29: turned into a calm stardust trail: click burst, cracking embers and bounces removed; light-blue/white colour, night-blue background. 2026-11-29: settings cut to stardust size, intensity, show cursor and glow size; motion fixed at its tuned values; background transparent by default; halo softer and quicker to fade. 2026-11-29: stardust amount setting added (intensity now means brightness only); background reaction setting added (adapt / light up / blend). It reads the nearest solid background colour behind the area; over a photo, blend uses that colour, not the photo's pixels.",
   "mobile": "fills the width at 16:9 (at least 240px tall); a finger drag leaves stardust the same way; the page still scrolls up and down",
   "motion": "a glowing tip follows the pointer on a soft spring (eases in, swings a little past and settles) and sheds a few specks while resting, fading out gently when left alone; specks are mostly fine dust with a few bright stars, born white, float up a touch, then drift and slowly sink while cooling into light blue and a deeper dim blue; every speck twinkles; slow swirling air curls the older dust; the moving tip sweeps nearby dust along in its wake; no bursts or explosions; an eased sweep on the way in; pauses off-screen (reduced-motion: one still glow with a frozen trail of stardust)",
   "status": "built",
@@ -15,10 +15,12 @@
     "brand"
   ],
   "display_name": "Stardust Trail Area",
-  "art_direction": "see-through background so the page shows through (it can be given a colour in the editor), near-white stardust with a faint blue tint; light adds up where the dust is dense; nothing else. Stardust colour and background are styled in the editor",
+  "art_direction": "see-through background so the page shows through, near-white stardust with a faint blue tint on dark pages; the background reaction setting picks how the dust meets the page: adapt (bright on dark, deep and rich on light), light up (adds light to whatever is behind, photos included), blend (takes its hue from the background colour). Stardust colour and background are styled in the editor",
   "owner_settings": [
     "Stardust size",
-    "Intensity (how much and how bright the stardust is)",
+    "Stardust amount",
+    "Intensity (how bright and strong the stardust looks)",
+    "Background reaction (adapt, light up, or blend)",
     "Show cursor",
     "Glow size (the soft glow around the cursor)"
   ],

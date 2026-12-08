@@ -1,0 +1,102 @@
+.root {
+  --button-color: #000000;
+  --text-color: #ffffff;
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  font-family: 'Wix Madefor Display', system-ui, sans-serif;
+}
+
+.button {
+  --eye-size: 35px;
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 12px 24px;
+  border: 0;
+  background-color: var(--button-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: translate, scale, rotate, box-shadow, background-color, color, border-color, filter, opacity, gap;
+  transition-duration: 250ms;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  border: 0;
+  padding-block: 6px;
+  background-color: var(--button-color);
+  padding-inline: 20px 6px;
+  box-shadow: rgb(0 0 0 / 0.25) 4px 8px 16px 0px;
+  border-radius: 30px;
+}
+
+.button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--text-color) 70%, var(--button-color));
+  outline-offset: 3px;
+}
+
+.label {
+  position: relative;
+  min-inline-size: 0;
+  color: var(--text-color);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.eyes {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.eye {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--eye-size, 28px);
+  block-size: var(--eye-size, 28px);
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+.pupil {
+  inline-size: calc(var(--eye-size, 28px) * 0.3);
+  block-size: calc(var(--eye-size, 28px) * 0.3);
+  border-radius: 50%;
+  background-color: #000000;
+  transition: translate 0.12s ease-out;
+}
+
+@container (max-width: 200px) {
+  .button {
+    inline-size: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition-duration: 0ms;
+  }
+
+  .button:hover,
+  .button:active {
+    translate: none !important;
+    scale: none;
+    rotate: none;
+  }
+
+  .pupil {
+    transition: none;
+  }
+}

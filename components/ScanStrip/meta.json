@@ -18,7 +18,7 @@
     "business"
   ],
   "mobile": "drag to scroll with momentum, vertical page scroll preserved",
-  "motion": "constant drift, drag sets velocity with 0.95 friction decay, per-frame clip-path split at the beam; tapered laser beam on canvas (white core, tinted glow, flicker, points at both ends) at a steady full strength, with a full-card-height particle spray off the beam that thickens while a card crosses it into the incoming photo side (mirrors with direction) that scales with scroll speed, and a tinted afterglow on the scanned spec side that trails the beam and fades out once the card has passed, plus a glowing outline on the scanned side that is white-hot at the beam, crackles along the top and bottom edges there, and cools through the accent to a dim blue as it moves away, and spec text that leaves the beam tinted in the accent and cools back to dark ink further from it (paused offscreen and when paused; reduced-motion: static CSS beam, no particles or drift, spec sheet shows on hover or focus)",
+  "motion": "constant drift, drag sets velocity with 0.95 friction decay, per-frame clip-path split at the beam; crisp white laser beam on canvas at steady strength with a faint machine hum; barely visible particle dust off the beam; straight glowing outline on the scanned side, white-hot at the beam and cooling to grey away from it; spec text brightens near the beam (paused offscreen and when paused; reduced-motion: static CSS beam, no particles or drift, spec sheet shows on hover or focus)",
   "scores": {
     "reach": 2,
     "concept": 3,
@@ -32,7 +32,7 @@
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Survey sheet: graphite stage, grid-ruled paper twin with ink hairlines and mono spec rows, one light-pink beam",
+  "art_direction": "Survey sheet: graphite stage, grid-ruled paper twin with ink hairlines and mono spec rows, one white beam",
   "selectable_parts": [
     "Photo",
     "Photo number tag",

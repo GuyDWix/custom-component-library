@@ -1,0 +1,489 @@
+/* Poster Peel — a wheat-pasted wall whose top sheet peels along a travelling fold. */
+
+.root {
+  container-type: inline-size;
+  position: relative;
+  inline-size: 100%;
+  isolation: isolate;
+  background-color: #d2d0ca;
+  color: #141413;
+  font-family: 'Inter', sans-serif;
+  --accent: #c6410d;
+}
+
+.sticky {
+  position: sticky;
+  inset-block-start: 0;
+  inline-size: 100%;
+  overflow: hidden;
+}
+
+.defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+
+/* ------------------------------ the wall ------------------------------ */
+
+.wallGrain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.wallLight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(78% 68% at 38% 28%, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 64%, rgba(0, 0, 0, 0.07));
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ----------------------------- the stack ----------------------------- */
+
+.scene {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  z-index: 2;
+}
+
+.stackShadow {
+  position: absolute;
+  background-color: rgba(18, 18, 17, 0.11);
+  filter: blur(16px);
+  pointer-events: none;
+}
+
+.stack {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+}
+
+.sheet {
+  position: absolute;
+}
+
+.sheetFace {
+  position: absolute;
+  inset: 0;
+  background-color: #f4f3f0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.13);
+}
+
+.sheetSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.12) 38%, rgba(0, 0, 0, 0.035) 44%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(170deg, rgba(0, 0, 0, 0.045), rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.035) 80%);
+}
+
+.sheetGrain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.flap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.flapBack {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background-color: #e8e5de;
+}
+
+.flapGhost {
+  position: absolute;
+  inset: 0;
+  opacity: 0.085;
+  filter: grayscale(1) blur(0.7px);
+}
+
+.flapFibre {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image: repeating-linear-gradient(
+    96deg,
+    rgba(0, 0, 0, 0.012) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(255, 255, 255, 0.02) 4px,
+    rgba(0, 0, 0, 0) 7px
+  );
+}
+
+.flapShade {
+  position: absolute;
+  inset: 0;
+}
+
+.foldShadow {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  pointer-events: none;
+}
+
+.bendShade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* -------------------------- printed sheet A -------------------------- */
+
+.compA {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #f4f3f0;
+  color: #141413;
+}
+
+.disc {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+/* -------------------------- printed sheet B -------------------------- */
+
+.compB {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #141413;
+  color: #f4f3f0;
+}
+
+.compBCol {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+
+.wordRot {
+  position: absolute;
+  transform-origin: 0 0;
+  transform: rotate(-90deg);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: #f4f3f0;
+}
+
+.wordRotWrap {
+  position: absolute;
+  transform-origin: 0 0;
+  transform: rotate(-90deg);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  overflow-wrap: break-word;
+  color: #f4f3f0;
+}
+
+.bigNumeral {
+  position: relative;
+  font-weight: 300;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+/* -------------------------- printed sheet C -------------------------- */
+
+.compC {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #f4f3f0;
+  color: #141413;
+}
+
+.compCInner {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.band {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: 0;
+  background-color: var(--accent);
+}
+
+.wordOnBand {
+  position: absolute;
+  z-index: 1;
+  font-weight: 500;
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  color: #f4f3f0;
+}
+
+.wordBelowBand {
+  position: absolute;
+  z-index: 1;
+  overflow: hidden;
+  font-weight: 500;
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  color: #141413;
+}
+
+.compCFoot {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.compCNote {
+  flex: 0 1 auto;
+  max-inline-size: 38%;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+  text-align: end;
+  color: #6c6a64;
+}
+
+/* -------------------------- printed sheet D -------------------------- */
+
+.compD {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: #f4f3f0;
+  color: #141413;
+}
+
+.compDRow {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.dot {
+  flex: none;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+.imageSlot {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 64px;
+}
+
+/* Printed tone shown only when there is no photo, so rounded photo corners
+   show clean paper behind them instead of a grey square. */
+.imageFallback {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(162deg, #d3d0c9 0%, #b8b5ad 58%, #9f9c94 100%);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+  mix-blend-mode: multiply;
+  filter: contrast(1.08);
+}
+
+/* --------------------------- printed type --------------------------- */
+
+.monoRowInk,
+.monoRowQuiet,
+.monoRowPaper,
+.monoRowOnBand {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.monoRowInk {
+  color: #141413;
+}
+
+.monoRowQuiet {
+  color: #6c6a64;
+}
+
+.monoRowPaper {
+  color: #f4f3f0;
+}
+
+.monoRowOnBand {
+  z-index: 1;
+  color: #f4f3f0;
+}
+
+.monoItem {
+  overflow-wrap: anywhere;
+}
+
+.lineInk {
+  position: relative;
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #141413;
+}
+
+.linePaper {
+  position: relative;
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #f4f3f0;
+}
+
+.wordInk {
+  position: relative;
+  font-weight: 500;
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  color: #141413;
+}
+
+.wordInkWrap {
+  position: relative;
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  overflow-wrap: break-word;
+  color: #141413;
+}
+
+.spacer {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.rule {
+  position: relative;
+  block-size: 1px;
+  background-color: #141413;
+}
+
+.detailGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+}
+
+.detailCell {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.detailLabel {
+  color: #6c6a64;
+  overflow-wrap: anywhere;
+}
+
+.detailValue {
+  color: #141413;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.detailList {
+  position: relative;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.8;
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-block-start: 1px solid rgba(244, 243, 240, 0.26);
+}
+
+.detailLabelAlt {
+  color: rgba(244, 243, 240, 0.72);
+  overflow-wrap: anywhere;
+}
+
+.detailValueAlt {
+  color: #f4f3f0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------- reduced motion --------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .flap {
+    will-change: auto;
+  }
+
+  .wallGrain {
+    opacity: 0.3;
+  }
+}

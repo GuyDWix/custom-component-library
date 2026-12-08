@@ -1,7 +1,6 @@
-import '@fontsource/caveat/500.css';
-import '@fontsource/caveat/700.css';
-import '@fontsource/onest/400.css';
-import '@fontsource/onest/600.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/700.css';
 import { useMemo } from 'react';
 import MarkerHighlightHeadline from './Component';
 import type { MarkerHighlightHeadlineProps } from './Component';
@@ -10,13 +9,24 @@ const variants: MarkerHighlightHeadlineProps[] = [
   {},
   {
     kicker: 'Spring menu',
-    headline: 'Slow bread, *wild greens* and a very good reason to *stay late*.',
+    badge: '26',
+    caption: 'Seasonal plates, changing weekly.',
+    headline: 'Slow bread, *wild greens*\nand a very good reason to\n*stay late*.',
     markStyle: 'underline',
   },
   {
-    kicker: '',
+    kicker: 'Festival',
+    badge: '12',
+    caption: 'June 12 to 14, in the old harbour.',
     headline: 'Three days. One city. *Zero* boring talks.',
     markStyle: 'circle',
+  },
+  {
+    kicker: 'New',
+    badge: 'A1',
+    caption: 'Ready when you are.',
+    headline: 'Start with the *first* page.',
+    markStyle: 'arrow',
   },
 ];
 
@@ -29,9 +39,10 @@ const worst: MarkerHighlightHeadlineProps = {
 const card = {
   background: '#fff',
   color: '#000',
-  border: '1px solid #000',
-  borderRadius: 6,
-  padding: 'clamp(32px, 7cqi, 80px) clamp(16px, 6vw, 72px)',
+  border: 'none',
+  borderRadius: 0,
+  boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px rgba(0, 0, 0, 0.06)',
+  padding: 'clamp(19px, 4.2cqi, 48px) clamp(10px, 3.6vw, 43px)',
 };
 
 const stage = {
@@ -40,7 +51,7 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: `#d5a3f5 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`,
+  background: '#f2f2ee',
 };
 
 export default function Preview() {

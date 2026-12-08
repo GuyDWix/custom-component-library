@@ -1,0 +1,31 @@
+{
+  "job": "A call-to-action button whose outline behaves like stretchy elastic: it stretches toward the visitor's cursor and springs back with a soft wobble",
+  "name": "ElasticButton",
+  "tier": "showpiece",
+  "notes": "2026-12-04: rebuilt from the starter card into an elastic outline button; renamed from Liquid Button to Elastic Button, following the owner's reference animation",
+  "mobile": "on touch the shape stretches while the finger is held near it and wobbles on tap; long labels wrap inside the shape at 375",
+  "motion": "spring physics on a thin outline: a bulge pulls toward the cursor with a narrowing neck, snaps back with a wobble when the cursor leaves, dents in on press and ripples on keyboard focus (reduced-motion: static rounded outline)",
+  "status": "backlog",
+  "category": "controls",
+  "site_types": [
+    "portfolio",
+    "agency",
+    "events",
+    "store"
+  ],
+  "display_name": "Elastic Button",
+  "art_direction": "dark, minimal: transparent fill, hairline light outline, monospace label",
+  "owner_settings": [
+    "Label",
+    "Link",
+    "Open in new tab",
+    "Stretch (how far it reaches toward the cursor)",
+    "Wobble (how long it jiggles before settling)"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "moves the cursor near the button to see it stretch, then clicks or taps it to follow the link; Enter activates it from the keyboard",
+  "selectable_parts": [
+    "Button shape",
+    "Label"
+  ]
+}

@@ -1,9 +1,9 @@
 .root {
-  --accent: #ff0000;
-  --ink: #000000;
+  --background: #1238ff;
+  --ink: #ffffff;
   container-type: inline-size;
   inline-size: 100%;
-  background: var(--accent);
+  background: var(--background);
   color: var(--ink);
 }
 
@@ -11,35 +11,23 @@
 .frame {
   position: relative;
   inline-size: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 15 / 8;
   overflow: hidden;
   isolation: isolate;
 }
 
-/* The dot grid, centred on the clock */
-.dots,
-.dotsLit {
+/* The dot grid, centred on the clock; the dots inside the glow take in the background colour */
+.dots {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at center, currentColor 0 0.2cqi, transparent calc(0.2cqi + 0.6px));
-  background-size: 9.9cqi 9.9cqi;
-  background-position: center;
+  z-index: 2;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--ink);
   pointer-events: none;
 }
 
-.dots {
-  color: var(--ink);
-}
-
-/* The dots inside the dark glow light up in the accent colour */
-.dotsLit {
-  z-index: 2;
-  color: var(--accent);
-  mask-image: radial-gradient(circle at center, #000 0, #000 13cqi, transparent 19cqi);
-  -webkit-mask-image: radial-gradient(circle at center, #000 0, #000 13cqi, transparent 19cqi);
-}
-
-/* The soft dark glow behind the hands */
+/* The soft glow behind the hands */
 .glow {
   position: absolute;
   inset-block-start: 50%;
@@ -75,23 +63,13 @@
 
 .hand,
 .secondHand {
-  stroke: var(--accent);
-  stroke-width: 1.15;
+  stroke: var(--background);
+  stroke-width: 1.4;
   stroke-linecap: round;
 }
 
 .secondHand {
-  stroke-width: 0.8;
-}
-
-.handTip {
-  fill: var(--accent);
-}
-
-.secondTip {
-  fill: var(--ink);
-  stroke: var(--accent);
-  stroke-width: 0.5;
+  stroke-width: 0.95;
 }
 
 /* The four big numbers in the corners */
@@ -102,15 +80,13 @@
   position: absolute;
   z-index: 4;
   display: grid;
-  font-family: 'Zalando Sans SemiExpanded', sans-serif;
-  font-weight: 900;
-  font-size: 17cqi;
-  line-height: 0.74;
-  letter-spacing: -0.01em;
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  font-size: 23cqi;
+  line-height: 0.72;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   color: var(--ink);
-  /* tall, squared-off numbers like a poster */
-  scale: 1 1.14;
 }
 
 .hours {
@@ -128,14 +104,16 @@
 
 .month {
   /* long month names shrink so they never reach the day */
-  font-size: min(17cqi, calc(68cqi / var(--letters, 3)));
-  inset-block-end: 0.9cqi;
+  font-size: min(23cqi, calc(100cqi / var(--letters, 3)));
+  /* sits low; a J may run off the bottom edge, like a poster */
+  inset-block-end: calc(0.3cqi + 0.05em);
   inset-inline-start: 0.8cqi;
   transform-origin: bottom left;
 }
 
 .day {
-  inset-block-end: 0.9cqi;
+  /* sits low; a J may run off the bottom edge, like a poster */
+  inset-block-end: calc(0.3cqi + 0.05em);
   inset-inline-end: 0.8cqi;
   justify-items: end;
   transform-origin: bottom right;
@@ -196,17 +174,6 @@
     aspect-ratio: 3 / 4;
   }
 
-  .dots,
-  .dotsLit {
-    background-size: 16cqi 16cqi;
-    background-image: radial-gradient(circle at center, currentColor 0 0.45cqi, transparent calc(0.45cqi + 0.6px));
-  }
-
-  .dotsLit {
-    mask-image: radial-gradient(circle at center, #000 0, #000 22cqi, transparent 32cqi);
-    -webkit-mask-image: radial-gradient(circle at center, #000 0, #000 22cqi, transparent 32cqi);
-  }
-
   .glow,
   .face {
     inline-size: 74cqi;
@@ -217,11 +184,11 @@
   .minutes,
   .month,
   .day {
-    font-size: 25cqi;
+    font-size: 33cqi;
   }
 
   .month {
-    font-size: min(21cqi, calc(58cqi / var(--letters, 3)));
+    font-size: min(30cqi, calc(84cqi / var(--letters, 3)));
   }
 }
 

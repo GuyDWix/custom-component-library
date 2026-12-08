@@ -1,0 +1,34 @@
+{
+  "job": "Photocopied black circles, each holding a letter, that drift like molecules and glide away from the visitor's cursor",
+  "name": "XeroxCircles",
+  "tier": "showpiece",
+  "notes": "",
+  "mobile": "shrinks to fit its container, keeping 16:9; best on wide layouts (the text block is small on phones)",
+  "motion": "constant slow drift, circles spring away from the cursor and settle back (reduced-motion: static)",
+  "status": "backlog",
+  "category": "decorative",
+  "site_types": [],
+  "display_name": "Xerox Circles",
+  "art_direction": "Black photocopy circles on paper, rough edges, pinhole grain, white letters",
+  "owner_settings": [
+    "First word",
+    "Note title",
+    "Note subtitle",
+    "Note coordinates line",
+    "Note web address",
+    "Note signature",
+    "Second word",
+    "Circle size",
+    "Float speed",
+    "How far the cursor reaches",
+    "How hard the cursor pushes"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "moves the cursor (or finger) near the circles and watches them drift out of the way",
+  "selectable_parts": [
+    "Background",
+    "Circle",
+    "Letter",
+    "Note text"
+  ]
+}

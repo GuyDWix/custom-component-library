@@ -7,11 +7,12 @@
   "job": "Show one product with fine lines drawn from points on its photo to short facts on either side (what's inside, texture, size), and a glass lens that magnifies each point as the visitor reads about it",
   "visitor_action": "hover, focus or tap a fact; a glass lens glides to that spot on the product and magnifies it while the other facts quiet down",
   "owner_settings": [
-    "Product photo",
-    "Photo description",
-    "Background image (optional; leave empty for the plain stone background)",
+    "Background image (the photo that fills the whole component)",
+    "Background image description",
     "Callouts (label, text, and where the point sits on the photo across and down in %, up to 5)",
-    "Lens magnification"
+    "Lens magnification",
+    "Line shape (right angle, straight or curved)",
+    "Line length (how far each line reaches towards its label, 30 to 100%)"
   ],
   "site_types": [
     "store",
@@ -19,7 +20,7 @@
     "portfolio",
     "landing page"
   ],
-  "mobile": "product photo on top with numbered points; facts stack below as a numbered list; tapping a fact moves the lens to its point",
+  "mobile": "photo on top with numbered points; facts stack below on a dark ground as a numbered list; tapping a fact moves the lens to its point",
   "motion": "Staggered entrance: key light blooms, the photo wipes up while pulling focus (blur to sharp), points pop with a ripple, leader lines draw out from each ring, facts rise, then the glass lens lands on the first point with a soft squash. Hovering, focusing or tapping a fact glides the lens to its point with a slight overshoot and dims the rest of the photo. Reduced-motion: everything shown at once; the lens moves without the glide",
   "scores": {
     "reach": 3,
@@ -34,14 +35,13 @@
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Stone studio: a flat warm stone background (#e6e5da) with a faint key light, or an optional background image under a light wash; a product photo with a soft cast shadow; one real magnifying glass lens as the hero; single deep forest-green hairline leader lines with one right-angle bend and a small open ring on each point. Type is Public Sans: labels in capitals inside thin outlined pills that fill lime (#def993) when active, descriptions 17px light in soft grey (#666664).",
-  "notes": "2026-11-29: redesigned from a person portrait into a product with a magnifying lens, after many owner rounds: three-column layout (facts left and right of a centred photo, no title), the owner's green Balancing Toner photo with five facts, warm stone background, pill labels with a lime active state, light grey descriptions and simplified one-bend leader lines. Known trade-off: facts listed on one side must be ordered top to bottom to match their points, or their lines can cross.",
+  "art_direction": "Full-bleed studio photograph filling the whole component with square corners; white Public Sans text laid over the photo's background on both sides (labels in 12px capitals inside thin white pills that fill lime #def993 when active, descriptions 15px light white); fine white hairline leader lines with one bend and a small open ring on each point; a real glass magnifying lens as the hero. On mobile the photo sits on top and facts stack below on a near-black ground.",
+  "notes": "2026-11-29: redesigned from a person portrait into a product with a magnifying lens, after many owner rounds: three-column layout (facts left and right of a centred photo, no title), the owner's green Balancing Toner photo with five facts, warm stone background, pill labels with a lime active state, light grey descriptions and simplified one-bend leader lines. Known trade-off: facts listed on one side must be ordered top to bottom to match their points, or their lines can cross. 2026-12-06: full-bleed photo with white text over it; lens only appears on hover; settings added for line shape and length. Colours: label and paragraph text colours, and the hover-state button fill and text (--accent, --accent-text), all editable in the design panel.",
   "selectable_parts": [
-    "Background",
-    "Product photo",
-    "Callout label pills",
+    "Background image",
+    "Callout label buttons",
     "Callout texts",
-    "Leader lines",
+    "Lines",
     "Magnifying lens"
   ]
 }

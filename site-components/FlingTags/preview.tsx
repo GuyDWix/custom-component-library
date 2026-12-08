@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
-import '@fontsource/syne/600.css';
-import '@fontsource/syne/700.css';
+import { useEffect, useMemo } from 'react';
 import FlingTags from './Component';
 import type { FlingTagsProps } from './Component';
+
+/* Inter is a Wix catalog face; the kit does not ship it, so the preview loads it from
+   Google Fonts. The component itself only names it. */
+const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap';
 
 const worst: FlingTagsProps = {
   title:
@@ -32,6 +34,22 @@ const worst: FlingTagsProps = {
     { label: 'Social' },
     { label: 'Print production', url: '#print' },
     { label: 'Creative-technology', url: '#tech' },
+    { label: 'Events' },
+    { label: 'Merch', url: '#merch' },
+    { label: 'Pitching' },
+    { label: 'Identity', url: '#identity' },
+    { label: 'Signage' },
+    { label: 'Books', url: '#books' },
+    { label: 'Apps' },
+    { label: 'Posters', url: '#posters' },
+    { label: 'Photography-and-post-production', url: '#post' },
+    { label: 'Sound' },
+    { label: 'Logos', url: '#logos' },
+    { label: 'Animation' },
+    { label: 'Podcasts', url: '#podcasts' },
+    { label: 'Newsletters' },
+    { label: 'Icons', url: '#icons' },
+    { label: 'Murals' },
   ],
 };
 
@@ -40,8 +58,8 @@ const stage = {
   boxSizing: 'border-box' as const,
   display: 'grid',
   placeItems: 'center',
-  padding: 'clamp(0px, 2vw, 40px)',
-  background: '#f4f1fb',
+  padding: 'clamp(0px, 3vw, 40px)',
+  background: '#0d0d0f',
 };
 
 export default function Preview() {
@@ -50,6 +68,16 @@ export default function Preview() {
     [],
   );
   const isWorst = params.get('worst') === '1';
+  const width = Number(params.get('w')) || 1280;
+
+  useEffect(() => {
+    if (document.querySelector(`link[href="${FONTS}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = FONTS;
+    document.head.appendChild(link);
+  }, []);
+
   /* ?reduced=1 shows the reduced-motion layout without changing the system setting */
   useMemo(() => {
     if (typeof window === 'undefined' || params.get('reduced') !== '1') return;
@@ -68,12 +96,14 @@ export default function Preview() {
           } as MediaQueryList)
         : real(query);
   }, [params]);
+
   const props: FlingTagsProps = isWorst ? { ...worst } : {};
-  if (params.get('gravity') === 'none') props.gravity = 'none';
   if (params.get('size') === 'medium') props.size = 'medium';
+  if (params.get('liquid') === '0') props.liquid = false;
+
   return (
     <div style={stage}>
-      <div style={{ width: '100%', maxWidth: 1280 }}>
+      <div style={{ width: '100%', maxWidth: width }}>
         <FlingTags {...props} />
       </div>
     </div>

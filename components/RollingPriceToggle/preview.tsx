@@ -61,13 +61,19 @@ const worstOptions: RollingPriceOption[] = [
   },
 ];
 
+const crossTile =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><path d='M0 .5h3M31 .5h3M.5 0v3M.5 31v3' stroke='%23647496' stroke-opacity='0.12' stroke-width='1' fill='none'/></svg>\")";
+
 const stage = {
   minHeight: '100vh',
   boxSizing: 'border-box' as const,
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: '#f4f4f4',
+  backgroundColor: '#f6f8fd',
+  backgroundImage: `${crossTile}, linear-gradient(rgba(100, 116, 150, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(100, 116, 150, 0.045) 1px, transparent 1px)`,
+  backgroundSize: '34px 34px, 34px 34px, 34px 34px',
+  backgroundPosition: 'center top',
 };
 
 export default function Preview() {
@@ -80,7 +86,7 @@ export default function Preview() {
     const link = document.createElement('link');
     link.id = 'rp-inter';
     link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
+    link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap';
     document.head.appendChild(link);
   }, []);
 

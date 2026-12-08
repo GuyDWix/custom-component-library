@@ -1,158 +1,176 @@
 .root {
-  --accent: #f3eee0;
   container-type: inline-size;
   inline-size: 100%;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
 }
 
-.card {
-  --notch-y: -60px;
+/* --pass is the width of the pass; the stack behind it leans out past its edges,
+   so the stage keeps room for that on every side. */
+.stage {
+  --pass: min(70cqi, 440px);
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border-radius: 14px;
-  background: #12382b;
-  color: #f3eee0;
-  -webkit-mask-image:
-    radial-gradient(circle 11px at 0 var(--notch-y), transparent 10.4px, #000 11px),
-    radial-gradient(circle 11px at 100% var(--notch-y), transparent 10.4px, #000 11px);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    radial-gradient(circle 11px at 0 var(--notch-y), transparent 10.4px, #000 11px),
-    radial-gradient(circle 11px at 100% var(--notch-y), transparent 10.4px, #000 11px);
-  mask-composite: intersect;
+  align-items: center;
+  isolation: isolate;
+  padding-block: calc(var(--pass) * 0.13) 4px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.title::selection {
-  background: #f3eee0;
-  color: #12382b;
-}
-
-.prizeText::selection {
-  background: #f3eee0;
-  color: #12382b;
-}
-
-.prizeNote::selection {
-  background: #f3eee0;
-  color: #12382b;
-}
-
-.detail::selection {
-  background: #f3eee0;
-  color: #12382b;
-}
-
-.title {
-  margin: 0;
-  padding-block: clamp(22px, 5cqi, 60px) clamp(18px, 3.6cqi, 44px);
-  padding-inline: clamp(20px, 4.6cqi, 56px);
-  max-inline-size: 17ch;
-  box-sizing: content-box;
-  font-family: 'Fraunces', serif;
-  font-weight: 400;
-  font-size: clamp(2.1rem, 7.6cqi, 5.75rem);
-  line-height: 1.01;
-  letter-spacing: -0.022em;
-  text-wrap: balance;
-  overflow-wrap: break-word;
-  color: #f3eee0;
-}
-
-.titleLong {
-  max-inline-size: 22ch;
-  font-size: clamp(1.75rem, 5.6cqi, 4.25rem);
-  line-height: 1.05;
-}
-
-.panel {
+.card {
   position: relative;
-  display: grid;
-  margin-inline-start: clamp(20px, 4.6cqi, 56px);
-  aspect-ratio: 6 / 5;
-  min-block-size: 240px;
-  overflow: hidden;
-  border-start-start-radius: 5px;
-  border-end-start-radius: 5px;
-  background: #0c2a20;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--pass);
+  min-block-size: calc(var(--pass) * 1.4);
+  container-type: inline-size;
+  transform: rotate(2.5deg);
+}
+
+.ghostBack {
+  position: absolute;
+  inset: 0;
+  border-radius: 8cqw;
+  background: #24232b;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: rotate(-10deg) translate(-8cqw, 3cqw);
+}
+
+.ghostFront {
+  position: absolute;
+  inset: 0;
+  border-radius: 8cqw;
+  background: #2f2e38;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: rotate(7deg) translate(9cqw, 2cqw);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8cqw;
+  background: #f2f3f6;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+}
+
+.slot {
+  position: absolute;
+  inset-block-start: 5cqw;
+  inset-inline-start: 42cqw;
+  inline-size: 16cqw;
+  block-size: 2.6cqw;
+  border-radius: 999px;
+  background: #dcdde5;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 #ffffff;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4cqw;
+  margin: 0;
+  margin-block-start: 10.5cqw;
+  padding-inline: 8cqw;
+  font-weight: 600;
+  font-size: max(12px, 3.4cqw);
+  line-height: 1.15;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.passLabel {
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+  color: #666678;
+}
+
+.passNumber {
+  flex: none;
+  color: #666678;
+  font-variant-numeric: tabular-nums;
+}
+
+.foil {
+  position: relative;
+  flex: none;
+  align-self: center;
+  inline-size: 86cqw;
+  block-size: 55cqw;
+  margin-block-start: 2.6cqw;
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
 
+.foil:focus-visible {
+  outline: 2px solid #15151c;
+  outline-offset: 3px;
+  border-radius: 40%;
+}
+
+.under {
+  position: absolute;
+  inset: 0;
+  background: #111118;
+}
+
 .well {
-  position: relative;
-  grid-area: 1 / 1;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
-  min-inline-size: 0;
-  padding: clamp(18px, 4.2cqi, 48px);
+  padding-block-start: 4cqw;
+  padding-inline: 14cqw;
+  text-align: center;
   visibility: hidden;
-  user-select: none;
-  background-image: repeating-linear-gradient(
-    118deg,
-    rgba(243, 238, 224, 0.055) 0 1px,
-    transparent 1px 10px
-  );
+  pointer-events: none;
 }
 
 .wellReady {
   visibility: visible;
 }
 
-.image {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
+.saving {
+  padding-inline: 1cqw;
+  font-weight: 800;
+  font-size: 23cqw;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  background-image: linear-gradient(100deg, #6f9bff, #f39bff 45%, #ff5c93 70%, #ff9a3d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(8, 30, 22, 0.9), rgba(8, 30, 22, 0.25) 62%, rgba(8, 30, 22, 0));
+.savingMid {
+  font-size: 14cqw;
+  line-height: 0.95;
 }
 
-.prize {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(10px, 1.6cqi, 18px);
+.savingLong {
+  font-size: 7.4cqw;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   max-inline-size: 100%;
-  transform-origin: 0 100%;
 }
 
-.prizeText {
-  margin: 0;
-  font-family: 'Fraunces', serif;
-  font-weight: 600;
-  font-size: clamp(2.1rem, 9.6cqi, 7.25rem);
-  line-height: 0.98;
-  letter-spacing: -0.012em;
-  overflow-wrap: anywhere;
-  color: #f3eee0;
-}
-
-.prizeTextLong {
-  font-size: clamp(1.7rem, 6.6cqi, 4.75rem);
-}
-
-.prizeTextOpen {
-  user-select: all;
-}
-
-.prizeNote {
-  margin: 0;
-  padding-block-start: clamp(10px, 1.6cqi, 18px);
-  max-inline-size: 46ch;
-  border-block-start: 1px solid rgba(243, 238, 224, 0.34);
-  font-size: clamp(0.875rem, 1.5cqi, 1.0625rem);
-  line-height: 1.5;
-  color: #d9d8c8;
+.savingLabel {
+  margin-block-start: 1cqw;
+  margin-inline-start: 0.26em;
+  font-weight: 700;
+  font-size: max(12px, 4.2cqw);
+  line-height: 1;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #ffffff;
 }
 
 .coat {
@@ -161,166 +179,363 @@
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  cursor: crosshair;
+  cursor: none;
   touch-action: none;
-  transition: opacity 480ms ease;
+  transition: opacity 500ms ease;
 }
 
 .coatGone {
   display: none;
 }
 
-.cursor {
-  position: absolute;
-  inset-block-start: -12px;
-  inset-inline-start: -12px;
-  inline-size: 24px;
-  block-size: 24px;
-  box-sizing: border-box;
-  border: 1.5px solid #0c2a20;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1.5px rgba(243, 238, 224, 0.9);
-  opacity: 0;
-  pointer-events: none;
+.title {
+  position: relative;
+  margin: 0;
+  margin-block: 4cqw 5cqw;
+  margin-inline: 8cqw 10cqw;
+  font-weight: 700;
+  font-size: 7.3cqw;
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: #15151c;
 }
 
-.cursorOn {
-  opacity: 1;
+.titleLong {
+  font-size: max(15px, 5.2cqw);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 
-.focusFrame {
-  position: absolute;
-  inset: 5px;
-  border: 2px solid #0c2a20;
-  border-radius: 3px;
-  box-shadow: 0 0 0 1.5px rgba(243, 238, 224, 0.92);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.focusFrameOn {
-  opacity: 1;
-}
-
-.ring {
-  position: absolute;
-  inset: 0;
-  border: 1px solid #f3eee0;
-  border-start-start-radius: 5px;
-  border-end-start-radius: 5px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.ringOn {
-  animation: ringPulse 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 240ms both;
-}
-
-@keyframes ringPulse {
-  0% {
-    opacity: 0;
-    transform: scale(0.9, 0.82);
-  }
-  28% {
-    opacity: 0.85;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1, 1);
-  }
-}
-
-.stub {
+.band {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 18px clamp(20px, 4cqi, 48px);
-  margin-block-start: clamp(20px, 3.6cqi, 40px);
-  margin-inline: 18px;
-  padding-block: clamp(18px, 3cqi, 30px) clamp(20px, 3.4cqi, 34px);
-  padding-inline: calc(clamp(20px, 4.6cqi, 56px) - 18px);
-  border-block-start: 1px dashed rgba(243, 238, 224, 0.42);
+  gap: 2.4cqw;
+  box-sizing: border-box;
+  min-block-size: 35cqw;
+  margin-block: auto 5cqw;
+  margin-inline: 5cqw;
+  padding-block: 5cqw;
+  padding-inline: 5.5cqw;
+  border-radius: 5cqw;
+  background: #111118;
+}
+
+.codeLabel {
+  margin: 0;
+  font-weight: 600;
+  font-size: max(12px, 3.1cqw);
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9a9aad;
+}
+
+.code {
+  margin: 0;
+  font-weight: 700;
+  font-size: 9.4cqw;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+  color: #ffffff;
+}
+
+.code::selection {
+  background: #f39bff;
+  color: #111118;
+}
+
+.codeLong {
+  font-size: max(16px, 6cqw);
+  line-height: 1.08;
+}
+
+.codeHidden {
+  margin: 0;
+  font-weight: 700;
+  font-size: 9.4cqw;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: #4c4c5e;
+}
+
+.codeNote {
+  margin: 0;
+  font-weight: 500;
+  font-size: max(12px, 3.3cqw);
+  line-height: 1.3;
+  color: #b9b9c8;
+}
+
+.pop {
+  animation: lift 750ms cubic-bezier(0.2, 1.6, 0.35, 1) both;
+}
+
+.popLate {
+  animation: lift 600ms cubic-bezier(0.2, 1.6, 0.35, 1) 120ms both;
+}
+
+@keyframes lift {
+  from {
+    translate: 0 14px;
+    scale: 0.93;
+    opacity: 0.2;
+  }
+  to {
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+.foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  inline-size: 100%;
+  margin-block-start: calc(var(--pass) * 0.17);
 }
 
 .detail {
-  flex: 1 1 26ch;
   margin: 0;
-  max-inline-size: 58ch;
+  max-inline-size: min(100%, 44ch);
+  font-weight: 400;
   font-size: 0.9375rem;
-  line-height: 1.55;
-  color: #d9d8c8;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  color: #5a5a68;
 }
 
 .actions {
   display: flex;
-  flex: 1 1 100%;
   flex-wrap: wrap;
   gap: 10px;
+  inline-size: min(100%, max(var(--pass), 280px));
 }
 
 .reveal {
-  flex: 1 1 auto;
+  flex: 1 1 120px;
   min-block-size: 48px;
-  padding-inline: 22px;
-  border: 1px solid rgba(243, 238, 224, 0.5);
-  border-radius: 4px;
-  background: transparent;
-  color: #f3eee0;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border: 1.5px solid #15151c;
+  border-radius: 14px;
+  background-color: transparent;
+  color: #15151c;
   font: inherit;
-  font-weight: 500;
+  font-weight: 700;
   font-size: 0.9375rem;
   cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease;
+  transition: background-color 180ms ease;
 }
 
 .reveal:hover {
-  border-color: #f3eee0;
-  background-color: rgba(243, 238, 224, 0.07);
+  background-color: rgba(21, 21, 28, 0.07);
 }
 
 .reveal:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #15151c;
   outline-offset: 3px;
 }
 
 .copy {
-  flex: 1 1 auto;
+  flex: 1 1 120px;
   min-block-size: 48px;
-  padding-inline: 22px;
-  border: 1px solid #f3eee0;
-  border-radius: 4px;
-  background: #f3eee0;
-  color: #12382b;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background-image: linear-gradient(100deg, #5b8cff, #f39bff 45%, #ff5c93 72%, #ff9a3d);
+  background-origin: border-box;
+  color: #0e0c1d;
   font: inherit;
-  font-weight: 500;
+  font-weight: 700;
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: border-color 220ms ease, background-color 220ms ease, color 220ms ease;
+  transition: filter 180ms ease;
 }
 
 .copy:hover {
-  background-color: #ffffff;
+  filter: brightness(1.06);
 }
 
 .copy:disabled {
-  border: 1px dashed rgba(243, 238, 224, 0.36);
-  background: transparent;
-  color: #b9c2b4;
+  border: 1.5px dashed #8a8a98;
+  background-image: none;
+  color: #5a5a68;
   cursor: not-allowed;
+  filter: none;
 }
 
 .copy:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #15151c;
   outline-offset: 3px;
 }
 
 .fx {
   position: absolute;
   inset: 0;
+  z-index: 5;
   inline-size: 100%;
   block-size: 100%;
+  pointer-events: none;
+}
+
+/* The coin that stands in for the cursor over the foil. It is placed in stage
+   pixels from the top-left corner by the script. A gold coin: milled edge, raised
+   rim, an embossed star, and a band of thickness below that shows when it leans. */
+.coin {
+  --coin: 50px;
+  --drop: 9px;
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 6;
+  inline-size: var(--coin);
+  block-size: var(--coin);
+  margin: calc(var(--coin) / -2) 0 0 calc(var(--coin) / -2);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 180ms ease;
+}
+
+/* The arrow and the coin sit on the same spot: one shrinks and fades as the other
+   grows in, so the cursor turns smoothly into the coin. 220ms matches FLIP_MS. */
+.coinFlip {
+  position: absolute;
+  inset: 0;
+}
+
+.coinBody {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+        repeating-conic-gradient(#d9a843 0deg 2.5deg, #8a5c15 2.5deg 5deg);
+  box-shadow:
+    inset 0 0 0 1px #7a5212,
+    0 1px 0 #b98522,
+    0 2px 0 #9a6a18,
+    0 3px 0 #7a5212,
+    0 calc(var(--drop) + 2px) calc(var(--drop) * 1.6) rgba(20, 12, 0, 0.42);
+  transition:
+    opacity 220ms ease-out,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arrowFace {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 160ms ease-out,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.coin[data-face='arrow'] .coinBody {
+  opacity: 0;
+  transform: scale(0.35);
+}
+
+.coin[data-face='arrow'] .arrowFace {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.coin[data-snap] .coinBody,
+.coin[data-snap] .arrowFace {
+  transition: none;
+}
+
+/* The arrow's tip sits on the coin's centre, where the pointer is. */
+.arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 17px;
+  block-size: 25px;
+  margin: -1.7px 0 0 -1.7px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+}
+
+.stage[data-hide-cursor],
+.stage[data-hide-cursor] * {
+  cursor: none;
+}
+
+/* Rim: a raised flat ring of brushed gold. The conic sweep gives the streaks of light
+   that a turned metal surface throws, rather than one soft glow. */
+.coinFace {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255, 250, 220, 0.55), transparent 55%),
+    conic-gradient(
+      from 210deg,
+      #f7dc86,
+      #b5832a 12%,
+      #ffefb0 24%,
+      #c8952f 38%,
+      #8f5f17 52%,
+      #e9c15a 66%,
+      #fff1bd 76%,
+      #a9761f 88%,
+      #f7dc86
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 210, 0.9),
+    inset 0 -1px 0 rgba(90, 55, 8, 0.7),
+    0 0 0 0.5px #6e470c;
+}
+
+/* Field: the lower, flatter disc inside the rim, a touch darker, with a lip of shadow
+   at the top and light at the bottom where the rim steps down. */
+.coinField {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 40% 32%, rgba(255, 244, 200, 0.5), transparent 60%),
+    conic-gradient(from 160deg, #d8a843, #f3d27a, #b88628, #e8c15e, #a87420, #d8a843);
+  box-shadow:
+    inset 0 1.5px 1.5px rgba(80, 48, 6, 0.65),
+    inset 0 -1px 0 rgba(255, 240, 190, 0.7);
+}
+
+.coinArt {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  font-family: inherit;
+}
+
+/* A glancing highlight across the whole face, and a little grime toward the lower edge. */
+.coinShine {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background:
+    linear-gradient(125deg, transparent 32%, rgba(255, 255, 255, 0.55) 45%, transparent 55%),
+    radial-gradient(circle at 50% 120%, rgba(70, 40, 5, 0.35), transparent 60%);
   pointer-events: none;
 }
 
@@ -336,28 +551,12 @@
   border: 0;
 }
 
-@container (min-width: 620px) {
-  .panel {
-    aspect-ratio: 2.45 / 1;
-    min-block-size: 280px;
-  }
-
-  .actions {
-    flex: 0 0 auto;
-  }
-
-  .reveal {
-    flex: 0 0 auto;
-  }
-
-  .copy {
-    flex: 0 0 auto;
-    min-inline-size: 9.5em;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ringOn {
+  .pop {
+    animation: none;
+  }
+
+  .popLate {
     animation: none;
   }
 
@@ -366,6 +565,15 @@
   }
 
   .copy {
+    transition: none;
+  }
+
+  .coin {
+    transition: none;
+  }
+
+  .coinBody,
+  .arrowFace {
     transition: none;
   }
 }

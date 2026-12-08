@@ -1,10 +1,10 @@
 {
-  "job": "A soft, grainy black-and-white photo with one narrow, sharp, full-colour window that the visitor slides across to discover the product, beside short product details",
+  "job": "A soft, blurred photo with one sharp, full-colour square window that follows the visitor's cursor to reveal the product, beside short product details",
   "name": "FocusWindow",
   "tier": "showpiece",
-  "notes": "2026-11-29: first build from the user's reference image. 2026-11-29: narrower hairline window, crosshair instead of the grip, quote replaced by product name and details",
-  "mobile": "at 375 the window keeps at least 96px wide at the top, with the two text columns and link below it; dragging works with a finger, vertical page scroll still works",
-  "motion": "on scroll-in the blurred photo settles, the narrow window opens from its middle like an aperture while gliding in with a soft overshoot, then the product name, details and link rise in one after another; while dragging the crosshair turns a quarter and tightens, the shadow deepens and the window springs into place (reduced-motion: window appears in place, no glide)",
+  "notes": "2026-11-29: first build from the user's reference image. 2026-11-29: narrower hairline window, crosshair instead of the grip, quote replaced by product name and details. 2026-12-01: square window that follows the cursor. 2026-12-02: settings trimmed to text, image, blur amount and window size.",
+  "mobile": "at 375 the square window is at least 96px, follows a finger while pressed, and the two text columns and link sit below it; vertical page scroll still works",
+  "motion": "on scroll-in the blurred photo settles and the square window opens from its centre while gliding in; afterwards it follows the cursor with a soft spring; pressing turns the crosshair a quarter (reduced-motion: window appears in place and follows without the spring)",
   "status": "built",
   "category": "media",
   "site_types": [
@@ -13,26 +13,25 @@
     "portfolio"
   ],
   "display_name": "Focus Window",
-  "art_direction": "monochrome blurred film-grain field, one narrow sharp colour window with a hairline white frame and a thin crosshair; small lowercase two-column product text; Wix Madefor Display",
+  "art_direction": "blurred full-colour field with film grain, one sharp square colour window with a faint hairline frame and a thin crosshair; small lowercase two-column product text at the bottom left; Wix Madefor Display",
   "owner_settings": [
     "Image",
     "Image description",
-    "Product name",
-    "Product details",
-    "Button label and link",
-    "Window width",
-    "Start position",
-    "Blur strength",
-    "Window label for screen readers"
+    "Details text (left paragraph)",
+    "Name text (right paragraph)",
+    "Button label",
+    "Button link",
+    "Blur amount",
+    "Window size"
   ],
   "studio2_tested": false,
-  "visitor_action": "drags the white window left and right (or clicks anywhere to send it there); with the keyboard, focuses the window and uses the arrow keys, Home and End; then taps the button",
+  "visitor_action": "moves the cursor over the photo and the sharp square follows it (on touch, presses and drags); with the keyboard, focuses the window and uses the arrow keys, Home and End; then taps the button",
   "selectable_parts": [
     "Background photo",
-    "Window frame",
+    "Focus window",
     "Crosshair",
-    "Product name",
-    "Product details",
+    "Details text",
+    "Name text",
     "Button"
   ]
 }

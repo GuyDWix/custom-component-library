@@ -91,6 +91,7 @@
 .peel {
   position: relative;
   display: block;
+  perspective: 700px;
   transition:
     scale 460ms cubic-bezier(0.3, 1.5, 0.5, 1),
     translate 460ms cubic-bezier(0.3, 1.5, 0.5, 1),
@@ -98,9 +99,10 @@
 }
 
 .sticker[data-free='true'] .peel {
+  animation: popFree 320ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
   scale: 1.07;
   translate: 0 -5px;
-  filter: drop-shadow(0 18px 16px rgb(0 0 0 / 0.3));
+  filter: drop-shadow(0 8px 8px rgb(61 23 15 / 0.12));
   transition:
     scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
     translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -126,7 +128,8 @@
   block-size: 100%;
   transform-origin: 0 0;
   pointer-events: none;
-  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.3)) drop-shadow(0 0 9px rgb(0 0 0 / 0.22));
+  backface-visibility: visible;
+  filter: drop-shadow(0 0 1.5px rgb(61 23 15 / 0.2)) drop-shadow(0 0 5px rgb(61 23 15 / 0.08));
 }
 
 .flapClip {
@@ -155,11 +158,11 @@
 
 /* Shared ink colour on drawings */
 .ink {
-  fill: #121212;
+  fill: #3d170f;
 }
 
 .inkStroke {
-  stroke: #121212;
+  stroke: #3d170f;
 }
 
 /* Picture stickers */
@@ -188,45 +191,45 @@
 }
 
 .smileyFace {
-  fill: #ffd23f;
+  fill: #f7d21e;
 }
 
 .eyeWhite {
-  fill: #ffffff;
-  stroke: #121212;
+  fill: #fff8ea;
+  stroke: #3d170f;
 }
 
 .sparkleFill {
-  fill: #1fbf6a;
+  fill: #0f6b36;
 }
 
 .spikyFill {
-  fill: #ff3d7f;
-  stroke: #ff3d7f;
+  fill: #f79ac6;
+  stroke: #f79ac6;
 }
 
 .daisyFill {
-  fill: #c8f03c;
+  fill: #f79ac6;
 }
 
 .raysDisc {
-  fill: #f4f1ea;
+  fill: #f79ac6;
 }
 
 .raysLine {
-  stroke: #f2793a;
+  stroke: #e3141f;
 }
 
 .raysCore {
-  fill: #f2793a;
+  fill: #e3141f;
 }
 
 .checkerLight {
-  fill: #ffffff;
+  fill: #fff8ea;
 }
 
 .cursorFill {
-  fill: #3a5bff;
+  fill: #e3141f;
 }
 
 .holoArt {
@@ -234,7 +237,7 @@
 }
 
 .heartFill {
-  fill: #ff5c9a;
+  fill: #f79ac6;
 }
 
 .imageFallback {
@@ -262,8 +265,8 @@
   box-sizing: border-box;
   max-inline-size: min(9em, 70cqi);
   padding: 0.75em 1.1em;
-  background: #7c5cff;
-  color: #ffffff;
+  background: #e3141f;
+  color: #f79ac6;
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.02em;
@@ -281,15 +284,21 @@
 }
 
 /* Text-only sticker: the paper edge hugs the letters */
-.face[data-shape='plain'] {
+.lettering {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
   max-inline-size: min(7.5em, 70cqi);
-  padding: 0;
-  background: none;
-  color: #121212;
+  color: #e3141f;
   font-size: 1.5em;
+  font-weight: 800;
   line-height: 0.9;
+  letter-spacing: -0.02em;
   text-align: start;
-  justify-content: flex-start;
+}
+
+.lettering[data-caps='true'] {
+  text-transform: uppercase;
 }
 
 .face[data-shape='pill'] {
@@ -302,15 +311,15 @@
   min-block-size: 4em;
   padding: 1.1em 1.9em;
   border-radius: 50%;
-  background: #1fb56a;
-  color: #f4f1ea;
+  background: #0f6b36;
+  color: #f7d21e;
 }
 
 .face[data-shape='oval']::after {
   content: '';
   position: absolute;
   inset: 0.32em;
-  border: 0.09em solid rgb(244 241 234 / 0.85);
+  border: 0.09em solid rgb(247 210 30 / 0.85);
   border-radius: 50%;
 }
 
@@ -320,8 +329,8 @@
   padding-block: 0.9em;
   padding-inline: 3.4em 1.3em;
   border-radius: 999px 0.35em 0.35em 999px;
-  background: #d7f03a;
-  color: #121212;
+  background: #f79ac6;
+  color: #e3141f;
   justify-content: flex-start;
   text-align: start;
 }
@@ -334,7 +343,7 @@
   inline-size: 1.3em;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #ff3d7f;
+  background: #e3141f;
   translate: 0 -50%;
 }
 
@@ -343,8 +352,8 @@
   min-block-size: 8em;
   padding: 1.2em 0.9em 2.6em;
   border-radius: 0.7em;
-  background: #ff4f86;
-  color: #121212;
+  background: #f79ac6;
+  color: #3d170f;
   font-size: 0.9em;
 }
 
@@ -355,7 +364,7 @@
   inset-inline-start: 50%;
   inline-size: 0.9em;
   aspect-ratio: 1;
-  background: #f4f1ea;
+  background: #e3141f;
   translate: -50% 0;
   clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
 }
@@ -364,8 +373,8 @@
   max-inline-size: min(6.5em, 70cqi);
   padding: 0.8em 1em;
   border-radius: 0.6em;
-  background: #ff7a2f;
-  color: #f4f1ea;
+  background: #e3141f;
+  color: #f79ac6;
   font-size: 1.15em;
   line-height: 0.92;
 }
@@ -374,8 +383,8 @@
   max-inline-size: min(10em, 70cqi);
   padding: 0.75em 1.5em;
   border-radius: 0.3em;
-  background: #2f5bea;
-  color: #f4f1ea;
+  background: #f7d21e;
+  color: #e3141f;
   font-size: 0.85em;
   text-align: start;
   -webkit-mask:
@@ -389,8 +398,8 @@
 .face[data-shape='banner'] {
   max-inline-size: min(10em, 70cqi);
   padding-inline: 2em 1.8em;
-  background: #ffd23f;
-  color: #1d6b45;
+  background: #f7d21e;
+  color: #0f6b36;
   clip-path: polygon(0 0, 100% 0, calc(100% - 0.9em) 50%, 100% 100%, 0 100%, 0.9em 50%);
 }
 
@@ -401,7 +410,17 @@
   max-inline-size: none;
   aspect-ratio: 1;
   padding: 0;
-  background: none;
+}
+
+/* The badge shapes are cut from the background itself, so any background colour fills only the badge */
+.face[data-shape='circle'] {
+  border-radius: 50%;
+  background: #f7d21e;
+}
+
+.face[data-shape='starburst'] {
+  background: #e3141f;
+  clip-path: polygon(50.0% 1.0%, 58.7% 12.0%, 71.3% 5.9%, 74.3% 19.5%, 88.3% 19.4%, 85.1% 33.1%, 97.8% 39.1%, 89.0% 50.0%, 97.8% 60.9%, 85.1% 66.9%, 88.3% 80.6%, 74.3% 80.5%, 71.3% 94.1%, 58.7% 88.0%, 50.0% 99.0%, 41.3% 88.0%, 28.7% 94.1%, 25.7% 80.5%, 11.7% 80.6%, 14.9% 66.9%, 2.2% 60.9%, 11.0% 50.0%, 2.2% 39.1%, 14.9% 33.1%, 11.7% 19.4%, 25.7% 19.5%, 28.7% 5.9%, 41.3% 12.0%);
 }
 
 .badgeArt {
@@ -412,34 +431,235 @@
   overflow: visible;
 }
 
-.circleFill {
-  fill: #d7f03a;
-}
-
 .circleText {
-  fill: #121212;
+  fill: #0f6b36;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
 
 .circleStar {
-  fill: #ff3d7f;
-}
-
-.starburstFill {
-  fill: #2f5bea;
-  stroke: #2f5bea;
+  fill: #e3141f;
 }
 
 .badgeText {
   position: relative;
   max-inline-size: 3.9em;
-  color: #f4f1ea;
+  color: #f79ac6;
   font-size: 0.82em;
   line-height: 0.95;
   text-wrap: balance;
   overflow-wrap: break-word;
+}
+
+/* Palette colour chosen per sticker: main colour and its partner for text and details */
+.tint,
+.tintStroke,
+.accent,
+.accentStroke {
+  transition: fill 200ms ease, stroke 200ms ease;
+}
+
+.face[data-color='red'] {
+  background: #e3141f;
+  color: #f79ac6;
+}
+
+.lettering[data-color='red'] {
+  color: #e3141f;
+}
+
+[data-color='red'] .tint {
+  fill: #e3141f;
+}
+
+[data-color='red'] .tintStroke {
+  stroke: #e3141f;
+}
+
+[data-color='red'] .accent {
+  fill: #f79ac6;
+}
+
+[data-color='red'] .accentStroke {
+  stroke: #f79ac6;
+}
+
+[data-color='red'] .badgeText {
+  color: #f79ac6;
+}
+
+.face[data-color='pink'] {
+  background: #f79ac6;
+  color: #e3141f;
+}
+
+.lettering[data-color='pink'] {
+  color: #f79ac6;
+}
+
+[data-color='pink'] .tint {
+  fill: #f79ac6;
+}
+
+[data-color='pink'] .tintStroke {
+  stroke: #f79ac6;
+}
+
+[data-color='pink'] .accent {
+  fill: #e3141f;
+}
+
+[data-color='pink'] .accentStroke {
+  stroke: #e3141f;
+}
+
+[data-color='pink'] .badgeText {
+  color: #e3141f;
+}
+
+.face[data-color='yellow'] {
+  background: #f7d21e;
+  color: #0f6b36;
+}
+
+.lettering[data-color='yellow'] {
+  color: #f7d21e;
+}
+
+[data-color='yellow'] .tint {
+  fill: #f7d21e;
+}
+
+[data-color='yellow'] .tintStroke {
+  stroke: #f7d21e;
+}
+
+[data-color='yellow'] .accent {
+  fill: #0f6b36;
+}
+
+[data-color='yellow'] .accentStroke {
+  stroke: #0f6b36;
+}
+
+[data-color='yellow'] .badgeText {
+  color: #0f6b36;
+}
+
+.face[data-color='green'] {
+  background: #0f6b36;
+  color: #f7d21e;
+}
+
+.lettering[data-color='green'] {
+  color: #0f6b36;
+}
+
+[data-color='green'] .tint {
+  fill: #0f6b36;
+}
+
+[data-color='green'] .tintStroke {
+  stroke: #0f6b36;
+}
+
+[data-color='green'] .accent {
+  fill: #f7d21e;
+}
+
+[data-color='green'] .accentStroke {
+  stroke: #f7d21e;
+}
+
+[data-color='green'] .badgeText {
+  color: #f7d21e;
+}
+
+.face[data-color='brown'] {
+  background: #3d170f;
+  color: #f79ac6;
+}
+
+.lettering[data-color='brown'] {
+  color: #3d170f;
+}
+
+[data-color='brown'] .tint {
+  fill: #3d170f;
+}
+
+[data-color='brown'] .tintStroke {
+  stroke: #3d170f;
+}
+
+[data-color='brown'] .accent {
+  fill: #f79ac6;
+}
+
+[data-color='brown'] .accentStroke {
+  stroke: #f79ac6;
+}
+
+[data-color='brown'] .badgeText {
+  color: #f79ac6;
+}
+
+/* Details follow the text colour so they stay visible in any palette colour */
+.face[data-color][data-shape='tag']::before,
+.face[data-color][data-shape='card']::after {
+  background: currentColor;
+}
+
+.face[data-color][data-shape='oval']::after {
+  border-color: currentColor;
+  opacity: 0.85;
+}
+
+/* Quiet reset control: a small icon button, only shown once something has moved */
+.reset {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: 10px;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #3d170f;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 160ms ease, background-color 160ms ease, rotate 300ms ease;
+}
+
+.resetIcon {
+  inline-size: 14px;
+  block-size: 14px;
+  stroke: currentColor;
+}
+
+@media (hover: hover) {
+  .reset:hover {
+    opacity: 1;
+    background: rgb(61 23 15 / 0.07);
+    rotate: -40deg;
+  }
+}
+
+.reset:focus-visible {
+  opacity: 1;
+  outline: 2px solid #e3141f;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reset {
+    transition: none;
+  }
 }
 
 @keyframes slapOn {
@@ -455,6 +675,16 @@
     opacity: 1;
     scale: 1;
     translate: 0 0;
+  }
+}
+
+/* The moment a fully peeled sticker comes free: it turns over from its paper back to its front */
+@keyframes popFree {
+  0% {
+    transform: rotateY(-75deg);
+  }
+  100% {
+    transform: none;
   }
 }
 
@@ -489,5 +719,9 @@
   .land,
   .peel {
     transition: none;
+  }
+
+  .sticker[data-free='true'] .peel {
+    animation: none;
   }
 }

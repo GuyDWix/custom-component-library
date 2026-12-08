@@ -1,51 +1,40 @@
-import { useMemo } from 'react';
-import '@fontsource/instrument-sans/400.css';
-import '@fontsource/instrument-sans/500.css';
-import '@fontsource/instrument-sans/600.css';
+import { useEffect, useMemo } from 'react';
 import ClapGallery from './Component';
 import type { ClapGalleryProps, ClapGalleryWork } from './Component';
 
-const LONG_MEDIUM =
-  'Hand-coated platinum-palladium contact print from an 8 x 10 inch negative on Japanese gampi tissue, mounted to a museum board, float-framed behind anti-reflective glass, with the printer’s pencil annotations left along the lower margin and a second, smaller proof kept in the portfolio box that travels with the work, 61 x 76 cm framed.';
+/* Inter is a Wix catalog face; the kit does not ship it, so the preview loads it from
+   Google Fonts. The component itself only names it. */
+const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap';
 
-const u = (id: string) => `https://images.unsplash.com/photo-${id}?w=1200&h=1500&fit=crop&q=80`;
+const U = 'https://images.unsplash.com/photo-';
+const Q = '?auto=format&fit=crop&w=480&q=70';
 
-const base: ClapGalleryWork[] = [
+const worstWorks: ClapGalleryWork[] = [
   {
-    image: u('1486718448742-163732cd1544'),
-    alt: 'Two curved terracotta walls rising toward a blue sky',
-    title: 'North-Stair-Light-Well-Study-Number-Forty-Seven',
-    credit: 'Ines Varga-Montgomery and the Kiln Passage Collective, 2019 to 2021',
-    medium: LONG_MEDIUM,
+    image: `${U}1486718448742-163732cd1544${Q}`,
+    alt: 'A white stair in hard light',
+    title:
+      'Untitled (the stair behind the museum, photographed every morning for a year until the light finally agreed)',
+    credit: 'Ines Varga-Montgomery and the Thursday Evening Darkroom Collective, 2019 to 2024',
+    medium: 'Forty-eight pigment prints on cotton rag, mounted on aluminium, with a handwritten index',
   },
-  { image: '', alt: '', title: 'Untitled', credit: 'Unknown, undated' },
+  { image: 'https://example.invalid/missing.jpg', alt: 'Missing picture', title: 'Broken link', credit: 'No picture loads' },
+  { title: 'No picture at all' },
+  { image: `${U}1541701494587-cb58502866ab${Q}` },
+  { image: `${U}1549490349-8643362247b5${Q}`, alt: 'Folded paint', title: 'A', credit: 'B', medium: 'C' },
   {
-    image: u('1541701494587-cb58502866ab'),
-    alt: 'Blue and orange ink clouds in dark water',
-    title: 'Undertow No. 4',
-    medium: 'Ink in water, chromogenic print',
+    image: `${U}1558591710-4b4a1ae0f04d${Q}`,
+    alt: 'Pale field',
+    title: 'Supercalifragilisticexpialidocious-and-then-some-more-without-a-single-space',
+    medium: 'Oil',
   },
-  { image: '', title: 'Second-Missing-Picture-With-A-Long-Hyphenated-Name', credit: 'Tomas Reyes, 2023', medium: LONG_MEDIUM },
-  {
-    image: u('1487958449943-2429e8be8625'),
-    alt: 'A white angular building under a pale sky',
-    title: 'Fold',
-    credit: 'Mara Lindqvist, 2019',
-    medium: 'Gelatin silver print, 75 x 100 cm',
-  },
+  { image: `${U}1506905925346-21bda4d32df4${Q}`, alt: 'Mountains above cloud', title: 'Above the cloud line' },
 ];
-
-const worstWorks: ClapGalleryWork[] = [0, 1, 2].flatMap((round) =>
-  base.map((w, i) => (round === 0 ? w : { ...w, title: `${w.title ?? 'Work'} (${round * 5 + i + 1})` })),
-);
 
 const worst: ClapGalleryProps = {
   works: worstWorks,
-  listenLabel: 'Listen for claps through this device’s microphone',
-  listeningLabel: 'Listening now: one clap switches the lights, two quick claps walk to the next work',
-  micDeniedLabel:
-    'The microphone is blocked for this page, so clapping is unavailable. The light switch, the arrow buttons and the keyboard do exactly the same.',
-  lightsLabel: 'Gallery lights',
+  previousLabel: 'Go back to the previous work on the ring',
+  nextLabel: 'Go on to the next work on the ring',
 };
 
 const stage = {
@@ -53,8 +42,8 @@ const stage = {
   boxSizing: 'border-box' as const,
   display: 'grid',
   placeItems: 'center',
-  padding: 'clamp(16px, 4vw, 56px)',
-  background: '#0b0c0e',
+  padding: 'clamp(0px, 3vw, 40px)',
+  background: '#dcdbd7',
 };
 
 export default function Preview() {
@@ -63,10 +52,43 @@ export default function Preview() {
     [],
   );
   const isWorst = params.get('worst') === '1';
+  const width = Number(params.get('w')) || 1280;
+
+  useEffect(() => {
+    if (document.querySelector(`link[href="${FONTS}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = FONTS;
+    document.head.appendChild(link);
+  }, []);
+
+  /* ?reduced=1 shows the reduced-motion behaviour without changing the system setting */
+  useMemo(() => {
+    if (typeof window === 'undefined' || params.get('reduced') !== '1') return;
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) =>
+      query.includes('prefers-reduced-motion')
+        ? ({
+            matches: true,
+            media: query,
+            onchange: null,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+            addListener: () => undefined,
+            removeListener: () => undefined,
+            dispatchEvent: () => false,
+          } as MediaQueryList)
+        : real(query);
+  }, [params]);
+
+  const props: ClapGalleryProps = isWorst ? { ...worst } : {};
+  const n = Number(params.get('n'));
+  if (n > 0) props.works = Array.from({ length: n }, (_, i) => worstWorks[i % worstWorks.length]);
+
   return (
     <div style={stage}>
-      <div style={{ width: '100%', maxWidth: 1200 }}>
-        <ClapGallery {...(isWorst ? worst : {})} />
+      <div style={{ width: '100%', maxWidth: width }}>
+        <ClapGallery {...props} />
       </div>
     </div>
   );

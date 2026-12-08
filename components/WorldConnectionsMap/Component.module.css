@@ -4,7 +4,7 @@
 }
 
 .root {
-  --accent: #46f59c;
+  --accent: #f3f0ea;
   --wcm-font: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   --wcm-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
   --wcm-play: paused;
@@ -17,10 +17,10 @@
   aspect-ratio: 2.05 / 1;
   min-block-size: 308px;
   border-radius: 22px;
-  background: #04070d;
-  border: 1px solid rgba(140, 255, 190, 0.1);
-  box-shadow: inset 0 1px 0 rgba(190, 255, 220, 0.06), 0 46px 90px -52px rgba(0, 4, 10, 0.92);
-  color: #ecf4ef;
+  background: #262423;
+  border: 1px solid rgba(255, 252, 245, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.05), 0 46px 90px -52px rgba(0, 0, 0, 0.7);
+  color: #f1eee8;
   font-family: var(--wcm-font);
   -webkit-tap-highlight-color: transparent;
 }
@@ -32,8 +32,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(85% 62% at 40% 14%, rgba(70, 245, 156, 0.05) 0%, transparent 72%),
-    linear-gradient(180deg, transparent 58%, #01030a 100%);
+    radial-gradient(85% 62% at 40% 14%, rgba(255, 252, 245, 0.05) 0%, transparent 72%),
+    linear-gradient(180deg, transparent 58%, #1b1a19 100%);
 }
 
 .root ::selection {
@@ -47,20 +47,18 @@
 }
 
 .themeLight {
-  --accent: #0b7d4f;
+  --accent: #0a3cf0;
   --wcm-additive: 0;
-  --wcm-grain-opacity: 0.05;
+  --wcm-grain-opacity: 0;
   --wcm-scan-opacity: 0;
-  background: #e8edf1;
-  border-color: rgba(23, 42, 62, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 46px 90px -56px rgba(18, 40, 62, 0.42);
-  color: #16243a;
+  background: #fcfdff;
+  border-color: rgba(10, 60, 240, 0.1);
+  box-shadow: 0 46px 90px -56px rgba(10, 40, 140, 0.3);
+  color: #0f1c3d;
 }
 
 .themeLight::before {
-  background:
-    radial-gradient(85% 62% at 40% 14%, #f9fcfd 0%, transparent 72%),
-    linear-gradient(180deg, transparent 58%, #d5dde4 100%);
+  background: none;
 }
 
 .revealed {
@@ -81,11 +79,11 @@
   inline-size: 100%;
   block-size: 100%;
   pointer-events: none;
-  color: #46536b;
+  color: #8f8b86;
 }
 
 .themeLight .canvas {
-  color: #33415c;
+  color: #b4cbf1;
 }
 
 .vignette {
@@ -93,16 +91,17 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  box-shadow: inset 0 0 110px 26px rgba(0, 3, 8, 0.55);
+  box-shadow: inset 0 0 110px 26px rgba(10, 9, 8, 0.55);
   transition: box-shadow 0.6s ease;
 }
 
-.themeLight .vignette {
-  box-shadow: inset 0 0 90px 18px rgba(30, 52, 74, 0.14);
+.themeLight .vignette,
+.themeLight.focusMode .vignette {
+  box-shadow: none;
 }
 
 .focusMode .vignette {
-  box-shadow: inset 0 0 130px 42px rgba(0, 3, 8, 0.64);
+  box-shadow: inset 0 0 130px 42px rgba(10, 9, 8, 0.64);
 }
 
 .marker {
@@ -207,7 +206,7 @@
   pointer-events: none;
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 14%, #ffffff), var(--accent) 62%);
   box-shadow:
-    0 0 0 2.5px #04070d,
+    0 0 0 2.5px #262423,
     0 0 0 3.5px color-mix(in srgb, var(--accent) 42%, transparent),
     0 0 16px 3px color-mix(in srgb, var(--accent) 55%, transparent);
   transform: scale(var(--core-scale));
@@ -249,10 +248,10 @@
   max-inline-size: 22ch;
   padding-block: 5px;
   padding-inline: 9px 10px;
-  border: 1px solid rgba(140, 255, 190, 0.14);
+  border: 1px solid rgba(255, 252, 245, 0.14);
   border-radius: 8px;
   background: rgba(6, 12, 18, 0.92);
-  color: #ecf4ef;
+  color: #f1eee8;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
@@ -298,7 +297,7 @@
   z-index: 5;
   inline-size: min(320px, calc(100% - 88px));
   padding: 14px 16px 13px;
-  border: 1px solid rgba(140, 255, 190, 0.14);
+  border: 1px solid rgba(255, 252, 245, 0.14);
   border-radius: 12px;
   background: rgba(6, 12, 18, 0.92);
   box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.62);
@@ -332,7 +331,7 @@
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.012em;
-  color: #ecf4ef;
+  color: #f1eee8;
   animation: wcmHudIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -347,7 +346,7 @@
   font-weight: 500;
   letter-spacing: 0.05em;
   line-height: 1.4;
-  color: rgba(151, 235, 192, 0.82);
+  color: rgba(241, 238, 232, 0.62);
   font-variant-numeric: tabular-nums;
   animation: wcmHudIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
@@ -359,7 +358,7 @@
 .hudRoutes {
   margin: 9px 0 0;
   padding: 9px 0 0;
-  border-block-start: 1px solid rgba(140, 255, 190, 0.14);
+  border-block-start: 1px solid rgba(255, 252, 245, 0.14);
   list-style: none;
   display: flex;
   flex-direction: column;
@@ -386,7 +385,7 @@
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.005em;
-  color: #ecf4ef;
+  color: #f1eee8;
 }
 
 .themeLight .hudRouteName {
@@ -401,7 +400,7 @@
   letter-spacing: 0.03em;
   line-height: 1.3;
   white-space: nowrap;
-  color: rgba(151, 235, 192, 0.82);
+  color: rgba(241, 238, 232, 0.62);
   font-variant-numeric: tabular-nums;
 }
 
@@ -419,10 +418,10 @@
   inline-size: 44px;
   block-size: 44px;
   padding: 0;
-  border: 1px solid rgba(140, 255, 190, 0.14);
+  border: 1px solid rgba(255, 252, 245, 0.14);
   border-radius: 50%;
   background: rgba(6, 12, 18, 0.92);
-  color: #ecf4ef;
+  color: #f1eee8;
   cursor: pointer;
   opacity: 0.6;
   transition:

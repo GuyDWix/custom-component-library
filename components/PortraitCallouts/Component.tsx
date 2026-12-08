@@ -12,28 +12,33 @@ export interface ProductCallout {
 }
 
 export interface ProductCalloutsProps {
-  image?: string;
-  imageAlt?: string;
+  /** The photo that fills the whole component */
   backgroundImage?: string;
+  backgroundImageAlt?: string;
   callouts?: ProductCallout[];
   lensZoom?: number;
+  /** How the lines run from each point to its label */
+  lineShape?: LineShape;
+  /** How far each line reaches towards its label, 30 to 100 (%) */
+  lineLength?: number;
   className?: string;
 }
 
+export type LineShape = 'right-angle' | 'straight' | 'curved';
+
 export const defaultCallouts: ProductCallout[] = [
-  { label: 'Cap', text: 'Brushed silver cap, fully recyclable', x: 50, y: 32 },
-  { label: 'Lime', text: 'Brightens and tones tired skin', x: 30, y: 66 },
-  { label: 'Bottle', text: '200 ml tinted glass that shields from light', x: 42, y: 70 },
-  { label: 'Green tea', text: 'Rich in antioxidants for clear skin', x: 50, y: 57 },
-  { label: 'Lavender', text: 'Calms and soothes redness', x: 74, y: 63 },
+  { label: 'Air plant', text: 'Soft silver-green botanical, grown without soil', x: 36, y: 24 },
+  { label: 'Mirror cap', text: 'Polished chrome lid that seals in freshness', x: 42, y: 45.3 },
+  { label: 'Pump tab', text: 'Press once for a single, measured dose', x: 47, y: 64 },
+  { label: 'Frosted glass', text: 'Rose-tinted glass that protects the oil from light', x: 64, y: 48 },
+  { label: 'Label', text: 'Face oil, 30 ml', x: 55, y: 58 },
 ];
 
 type Spot = { fx: number; fy: number };
-type Leader = { d: string };
+type Leader = { d: string; ax: number; ay: number };
 
 const MAX_CALLOUTS = 5;
-const WIDE_AT = 760;
-const LENS_SIZE = 0.4;
+const WIDE_AT = 900;
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -68,22 +73,25 @@ const offsetIn = (el: HTMLElement, stage: HTMLElement) => {
 };
 
 export default function ProductCallouts({
-  image = 'https://static.wixstatic.com/media/2245eb_f8d6c0df51ed4d1f8a1027d5194fdd38~mv2.png',
-  imageAlt = 'Balancing toner in a green glass bottle with lime, lavender and driftwood on water',
-  backgroundImage = '',
+  backgroundImage = 'https://static.wixstatic.com/media/2245eb_f8d6c0df51ed4d1f8a1027d5194fdd38~mv2.png',
+  backgroundImageAlt = "L'Aura face oil in a frosted rose glass jar with a mirror-silver cap, beside an air plant and a green budded stem",
   callouts = defaultCallouts,
   lensZoom = 2,
+  lineShape = 'right-angle',
+  lineLength = 100,
   className,
 }: ProductCalloutsProps) {
   const items = callouts.slice(0, MAX_CALLOUTS);
   const startCount = Math.ceil(items.length / 2);
   const spots = items.map((c, i) => spotFor(c, i, startCount, items.length));
+  const reach = clamp(Number.isFinite(lineLength) ? lineLength : 100, 30, 100) / 100;
   const zoom = clamp(Number.isFinite(lensZoom) ? lensZoom : 2, 1.2, 3);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const pinRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const lastPointer = useRef('mouse');
 
   const [phase, setPhase] = useState<'armed' | 'play'>('armed');
@@ -92,7 +100,18 @@ export default function ProductCallouts({
   const [box, setBox] = useState({ w: 0, h: 0 });
 
   const spotKey = spots.map((s) => `${s.fx},${s.fy}`).join('|');
-  const lensAt = active ?? 0;
+  const lastActive = useRef(0);
+  const prevActive = useRef<number | null>(null);
+  const hiddenAt = useRef(0);
+  // The lens only shows while a fact is hovered, focused or tapped. When it was hidden for a
+  // moment, it appears right on the new spot instead of gliding in from the old one.
+  const lensAt = active ?? lastActive.current;
+  const lensSnap = active !== null && prevActive.current === null && Date.now() - hiddenAt.current > 500;
+  useEffect(() => {
+    if (active !== null) lastActive.current = active;
+    else if (prevActive.current !== null) hiddenAt.current = Date.now();
+    prevActive.current = active;
+  }, [active]);
   const lensSpot = spots[lensAt] ?? { fx: 0.5, fy: 0.5 };
 
   const measure = useCallback(() => {
@@ -113,18 +132,37 @@ export default function ProductCallouts({
     // One clean bend: straight down or up from the point, then across to the text.
     const next = fixed.map(([fx, fy], i) => {
       const pin = pinRefs.current[i];
-      if (!pin) return { d: '' };
+      if (!pin) return { d: '', ax: 0, ay: 0 };
       const a = { x: left + fx * fw, y: top + fy * fh };
-      const t = offsetIn(pin, stage);
-      const d =
-        Math.abs(t.y - a.y) > 3
-          ? `M${a.x.toFixed(1)} ${a.y.toFixed(1)} V${t.y.toFixed(1)} H${t.x.toFixed(1)}`
-          : `M${a.x.toFixed(1)} ${a.y.toFixed(1)} H${t.x.toFixed(1)}`;
-      return { d };
+      const lab = labelRefs.current[i];
+      // Every line stops the same distance (10px) from its label pill, on the pill's near side.
+      const t = lab ? offsetIn(lab, stage) : offsetIn(pin, stage);
+      if (lab) t.x += (i < startCount ? 1 : -1) * (lab.offsetWidth / 2 + 10);
+      // Start each line at the edge of the small ring, so nothing is drawn inside it.
+      const gap = 7;
+      const vertical = Math.abs(t.y - a.y) > 3;
+      const f = (n: number) => n.toFixed(1);
+      let d: string;
+      if (lineShape === 'straight') {
+        const dx = t.x - a.x;
+        const dy = t.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        d = `M${f(a.x + (dx / len) * gap)} ${f(a.y + (dy / len) * gap)} L${f(t.x)} ${f(t.y)}`;
+      } else if (!vertical || Math.abs(t.y - a.y) <= gap) {
+        const sx = a.x + (t.x > a.x ? gap : -gap);
+        d = `M${f(sx)} ${f(a.y)} H${f(t.x)}`;
+      } else {
+        const sy = a.y + (t.y > a.y ? gap : -gap);
+        d =
+          lineShape === 'curved'
+            ? `M${f(a.x)} ${f(sy)} Q${f(a.x)} ${f(t.y)} ${f(t.x)} ${f(t.y)}`
+            : `M${f(a.x)} ${f(sy)} V${f(t.y)} H${f(t.x)}`;
+      }
+      return { d, ax: a.x, ay: a.y };
     });
     setBox({ w: stage.offsetWidth, h: stage.offsetHeight });
     setLeaders(next);
-  }, [spotKey]);
+  }, [spotKey, startCount, lineShape]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -179,7 +217,7 @@ export default function ProductCallouts({
     '--pc-sx': `${(lensSpot.fx * 100).toFixed(2)}%`,
     '--pc-sy': `${(lensSpot.fy * 100).toFixed(2)}%`,
   } as CSSProperties;
-  const lensStyle = { '--pc-k': (zoom / LENS_SIZE).toFixed(3) } as CSSProperties;
+  const lensStyle = { '--pc-z': zoom.toFixed(2) } as CSSProperties;
 
   const renderCallout = (c: ProductCallout, i: number) => {
     const isActive = active === i;
@@ -213,7 +251,14 @@ export default function ProductCallouts({
             aria-hidden="true"
           />
           <span className={cx(styles.copy, atStart && styles.copyStart, shown ? styles.copyShown : styles.copyHidden)}>
-            <span className={cx(styles.label, isActive && styles.labelActive)}>{c.label}</span>
+            <span
+              ref={(el) => {
+                labelRefs.current[i] = el;
+              }}
+              className={cx(styles.label, isActive && styles.labelActive)}
+            >
+              {c.label}
+            </span>
             <span className={styles.text}>{c.text}</span>
           </span>
         </button>
@@ -223,37 +268,23 @@ export default function ProductCallouts({
 
   return (
     <div ref={rootRef} className={cx(styles.root, className)}>
-      {backgroundImage ? (
-        <>
-          <img className={cx(styles.backdrop, shown && styles.backdropShown)} src={backgroundImage} alt="" aria-hidden="true" draggable={false} />
-          <span className={styles.wash} aria-hidden="true" />
-        </>
-      ) : (
-        <>
-          <span className={cx(styles.keylight, shown && styles.keylightShown)} aria-hidden="true" />
-          <span className={styles.sweep} aria-hidden="true" />
-        </>
-      )}
-
-      <figure className={styles.figure} aria-label={imageAlt || 'Product details'}>
+      <figure className={styles.figure} aria-label={backgroundImageAlt || 'Product details'}>
         <div ref={stageRef} className={styles.stage} style={stageStyle}>
           <div className={cx(styles.product, shown && styles.productShown)}>
-            <span className={cx(styles.cast, shown && styles.castShown)} aria-hidden="true" />
             <div ref={frameRef} className={cx(styles.frame, shown && styles.frameShown)}>
               <span className={styles.fallback} aria-hidden="true" />
-              {image && (
+              {backgroundImage && (
                 <div className={cx(styles.focusPull, shown && styles.focusPullShown)}>
                   <img
-                    className={cx(styles.photo, focused && styles.photoFocused)}
-                    src={image}
-                    alt={imageAlt}
+                    className={styles.photo}
+                    src={backgroundImage}
+                    alt={backgroundImageAlt}
                     draggable={false}
                     onLoad={measure}
                   />
                 </div>
               )}
               <span className={styles.vignette} aria-hidden="true" />
-              <span className={cx(styles.shade, focused && styles.shadeFocused)} aria-hidden="true" />
               {spots.map((s, i) => (
                 <span
                   key={i}
@@ -265,13 +296,12 @@ export default function ProductCallouts({
                   <span className={styles.anchorNum}>{i + 1}</span>
                 </span>
               ))}
-              <span className={styles.edge} aria-hidden="true" />
             </div>
 
-            {image && items.length > 0 && (
-              <span className={cx(styles.lens, focused && styles.lensFocused, shown ? styles.lensShown : styles.lensHidden)} style={lensStyle} aria-hidden="true">
+            {backgroundImage && items.length > 0 && (
+              <span className={cx(styles.lens, focused && styles.lensFocused, lensSnap && styles.lensSnap)} style={lensStyle} aria-hidden="true">
                 <span className={styles.lensView}>
-                  <img className={styles.lensPhoto} src={image} alt="" draggable={false} />
+                  <img className={styles.lensPhoto} src={backgroundImage} alt="" draggable={false} />
                 </span>
                 <span className={styles.lensGlass} />
                 <span className={styles.lensMark}>
@@ -295,7 +325,8 @@ export default function ProductCallouts({
             <svg className={styles.leaders} width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
               {leaders.map((l, i) => (
                 <g key={i} className={cx(styles.leader, focused && active !== i && styles.leaderDim)} style={{ '--i': i } as CSSProperties}>
-                  <path className={cx(styles.line, shown ? styles.lineShown : styles.lineHidden, active === i && styles.lineActive)} d={l.d} pathLength={1} />
+                  <path className={cx(styles.line, shown ? styles.lineShown : styles.lineHidden, active === i && styles.lineActive)} d={l.d} pathLength={1} style={{ strokeDasharray: `${reach} 10` }} />
+                  {active === i && <circle className={styles.ring} cx={l.ax} cy={l.ay} r={6} />}
                 </g>
               ))}
             </svg>

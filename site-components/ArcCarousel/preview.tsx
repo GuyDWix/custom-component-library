@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import '@fontsource/syne/700.css';
+import '@fontsource/inter-tight/500.css';
 import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/600.css';
 import ArcCarousel from './Component';

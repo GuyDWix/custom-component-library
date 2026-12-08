@@ -5,13 +5,16 @@
   "category": "controls",
   "tier": "everyday",
   "job": "A billing or option toggle whose prices roll like odometer digits and whose numbered list of included features reorders to match the choice",
-  "visitor_action": "click/tap or arrow keys to switch options",
+  "visitor_action": "clicks or taps an option, or uses the arrow keys, to switch",
   "owner_settings": [
     "Options (label, price, billing period, saving text, included features one per line)",
     "Currency symbol",
     "Accent colour (toggle thumb, focus ring)",
-    "Glow: the price panel's own background, one fluid gradient (four colour points and a colour behind them), edited in the Background panel",
-    "Every other colour (card, price, period, saving tag, feature text, lines, toggle track) is a normal colour on its own element"
+    "Card colour (the card and the saving notch cut into the price panel, they always match)",
+    "Price panel background: solid colour, gradient or image, edited in the Background panel",
+    "Font: one font for all the text, set on the whole component, every piece follows it",
+    "Text colours: price, billing period, saving text, feature text, numbers and toggle labels each have their own colour",
+    "Toggle track and feature lines colours"
   ],
   "site_types": [
     "business",
@@ -20,7 +23,7 @@
     "events"
   ],
   "mobile": "toggle full width above the price; position counter hidden; features in one column",
-  "motion": "black thumb slides with spring, digits roll to new values, numbered features glide and fade (reduced-motion: instant swap)",
+  "motion": "dark-blue thumb slides with spring, digits roll to new values, numbered features glide and fade (reduced-motion: instant swap)",
   "scores": {
     "reach": 3,
     "concept": 2,
@@ -34,5 +37,15 @@
   },
   "status": "built",
   "studio2_tested": false,
-  "art_direction": "Soft editorial light: white card with wide soft shadow, grainy blue-coral-peach glow behind big black Inter figures, black pill toggle, grey hairline rows"
+  "art_direction": "Soft editorial light: white card, smooth lavender-blue to pale-pink gradient behind big dark-blue Inter figures, dark-blue pill toggle, grey hairline rows, saving text in a notch cut into the panel's corner",
+  "selectable_parts": [
+    "Toggle bar",
+    "Toggle options",
+    "Position counter",
+    "Price panel",
+    "Price",
+    "Billing period",
+    "Saving notch",
+    "Feature rows"
+  ]
 }

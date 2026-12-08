@@ -44,6 +44,7 @@ export default function HotspotPinPhoto({
   className,
 }: HotspotPinPhotoProps) {
   const [open, setOpen] = useState<number | null>(null);
+  const [listOpen, setListOpen] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [inView, setInView] = useState(true);
   const [entered, setEntered] = useState(false);
@@ -51,11 +52,10 @@ export default function HotspotPinPhoto({
   const [shown, setShown] = useState<number | null>(null);
   const uid = useId();
   const noteId = `${uid}-note`;
+  const listId = `${uid}-list`;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const pinRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const lastPin = useRef<HotspotPinPhotoPin | undefined>(undefined);
-  const depth = useRef({ tx: 0, ty: 0, x: 0, y: 0, raf: 0 });
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -111,51 +111,16 @@ export default function HotspotPinPhoto({
     [noteIndex],
   );
 
-  // Depth: the photo and the glass layers shift a little against the mouse; eased, no re-render.
-  useEffect(() => {
-    const d = depth.current;
-    return () => window.cancelAnimationFrame(d.raf);
-  }, []);
-
-  const runDepth = () => {
-    const d = depth.current;
-    if (d.raf) return;
-    const step = () => {
-      d.x += (d.tx - d.x) * 0.12;
-      d.y += (d.ty - d.y) * 0.12;
-      const el = rootRef.current;
-      if (el) {
-        el.style.setProperty('--mx', d.x.toFixed(3));
-        el.style.setProperty('--my', d.y.toFixed(3));
-      }
-      if (Math.abs(d.tx - d.x) > 0.002 || Math.abs(d.ty - d.y) > 0.002) {
-        d.raf = window.requestAnimationFrame(step);
-      } else {
-        d.raf = 0;
-      }
-    };
-    d.raf = window.requestAnimationFrame(step);
+  const pickFromList = (index: number) => {
+    setListOpen(false);
+    setOpen(index);
+    pinRefs.current[index]?.focus({ preventScroll: true });
   };
 
-  const onRootPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (reduced || event.pointerType === 'touch') return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const d = depth.current;
-    d.tx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
-    d.ty = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
-    runDepth();
-  };
-
-  const onRootPointerLeave = () => {
-    const d = depth.current;
-    d.tx = 0;
-    d.ty = 0;
-    runDepth();
-  };
-
-  const toggle = (index: number) =>
+  const toggle = (index: number) => {
+    setListOpen(false);
     setOpen((prev) => (prev === index ? null : hasContent(pins[index]) ? index : prev));
+  };
 
   const onPinFocus = (event: FocusEvent<HTMLButtonElement>, index: number) => {
     // Pointer focus should not fight the click toggle; only keyboard focus opens.
@@ -163,15 +128,16 @@ export default function HotspotPinPhoto({
   };
 
   const onRootBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (open === null) return;
     const next = event.relatedTarget as Node | null;
     if (next && event.currentTarget.contains(next)) return;
+    setListOpen(false);
     setOpen(null);
   };
 
   const onRootPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (open === null) return;
     const target = event.target as HTMLElement;
+    if (!target.closest('[data-list]')) setListOpen(false);
+    if (open === null) return;
     if (target.closest('[data-note]')) return;
     const spot = target.closest<HTMLElement>('[data-spot-index]');
     if (spot && Number(spot.dataset.spotIndex) === open) return;
@@ -180,6 +146,7 @@ export default function HotspotPinPhoto({
 
   const onRootKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
+      setListOpen(false);
       setOpen(null);
       return;
     }
@@ -194,10 +161,6 @@ export default function HotspotPinPhoto({
 
   const active = noteIndex !== null ? pins[noteIndex] : undefined;
   const showNote = active !== undefined && hasContent(active);
-  if (active) lastPin.current = active;
-  const focusPin = lastPin.current;
-  // spotlight: while a note is open the photo eases in toward the pin and the rest of the photo softens
-  const spotlightOn = open !== null && showNote;
 
   // Notes open beside their pin, or from the top or bottom of it when the pin asks for that.
   const side = active && active.x > 56 ? 'left' : 'right';
@@ -235,8 +198,6 @@ export default function HotspotPinPhoto({
       ref={rootRef}
       className={rootClass}
       onPointerDown={onRootPointerDown}
-      onPointerMove={onRootPointerMove}
-      onPointerLeave={onRootPointerLeave}
       onKeyDown={onRootKeyDown}
       onBlur={onRootBlur}
     >
@@ -246,8 +207,7 @@ export default function HotspotPinPhoto({
             <div className={styles.photoDepth}>
               {image ? (
                 <img
-                  className={[styles.photo, spotlightOn ? styles.photoZoom : ''].filter(Boolean).join(' ')}
-                  style={focusPin ? { transformOrigin: `${focusPin.x}% ${focusPin.y}%` } : undefined}
+                  className={styles.photo}
                   src={image}
                   alt={imageAlt}
                   draggable={false}
@@ -264,12 +224,40 @@ export default function HotspotPinPhoto({
               />
             )}
           </div>
-          <span className={styles.keyline} aria-hidden="true" />
 
           {countLabel && pins.length > 0 && (
-            <div className={styles.chip}>
-              <span className={styles.chipNumber}>{pins.length}</span>
-              <span>{countLabel}</span>
+            <div className={styles.chipWrap} data-list="true">
+              <button
+                type="button"
+                className={styles.chip}
+                aria-expanded={listOpen}
+                aria-controls={listOpen ? listId : undefined}
+                onClick={() => setListOpen((prev) => !prev)}
+              >
+                <span className={styles.chipNumber}>{pins.length}</span>
+                <span>{countLabel}</span>
+                <svg
+                  className={[styles.chipChevron, listOpen ? styles.chipChevronOpen : ''].filter(Boolean).join(' ')}
+                  viewBox="0 0 12 12"
+                  aria-hidden="true"
+                >
+                  <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              {listOpen && (
+                <ul className={styles.chipList} id={listId}>
+                  {pins.map((pin, index) =>
+                    hasContent(pin) ? (
+                      <li key={index} className={styles.chipItem}>
+                        <button type="button" className={styles.chipItemButton} onClick={() => pickFromList(index)}>
+                          <span className={styles.chipItemNumber}>{pins.slice(0, index + 1).filter(hasContent).length}</span>
+                          <span className={styles.chipItemName}>{pin.title || pin.text || pin.link}</span>
+                        </button>
+                      </li>
+                    ) : null,
+                  )}
+                </ul>
+              )}
             </div>
           )}
 
@@ -315,26 +303,30 @@ export default function HotspotPinPhoto({
                 id={noteId}
               >
                 <div className={styles.noteBody}>
-                  {active.title && <p className={styles.noteTitle}>{active.title}</p>}
-                  {active.text && <p className={styles.noteText}>{active.text}</p>}
-                  {active.link && (
-                    <a
-                      className={styles.noteLink}
-                      href={active.link}
-                      aria-label={active.title ? `${active.title} — open the page` : 'Open the page'}
-                    >
-                      <svg className={styles.noteLinkIcon} viewBox="0 0 12 12" aria-hidden="true">
-                        <path
-                          d="M2.4 9.6 9.6 2.4M4.2 2.4h5.4v5.4"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </a>
+                  {(active.title || active.link) && (
+                    <div className={styles.noteHead}>
+                      {active.title && <p className={styles.noteTitle}>{active.title}</p>}
+                      {active.link && (
+                        <a
+                          className={styles.noteLink}
+                          href={active.link}
+                          aria-label={active.title ? `${active.title} — open the page` : 'Open the page'}
+                        >
+                          <svg className={styles.noteLinkIcon} viewBox="0 0 12 12" aria-hidden="true">
+                            <path
+                              d="M2.4 9.6 9.6 2.4M4.2 2.4h5.4v5.4"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </a>
+                      )}
+                    </div>
                   )}
+                  {active.text && <p className={styles.noteText}>{active.text}</p>}
                 </div>
               </div>
             </div>

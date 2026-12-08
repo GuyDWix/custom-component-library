@@ -1,0 +1,40 @@
+{
+  "job": "A shelf of book spines for a design portfolio; each book is one project, the book in the middle turns in 3D to show its cover, and the shelf drifts sideways on its own",
+  "name": "MyComponent",
+  "tier": "showpiece",
+  "notes": "2026-12-02: built from the owner's screen recording, restyled from the Victionary and pizza-poster references. Default photos are Unsplash links (all checked 200), one per book, so every photo setting shows a thumbnail. Colors beyond wall and paper are fixed per book style. 2026-12-06: two colours drive every spine: Paper color (headline, corner words, light spines) and Book color (the bold spines; the darker, lighter and charcoal spines are mixed from it and the paper). Wall is the root background. Removed internal CSS defaults that Studio showed as junk controls. The striped placeholder now shows only when a book has no photo, so photo corners stay clean. 2026-12-06: body font changed from Wix Madefor Display (not in the open catalog list) to Manrope, named on every text piece so font previews are never blank; headline stays Sora. 2026-12-07: on the owner's request the light (pink) and dark (brown) spines got their own colours (--light-book, --dark-book), and then the charcoal spine too (--grey-book), so the root now has five colour variables instead of two, one per spine style. 2026-12-07: defaults restored to the original palette (cream, olive, vermilion, sand, charcoal); the spine colours are --book (vermilion), --olive-book, --sand-book, --charcoal-book. Renamed the same day to --book-a..--book-d (shelf order: olive, vermilion, sand, charcoal) so the names stay true after an owner recolours them. The invisible holder of each book is now styled inline with no class, because Studio offered it as a 'Book' part whose fill painted strips behind the tilted books. Later: colours are no longer listed as settings (they are not props; listing them made Studio invent a 'Wall color' and leave Background empty). The wall is the root's own background, the text colours sit on each text, and the five spine colours are --book-a..--book-e in shelf order (cream, olive, vermilion, sand, charcoal). Without the book colours in the settings list Studio dropped them, so they are listed again (Book A to E); the wall stays off the list so Background stays the wall.",
+  "mobile": "same shelf at 375: fewer books visible, the cover takes most of the width, drag by swipe",
+  "motion": "shelf drifts sideways; each book is a solid 3D box that turns on its vertical axis as it passes the middle, from spine to cover and back, with its thickness visible; leaning books straighten as they come forward; pauses only while dragging, while a keyboard user has focus on it, and off-screen; resumes immediately after a drag or click; reduced-motion: no drifting, still moves instantly on click or arrow keys",
+  "status": "backlog",
+  "category": "media",
+  "site_types": [
+    "portfolio"
+  ],
+  "display_name": "Project Bookshelf",
+  "art_direction": "Near-black wall; spines in cream, olive, vermilion orange, sand and charcoal, with dark or cream ink; bold typographic spine treatments; real depth only when a book turns. Editable colours: the background (wall), each text's own colour, and books A to E (cream, olive, vermilion, sand, charcoal by default).",
+  "owner_settings": [
+    "Headline",
+    "Left corner word",
+    "Right corner word",
+    "Projects (name, discipline, year, cover photo, photo description, link)",
+    "Book A color",
+    "Book B color",
+    "Book C color",
+    "Book D color",
+    "Book E color",
+    "Autoplay",
+    "Drift speed",
+    "Leaning books",
+    "Black and white photos"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "drags, swipes, uses the arrow keys or clicks a spine to bring a project to the front; clicks the front cover to open the project",
+  "selectable_parts": [
+    "Headline",
+    "Left corner word",
+    "Right corner word",
+    "Spine title",
+    "Cover photo",
+    "Cover caption"
+  ]
+}

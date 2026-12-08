@@ -1,5 +1,7 @@
 .root {
   container-type: inline-size;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 .fontHand {
@@ -7,37 +9,53 @@
 }
 
 .fontClean {
-  font-family: 'Wix Madefor Display', system-ui, sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .board {
   position: relative;
   inline-size: 100%;
-  aspect-ratio: 1 / 1;
+  block-size: 100%;
+  aspect-ratio: 3 / 2;
+  background-color: #ffffff;
+}
+
+/* The grid: fixed square cells that repeat to fill the board, so the spacing stays the same at any size. */
+.grid {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  color: #ebebeb;
+  pointer-events: none;
 }
 
 .note {
   position: absolute;
   box-sizing: border-box;
+  inline-size: var(--note-width);
   aspect-ratio: 1 / 1;
   container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr;
-  filter: drop-shadow(0 1px 1px rgb(30 25 15 / 0.2)) drop-shadow(-3px 6px 6px rgb(30 25 15 / 0.14));
-  transition: scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 200ms ease;
+  direction: ltr;
+  background-color: #f0f1e9;
+  /* Paper: a neutral grain that adds light and dark specks without shifting the base color. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .5 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-blend-mode: soft-light;
+  filter: drop-shadow(0 1px 1px rgb(30 25 15 / 0.06)) drop-shadow(-1px 3px 6px rgb(30 25 15 / 0.07));
+  transition: scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1), rotate 450ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 200ms ease;
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* The slightly darker strip across the top, like the sticky edge of a real pad. */
-.note::before {
-  content: '';
+.strip {
+  background-color: #f3ff64;
   position: absolute;
   inset-block-start: 0;
   inset-inline: 0;
   block-size: 12%;
-  background: rgb(0 0 0 / 0.045);
   pointer-events: none;
 }
 
@@ -54,84 +72,133 @@
 .lifted {
   cursor: grabbing;
   scale: 1.04;
-  filter: drop-shadow(0 2px 2px rgb(30 25 15 / 0.18)) drop-shadow(-6px 14px 14px rgb(30 25 15 / 0.22));
-  transition: none;
+  transition: rotate 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.colorGold {
-  background: #f5d472;
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18cqi 9cqi 9cqi 4.5cqi;
+  direction: ltr;
+  text-align: start;
 }
 
-.colorPink {
-  background: #f4c1ee;
-}
-
-.colorYellow {
-  background: #f9f2a4;
-}
-
-.colorBlue {
-  background: #92c8f7;
-}
-
-.colorGreen {
-  background: #98dca1;
-}
-
-.colorOrange {
-  background: #fbc48a;
-}
-
-.colorPurple {
-  background: #cdb8f2;
-}
-
-.colorCoral {
-  background: #f7a9a0;
-}
-
-.colorTeal {
-  background: #93dccf;
-}
-
+/* The small heading sits on the darker strip at the top of the note. */
 .tag {
   position: absolute;
-  inset-block-start: 3.2cqi;
-  inset-inline-end: 6cqi;
-  font-size: clamp(12px, 7.6cqi, 20px);
-  font-weight: 600;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 12%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding-inline: 4.5cqi 9cqi;
+  margin: 0;
+  font-size: clamp(12px, 6.1cqi, 14px);
+  font-weight: 400;
   line-height: 1;
-  color: #1d1b19;
+  color: #4a4a4a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tagInput {
+  inline-size: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: clamp(12px, 6.1cqi, 14px);
+  letter-spacing: inherit;
+  text-align: start;
+  outline: none;
+  pointer-events: none;
+}
+
+.tagInput::placeholder {
+  color: #4a4a4a;
+  opacity: 0.6;
+}
+
+.addHeading {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+  cursor: text;
+  opacity: 0.6;
+}
+
+.addHeading:focus-visible {
+  outline: 2px solid #1d1b19;
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .addHeading {
+    opacity: 0;
+  }
+
+  .note:hover .addHeading,
+  .addHeading:focus-visible {
+    opacity: 0.7;
+  }
+}
+
+.editing {
+  cursor: default;
+  z-index: 999 !important;
+}
+
+.editing .tagInput {
+  pointer-events: auto;
+  cursor: text;
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.35);
+}
+
+.editing .text {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+  outline: none;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
 }
 
 .text {
-  position: relative;
   margin: 0;
-  display: grid;
-  align-content: center;
-  padding: 17cqi 9cqi 9cqi;
-  text-align: center;
-  color: #1d1b19;
-  font-size: clamp(15px, 17.5cqi, 44px);
-  font-weight: 700;
-  line-height: 1.12;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-
-.fontClean .text {
-  font-size: clamp(13px, 11cqi, 28px);
-  font-weight: 600;
+  color: #000000;
+  font-size: clamp(14px, 10.5cqi, 24px);
+  font-weight: 400;
   line-height: 1.25;
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
-.fontClean .tag {
-  font-weight: 500;
+.fontHand .tag {
+  font-weight: 600;
+}
+
+.fontHand .text {
+  font-size: clamp(15px, 14cqi, 34px);
+  line-height: 1.12;
+  letter-spacing: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .note {
     transition: none;
+  }
+}
+
+/* On narrow containers the board becomes square and the notes grow so the text stays readable. */
+@container (max-width: 640px) {
+  .board {
+    aspect-ratio: 1 / 1;
+  }
+
+  .note {
+    inline-size: calc(var(--note-width) * 1.8);
   }
 }

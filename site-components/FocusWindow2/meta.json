@@ -1,0 +1,41 @@
+{
+  "job": "A soft, blurred photo with one sharp, full-colour square window that follows the visitor's cursor to reveal the product, beside short product details",
+  "name": "FocusWindow",
+  "tier": "showpiece",
+  "notes": "2026-11-29: first build from the user's reference image. 2026-11-29: narrower hairline window, crosshair instead of the grip, quote replaced by product name and details. 2026-12-01: square window that follows the cursor. 2026-12-02: settings trimmed to text, image, blur amount and window size. 2026-12-08: one photo instead of two, with the blur laid over it and a hole cut for the window, so photo adjustments show in the window too and the window's corners follow the Focus window's corner setting. 2026-12-08: button icon can be turned off, and the button text and icon are separate parts to style, like a Studio button. 2026-12-08: the button icon can be replaced with any icon image and takes the icon colour.",
+  "mobile": "at 375 the square window is at least 96px, follows a finger while pressed, and the two text columns and link sit below it; vertical page scroll still works",
+  "motion": "on scroll-in the blurred photo settles and the square window opens from its centre while gliding in; afterwards it follows the cursor with a soft spring; pressing turns the crosshair a quarter (reduced-motion: window appears in place and follows without the spring)",
+  "status": "built",
+  "category": "media",
+  "site_types": [
+    "store",
+    "fashion",
+    "portfolio"
+  ],
+  "display_name": "Focus Window",
+  "art_direction": "blurred full-colour field with film grain, one sharp square colour window (corners follow the owner's corner setting) with a faint hairline frame and a thin crosshair; small lowercase two-column product text at the bottom left; Wix Madefor Display",
+  "owner_settings": [
+    "Image",
+    "Image description",
+    "Details text (left paragraph)",
+    "Name text (right paragraph)",
+    "Button label",
+    "Button link",
+    "Show button icon",
+    "Button icon",
+    "Blur amount",
+    "Window size"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "moves the cursor over the photo and the sharp square follows it (on touch, presses and drags); with the keyboard, focuses the window and uses the arrow keys, Home and End; then taps the button",
+  "selectable_parts": [
+    "Photo",
+    "Focus window",
+    "Crosshair",
+    "Details text",
+    "Name text",
+    "Button",
+    "Button text",
+    "Button icon"
+  ]
+}

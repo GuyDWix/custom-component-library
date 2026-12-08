@@ -7,7 +7,6 @@
   min-block-size: 240px;
   overflow: hidden;
   background: transparent;
-  isolation: isolate;
   touch-action: pan-y;
 }
 
@@ -25,6 +24,12 @@
   block-size: 100%;
   color: var(--stardust);
   pointer-events: none;
+}
+
+/* Light-up: the dust adds its light to whatever is behind the area */
+.lightUp {
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
 }
 
 /* Still version for reduced motion: one soft glow with a frozen trail of stardust */

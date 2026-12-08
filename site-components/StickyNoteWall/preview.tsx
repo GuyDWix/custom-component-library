@@ -8,13 +8,13 @@ import type { StickyNotesBoardProps } from './Component';
 
 const worst: StickyNotesBoardProps = {
   notes: [
-    { text: 'An-extraordinarily-long-hyphenated-reminder-that-refuses-to-wrap-politely', tag: 'Very important task', color: 'gold', x: 40, y: 2, tilt: -1 },
-    { text: 'Call Alexandria-Montgomery about the invoice and the Thursday client review', tag: 'Task', color: 'pink', x: 62, y: 28, tilt: 1.2 },
-    { text: 'Brand ideas', tag: '', color: 'yellow', x: 2, y: 38, tilt: 0.4 },
-    { text: 'Same vibe, new twist, but this time with a whole lot more words on the note', tag: 'Context', color: 'blue', x: 34, y: 52, tilt: -0.6 },
-    { text: 'Ship it on Friday', tag: 'P2', color: 'green', x: 66, y: 68, tilt: 1.6 },
-    { text: 'Water the plants', tag: 'Home', color: 'yellow', x: 4, y: 70, tilt: -1.4 },
-    { text: 'Book flights', tag: 'Trip', color: 'pink', x: 8, y: 6, tilt: 2 },
+    { text: 'An-extraordinarily-long-hyphenated-brand-name-that-refuses-to-wrap-politely', heading: 'Naming shortlist for the new identity', bodyColor: '', stripColor: '#fcc209', x: 34, y: 4, tilt: -1 },
+    { text: 'Call Alexandria-Montgomery about the logo revisions and the Thursday client presentation', heading: 'Client', bodyColor: '', stripColor: '#fe94fd', x: 52, y: 30, tilt: 1.2 },
+    { text: 'Moodboard', heading: '', bodyColor: '', stripColor: '#f3ff64', x: 4, y: 38, tilt: 0.4 },
+    { text: 'Same palette, new twist, but this time with a whole lot more words about type, color and tone', heading: 'Typography', bodyColor: '', stripColor: '#7fd1ff', x: 20, y: 58, tilt: -0.6 },
+    { text: 'Send final files', heading: 'Delivery', bodyColor: '', stripColor: '#8efe5a', x: 72, y: 62, tilt: 1.6 },
+    { text: 'Export the logo suite', heading: 'Files', bodyColor: '', stripColor: '#f3ff64', x: 8, y: 6, tilt: -1.4 },
+    { text: 'Kickoff call', heading: 'Day 1', bodyColor: '', stripColor: '#fe94fd', x: 80, y: 6, tilt: 2 },
   ],
 };
 
@@ -32,7 +32,7 @@ export default function Preview() {
   const isWorst = params.get('worst') === '1';
   return (
     <div style={stage}>
-      <div style={{ width: '100%', maxWidth: 760 }}>
+      <div style={{ width: '100%', maxWidth: 1280 }}>
         <StickyNotesBoard {...(isWorst ? worst : {})} />
       </div>
     </div>

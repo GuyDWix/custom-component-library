@@ -1,10 +1,10 @@
 {
-  "job": "A live poster clock: the hour, minutes, month and day sit huge in the four corners of a bold colour field, with thin hands sweeping over a soft dark glow in the middle",
+  "job": "A 'coming soon' poster clock: the live hour and minutes sit huge in the top corners and the launch date in the bottom corners, with thin hands sweeping over a soft glow in the middle",
   "name": "CornerClock",
   "tier": "showpiece",
-  "notes": "2026-11-28: first build from the owner's 'Coming Soon' clock video. Known weakness: the video's typeface is wider than any allowed catalog font, so the numbers are stretched slightly taller to match.",
+  "notes": "2026-11-28: first build from the owner's 'Coming Soon' clock video. Known weakness: the video's typeface is wider than any allowed catalog font, so the numbers are stretched slightly taller to match. 2026-11-29: matched closer to the video: wider frame (15:8), slightly heavier numbers, thicker hands. 2026-11-29: dots now drawn one by one so they react to the cursor (Dot movement setting). 2026-11-29: removed the round dots from the hand tips and centre. 2026-11-29: bottom corners now show a launch date setting; default look changed to royal blue with white Instrument Serif type and a white glow.",
   "mobile": "in narrow columns the frame turns tall (3:4) so the corner numbers stay big; long month names shrink to fit beside the day; never wider than its column",
-  "motion": "on load the four numbers drop into their corners one after another and the hands swing in from twelve; the second hand glides continuously; when a number changes the new one drops in from above with a small overshoot while the old one falls and fades from the bottom up; pauses when off-screen (reduced-motion: no drops, the second hand ticks once a second)",
+  "motion": "on load the four numbers drop into their corners one after another and the hands swing in from twelve; the second hand glides continuously; when a number changes the new one drops in from above with a small overshoot while the old one falls and fades from the bottom up; dots near the cursor slide outward and swell slightly on a soft spring, then settle back into the grid; pauses when off-screen (reduced-motion: no drops, the second hand ticks once a second, the dots stay still)",
   "status": "built",
   "category": "data",
   "site_types": [
@@ -15,22 +15,25 @@
     "personal"
   ],
   "display_name": "Corner Clock",
-  "art_direction": "pure red field, black poster numerals in a wide heavy grotesk (Zalando Sans SemiExpanded Black, stretched a little taller), a black dot grid that turns red inside the soft black glow, thin red hands with round tips",
+  "art_direction": "saturated royal blue field, white numerals in Instrument Serif, a white dot grid that turns blue inside the soft white glow, thin blue hands as plain strokes",
   "owner_settings": [
+    "Launch date (shown in the bottom corners, written year-month-day, e.g. 2027-01-15; leave empty to show today)",
     "Time zone (leave empty to show each visitor's own time)",
     "Use 12-hour time",
     "Show the second hand",
     "Smooth second hand (glides instead of ticking)",
-    "Month names (twelve, separated by commas)"
+    "Month names (twelve, separated by commas)",
+    "Dot movement (how much the dots move aside for the cursor, 0 to 100)"
   ],
   "studio2_tested": false,
-  "visitor_action": "watches; each time the minute (or hour, or day) changes, the new number drops in from above while the old one falls away and fades; screen readers hear the time and date",
+  "visitor_action": "watches; each time the minute (or hour, or day) changes, the new number drops in from above while the old one falls away and fades; screen readers hear the time and date; moving the cursor (or a finger) over the clock gently pushes the nearby dots aside, and they spring back",
   "selectable_parts": [
     "Hour number",
     "Minute number",
-    "Month name",
-    "Day number",
-    "Dark glow",
+    "Launch month",
+    "Launch day",
+    "Dot grid",
+    "Glow",
     "Clock hands"
   ]
 }

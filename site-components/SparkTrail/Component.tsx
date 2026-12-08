@@ -4,8 +4,12 @@ import styles from './Component.module.css';
 export interface StardustTrailAreaProps {
   /** How big each speck of stardust is, 1 (fine dust) to 100 (big stars) */
   stardustSize?: number;
-  /** How strong the effect is: more and brighter stardust, 1 (a faint trace) to 100 (a dense, bright trail) */
+  /** How much stardust the trail leaves, 1 (a few specks) to 100 (a thick trail) */
+  amount?: number;
+  /** How bright and strong the stardust looks, 1 (soft and faint) to 100 (bright) */
   intensity?: number;
+  /** How the stardust reacts to what is behind it: adapt (bright on dark backgrounds, deep and rich on light ones), light-up (it adds light to the background, like a glow passing over it), blend (it takes its colour from the background) */
+  backgroundReaction?: 'adapt' | 'light-up' | 'blend';
   /** Show the normal mouse pointer over the area (turn off to let the stardust be the pointer) */
   showCursor?: boolean;
   /** Size of the soft glow around the pointer, 0 (no glow) to 100 (a wide glow) */
@@ -19,6 +23,33 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
+
+/* colour helpers: rgb 0-255 <-> hue 0-1, saturation 0-1, lightness 0-1 */
+const toHsl = (r: number, g: number, b: number) => {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, s, l];
+};
+const fromHsl = (h: number, s: number, l: number) => {
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const f = (t: number) => {
+    t = (t + 1) % 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+};
 
 const MAX = 1800;
 
@@ -36,7 +67,9 @@ const makeRandom = (seed: number) => {
 
 export default function StardustTrailArea({
   stardustSize = 40,
+  amount = 55,
   intensity = 55,
+  backgroundReaction = 'adapt',
   showCursor = true,
   glowSize = 35,
   className,
@@ -46,16 +79,18 @@ export default function StardustTrailArea({
   const [reduced, setReduced] = useState(false);
 
   /* the live settings, read every frame so changing one never clears the dust */
-  const settings = useRef({ rate: 0, fizz: 0, size: 0, bright: 1, glow: 0, life: 0, throwSpeed: 0, gravity: 0, swirl: 0, idleDrift: false });
-  const a = clamp(num(intensity, 55), 1, 100) / 100;
+  const settings = useRef({ rate: 0, fizz: 0, size: 0, bright: 1, glow: 0, reaction: 'adapt' as 'adapt' | 'light-up' | 'blend', life: 0, throwSpeed: 0, gravity: 0, swirl: 0, idleDrift: false });
+  const a = clamp(num(amount, 55), 1, 100) / 100;
+  const it = clamp(num(intensity, 55), 1, 100) / 100;
   const z = clamp(num(stardustSize, 40), 1, 100) / 100;
   const gl = clamp(num(glowSize, 35), 0, 100) / 100;
   settings.current = {
     rate: lerp(0.12, 1.4, a * a), // specks per pixel the tip travels
     fizz: lerp(3, 45, a), // specks per second shed while the tip rests
     size: lerp(0.6, 2.8, z),
-    bright: lerp(0.45, 1.05, a), // the faint end is softer too, not only sparser
+    bright: lerp(0.4, 1.1, it),
     glow: lerp(0, 110, gl), // glow radius in px around the pointer
+    reaction: backgroundReaction === 'light-up' || backgroundReaction === 'blend' ? backgroundReaction : 'adapt',
     /* the motion itself is fixed, tuned to feel like drifting stardust */
     life: 2.1, // seconds
     throwSpeed: 92,
@@ -111,47 +146,84 @@ export default function StardustTrailArea({
     };
     resize();
 
-    /* dust colour is the canvas text colour; each speck is born white, cools into it, then into a deeper dim blue */
-    const col = { r: 228, g: 243, b: 255, key: '' };
+    /* the colour behind the area: the first solid background up the page (white when none is set) */
+    const bg = { r: 255, g: 255, b: 255 };
+    const readBackground = () => {
+      let el: Element | null = root;
+      while (el) {
+        const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+        if (m && m.length >= 3 && (m.length < 4 || +m[3] > 0.5)) {
+          bg.r = +m[0];
+          bg.g = +m[1];
+          bg.b = +m[2];
+          return;
+        }
+        el = el.parentElement;
+      }
+      bg.r = bg.g = bg.b = 255;
+    };
+
+    /* the dust colour is the canvas text colour; how it is used depends on the background reaction */
+    const col = { r: 228, g: 243, b: 255 };
+    let key = '';
+    let additive = true; // light adds up (on dark backgrounds) or ink builds up (on light ones)
     let glow: HTMLCanvasElement | null = null;
     const ramp: string[] = [];
+    const rgb = (c: number[]) => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
     const readColor = () => {
       const c = getComputedStyle(canvas).color;
-      if (c === col.key) return;
       const m = c.match(/[\d.]+/g);
       if (!m || m.length < 3) return;
+      readBackground();
+      const mode = settings.current.reaction;
+      const k2 = `${c}|${bg.r},${bg.g},${bg.b}|${mode}`;
+      if (k2 === key) return;
+      key = k2;
       col.r = +m[0];
       col.g = +m[1];
       col.b = +m[2];
-      col.key = c;
-      /* 32-step colour ramp, cold (0) to white-hot (31) */
+      const lightBg = (0.2126 * bg.r + 0.7152 * bg.g + 0.0722 * bg.b) / 255 > 0.55;
+      const dust = toHsl(col.r, col.g, col.b);
+      const back = toHsl(bg.r, bg.g, bg.b);
+      /* blend takes the hue of the background (or keeps the dust's own hue on a grey one) */
+      const hue = mode === 'blend' && back[1] > 0.08 ? back[0] : dust[0];
+      const sat = mode === 'blend' ? Math.max(back[1], 0.55) : Math.max(dust[1], 0.4);
       ramp.length = 0;
-      for (let i = 0; i < 32; i++) {
-        const h = i / 31;
-        let r: number;
-        let gg: number;
-        let b: number;
-        if (h < 0.4) {
-          const k = h / 0.4; // a dim, deeper version of the dust colour, into the dust colour
-          r = lerp(col.r * 0.6, col.r, k);
-          gg = lerp(col.g * 0.68, col.g, k);
-          b = lerp(col.b * 0.8, col.b, k);
-        } else {
-          const k = easeInOutSine((h - 0.4) / 0.6); // spark colour into white-hot
-          r = lerp(col.r, 255, k);
-          gg = lerp(col.g, 252, k);
-          b = lerp(col.b, 255, k);
+      let base: number[];
+      if (lightBg && mode !== 'light-up') {
+        /* on a light background: deep, rich dust that builds up like ink */
+        additive = false;
+        base = mode === 'blend' ? fromHsl(hue, Math.min(1, sat + 0.15), 0.34) : fromHsl(hue, Math.min(1, sat + 0.2), 0.3);
+        const pale = fromHsl(hue, sat, 0.46);
+        for (let i = 0; i < 32; i++) {
+          const k = easeInOutSine(i / 31);
+          ramp.push(rgb([lerp(pale[0], base[0], k), lerp(pale[1], base[1], k), lerp(pale[2], base[2], k)]));
         }
-        ramp.push(`rgb(${Math.round(r)},${Math.round(gg)},${Math.round(b)})`);
+      } else {
+        /* on a dark background (and always for light-up): each speck is born white and cools into the dust colour */
+        additive = true;
+        base = mode === 'blend' ? fromHsl(hue, sat, 0.78) : [col.r, col.g, col.b];
+        for (let i = 0; i < 32; i++) {
+          const h = i / 31;
+          if (h < 0.4) {
+            const k = h / 0.4; // a dim, deeper version of the dust colour, into the dust colour
+            ramp.push(rgb([lerp(base[0] * 0.6, base[0], k), lerp(base[1] * 0.68, base[1], k), lerp(base[2] * 0.8, base[2], k)]));
+          } else {
+            const k = easeInOutSine((h - 0.4) / 0.6); // dust colour into white-hot
+            ramp.push(rgb([lerp(base[0], 255, k), lerp(base[1], 252, k), lerp(base[2], 255, k)]));
+          }
+        }
       }
       glow = document.createElement('canvas');
       glow.width = glow.height = 64;
       const gc = glow.getContext('2d');
       if (gc) {
+        const [r, g, b] = base.map(Math.round);
+        const s0 = additive ? 0.6 : 0.3;
         const grd = gc.createRadialGradient(32, 32, 0, 32, 32, 32);
-        grd.addColorStop(0, `rgba(${col.r},${col.g},${col.b},0.6)`);
-        grd.addColorStop(0.28, `rgba(${col.r},${col.g},${col.b},0.2)`);
-        grd.addColorStop(1, `rgba(${col.r},${col.g},${col.b},0)`);
+        grd.addColorStop(0, `rgba(${r},${g},${b},${s0})`);
+        grd.addColorStop(0.28, `rgba(${r},${g},${b},${s0 / 3})`);
+        grd.addColorStop(1, `rgba(${r},${g},${b},0)`);
         gc.fillStyle = grd;
         gc.fillRect(0, 0, 64, 64);
       }
@@ -362,8 +434,9 @@ export default function StardustTrailArea({
       const cfg = settings.current;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = additive ? 'lighter' : 'source-over';
       ctx.lineCap = 'round';
+      const lightUp = cfg.reaction === 'light-up';
 
       /* the tip: a breathing glow and a white-hot core, stretched a little in the direction it travels */
       if (glow && tip.heat > 0.01) {
@@ -377,7 +450,7 @@ export default function StardustTrailArea({
         const nx = tip.speed > 1 ? tip.vx / tip.speed : 0;
         const ny = tip.speed > 1 ? tip.vy / tip.speed : 0;
         ctx.globalAlpha = tip.heat * 0.95;
-        ctx.strokeStyle = '#fffaf0';
+        ctx.strokeStyle = ramp[31] || '#ffffff';
         ctx.lineWidth = cfg.size * 2.6 * (0.6 + tip.heat * 0.4);
         ctx.beginPath();
         ctx.moveTo(tip.x - nx * st, tip.y - ny * st);
@@ -393,9 +466,9 @@ export default function StardustTrailArea({
         const fadeOut = 1 - Math.pow(t, 1.6);
         const twinkle = 0.6 + 0.4 * Math.sin(now * 0.006 * (1 + (seed[k] % 3)) + seed[k] * 7) * Math.sin(now * 0.0023 + seed[k]);
         const fl = 0.8 + 0.2 * Math.sin(now * 0.03 + seed[k]);
-        const alpha = Math.min(1, fadeIn * fadeOut * fl * Math.max(0, twinkle) * cfg.bright);
+        const alpha = Math.min(1, fadeIn * fadeOut * fl * Math.max(0, twinkle) * cfg.bright * (additive ? 1 : 1.7));
         if (alpha < 0.02) continue;
-        const wdt = size[k] * (0.35 + 0.65 * easeOutCubic(1 - t));
+        const wdt = size[k] * (0.35 + 0.65 * easeOutCubic(1 - t)) * (additive ? 1 : 1.3);
         /* motion streak: length follows real speed (fps-independent), capped */
         const sp = Math.hypot(vx[k], vy[k]);
         const len = Math.min(10, sp * 0.018);
@@ -412,6 +485,12 @@ export default function StardustTrailArea({
           const gs = wdt * 6;
           ctx.globalAlpha = alpha * (0.2 + heat * 0.25);
           ctx.drawImage(glow, px[k] - gs, py[k] - gs, gs * 2, gs * 2);
+        }
+        /* light-up: a wide, faint wash of light around the trail, so the background itself brightens */
+        if (lightUp && glow && (k & 1) === 0) {
+          const ws = 16 + wdt * 10;
+          ctx.globalAlpha = alpha * heat * 0.12;
+          ctx.drawImage(glow, px[k] - ws, py[k] - ws, ws * 2, ws * 2);
         }
       }
       ctx.globalAlpha = 1;
@@ -486,7 +565,7 @@ export default function StardustTrailArea({
           <span className={styles.stillGlow} />
         </div>
       ) : (
-        <canvas ref={canvasRef} className={styles.stardust} aria-hidden="true" />
+        <canvas ref={canvasRef} className={[styles.stardust, backgroundReaction === 'light-up' ? styles.lightUp : ''].filter(Boolean).join(' ')} aria-hidden="true" />
       )}
     </div>
   );

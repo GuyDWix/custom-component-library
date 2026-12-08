@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import '@fontsource/zalando-sans-semiexpanded/900.css';
+import '@fontsource/instrument-serif/400.css';
 import CornerClock from './Component';
 import type { CornerClockProps } from './Component';
 
 const worst: CornerClockProps = {
   timeZone: 'Not/AZone',
+  launchDate: '2027-09-30',
   use12Hour: true,
   monthNames: 'JANUARY,FEBRUARY,MARCH,APRIL,MAY,JUNE,JULY,AUGUST,SEPTEMBER,OCTOBER,NOVEMBER,DECEMBER',
 };

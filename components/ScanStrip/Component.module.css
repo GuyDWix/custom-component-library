@@ -1,5 +1,5 @@
 .root {
-  --accent: #ff7ac0;
+  --accent: #ffffff;
   --ss-card: 280px;
   --ss-font-display: 'Bricolage Grotesque', 'Helvetica Neue', Arial, system-ui, sans-serif;
   --ss-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -186,7 +186,7 @@
 
 .lineNo {
   flex: none;
-  color: color-mix(in srgb, var(--accent) 55%, #161a14);
+  color: #5a6054;
   font-size: 12px;
 }
 
@@ -216,13 +216,13 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background-image: linear-gradient(90deg, #000 calc(var(--cut-l) - 100%), color-mix(in srgb, var(--accent) 85%, #000) var(--cut-l), #000 var(--cut-l));
+  background-image: linear-gradient(90deg, #000 calc(var(--cut-l) - 100%), color-mix(in srgb, var(--accent) 45%, #000) var(--cut-l), #000 var(--cut-l));
   mix-blend-mode: lighten;
   opacity: var(--glow, 0);
 }
 
 .flip .twin::before {
-  background-image: linear-gradient(90deg, #000 var(--cut-r), color-mix(in srgb, var(--accent) 85%, #000) var(--cut-r), #000 calc(var(--cut-r) + 100%));
+  background-image: linear-gradient(90deg, #000 var(--cut-r), color-mix(in srgb, var(--accent) 45%, #000) var(--cut-r), #000 calc(var(--cut-r) + 100%));
 }
 
 .flip .twin::after {

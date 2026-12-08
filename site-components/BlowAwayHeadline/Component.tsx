@@ -10,7 +10,18 @@ export interface BlowAwayHeadlineMessage {
   text: string;
 }
 
+export type BlowAwayHeadlinePreset =
+  | 'dust'
+  | 'switch'
+  | 'halftone'
+  | 'dingbats'
+  | 'typed'
+  | 'scanline'
+  | 'knockout';
+
 export interface BlowAwayHeadlineProps {
+  /** The look of the headline: fine dust, or one of six cell-grid styles. */
+  preset?: BlowAwayHeadlinePreset;
   /** The announcements, shown one at a time. Each blow moves on to the next. */
   messages?: BlowAwayHeadlineMessage[];
   /** Label of the main button. Holding it is the same as blowing. */
@@ -74,10 +85,44 @@ interface Sample {
   ty: Float32Array;
   edge: Float32Array;
   spacing: number;
+  cov?: Float32Array;
+  ix?: Int16Array;
+  iy?: Int16Array;
+  ghost?: Uint8Array;
+}
+
+interface Scan {
+  list: number[];
+  occ: Uint8Array;
+  nx: number;
+  ny: number;
+  n: number;
+}
+
+// A cell-grid look: the headline is read as cells on one fixed grid and each cell is one grain.
+interface CellLook {
+  /** 1 squares and circles, 2 halftone dots, 3 symbols, 4 characters, 5 raster lines, 6 knocked-out plate. */
+  draw: 1 | 2 | 3 | 4 | 5 | 6;
+  cell: (size: number) => [number, number];
+  th?: number;
+  win?: number;
+  gaps?: number;
+  fat?: number;
+  invert?: boolean;
+  snap?: boolean;
+  rows?: boolean;
+  field?: [number, number];
+  stretch?: (w: number) => number;
+  dir?: [number, number];
+  lift?: [number, number];
+  enter?: [number, number];
+  /** Most cells this look may use; defaults to CELL_CAP. */
+  cap?: number;
 }
 
 const REF = 100;
 const ALPHAS = [1, 0.8, 0.56];
+const CELL_CAP = 7000;
 
 function clamp(v: number, lo: number, hi: number) {
   return v < lo ? lo : v > hi ? hi : v;
@@ -94,11 +139,189 @@ function seeded(seed: number) {
   };
 }
 
+function hash(a: number, b: number) {
+  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+function blob(ix: number, iy: number, f: number) {
+  return (
+    (Math.sin(ix * f + 1.3) +
+      Math.sin(iy * f * 1.27 + 4.1) +
+      Math.sin((ix + iy) * f * 0.71 + 2.2) +
+      Math.sin((ix - iy) * f * 0.53 + 0.6)) /
+    4
+  );
+}
+
+const square =
+  (k: number, lo: number, hi: number) =>
+  (size: number): [number, number] => {
+    const g = clamp(size * k, lo, hi);
+    return [g, g];
+  };
+
+const CELLS: Record<BlowAwayHeadlinePreset, CellLook | null> = {
+  dust: null,
+  switch: { draw: 1, cell: square(0.04, 4.2, 8), gaps: 0.045 },
+  halftone: { draw: 2, cell: square(0.05, 3.6, 10), win: 2.1, th: 0.14, lift: [0, -0.35], field: [0.115, 0.62] },
+  dingbats: {
+    draw: 3,
+    cell: square(0.07, 4.8, 12),
+    th: 0.4,
+    fat: 0.15,
+    lift: [0, 1.1],
+    enter: [0, 1],
+    stretch: (w) => (w < 430 ? 1.7 : 1.3),
+  },
+  typed: {
+    draw: 4,
+    cell: (size) => {
+      const g = clamp(size * 0.058, 6, 11);
+      return [g * 0.6, g];
+    },
+    th: 0.62,
+    snap: true,
+    field: [0.16, 0.13],
+    stretch: (w) => (w < 430 ? 1.6 : 1),
+  },
+  scanline: { draw: 5, cell: square(0.058, 4, 9), dir: [1, 0], rows: true, stretch: () => 1.7 },
+  knockout: {
+    draw: 6,
+    cell: square(0.05, 3.6, 8),
+    invert: true,
+    th: 0.62,
+    // the plate is most of the frame, so it gets more cells than the other looks to keep counters open
+    cap: 13000,
+    dir: [0.75, 0.66],
+    stretch: (w) => (w < 430 ? 1.4 : 1),
+  },
+};
+
+const SUFFIX: Record<BlowAwayHeadlinePreset, string> = {
+  dust: '',
+  switch: 'Switch',
+  halftone: 'Halftone',
+  dingbats: 'Dingbats',
+  typed: 'Typed',
+  scanline: 'Scanline',
+  knockout: 'Knockout',
+};
+
+function tile(w: number, h: number, fn: (g: CanvasRenderingContext2D) => void) {
+  const s = document.createElement('canvas');
+  s.width = w;
+  s.height = h;
+  const g = s.getContext('2d');
+  if (g) fn(g);
+  return s;
+}
+
+function disc(col: string) {
+  return tile(48, 48, (g) => {
+    g.fillStyle = col;
+    g.beginPath();
+    g.arc(24, 24, 23.5, 0, 6.2832);
+    g.fill();
+  });
+}
+
+// Six small symbols, drawn rather than typed so they never depend on a font.
+function dingbats(col: string) {
+  const base = (g: CanvasRenderingContext2D) => {
+    g.fillStyle = col;
+    g.strokeStyle = col;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+  };
+  const ring = (g: CanvasRenderingContext2D, x: number, y: number, r: number) => {
+    g.beginPath();
+    g.arc(x, y, r, 0, 6.2832);
+  };
+  return [
+    tile(48, 48, (g) => {
+      base(g);
+      g.lineWidth = 8;
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 4;
+        g.beginPath();
+        g.moveTo(24 - Math.cos(a) * 19, 24 - Math.sin(a) * 19);
+        g.lineTo(24 + Math.cos(a) * 19, 24 + Math.sin(a) * 19);
+        g.stroke();
+      }
+    }),
+    tile(48, 48, (g) => {
+      base(g);
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        ring(g, 24 + Math.cos(a) * 13, 24 + Math.sin(a) * 13, 9);
+        g.fill();
+      }
+      ring(g, 24, 24, 9);
+      g.fill();
+      g.globalCompositeOperation = 'destination-out';
+      ring(g, 24, 24, 5);
+      g.fill();
+    }),
+    tile(48, 48, (g) => {
+      base(g);
+      g.lineWidth = 6;
+      g.beginPath();
+      g.moveTo(24, 6);
+      g.lineTo(44, 41);
+      g.lineTo(4, 41);
+      g.closePath();
+      g.stroke();
+      g.lineWidth = 5;
+      g.beginPath();
+      g.moveTo(24, 20);
+      g.lineTo(24, 28);
+      g.stroke();
+      ring(g, 24, 35, 2.6);
+      g.fill();
+    }),
+    tile(48, 48, (g) => {
+      base(g);
+      g.lineWidth = 8;
+      ring(g, 24, 14, 8);
+      g.stroke();
+      ring(g, 24, 33, 10);
+      g.stroke();
+    }),
+    tile(48, 48, (g) => {
+      base(g);
+      g.beginPath();
+      g.moveTo(24, 3);
+      g.lineTo(45, 24);
+      g.lineTo(24, 45);
+      g.lineTo(3, 24);
+      g.closePath();
+      g.fill();
+      g.globalCompositeOperation = 'destination-out';
+      g.fillRect(8, 21, 32, 6);
+    }),
+    tile(48, 48, (g) => {
+      base(g);
+      g.lineWidth = 5;
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        g.beginPath();
+        g.moveTo(24 + Math.cos(a) * 15, 24 + Math.sin(a) * 15);
+        g.lineTo(24 + Math.cos(a) * 21, 24 + Math.sin(a) * 21);
+        g.stroke();
+      }
+      ring(g, 24, 24, 10);
+      g.fill();
+    }),
+  ];
+}
+
 function pad2(n: number) {
   return n < 10 ? `0${n}` : `${n}`;
 }
 
 export default function BlowAwayHeadline({
+  preset = 'knockout',
   messages = DEFAULT_MESSAGES,
   holdLabel = 'Hold to blow',
   micLabel = 'Use microphone',
@@ -229,6 +452,33 @@ export default function BlowAwayHeadline({
 
     const rand = seeded(20260612);
     const rich = particleDensity !== 'light';
+    const look = CELLS[preset] ?? null;
+    const d0x = look && look.dir ? look.dir[0] : 0.99;
+    const d0y = look && look.dir ? look.dir[1] : -0.12;
+    const liftX = look && look.lift ? look.lift[0] : 0;
+    const liftY = look && look.lift ? look.lift[1] : 0;
+
+    let gx = 8;
+    let gy = 8;
+    let stretch = 1;
+    let scans: Scan[] = [];
+    let fieldCv: HTMLCanvasElement | null = null;
+    let spr: HTMLCanvasElement[] = [];
+    let sprKey = '';
+    let fontGen = 0;
+    let kind = new Uint8Array(0);
+    let col = new Uint8Array(0);
+    let ghost = new Uint8Array(0);
+    let rad = new Float32Array(0);
+    let accent = '#c9f24a';
+    let tint = '#5dff7a';
+    let ground = '#0c0d0f';
+    let mono = 'monospace';
+    let drawn = texts;
+    let letters: string[] = [];
+    let uniq: string[] = [];
+    let plateY = 0;
+    let plateH = 0;
 
     let W = 0;
     let H = 0;
@@ -284,10 +534,10 @@ export default function BlowAwayHeadline({
     let autoT = 0;
     let autoS = 0;
     let gustS = 0;
-    let dirX = 0.99;
-    let dirY = -0.12;
-    let wantX = 0.99;
-    let wantY = -0.12;
+    let dirX = d0x;
+    let dirY = d0y;
+    let wantX = d0x;
+    let wantY = d0y;
     let swipeT = 0;
 
     let ptrX = -9999;
@@ -325,6 +575,47 @@ export default function BlowAwayHeadline({
       const lh = parseFloat(cs.lineHeight);
       leading = Number.isFinite(lh) ? clamp(lh / fs, 0.8, 1.6) : 0.9;
       rtl = cs.direction === 'rtl';
+      drawn = cs.textTransform === 'uppercase' ? texts.map((t) => t.toUpperCase()) : texts;
+      if (!look) return;
+      const root = frame.parentElement;
+      accent = (root && getComputedStyle(root).getPropertyValue('--accent').trim()) || accent;
+      ground = getComputedStyle(frame).backgroundColor || ground;
+      const meter = meterRef.current;
+      if (meter) {
+        tint = getComputedStyle(meter).color || tint;
+        if (meter.parentElement) mono = getComputedStyle(meter.parentElement).fontFamily || mono;
+      }
+      letters = drawn.map((t) => t.toUpperCase().replace(/\s+/g, '') || '.');
+      uniq = [];
+      for (const word of letters) {
+        for (const ch of word) if (uniq.length < 80 && uniq.indexOf(ch) < 0) uniq.push(ch);
+      }
+    };
+
+    const makeSprites = () => {
+      if (!look) return;
+      const key = [look.draw, color, accent, tint, mono, uniq.join(''), fontGen].join('|');
+      if (key === sprKey) return;
+      sprKey = key;
+      if (look.draw === 1) spr = [disc(accent)];
+      else if (look.draw === 2) spr = [disc(color)];
+      else if (look.draw === 3) spr = dingbats(color);
+      else if (look.draw === 4) {
+        spr = [];
+        for (const c of [color, accent, tint]) {
+          for (const ch of uniq) {
+            spr.push(
+              tile(30, 50, (g) => {
+                g.fillStyle = c;
+                g.font = `600 44px ${mono}`;
+                g.textAlign = 'center';
+                g.textBaseline = 'alphabetic';
+                g.fillText(ch, 15, 41);
+              }),
+            );
+          }
+        }
+      } else spr = [];
     };
 
     const pieces = (text: string): { list: Piece[]; space: number; widest: number } => {
@@ -381,20 +672,159 @@ export default function BlowAwayHeadline({
       return { size: floor, lines: wrap(list, space, (boxW / floor) * REF + 0.5) };
     };
 
-    const paint = (c: CanvasRenderingContext2D, layout: Layout) => {
+    const paint = (c: CanvasRenderingContext2D, layout: Layout, fat = 0) => {
       applyFont(c, layout.size);
       const step = layout.size * leading;
       const block = layout.lines.length * step;
       const top = boxY + (boxH - block) / 2;
       const x = rtl ? boxX + boxW : boxX;
+      if (stretch !== 1) {
+        // Some looks set the lettering taller so coarse cells still get enough rows.
+        const cy = boxY + boxH / 2;
+        c.save();
+        c.translate(0, cy);
+        c.scale(1, stretch);
+        c.translate(0, -cy);
+      }
+      if (fat) {
+        c.lineJoin = 'round';
+        c.lineWidth = fat;
+      }
       layout.lines.forEach((line, i) => {
-        c.fillText(line, x, top + i * step + layout.size * 0.79);
+        const y = top + i * step + layout.size * 0.79;
+        c.fillText(line, x, y);
+        if (fat) c.strokeText(line, x, y);
       });
+      if (stretch !== 1) c.restore();
+    };
+
+    // Read one message as cells on the fixed grid, by how much of each cell the lettering covers.
+    const scan = (i: number, cfg: CellLook): Scan => {
+      const ow = Math.max(1, Math.ceil(W));
+      const oh = Math.max(1, Math.ceil(H));
+      off.width = ow;
+      off.height = oh;
+      octx.setTransform(1, 0, 0, 1, 0, 0);
+      octx.fillStyle = '#fff';
+      octx.strokeStyle = '#fff';
+      paint(octx, layouts[i], cfg.fat ? cfg.fat * gx : 0);
+      const data = octx.getImageData(0, 0, ow, oh).data;
+      const a = (x: number, y: number) => {
+        const xi = x | 0;
+        const yi = y | 0;
+        return xi >= 0 && yi >= 0 && xi < ow && yi < oh && data[(yi * ow + xi) * 4 + 3] > 120 ? 1 : 0;
+      };
+      const y0 = cfg.invert ? plateY : 0;
+      const y1 = cfg.invert ? plateY + plateH : H;
+      const nx = Math.ceil(W / gx);
+      const ny = Math.ceil(H / gy);
+      const occ = new Uint8Array(nx * ny);
+      const list: number[] = [];
+      const win = (cfg.win ?? 1) * 0.33;
+      const th = cfg.th ?? 0.5;
+      for (let iy = 0; iy < ny; iy++) {
+        const cy = (iy + 0.5) * gy;
+        if (cy < y0 || cy > y1) continue;
+        for (let ix = 0; ix < nx; ix++) {
+          const cx = (ix + 0.5) * gx;
+          let c = 0;
+          for (let v = -1; v <= 1; v++) {
+            for (let u = -1; u <= 1; u++) c += a(cx + u * gx * win, cy + v * gy * win);
+          }
+          c /= 9;
+          if (cfg.invert ? c >= th : c < th) continue;
+          if (cfg.gaps && hash(ix, iy) < cfg.gaps) continue;
+          occ[iy * nx + ix] = 1;
+          list.push(ix, iy, c);
+        }
+      }
+      return { list, occ, nx, ny, n: list.length / 3 };
+    };
+
+    // One grid for all messages, so a dot field and the cells always line up. Returns the grain count.
+    const build = (cfg: CellLook) => {
+      let ms = Infinity;
+      for (const l of layouts) if (l.size < ms) ms = l.size;
+      const c = cfg.cell(Number.isFinite(ms) ? ms : 40);
+      gx = c[0];
+      gy = c[1];
+      const cap = cfg.cap ?? CELL_CAP;
+      let mx = 0;
+      for (let pass = 0; pass < 3; pass++) {
+        scans = [];
+        mx = 0;
+        for (let i = 0; i < layouts.length; i++) {
+          scans[i] = scan(i, cfg);
+          if (scans[i].n > mx) mx = scans[i].n;
+        }
+        if (mx <= cap) break;
+        const f = Math.sqrt(mx / cap) * 1.03;
+        gx *= f;
+        gy *= f;
+      }
+      fieldCv = null;
+      if (cfg.field) {
+        const r = cfg.field[0] * gx;
+        const alpha = cfg.field[1];
+        fieldCv = tile(canvas.width, canvas.height, (g) => {
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          g.fillStyle = color;
+          g.globalAlpha = alpha;
+          g.beginPath();
+          for (let y = gy * 0.5; y < H; y += gy) {
+            for (let x = gx * 0.5; x < W; x += gx) {
+              g.moveTo(x + r, y);
+              g.arc(x, y, r, 0, 6.2832);
+            }
+          }
+          g.fill();
+        });
+      }
+      return clamp(mx, 1, cap);
+    };
+
+    const sampleCells = (i: number): Sample => {
+      const sc = scans[i];
+      const n = sc ? sc.n : 0;
+      const out: Sample = {
+        tx: new Float32Array(N),
+        ty: new Float32Array(N),
+        edge: new Float32Array(N),
+        spacing: gx,
+        cov: new Float32Array(N),
+        ix: new Int16Array(N),
+        iy: new Int16Array(N),
+        ghost: new Uint8Array(N),
+      };
+      const open = (x: number, y: number) =>
+        x < 0 || y < 0 || x >= sc.nx || y >= sc.ny || !sc.occ[y * sc.nx + x] ? 1 : 0;
+      for (let k = 0; k < N; k++) {
+        if (!n) {
+          out.tx[k] = boxX + rand() * boxW;
+          out.ty[k] = boxY + boxH / 2;
+          out.ghost![k] = 1;
+          continue;
+        }
+        const j = k < n ? k : Math.floor(rand() * n);
+        const ix = sc.list[j * 3];
+        const iy = sc.list[j * 3 + 1];
+        // Spare grains wait unseen until a longer message needs them.
+        out.ghost![k] = k < n ? 0 : 1;
+        out.ix![k] = ix;
+        out.iy![k] = iy;
+        out.cov![k] = sc.list[j * 3 + 2];
+        out.tx[k] = (ix + 0.5) * gx;
+        out.ty[k] = (iy + 0.5) * gy;
+        out.edge[k] = (open(ix - 1, iy) + open(ix + 1, iy) + open(ix, iy - 1) + open(ix, iy + 1)) / 4;
+      }
+      samples[i] = out;
+      return out;
     };
 
     const sample = (i: number): Sample => {
       const hit = samples[i];
       if (hit) return hit;
+      if (look) return sampleCells(i);
       // Small type is sampled at double resolution so thin strokes keep their shape.
       const ss = layouts[i].size < 96 ? 2 : 1;
       const ow = Math.max(1, Math.ceil(W * ss));
@@ -461,8 +891,32 @@ export default function BlowAwayHeadline({
       const s = sample(i);
       tx.set(s.tx);
       ty.set(s.ty);
-      for (let k = 0; k < N; k++) hold[k] = grip[k] * 0.68 + (1 - s.edge[k]) * 0.32;
       spacingTo = s.spacing;
+      if (!look || !s.ix || !s.iy || !s.cov || !s.ghost) {
+        for (let k = 0; k < N; k++) hold[k] = grip[k] * 0.68 + (1 - s.edge[k]) * 0.32;
+        return;
+      }
+      ghost.set(s.ghost);
+      const word = letters[i] || '.';
+      for (let k = 0; k < N; k++) {
+        const e = s.edge[k];
+        const ix = s.ix[k];
+        const iy = s.iy[k];
+        // Raster rows let go together, so they slide as rows.
+        hold[k] = look.rows ? hash(iy, 7) * 0.62 + grip[k] * 0.24 + (1 - e) * 0.14 : grip[k] * 0.68 + (1 - e) * 0.32;
+        if (look.draw === 1) kind[k] = blob(ix, iy, 0.42) > 0.12 ? 1 : 0;
+        else if (look.draw === 2) rad[k] = (0.14 + 0.35 * Math.pow(s.cov[k], 0.85)) * gx;
+        else if (look.draw === 3) {
+          kind[k] =
+            light[k] > 0.78
+              ? Math.floor(hash(ix, iy) * 6) % 6
+              : clamp(Math.floor((blob(ix, iy, 0.5) + 1) * 3.4), 0, 5);
+        } else if (look.draw === 4) {
+          kind[k] = Math.max(0, uniq.indexOf(word[k % word.length]));
+          const h = hash(ix + 11, iy + 3);
+          col[k] = h < 0.1 ? 1 : h < 0.2 ? 2 : 0;
+        } else if (look.draw === 6) col[k] = blob(ix, iy, 0.3) > 0.08 ? 1 : 0;
+      }
     };
 
     const stagger = (spread: number) => {
@@ -500,6 +954,10 @@ export default function BlowAwayHeadline({
       born = new Float32Array(n).fill(-1);
       aloft = new Float32Array(n);
       gate = new Float32Array(n);
+      kind = new Uint8Array(n);
+      col = new Uint8Array(n);
+      ghost = new Uint8Array(n);
+      rad = new Float32Array(n);
       for (let k = 0; k < n; k++) {
         grip[k] = rand();
         light[k] = rand();
@@ -517,7 +975,73 @@ export default function BlowAwayHeadline({
       phaseT = 0;
     };
 
+    const drawCells = (cfg: CellLook) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, W, H);
+      if (fieldCv) ctx.drawImage(fieldCv, 0, 0, W, H);
+      const mode = cfg.draw;
+      const passes = mode === 6 ? 2 : 1;
+      const nch = uniq.length;
+      for (let p = 0; p < passes; p++) {
+        ctx.fillStyle = p === 1 ? accent : color;
+        for (let k = 0; k < N; k++) {
+          if (away[k] || ghost[k]) continue;
+          if (passes > 1 && col[k] !== p) continue;
+          let sc = 1;
+          const age = time - born[k];
+          if (age < 0.16) sc *= age / 0.16;
+          if (aloft[k] > 0) {
+            const f = aloft[k] / (0.24 + light[k] * 0.5);
+            sc *= 1 - f * f;
+          }
+          if (sc < 0.06) continue;
+          let x = px[k];
+          let y = py[k];
+          if (cfg.snap) {
+            x = tx[k] + Math.round((x - tx[k]) / gx) * gx;
+            y = ty[k] + Math.round((y - ty[k]) / gy) * gy;
+          }
+          if (mode === 1) {
+            if (kind[k] && spr[0]) {
+              const s = gx * 0.94 * sc;
+              ctx.drawImage(spr[0], x - s / 2, y - s / 2, s, s);
+            } else {
+              const s = gx * 0.82 * sc;
+              ctx.fillRect(x - s / 2, y - s / 2, s, s);
+            }
+          } else if (mode === 2) {
+            const s = rad[k] * 2 * sc;
+            if (spr[0]) ctx.drawImage(spr[0], x - s / 2, y - s / 2, s, s);
+          } else if (mode === 3) {
+            const img = spr[kind[k]];
+            const s = gx * sc;
+            if (img) ctx.drawImage(img, x - s / 2, y - s / 2, s, s);
+          } else if (mode === 4) {
+            const img = spr[col[k] * nch + kind[k]];
+            const w = gx * 1.08 * sc;
+            const h = gy * 1.08 * sc;
+            if (img) ctx.drawImage(img, x - w / 2, y - h / 2, w, h);
+          } else if (mode === 5) {
+            // A raster line stays on its row and stretches with speed.
+            y = ty[k] + Math.round((y - ty[k]) / gy) * gy;
+            const sp = vx[k] < 0 ? -vx[k] : vx[k];
+            const w = gx + 0.7 + Math.min(gx * 5, sp * 0.018);
+            const h = gy * 0.54 * sc;
+            ctx.fillRect(x - w / 2, y - h / 2, w, h);
+          } else {
+            const s = gx * 0.9 * sc;
+            ctx.fillRect(x - s / 2, y - s / 2, s, s);
+          }
+        }
+      }
+    };
+
     const drawDust = () => {
+      if (look) {
+        drawCells(look);
+        return;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = color;
@@ -548,7 +1072,14 @@ export default function BlowAwayHeadline({
     const drawFlat = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+      if (fieldCv) ctx.drawImage(fieldCv, 0, 0, W, H);
       ctx.fillStyle = color;
+      if (look && look.invert) {
+        // Knocked-out look: a solid plate with the letters in the ground colour.
+        ctx.fillRect(0, plateY, W, plateH);
+        ctx.fillStyle = ground;
+      }
       if (fadeT < 1 && fadeFrom >= 0 && layouts[fadeFrom]) {
         ctx.globalAlpha = 1 - fadeT;
         paint(ctx, layouts[fadeFrom]);
@@ -562,17 +1093,18 @@ export default function BlowAwayHeadline({
       const fw = frame.clientWidth;
       if (fw <= 0) return;
       readStyle();
+      stretch = look && look.stretch ? look.stretch(fw) : 1;
       const sameWidth = Math.abs(fw - W) < 0.5;
       boxX = stage.offsetLeft;
       boxW = stage.offsetWidth;
       if (!sameWidth || !layouts.length) {
         const ms = minSize();
         let need = 0;
-        for (const t of texts) {
+        for (const t of drawn) {
           const { list, space, widest } = pieces(t);
           const s = Math.min(ms, (boxW / Math.max(1, widest)) * REF);
           const lines = wrap(list, space, (boxW / s) * REF + 0.5);
-          need = Math.max(need, lines.length * leading * s + s * 0.2);
+          need = Math.max(need, (lines.length * leading * s + s * 0.2) * stretch);
         }
         stage.style.minBlockSize = `${Math.ceil(need)}px`;
       }
@@ -585,16 +1117,28 @@ export default function BlowAwayHeadline({
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.max(1, Math.round(W * dpr));
       canvas.height = Math.max(1, Math.round(H * dpr));
-      layouts = texts.map((t) => fit(t, boxH));
+      layouts = drawn.map((t) => fit(t, (boxH * (look && look.invert ? 0.86 : 1)) / stretch));
       samples = [];
       if (cur >= texts.length) cur = 0;
+      let cells = 0;
+      if (look) {
+        // The plate of the knocked-out look runs edge to edge, from the controls to the far edge of the frame.
+        const controls = controlsRef.current;
+        const cTop = controls ? controls.offsetTop : H;
+        const cBottom = controls ? cTop + controls.offsetHeight : H;
+        const above = cTop < boxY;
+        plateY = above ? (cBottom + boxY) / 2 : 0;
+        plateH = (above ? H : (boxY + boxH + cTop) / 2) - plateY;
+        makeSprites();
+        cells = build(look);
+      }
       if (reduced) {
         drawFlat();
         return;
       }
-      const want = Math.round(
-        clamp((W * H) / (rich ? 12 : 30), rich ? 6000 : 3000, rich ? 36000 : 14000),
-      );
+      const want = look
+        ? cells
+        : Math.round(clamp((W * H) / (rich ? 12 : 30), rich ? 6000 : 3000, rich ? 36000 : 14000));
       const fresh = want !== N;
       if (fresh) allocate(want);
       aim(cur);
@@ -692,13 +1236,20 @@ export default function BlowAwayHeadline({
       gustS *= Math.exp(-dt * 2.6);
       if (gustS < 0.004) gustS = 0;
       const micS = readMic(dt);
-      const S = Math.min(1, Math.max(holdS, autoS, gustS, micS));
-      if (meterRef.current) meterRef.current.style.transform = `scaleX(${S.toFixed(3)})`;
+      /* The button shows only what the visitor does to the button (or the mic):
+         a pointer gust over the letters moves the grains, not the button. */
+      const S = Math.min(1, Math.max(holdS, autoS, micS));
+      const meter = meterRef.current;
+      if (meter) {
+        meter.style.transform = `scaleX(${S.toFixed(3)})`;
+        // Some looks shape the button itself with blow strength.
+        if (meter.parentElement) meter.parentElement.style.setProperty('--s', S.toFixed(3));
+      }
 
       if (swipeT > 0) swipeT -= dt;
       else {
-        wantX = rtl ? -0.99 : 0.99;
-        wantY = -0.12;
+        wantX = rtl ? -d0x : d0x;
+        wantY = d0y;
       }
       const turn = Math.min(1, dt * 9);
       dirX += (wantX - dirX) * turn;
@@ -777,6 +1328,9 @@ export default function BlowAwayHeadline({
       const R2 = R * R;
       const margin = 60;
       let energy = 0;
+      const ex = look && look.enter ? look.enter[0] : dirX;
+      const ey = look && look.enter ? look.enter[1] : dirY;
+      const scoop = look && look.enter ? 0 : 1;
 
       for (let k = 0; k < N; k++) {
         const free =
@@ -788,10 +1342,10 @@ export default function BlowAwayHeadline({
           // Back on stage: enter a short way upwind of home, already moving with the wind.
           const dist = (70 + light[k] * 230) * reach;
           const side = (grip[k] - 0.5) * dist * 0.5;
-          px[k] = tx[k] - dirX * dist - dirY * side;
-          py[k] = ty[k] - dirY * dist + dirX * side + dist * 0.16;
-          vx[k] = dirX * dist * 3.2;
-          vy[k] = dirY * dist * 3.2 - dist * 0.5;
+          px[k] = tx[k] - ex * dist - ey * side;
+          py[k] = ty[k] - ey * dist + ex * side + dist * 0.16 * scoop;
+          vx[k] = ex * dist * 3.2;
+          vy[k] = ey * dist * 3.2 - dist * 0.5 * scoop;
           away[k] = 0;
           born[k] = time;
         }
@@ -820,6 +1374,10 @@ export default function BlowAwayHeadline({
           const n2 = Math.cos(x * k2 * 1.6 - time * 1.4 + ph) + Math.sin((x - y) * k1 * 0.6 + time * 2.3);
           ax += (dirX * A + n1 * T * 0.5) * push;
           ay += (dirY * A + n2 * T * (free ? 0.16 : 1)) * push;
+          if (free) {
+            ax += liftX * A * push;
+            ay += liftY * A * push;
+          }
         }
         if (ptrOn) {
           const dx = x - ptrX;
@@ -967,10 +1525,12 @@ export default function BlowAwayHeadline({
     rebuild();
     const fonts = document.fonts;
     if (fonts && fonts.load) {
-      fonts
-        .load(`${weight} 64px ${family}`)
+      const loads = [fonts.load(`${weight} 64px ${family}`)];
+      if (look && look.draw === 4) loads.push(fonts.load(`600 44px ${mono}`));
+      Promise.all(loads)
         .then(() => {
           if (disposed) return;
+          fontGen++;
           layouts = [];
           rebuild();
         })
@@ -989,7 +1549,7 @@ export default function BlowAwayHeadline({
     };
     // texts is derived from textsKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [textsKey, particleDensity, reduced, stopMic]);
+  }, [textsKey, particleDensity, preset, reduced, stopMic]);
 
   useEffect(() => {
     setIndex(0);
@@ -1029,22 +1589,26 @@ export default function BlowAwayHeadline({
     if (ev.detail === 0) engineRef.current?.gust();
   };
 
+  const suffix = SUFFIX[preset] ?? '';
+  const cx = (name: string, extra?: string) =>
+    [styles[name], suffix ? styles[name + suffix] : '', extra].filter(Boolean).join(' ');
+
   const micOn = micState === 'on';
   const micGone = micState === 'denied';
 
   return (
-    <div className={[styles.root, className].filter(Boolean).join(' ')}>
-      <div ref={frameRef} className={styles.frame}>
-        <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
-        <div ref={stageRef} className={styles.stage} aria-live="polite" aria-atomic="true">
-          <h2 ref={headingRef} className={styles.heading}>
+    <div className={cx('root', className)}>
+      <div ref={frameRef} className={cx('frame')}>
+        <canvas ref={canvasRef} className={cx('canvas')} aria-hidden="true" />
+        <div ref={stageRef} className={cx('stage')} aria-live="polite" aria-atomic="true">
+          <h2 ref={headingRef} className={cx('heading')}>
             {texts[shown]}
           </h2>
         </div>
-        <div ref={controlsRef} className={styles.controls}>
+        <div ref={controlsRef} className={cx('controls')}>
           <button
             type="button"
-            className={styles.hold}
+            className={cx('hold')}
             aria-description={HOLD_HELP}
             onPointerDown={onPointerDown}
             onPointerUp={holdOff}
@@ -1056,29 +1620,29 @@ export default function BlowAwayHeadline({
             onClick={onClick}
             onContextMenu={(ev) => ev.preventDefault()}
           >
-            <span ref={meterRef} className={styles.meter} aria-hidden="true" />
-            <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <span ref={meterRef} className={cx('meter')} aria-hidden="true" />
+            <svg className={cx('icon')} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M2 8.5h11.5a3 3 0 1 0-3-3M2 12.5h17a3 3 0 1 1-3 3M2 16.5h8.5a2.5 2.5 0 1 1-2.5 2.5" />
             </svg>
-            <span className={styles.holdLabel}>{holdLabel}</span>
+            <span className={cx('holdLabel')}>{holdLabel}</span>
           </button>
           {!micGone && (
             <button
               type="button"
-              className={styles.mic}
+              className={cx('mic')}
               aria-pressed={micOn}
               aria-busy={micState === 'requesting'}
               onClick={toggleMic}
             >
               <span className={micOn ? styles.dotOn : styles.dot} aria-hidden="true" />
-              <span className={styles.micLabel}>{micOn ? micOnLabel : micLabel}</span>
+              <span className={cx('micLabel')}>{micOn ? micOnLabel : micLabel}</span>
             </button>
           )}
-          <p className={styles.note} role="status">
+          <p className={cx('note')} role="status">
             {micGone ? micDeniedLabel : ''}
           </p>
           {count > 1 && (
-            <p className={styles.count} aria-hidden="true">
+            <p className={cx('count')} aria-hidden="true">
               {pad2(shown + 1)} / {pad2(count)}
             </p>
           )}
