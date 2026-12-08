@@ -252,6 +252,18 @@ function DesignControl({ v, value, onChange }: { v: CssVar; value: string; onCha
           </select>
         </Row>
       );
+    case 'text':
+      return <Row label={v.label}>{raw}</Row>;
+    case 'font': {
+      const family = value.split(',')[0].trim().replace(/^['"]|['"]$/g, '');
+      return (
+        <Row label={v.label}>
+          <select className="g-insp__input" value={family} disabled title="Font picker in Studio; not editable in this preview">
+            <option value={family}>{family}</option>
+          </select>
+        </Row>
+      );
+    }
     default:
       return (
         <div className="g-insp__row g-insp__row--off">

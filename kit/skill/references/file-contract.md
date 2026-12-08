@@ -40,6 +40,8 @@ Studio 2 turns every prop into a settings-panel control. So:
 
 The editor labels every prop, item field and CSS variable with the Title Case of its name (`leftWord` → "Left Word", `--accent` → "Accent"), and the generated code keeps your names. So:
 - Use the owner's words: the name is the label a non-technical owner reads.
+- No component prefix on variables (`--font-display`, not `--wcm-font-display`): "Wcm Font" means nothing to an owner.
+- Every number prop gets `/** @min n @max n */`, or the owner gets an unbounded input.
 - A list item's title field is `name`: the item picker shows it, otherwise it shows "Item N". Lists are unlimited; each item is labelled by its own name.
 - A finite repeating design pattern (styles that cycle across items) takes generic slot names (`--book-a`, `--book-b` → "Book A", "Book B"), never hue names (`--olive-book`) or per-instance names (`smallBookColor`).
 

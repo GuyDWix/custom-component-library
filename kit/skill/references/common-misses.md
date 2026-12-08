@@ -4,7 +4,7 @@ Every item cost a rebuild or a review round. Provenance is in a clause so you kn
 
 ## 1. Fonts: Wix catalog families only, named, never loaded **[script]**
 
-- Name a family from [wix-fonts.md](wix-fonts.md), exactly as written: `--xx-font-display: 'Bricolage Grotesque', sans-serif;`. A look-alike is a fail (Inter Tight, Hanken Grotesk, Barlow Condensed are not in the catalog).
+- Name a family from [wix-fonts.md](wix-fonts.md), exactly as written: `--font-display: 'Bricolage Grotesque', sans-serif;`, used only in `font-family` (that is what gives the owner a font picker). A look-alike is a fail (Inter Tight, Hanken Grotesk, Barlow Condensed are not in the catalog).
 - No `@font-face`, no `fonts/` folder, no base64 faces in the component. Paid lesson: 39 components self-hosted via `./fonts/`, which never travelled with the paste. Paste test 2026-11-25 (BentoShuffleGallery): codegen added `@fontsource/bricolage-grotesque` imports itself, and the font picker showed the family.
 - The showcase needs the face too: in `preview.tsx`, `import '@fontsource/<family>/<weight>.css'` for each weight you use (the same package codegen adds; `npm i -D @fontsource/<family>` if missing). Otherwise your captures show a system font.
 - Pick the face from the art direction. A system display face (Impact, Arial Black) as the display voice is a failure, not a fallback.
