@@ -56,10 +56,10 @@ const INTRO_END = 3.5;
 
 const WHITE: RGB = [255, 255, 255];
 const FALLBACK: Tokens = {
-  ground: [241, 245, 242],
-  slate: [127, 142, 154],
-  ink: [28, 40, 50],
-  hi: [242, 80, 63],
+  ground: [7, 8, 15],
+  slate: [43, 46, 72],
+  ink: [0, 0, 0],
+  hi: [200, 255, 77],
 };
 
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -214,7 +214,7 @@ export default function CustomerDotsWaffle({
       tokens = {
         ground: resolveColor(ctx, cs.backgroundColor, FALLBACK.ground),
         slate: resolveColor(ctx, swatch ? getComputedStyle(swatch).backgroundColor : '', FALLBACK.slate),
-        ink: resolveColor(ctx, cs.color, FALLBACK.ink),
+        ink: FALLBACK.ink,
         hi: resolveColor(ctx, cs.getPropertyValue('--accent').trim(), FALLBACK.hi),
       };
     };
@@ -228,7 +228,7 @@ export default function CustomerDotsWaffle({
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, w, h);
       const { ground, ink } = tokens;
-      const slabTop = mix(ground, WHITE, 0.62);
+      const slabTop = mix(ground, [120, 110, 255], 0.14);
       const thick = SLAB_T * cosP * p;
       const outline = (dy: number) => {
         c.beginPath();
@@ -260,19 +260,19 @@ export default function CustomerDotsWaffle({
 
       // slab top face with a soft light falloff from the upper left
       const g = c.createLinearGradient(cx - 6 * p, cy - 5 * p * sinP, cx + 6 * p, cy + 6 * p * sinP);
-      g.addColorStop(0, rgba(mix(slabTop, WHITE, 0.55), 1));
+      g.addColorStop(0, rgba(mix(slabTop, WHITE, 0.08), 1));
       g.addColorStop(0.55, rgba(slabTop, 1));
       g.addColorStop(1, rgba(mix(slabTop, ink, 0.05), 1));
       c.fillStyle = g;
       outline(0);
       c.fill();
       c.lineWidth = 1;
-      c.strokeStyle = rgba(ink, 0.12);
+      c.strokeStyle = 'rgba(255,255,255,0.1)';
       c.stroke();
       c.save();
       c.clip();
       c.lineWidth = 2.4;
-      c.strokeStyle = 'rgba(255,255,255,0.9)';
+      c.strokeStyle = 'rgba(160,150,255,0.35)';
       outline(0);
       c.stroke();
       c.restore();
@@ -284,14 +284,14 @@ export default function CustomerDotsWaffle({
         const rx = WELL_R * p;
         const ry = rx * sinP;
         const wg = c.createLinearGradient(0, y - ry, 0, y + ry);
-        wg.addColorStop(0, rgba(ink, 0.24));
-        wg.addColorStop(1, rgba(ink, 0.05));
+        wg.addColorStop(0, rgba(ink, 0.75));
+        wg.addColorStop(1, rgba(ink, 0.35));
         c.fillStyle = wg;
         c.beginPath();
         c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
         c.fill();
         c.lineWidth = 1.2;
-        c.strokeStyle = 'rgba(255,255,255,0.95)';
+        c.strokeStyle = 'rgba(255,255,255,0.06)';
         c.beginPath();
         c.ellipse(x, y + 0.8, rx, ry, 0, 0.12 * Math.PI, 0.88 * Math.PI);
         c.stroke();
@@ -347,6 +347,21 @@ export default function CustomerDotsWaffle({
         ctx.beginPath();
         ctx.ellipse(x, y + 0.03 * p, rx * 0.8, rx * 0.8 * sinP, 0, 0, Math.PI * 2);
         ctx.fill();
+        if (LP[i] > 0.02 && Z[i] < 0.5) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.translate(x, y);
+          ctx.scale(1, sinP);
+          const gr = DOT_R * p * 2.6;
+          const gg = ctx.createRadialGradient(0, 0, 0, 0, 0, gr);
+          gg.addColorStop(0, rgba(hi, 0.34 * LP[i] * (1 - dim)));
+          gg.addColorStop(1, rgba(hi, 0));
+          ctx.fillStyle = gg;
+          ctx.beginPath();
+          ctx.arc(0, 0, gr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
         const env = Math.min(1, Math.max(0, ZP[i] / 0.32));
         if (env > 0.02 && Z[i] < 0.5) {
           const rr = DOT_R * p * (1.5 + 0.9 * (1 - env));
@@ -854,11 +869,11 @@ export default function CustomerDotsWaffle({
 @property --accent {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f2503f;
+  initial-value: #c8ff4d;
 }
 
 .root {
-  --accent: #f2503f;
+  --accent: #c8ff4d;
   --cdw-font: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --cdw-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -868,14 +883,14 @@ export default function CustomerDotsWaffle({
   inline-size: 100%;
   container-type: inline-size;
   overflow: hidden;
-  border-radius: 28px;
-  background-color: #f1f5f2;
-  background-image: radial-gradient(70% 90% at 66% 54%, rgba(205, 228, 215, 0.55) 0%, rgba(205, 228, 215, 0) 70%);
+  border-radius: 32px;
+  background-color: #07080f;
+  background-image: radial-gradient(70% 90% at 66% 54%, rgba(104, 64, 255, 0.38) 0%, rgba(104, 64, 255, 0) 70%);
   box-shadow:
-    inset 0 0 0 1px rgba(28, 40, 50, 0.07),
-    0 1px 2px rgba(28, 40, 50, 0.05),
-    0 18px 40px -22px rgba(28, 40, 50, 0.28);
-  color: #1c2832;
+    inset 0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 18px 40px -22px rgba(0, 0, 0, 0.3);
+  color: #f2f3fb;
   font-family: var(--cdw-font);
   transition-property: --accent, color, background-color;
   transition-duration: 1ms;
@@ -884,7 +899,7 @@ export default function CustomerDotsWaffle({
 
 .root::selection {
   background: color-mix(in srgb, var(--accent) 28%, transparent);
-  color: #1c2832;
+  color: #f2f3fb;
 }
 
 .frame {
@@ -917,8 +932,8 @@ export default function CustomerDotsWaffle({
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  opacity: 0.2;
-  mix-blend-mode: multiply;
+  opacity: 0.07;
+  mix-blend-mode: screen;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.11  0 0 0 0 0.16  0 0 0 0 0.2  0 0 0 1.1 -0.18'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 180px 180px;
 }
@@ -940,11 +955,11 @@ export default function CustomerDotsWaffle({
   align-items: flex-start;
   margin: 0;
   font-size: clamp(88px, 29cqi, 124px);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 0.82;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.07em;
   font-variant-numeric: tabular-nums;
-  color: #1c2832;
+  color: #f2f3fb;
 }
 
 .numWrap {
@@ -970,6 +985,7 @@ export default function CustomerDotsWaffle({
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--accent);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 .statement {
@@ -979,7 +995,7 @@ export default function CustomerDotsWaffle({
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: -0.012em;
-  color: color-mix(in srgb, #1c2832 82%, #f1f5f2);
+  color: color-mix(in srgb, #f2f3fb 80%, #07080f);
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
@@ -1006,10 +1022,10 @@ export default function CustomerDotsWaffle({
   margin: 0;
   padding-block: 8px;
   padding-inline: 14px 16px;
-  border: 1px solid rgba(28, 40, 50, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
-  color: #1c2832;
+  background: transparent;
+  color: #f2f3fb;
   font: inherit;
   font-size: 15px;
   font-weight: 500;
@@ -1024,9 +1040,9 @@ export default function CustomerDotsWaffle({
 
 .legendBtn:hover,
 .legendBtnOn {
-  background: #ffffff;
-  border-color: rgba(28, 40, 50, 0.3);
-  box-shadow: 0 6px 16px -10px rgba(28, 40, 50, 0.35);
+  background: #15172b;
+  border-color: rgba(200, 255, 77, 0.6);
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.3);
 }
 
 .legendBtn:focus-visible {
@@ -1044,11 +1060,12 @@ export default function CustomerDotsWaffle({
   inline-size: 14px;
   block-size: 14px;
   border-radius: 50%;
-  background: #7f8e9a;
+  background: #2b2e48;
 }
 
 .swatchHi {
   background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
 }
 
 .tip {
@@ -1061,17 +1078,17 @@ export default function CustomerDotsWaffle({
   gap: 8px;
   max-inline-size: min(300px, 86%);
   padding: 9px 14px 10px;
-  border: 1px solid rgba(28, 40, 50, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
-  background: #ffffff;
-  color: #1c2832;
+  background: #15172b;
+  color: #f2f3fb;
   font-size: 15px;
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.006em;
   box-shadow:
-    0 1px 2px rgba(28, 40, 50, 0.08),
-    0 12px 24px -12px rgba(28, 40, 50, 0.35);
+    0 1px 2px rgba(0, 0, 0, 0.1),
+    0 12px 24px -12px rgba(0, 0, 0, 0.3);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;

@@ -1,23 +1,34 @@
-Create a custom element called "Folded Paper Headline". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
+Create a custom element called "Folded Colour Cards". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: headline text, fold count, folded (on/off), fold trigger (click, hover, none). Add other settings if they help.
+The site owner must be able to change: items (tag and headline for each fold), title font and size, number font and size, fold colours (one per fold), folded (on/off), fold trigger (click, hover, none). Add other settings if they help.
 
 ```tsx
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import styles from './Component.module.css';
 
+export interface FoldItem {
+  tag: string;
+  title: string;
+}
+
 export interface FoldedPaperHeadlineProps {
-  headline?: string;
-  foldCount?: number;
+  items?: FoldItem[];
   isFolded?: boolean;
   foldTrigger?: 'click' | 'hover' | 'none';
   onValueChange?: (isFolded: boolean) => void;
   className?: string;
 }
 
+const DEFAULT_ITEMS: FoldItem[] = [
+  { tag: 'Explore', title: 'Find your path.' },
+  { tag: 'Express', title: 'Make it bold.' },
+  { tag: 'Create', title: 'Build it new.' },
+  { tag: 'Connect', title: 'Bring people in.' },
+  { tag: 'Launch', title: 'Ship it today.' },
+];
+
 const FOLD_DEG = 52;
-const MIN_FONT = 22;
 const REST_LIT = 0.2;
 const REST_SHADE = 0.27;
 // each facet opens over this share of the scroll travel, staggered crease by crease
@@ -30,8 +41,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 export default function FoldedPaperHeadline({
-  headline = 'Folded Light',
-  foldCount = 5,
+  items = DEFAULT_ITEMS,
   isFolded = true,
   foldTrigger = 'click',
   onValueChange,
@@ -40,22 +50,23 @@ export default function FoldedPaperHeadline({
   const uid = useId();
   const headingId = `${uid}-heading`;
 
+  const [narrow, setNarrow] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [inView, setInView] = useState(true);
-  const [narrow, setNarrow] = useState(false);
-  const [fit, setFit] = useState<number | null>(null);
   const [folded, setFolded] = useState(isFolded);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
-  const probeRef = useRef<HTMLSpanElement>(null);
   const sceneWidth = useRef(0);
   const motion = useRef({ p: isFolded ? 0 : 1, v: 0 });
 
-  const folds = Math.max(1, Math.min(9, Math.round(foldCount)));
-  const effFolds = narrow ? Math.min(folds, 2) : folds;
-  const facetCount = effFolds + 1;
+  // always 5 folds; a phone shows 3 so the text stays readable
+  const source = items.length ? items : DEFAULT_ITEMS;
+  const facetCount = narrow ? 3 : 5;
+  const list = Array.from({ length: facetCount }, (_, i) => source[i % source.length]);
+  const summary = list.map((it) => it.title).join(', ');
+  const effFolds = facetCount - 1;
 
   useEffect(() => setFolded(isFolded), [isFolded]);
 
@@ -86,29 +97,58 @@ export default function FoldedPaperHeadline({
 
   useEffect(() => {
     const scene = sceneRef.current;
-    const probe = probeRef.current;
-    if (!scene || !probe) return;
+    if (!scene) return;
     const measure = () => {
-      const w = scene.getBoundingClientRect().width;
-      sceneWidth.current = w;
-      setNarrow(w < 520);
-      const pw = probe.getBoundingClientRect().width;
-      if (w > 0 && pw > 0) {
-        const avail = w * 0.92;
-        // the strip is the hero: wide frames set the headline big on one line; narrow frames stack it on two lines at a big size
-        const narrowFrame = w < 520;
-        const desired = narrowFrame ? Math.max(40, w * 0.4) : Math.min(320, Math.max(36, w * 0.22));
-        // one line when it fits at a decent size, otherwise 2 or 3 balanced lines (the strip grows to match) before shrinking further
-        const sizeFor = (lines: number) => Math.min(desired, (100 * avail * lines) / (pw * (1 + 0.04 * lines)));
-        const size = [1, 2, 3].map(sizeFor).find((v, i) => v >= desired * (i === 0 ? (narrowFrame ? 0.75 : 0.55) : 0.5)) ?? sizeFor(3);
-        setFit(Math.max(MIN_FONT, size));
-      }
+      sceneWidth.current = scene.getBoundingClientRect().width;
+      setNarrow(sceneWidth.current < 520);
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(scene);
     return () => ro.disconnect();
-  }, [headline]);
+  }, []);
+
+  // 3D mouse tracking: the strip leans toward the pointer anywhere on the page
+  useEffect(() => {
+    const scene = sceneRef.current;
+    const root = rootRef.current;
+    if (!scene || !root || reduced || !inView) {
+      scene?.style.setProperty('--track-x', '0deg');
+      scene?.style.setProperty('--track-y', '0deg');
+      return;
+    }
+    const target = { x: 0, y: 0 };
+    const cur = { x: 0, y: 0 };
+    let id = 0;
+    const step = () => {
+      cur.x += (target.x - cur.x) * 0.1;
+      cur.y += (target.y - cur.y) * 0.1;
+      scene.style.setProperty('--track-x', `${(cur.x * 20).toFixed(2)}deg`);
+      scene.style.setProperty('--track-y', `${(cur.y * -15).toFixed(2)}deg`);
+      const settled = Math.abs(target.x - cur.x) < 0.001 && Math.abs(target.y - cur.y) < 0.001;
+      id = settled ? 0 : requestAnimationFrame(step);
+    };
+    const onMove = (e: PointerEvent) => {
+      const r = root.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      target.x = clamp((e.clientX - cx) / (window.innerWidth * 0.35), -1, 1);
+      target.y = clamp((e.clientY - cy) / (window.innerHeight * 0.3), -1, 1);
+      if (!id) id = requestAnimationFrame(step);
+    };
+    const onLeave = () => {
+      target.x = 0;
+      target.y = 0;
+      if (!id) id = requestAnimationFrame(step);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+      cancelAnimationFrame(id);
+    };
+  }, [reduced, inView]);
 
   const paint = useCallback(
     (progress: number) => {
@@ -188,37 +228,37 @@ export default function FoldedPaperHeadline({
     return () => cancelAnimationFrame(id);
   }, [reduced, inView, folded, paint]);
 
-  const rootStyle = {
-    '--k': facetCount,
-    ...(fit !== null ? { '--fph-size': `${fit}px` } : {}),
-  } as CSSProperties;
+  const sceneStyle = { '--k': facetCount } as CSSProperties;
 
-  const renderFacet = (i: number): ReactNode => (
-    <div
-      className={i === 0 ? `${styles.facet} ${styles.lead}` : styles.facet}
-      style={
-        {
-          '--e': `var(--e${i}, 0)`,
-          '--lit': `var(--lit${i}, ${i % 2 === 0 ? '0.28' : '0'})`,
-          '--shd': `var(--shd${i}, ${i % 2 === 0 ? '0' : '0.35'})`,
-        } as CSSProperties
-      }
-    >
-      {i === 0 && (
-        <span className={styles.sizer} aria-hidden="true">
-          {headline}
-        </span>
-      )}
-      <span className={styles.slice} style={{ '--i': i } as CSSProperties}>
-        <span className={styles.sliceText}>{headline}</span>
-      </span>
-      <span className={styles.index} aria-hidden="true">
-        {String(i + 1).padStart(2, '0')}
-      </span>
-      <span className={styles.facetLit} aria-hidden="true" />
-      <span className={styles.facetShade} aria-hidden="true" />
-    </div>
-  );
+  const renderFacet = (i: number): ReactNode => {
+    const item = list[i];
+    const edge = i === 0 ? styles.first : i === facetCount - 1 ? styles.last : '';
+    return (
+      <div
+        className={[styles.facet, styles[`tone${i + 1}` as keyof typeof styles], edge].filter(Boolean).join(' ')}
+        style={
+          {
+            '--lit': `var(--lit${i}, ${i % 2 === 0 ? '0.28' : '0'})`,
+            '--shd': `var(--shd${i}, ${i % 2 === 0 ? '0' : '0.35'})`,
+          } as CSSProperties
+        }
+      >
+        <div className={styles.head}>
+          <span className={styles.tag}>
+            {String(i + 1).padStart(2, '0')} / {item.tag}
+          </span>
+          <span className={styles.arrow} aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </div>
+        <p className={styles.title}>{item.title}</p>
+        <span className={styles.facetLit} aria-hidden="true" />
+        <span className={styles.facetShade} aria-hidden="true" />
+      </div>
+    );
+  };
 
   let chain: ReactNode = null;
   for (let j = effFolds; j >= 1; j--) {
@@ -236,11 +276,11 @@ export default function FoldedPaperHeadline({
   }
 
   return (
-    <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle}>
+    <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')}>
       <h2 id={headingId} className={styles.heading}>
-        {headline}
+        {summary}
       </h2>
-      <div className={styles.scene} ref={sceneRef} aria-hidden="true">
+      <div className={styles.scene} ref={sceneRef} style={sceneStyle} aria-hidden="true">
         <span className={styles.castShadow} aria-hidden="true" />
         <div className={styles.strip} ref={stripRef}>
           <div className={styles.rig}>
@@ -253,7 +293,7 @@ export default function FoldedPaperHeadline({
         <button
           type="button"
           className={styles.trigger}
-          aria-label={headline}
+          aria-label={summary}
           aria-expanded={!folded}
           onClick={foldTrigger === 'click' ? () => changeFolded(!folded) : undefined}
           onPointerEnter={foldTrigger === 'hover' ? () => changeFolded(false) : undefined}
@@ -262,9 +302,6 @@ export default function FoldedPaperHeadline({
           onBlur={foldTrigger === 'hover' ? () => changeFolded(true) : undefined}
         />
       )}
-      <span ref={probeRef} className={styles.probe} aria-hidden="true">
-        {headline}
-      </span>
     </div>
   );
 }
@@ -272,20 +309,15 @@ export default function FoldedPaperHeadline({
 
 ```css
 .root {
-  --fph-font: 'Anton', 'Impact', 'Helvetica Neue', sans-serif;
-  --fph-size: clamp(36px, 22cqi, 320px);
-
   position: relative;
   isolation: isolate;
-  overflow: clip;
+  overflow: visible;
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-block: calc(var(--fph-size) * 0.14) calc(var(--fph-size) * 0.2);
-  color: #f0e5cf;
 }
 
 .heading {
@@ -301,6 +333,8 @@ export default function FoldedPaperHeadline({
 }
 
 .scene {
+  --fph-height: clamp(240px, calc(100cqi / var(--k) * 1.3), 420px);
+  margin-block: calc(var(--fph-height) * 0.12);
   position: relative;
   z-index: 2;
   inline-size: 100%;
@@ -312,8 +346,8 @@ export default function FoldedPaperHeadline({
 .castShadow {
   position: absolute;
   inset-inline: 8%;
-  inset-block-end: calc(var(--fph-size) * -0.12);
-  block-size: calc(var(--fph-size) * 0.22);
+  inset-block-end: calc(var(--fph-height) * -0.02);
+  block-size: calc(var(--fph-height) * 0.1);
   background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, #16120f 34%, transparent), transparent 70%);
   filter: blur(6px);
   transform: scaleX(var(--shadow-scale, 0.85));
@@ -325,14 +359,16 @@ export default function FoldedPaperHeadline({
   position: relative;
   /* one facet wide; the creased chain hangs off its right edge and spans the scene when flat */
   inline-size: calc(100% / var(--k, 1));
+  block-size: var(--fph-height);
   transform-style: preserve-3d;
   transform-origin: calc(var(--k, 1) * 50%) 50%;
-  transform: translateX(var(--shift, 0px)) rotateY(var(--sway, -8deg)) rotateX(var(--tilt, -13deg));
+  transform: translateX(var(--shift, 0px)) rotateY(calc(var(--sway, -8deg) + var(--track-x, 0deg))) rotateX(calc(var(--tilt, -13deg) + var(--track-y, 0deg)));
   will-change: transform;
 }
 
 .rig {
   position: relative;
+  block-size: 100%;
   transform-style: preserve-3d;
   transform-origin: 0 50%;
   transform: rotateY(var(--d0, 0deg));
@@ -356,48 +392,96 @@ export default function FoldedPaperHeadline({
   overflow: clip;
   transform-origin: 0 50%;
   pointer-events: none;
-  background: #b32914;
 }
 
-.lead {
-  position: relative;
-  box-sizing: border-box;
-  padding-block: calc(var(--fph-size) * 0.2);
+/* fold colours: one real background per fold, so the owner edits each in Studio's colour panel */
+.tone1 { background-color: #f1f1f1; }
+.tone2 { background-color: #e8836a; }
+.tone3 { background-color: #9ad3bb; }
+.tone4 { background-color: #b7b3dd; }
+.tone5 { background-color: #f5b186; }
+
+/* card content: flat colour card, tag and arrow on top, big title at the bottom */
+.first {
+  border-start-start-radius: 22px;
+  border-end-start-radius: 22px;
 }
 
-.slice {
+.last {
+  border-start-end-radius: 22px;
+  border-end-end-radius: 22px;
+}
+
+/* tag and arrow share one row so they stay centred on the same line */
+.head {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(var(--i) * -100%);
-  inline-size: calc(var(--k) * 100%);
+  inset-block-start: 7%;
+  inset-inline: 10% 8%;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 8px;
   pointer-events: none;
 }
 
-.sizer,
-.sliceText {
-  font-family: var(--fph-font);
-  font-size: var(--fph-size);
-  font-weight: 400;
-  line-height: 0.94;
-  letter-spacing: 0.005em;
+.tag {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  text-align: center;
+  color: #16120f;
+}
+
+.arrow {
+  flex: none;
   box-sizing: border-box;
-  padding-inline: 3cqi;
-  color: #f0e5cf;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
+  --a: clamp(32px, calc(100cqi / var(--k) * 0.15), 48px);
+  inline-size: var(--a);
+  block-size: var(--a);
+  padding: calc(var(--a) * 0.24);
+  border: 1px solid color-mix(in srgb, #16120f 55%, transparent);
+  border-radius: 50%;
+  color: #16120f;
   pointer-events: none;
 }
 
-/* invisible twin of the headline: gives the strip the headline's real height so long text wraps, never clips */
-.sizer {
-  display: block;
-  inline-size: calc(var(--k, 1) * 100%);
-  visibility: hidden;
+.title {
+  position: absolute;
+  inset-inline: 10%;
+  inset-block-end: 9%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #16120f;
+  pointer-events: none;
+}
+
+/* paper: fine grain, soft curve toward each crease, a faint lit edge */
+.facet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, #000 7%, transparent), transparent 7%, transparent 94%, color-mix(in srgb, #fff 8%, transparent)),
+    linear-gradient(180deg, transparent, transparent),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0.22 -0.05'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: auto, auto, 180px 180px;
 }
 
 /* flat tones for the folds: a cream plane on lit facets, a black plane on shaded ones */
@@ -415,36 +499,8 @@ export default function FoldedPaperHeadline({
 
 .facetShade {
   background: #16120f;
-  opacity: calc(var(--shd, 0) * 0.5);
+  opacity: calc(var(--shd, 0) * 0.3);
 }
-
-.index {
-  position: absolute;
-  inset-block-start: calc(var(--fph-size) * 0.08);
-  inset-inline-start: calc(var(--fph-size) * 0.1);
-  font-family: var(--fph-font);
-  font-size: calc(var(--fph-size) * 0.13);
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: #16120f;
-  pointer-events: none;
-}
-
-.probe {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  visibility: hidden;
-  white-space: nowrap;
-  pointer-events: none;
-  font-family: var(--fph-font);
-  font-size: 100px;
-  font-weight: 400;
-  letter-spacing: 0.005em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
 
 .trigger {
   position: absolute;

@@ -1,6 +1,8 @@
 Create a custom element called "Flip Menu Card". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: photo, dish name, price, back-side details (ingredients, allergens, tasting note), dietary tags, item number. Add other settings if they help.
+The site owner must be able to change: photo, dish name, category (shown large behind the name on desktop), price, back-side details (ingredients, allergens, tasting note), dietary tags, photo grid lines, zoom on the grid squares (hover on desktop, automatic sweep on phones), ribbon text along the wave behind the card (desktop), ribbon curviness (0 straight to 100 very curvy), number of ribbon waves, ribbon height (0 top to 100 bottom). Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: dish photo, card outline, offset backing sheet, photo frame, photo grid lines, wave ribbon, ribbon text, dish name, category word, price sticker, dietary tags, ingredients list, allergens list, chef's note.
 
 ```tsx
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -12,7 +14,13 @@ export interface FlipMenuCardProps {
   dishName?: string;
   price?: string;
   tags?: string[];
-  itemNumber?: string;
+  category?: string;
+  photoGrid?: boolean;
+  hoverZoom?: boolean;
+  ribbonText?: string;
+  ribbonCurviness?: number;
+  ribbonWaves?: number;
+  ribbonHeight?: number;
   ingredients?: string[];
   allergens?: string[];
   tastingNote?: string;
@@ -34,36 +42,40 @@ const DEFAULT_INGREDIENTS = [
   'Extra-virgin olive oil',
 ];
 
-/* A hand-torn edge: deterministic (SSR-safe), so server and client agree. Outer = the fibrous rim,
-   inner = the paper itself, a hair shorter, so a pale torn-fibre rim shows along the bottom. */
-function buildTear() {
-  let s = 7;
-  const rnd = () => {
-    s = (s * 16807) % 2147483647;
-    return s / 2147483647;
-  };
-  const outer: string[] = [];
-  const inner: string[] = [];
-  for (let i = 0; i <= 64; i += 1) {
-    const px = 100 - (i * 100) / 64;
-    const slope = 1.1 + (1 - px / 100) * 1.7; // torn on a slight diagonal
-    const wobble = Math.sin(px * 0.21) * 0.55 + Math.sin(px * 0.071 + 1) * 0.5;
-    const y = slope + wobble + rnd() * 1.15;
-    outer.push(`${px.toFixed(2)}% calc(100% - ${y.toFixed(2)}cqw)`);
-    inner.push(`${px.toFixed(2)}% calc(100% - ${(y + 0.35 + rnd() * 1.05).toFixed(2)}cqw)`);
+/* The photo is cut into a GRID x GRID mosaic; each square can zoom on its own. */
+const GRID = 6;
+const CELLS = Array.from({ length: GRID * GRID }, (_, i) => ({ c: i % GRID, r: Math.floor(i / GRID) }));
+
+/* The ribbon: a wave behind the card that its text glides along. */
+const RIBBON_FONT = 19;
+const RIBBON_SPEED = 0.045; // path units per millisecond
+const RIBBON_INTRO_MS = 4500;
+
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+/* The wave across the frame, running a little past both edges. At the defaults it makes one full
+   wave: it crosses both side margins at mid-height, dips under the card on the left and arcs over its
+   top edge on the right.
+   curviness 0–100 (0 is a straight band), waves 0.5–4 across the frame, height 0–100 (top to bottom). */
+function wavePath(w: number, h: number, curviness: number, waves: number, height: number) {
+  const points: string[] = [];
+  const amp = h * 0.47 * (clamp(curviness, 0, 100) / 100);
+  const mid = h * (clamp(height, 0, 100) / 100);
+  const turns = Math.PI * 2 * clamp(waves, 0.5, 4);
+  let length = 0;
+  let px = 0;
+  let py = 0;
+  for (let k = 0; k <= 96; k += 1) {
+    const along = -0.08 + (k / 96) * 1.16;
+    const x = along * w;
+    const y = mid + Math.sin(along * turns) * amp;
+    if (k > 0) length += Math.hypot(x - px, y - py);
+    px = x;
+    py = y;
+    points.push(`${k === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`);
   }
-  const head = '0 0, 100% 0, 100% calc(100% - 11.5cqw), calc(100% - 9cqw) calc(100% - 2.6cqw)';
-  const innerHead = '0 0, 100% 0, 100% calc(100% - 12.2cqw), calc(100% - 9.6cqw) calc(100% - 3.4cqw)';
-  return {
-    out: `polygon(${head}, ${outer.slice(6).join(', ')})`,
-    inn: `polygon(${innerHead}, ${inner.slice(6).join(', ')})`,
-  };
+  return { d: points.join(' '), length };
 }
-
-const TEAR = buildTear();
-
-const WORD_TILT = [-1.3, 0.9, -0.5, 1.2, -1.0, 0.6, -0.8];
-const WORD_LIFT = [0.02, -0.035, 0.03, -0.015, 0.035, -0.03, 0.01];
 
 /* Split a name into handwritten "words": whitespace and hyphens are the only places a line may break. */
 function splitName(name: string) {
@@ -84,7 +96,13 @@ export default function FlipMenuCard({
   dishName = "Rigatoni all'Amatriciana",
   price = '€18',
   tags = ['Spicy'],
-  itemNumber = '12',
+  category = 'Pasta',
+  photoGrid = true,
+  hoverZoom = true,
+  ribbonText = 'Fresh pasta · Made in house',
+  ribbonCurviness = 100,
+  ribbonWaves = 1,
+  ribbonHeight = 50,
   ingredients = DEFAULT_INGREDIENTS,
   allergens = ['Gluten', 'Dairy'],
   tastingNote = 'The chilli is a whisper, not a shout. Ask for extra pecorino if you like it bold — Nonna always did.',
@@ -97,20 +115,28 @@ export default function FlipMenuCard({
   const [flipping, setFlipping] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [inView, setInView] = useState(true);
+  const [seen, setSeen] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
 
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const inkId = `fm-ink-${uid}`;
-  const greaseId = `fm-grease-${uid}`;
-  const penId = `fm-pen-${uid}`;
+  const waveId = `fm-wave-${uid}`;
 
   const reducedRef = useRef(reduced);
   reducedRef.current = reduced;
+  const inViewRef = useRef(inView);
+  inViewRef.current = inView;
 
   const rootRef = useRef<HTMLElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const flipTimer = useRef<number | undefined>(undefined);
   const press = useRef({ x: 0, y: 0, moved: false });
+
+  const matRef = useRef<HTMLDivElement>(null);
+  const [matSize, setMatSize] = useState({ w: 0, h: 0 });
+  const ribbonTextRef = useRef<SVGTextElement>(null);
+  const textPathRef = useRef<SVGTextPathElement>(null);
+  const stageHover = useRef(false);
+  const wakeRibbon = useRef<() => void>(() => {});
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -123,12 +149,105 @@ export default function FlipMenuCard({
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.1 });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting) setSeen(true);
+      },
+      { threshold: 0.35 },
+    );
     io.observe(root);
     return () => io.disconnect();
   }, []);
 
   useEffect(() => () => window.clearTimeout(flipTimer.current), []);
+
+  const showPhoto = Boolean(photo) && !photoFailed;
+
+  /* The ribbon is drawn to the frame's real size, so its text keeps a steady size at any width. */
+  useEffect(() => {
+    const mat = matRef.current;
+    if (!mat) return;
+    const ro = new ResizeObserver(() => {
+      const w = mat.offsetWidth;
+      const h = mat.offsetHeight;
+      setMatSize((s) => (s.w === w && s.h === h ? s : { w, h }));
+    });
+    ro.observe(mat);
+    return () => ro.disconnect();
+  }, []);
+
+  // only the wide desktop frame has tablecloth to spare around the card for the ribbon
+  const ribbonLabel = ribbonText.trim();
+  const ribbonOn = Boolean(ribbonLabel) && matSize.w >= 600;
+  const ribbonUnit = `${ribbonLabel}  ·  `;
+  const wave = ribbonOn ? wavePath(matSize.w, matSize.h, ribbonCurviness, ribbonWaves, ribbonHeight) : null;
+  // enough copies to cover the whole wave even if the owner sets the ribbon text smaller
+  const ribbonRepeats = wave
+    ? Math.ceil((wave.length * 1.3) / Math.max(1, ribbonUnit.length * RIBBON_FONT * 0.42)) + 2
+    : 0;
+  const ribbonRun = ribbonOn ? ribbonUnit.repeat(ribbonRepeats) : '';
+
+  /* The ribbon's text glides along the wave for a few seconds once the card is seen,
+     then again whenever the mouse is over the component; it rests off-screen. */
+  useEffect(() => {
+    const textPath = textPathRef.current;
+    const text = ribbonTextRef.current;
+    if (!ribbonOn || !textPath || !text || reduced) return;
+
+    let unitLength = text.getComputedTextLength() / ribbonRepeats;
+    document.fonts?.ready.then(() => {
+      unitLength = text.getComputedTextLength() / ribbonRepeats;
+    });
+    let offset = -unitLength * 0.3;
+    let raf = 0;
+    let last = 0;
+    let introUntil = 0;
+    textPath.setAttribute('startOffset', offset.toFixed(1));
+
+    const tick = (now: number) => {
+      const running = inViewRef.current && (stageHover.current || now < introUntil);
+      if (!running) {
+        raf = 0;
+        last = 0;
+        return;
+      }
+      const dt = last ? Math.min(now - last, 50) : 16;
+      last = now;
+      offset -= dt * RIBBON_SPEED;
+      if (offset <= -unitLength) offset += unitLength;
+      textPath.setAttribute('startOffset', offset.toFixed(1));
+      raf = requestAnimationFrame(tick);
+    };
+
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    wakeRibbon.current = wake;
+
+    const introTimer = seen
+      ? window.setTimeout(() => {
+          introUntil = performance.now() + RIBBON_INTRO_MS;
+          wake();
+        }, 600)
+      : 0;
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(introTimer);
+      wakeRibbon.current = () => {};
+    };
+  }, [seen, reduced, ribbonOn, ribbonRepeats, ribbonRun, wave?.d]);
+
+  const onStageEnter = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    stageHover.current = true;
+    wakeRibbon.current();
+  };
+
+  const onStageLeave = () => {
+    stageHover.current = false;
+  };
 
   useEffect(() => {
     setPhotoFailed(false);
@@ -156,8 +275,6 @@ export default function FlipMenuCard({
     if (tilt) {
       tilt.style.setProperty('--fm-tx', tx.toFixed(3));
       tilt.style.setProperty('--fm-ty', ty.toFixed(3));
-      tilt.style.setProperty('--fm-mx', `${((tx + 0.5) * 100).toFixed(1)}%`);
-      tilt.style.setProperty('--fm-my', `${((ty + 0.5) * 100).toFixed(1)}%`);
     }
   };
 
@@ -181,7 +298,6 @@ export default function FlipMenuCard({
   };
 
   const rootClasses = [styles.root, className].filter(Boolean).join(' ');
-  const showPhoto = Boolean(photo) && !photoFailed;
   const monogram = (Array.from(dishName.trim())[0] ?? '·').toUpperCase();
 
   // Fit the handwriting to the slip so no word ever has to break mid-word.
@@ -189,98 +305,119 @@ export default function FlipMenuCard({
   const longest = Math.max(1, ...dishName.split(/[\s\-–—]+/).map((w) => w.length));
   const total = dishName.trim().length;
   const cap = total > 46 ? 7.6 : total > 30 ? 10 : 14;
-  const fit = Math.max(3.4, Math.min(cap, 79 / (longest * 0.44)));
+  // the script runs a little over two fifths of an em per letter
+  const fit = Math.max(3.4, Math.min(cap, 79 / (longest * 0.42)));
 
-  const priceSize = price.length > 8 ? 5.2 : price.length > 5 ? 6.8 : 9.4;
+  // The big category word behind the name fills its column; bold condensed caps run ~half an em.
+  // A short one sits on one line; a long one wraps, sized so its longest word still fits.
+  const categoryText = category.trim();
+  const categoryLongest = Math.max(1, ...categoryText.split(/\s+/).map((w) => w.length));
+  const categorySize = Math.max(
+    8,
+    Math.min(categoryText.length > 14 ? 16 : 34, 92 / (Math.max(categoryLongest, categoryText.length > 14 ? 1 : categoryText.length) * 0.5)),
+  );
 
-  const rootStyle = { '--fm-tear-out': TEAR.out, '--fm-tear-in': TEAR.inn } as CSSProperties;
+  // Each word is written in after the one before it, taking longer for longer words.
+  let writeAt = 0.45;
+  const writeTimes = nameWords.map((w) => {
+    const start = writeAt;
+    const length = 0.16 + w.text.length * 0.05;
+    writeAt += length + 0.06;
+    return { start, length };
+  });
+
+  // "€18" or "$ 1.99": a leading currency mark is set small and raised; anything else prints as written.
+  const priceParts = price.trim().match(/^([^\d\s]{1,3})\s?(\d[\d.,]*)$/);
+  const figure = priceParts ? priceParts[2] : price;
+  const priceSize = figure.length > 8 ? 4.8 : figure.length > 5 ? 6 : figure.length > 3 ? 7.4 : 10.5;
 
   return (
     <section
       ref={rootRef}
       className={rootClasses}
-      style={rootStyle}
       data-flipped={flipped}
       data-flipping={flipping}
       data-crossfade={reduced}
       data-inview={inView}
+      data-grid={photoGrid}
+      data-zoom={photoGrid && hoverZoom}
+      data-seen={seen}
+      onPointerEnter={onStageEnter}
+      onPointerLeave={onStageLeave}
     >
-      <svg className={styles.defs} width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-          {/* rubber-stamp ink: rough edge + speckled, uneven pressure */}
-          <filter id={inkId} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n" />
-            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  7 0 0 0 -1.7" result="speck" />
-            <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="w" />
-            <feDisplacementMap in="SourceGraphic" in2="w" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d" />
-            <feComposite in="d" in2="speck" operator="in" />
-          </filter>
-          {/* grease: irregular soaked-in edge */}
-          <filter id={greaseId} x="-30%" y="-30%" width="160%" height="160%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="3" result="w" />
-            <feDisplacementMap in="SourceGraphic" in2="w" scale="34" xChannelSelector="R" yChannelSelector="G" />
-            <feGaussianBlur stdDeviation="0.8" />
-          </filter>
-          {/* ballpoint wobble */}
-          <filter id={penId} x="-5%" y="-10%" width="110%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2" result="w" />
-            <feDisplacementMap in="SourceGraphic" in2="w" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </defs>
-      </svg>
-
-      <span className={styles.cloth} aria-hidden="true" />
-      <span className={styles.coffee} aria-hidden="true" />
-      <span className={styles.pencil} aria-hidden="true" />
-      <span className={`${styles.basil} ${styles.basilA}`} aria-hidden="true" />
-      <span className={`${styles.basil} ${styles.basilB}`} aria-hidden="true" />
-      <span className={`${styles.basil} ${styles.basilC}`} aria-hidden="true" />
-      <span className={styles.pool} aria-hidden="true" />
-
-      <div
-        ref={tiltRef}
-        className={styles.tilt}
-        role="button"
-        tabIndex={0}
-        aria-pressed={flipped}
-        aria-label={`${dishName} menu card. Press to flip for ingredients, allergens and a tasting note.`}
-        onClick={onClickFlip}
-        onKeyDown={onKeyFlip}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerLeave={onPointerLeave}
-      >
+      <div className={styles.mat} ref={matRef}>
+        {ribbonOn && wave && (
+          <svg
+            className={styles.ribbon}
+            width={matSize.w}
+            height={matSize.h}
+            viewBox={`0 0 ${matSize.w} ${matSize.h}`}
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path id={waveId} className={styles.ribbonBand} d={wave.d} />
+            <text ref={ribbonTextRef} className={styles.ribbonText} dominantBaseline="central">
+              <textPath ref={textPathRef} href={`#${waveId}`} startOffset="0">
+                {ribbonRun}
+              </textPath>
+            </text>
+          </svg>
+        )}
+        <div
+          ref={tiltRef}
+          className={styles.tilt}
+          role="button"
+          tabIndex={0}
+          aria-pressed={flipped}
+          aria-label={`${dishName} menu card. Press to flip for ingredients, allergens and a tasting note.`}
+          onClick={onClickFlip}
+          onKeyDown={onKeyFlip}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerLeave={onPointerLeave}
+        >
         <div className={styles.stack}>
-          <span className={styles.shadow} aria-hidden="true" />
-          <span className={styles.cast} aria-hidden="true" />
-          <span className={`${styles.pad} ${styles.padKraft}`} aria-hidden="true" />
-          <span className={`${styles.pad} ${styles.padCanary}`} aria-hidden="true" />
-          <span className={`${styles.pad} ${styles.padPink}`} aria-hidden="true" />
-
           <div className={styles.liftInner}>
             <div className={styles.flipper}>
               {/* ───────── FRONT ───────── */}
               <div className={`${styles.face} ${styles.faceFront}`} aria-hidden={flipped}>
                 <div className={styles.paper}>
-                  <span className={styles.ruled} aria-hidden="true" />
-                  <span className={`${styles.grease} ${styles.greaseA}`} style={{ filter: `url(#${greaseId})` }} aria-hidden="true" />
-                  <span className={`${styles.grease} ${styles.greaseB}`} style={{ filter: `url(#${greaseId})` }} aria-hidden="true" />
-                  <span className={`${styles.grease} ${styles.greaseC}`} style={{ filter: `url(#${greaseId})` }} aria-hidden="true" />
-                  <span className={styles.crease} aria-hidden="true" />
-
                   <div className={styles.frontInner}>
+                    <div className={styles.colPhoto}>
                     <figure className={styles.polaroid}>
-                      <span className={styles.tape} aria-hidden="true" />
+                      <div className={styles.photo}>
                       <div className={styles.print}>
                         {showPhoto ? (
-                          <img
-                            className={styles.heroImg}
-                            src={photo}
-                            alt={`${dishName}, plated`}
-                            draggable={false}
-                            loading="lazy"
-                            onError={() => setPhotoFailed(true)}
-                          />
+                          <>
+                            <img
+                              className={styles.heroImg}
+                              src={photo}
+                              alt={`${dishName}, plated`}
+                              draggable={false}
+                              loading="lazy"
+                              onError={() => setPhotoFailed(true)}
+                            />
+                            {photoGrid && (
+                              <span className={styles.grid} aria-hidden="true">
+                                {CELLS.map(({ c, r }) => (
+                                  <span
+                                    key={`${c}-${r}`}
+                                    className={styles.cell}
+                                    style={
+                                      {
+                                        '--c': c,
+                                        '--r': r,
+                                        // order of the phone's sweep: row by row, snaking back and forth
+                                        '--o': r * GRID + (r % 2 === 0 ? c : GRID - 1 - c),
+                                      } as CSSProperties
+                                    }
+                                  >
+                                    <img className={styles.cellImg} src={photo} alt="" draggable={false} loading="lazy" />
+                                  </span>
+                                ))}
+                              </span>
+                            )}
+                          </>
                         ) : (
                           <span className={styles.fallback} aria-hidden="true">
                             <span className={styles.fbPlate}>
@@ -288,7 +425,24 @@ export default function FlipMenuCard({
                             </span>
                           </span>
                         )}
-                        <span className={styles.printShade} aria-hidden="true" />
+                      </div>
+
+                      {price && (
+                        <span className={styles.sticker}>
+                          <span className={styles.stickerDisc}>
+                            <span className={styles.stickerText} style={{ '--fm-price': priceSize } as CSSProperties}>
+                              {priceParts ? (
+                                <>
+                                  <span className={styles.priceCur}>{priceParts[1]}</span>
+                                  {priceParts[2]}
+                                </>
+                              ) : (
+                                price
+                              )}
+                            </span>
+                          </span>
+                        </span>
+                      )}
                       </div>
 
                       {tags.length > 0 ? (
@@ -302,89 +456,53 @@ export default function FlipMenuCard({
                       ) : (
                         <span className={styles.blank} aria-hidden="true" />
                       )}
-
-                      {price && (
-                        <span className={styles.sticker}>
-                          <span className={styles.stickerText} style={{ '--fm-price': priceSize } as CSSProperties}>
-                            {price}
-                          </span>
-                          <span className={styles.peel} aria-hidden="true" />
-                        </span>
-                      )}
                     </figure>
+                    </div>
 
-                    <h3 className={styles.name} style={{ '--fm-name': fit.toFixed(2), filter: `url(#${penId})` } as CSSProperties}>
+                    <div className={styles.colText} style={{ '--fm-cat': categorySize.toFixed(2) } as CSSProperties}>
+                    {categoryText && <p className={styles.category}>{categoryText}</p>}
+                    <h3 className={styles.name} style={{ '--fm-name': fit.toFixed(2) } as CSSProperties}>
                       {nameWords.map((w, i) => (
                         <Fragment key={i}>
-                        <span
-                          className={styles.word}
-                          style={
-                            {
-                              '--r': `${WORD_TILT[i % WORD_TILT.length]}deg`,
-                              '--y': `${WORD_LIFT[i % WORD_LIFT.length]}em`,
-                            } as CSSProperties
-                          }
-                        >
-                          {w.text}
-                        </span>
-                        {w.gap ? ' ' : null}
+                          <span
+                            className={styles.word}
+                            style={
+                              {
+                                '--w-at': `${writeTimes[i].start.toFixed(2)}s`,
+                                '--w-len': `${writeTimes[i].length.toFixed(2)}s`,
+                              } as CSSProperties
+                            }
+                          >
+                            {w.text}
+                          </span>
+                          {w.gap ? ' ' : null}
                         </Fragment>
                       ))}
                     </h3>
-                    <svg className={styles.scribble} viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
-                      <path
-                        className={styles.scribblePath}
-                        d="M3 9 C 30 3, 52 12, 84 7 S 140 4, 168 8 S 190 6, 197 5"
-                        fill="none"
-                        strokeLinecap="round"
-                        pathLength={1}
-                      />
-                      <path
-                        className={`${styles.scribblePath} ${styles.scribbleB}`}
-                        d="M22 12 C 60 9, 96 12, 134 10"
-                        fill="none"
-                        strokeLinecap="round"
-                        pathLength={1}
-                      />
-                    </svg>
+                    </div>
                   </div>
-
-                  {itemNumber && (
-                    <span className={styles.stamp} style={{ filter: `url(#${inkId})` }}>
-                      <span className={styles.stampNo}>Nº</span>
-                      <span className={styles.stampNum}>{itemNumber}</span>
-                    </span>
-                  )}
                 </div>
-                <span className={`${styles.flap} ${styles.flapFront}`} aria-hidden="true" />
-                <span className={styles.sheen} aria-hidden="true" />
               </div>
 
               {/* ───────── BACK ───────── */}
               <div className={`${styles.face} ${styles.faceBack}`} aria-hidden={!flipped}>
                 <div className={`${styles.paper} ${styles.paperBack}`}>
-                  <span className={styles.ruled} aria-hidden="true" />
-                  <span className={`${styles.grease} ${styles.greaseD}`} style={{ filter: `url(#${greaseId})` }} aria-hidden="true" />
-
                   <div className={styles.backInner}>
                     <div className={styles.backMain}>
-                      <p
-                        className={styles.backTitle}
-                        style={{ '--fm-name': fit.toFixed(2), filter: `url(#${penId})` } as CSSProperties}
-                      >
+                      <p className={styles.backTitle} style={{ '--fm-name': fit.toFixed(2) } as CSSProperties}>
                         {dishName}
                       </p>
 
                       {ingredients.length > 0 && (
                         <section className={styles.rise} style={{ '--d': '0.34s' } as CSSProperties}>
                           <h4 className={styles.sectionLabel}>{ingredientsLabel}</h4>
-                          <ul className={styles.ingredientList} style={{ filter: `url(#${penId})` }}>
+                          <ol className={styles.ingredientList}>
                             {ingredients.map((item, i) => (
                               <li key={i} className={styles.ingredient}>
                                 {item}
                               </li>
                             ))}
-                          </ul>
+                          </ol>
                         </section>
                       )}
 
@@ -393,15 +511,8 @@ export default function FlipMenuCard({
                           <h4 className={styles.sectionLabel}>{allergensLabel}</h4>
                           <ul className={styles.allergens}>
                             {allergens.map((item, i) => (
-                              <li
-                                key={i}
-                                className={styles.allergen}
-                                style={{ '--i': i, '--r': i % 2 ? '1.4deg' : '-1.6deg' } as CSSProperties}
-                              >
-                                <svg className={styles.allergenRing} viewBox="0 0 60 30" preserveAspectRatio="none" aria-hidden="true">
-                                  <ellipse cx="30" cy="15" rx="28" ry="12.6" vectorEffect="non-scaling-stroke" />
-                                </svg>
-                                <span className={styles.allergenText}>{item}</span>
+                              <li key={i} className={styles.allergen} style={{ '--i': i } as CSSProperties}>
+                                {item}
                               </li>
                             ))}
                           </ul>
@@ -411,18 +522,16 @@ export default function FlipMenuCard({
 
                     {tastingNote && (
                       <section className={`${styles.noteStrip} ${styles.rise}`} style={{ '--d': '0.56s' } as CSSProperties}>
-                        <span className={styles.noteTape} aria-hidden="true" />
                         <h4 className={styles.noteLabel}>{noteLabel}</h4>
                         <p className={styles.note}>{tastingNote}</p>
                       </section>
                     )}
                   </div>
                 </div>
-                <span className={`${styles.flap} ${styles.flapBack}`} aria-hidden="true" />
-                <span className={styles.sheen} aria-hidden="true" />
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </section>
@@ -431,18 +540,23 @@ export default function FlipMenuCard({
 ```
 
 ```css
-/* ───────── stage: a tomato-red gingham tablecloth, seen from above ───────── */
+/* ───────── stage: a plain cream page, the card framed in a torn gingham mat ───────── */
 
 .root {
-  --fm-hand: 'Caveat', 'Segoe Script', cursive;
+  /* the two colours an owner picks in the editor: the wave ribbon and the words running along it */
+  --ribbon: #4a6fc4;
+  --ribbon-text: #fffaee;
+
+  --fm-hand: 'Yellowtail', 'Brush Script MT', cursive;
   --fm-display: 'Oswald', 'Arial Narrow', Impact, sans-serif;
+  --fm-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
   --fm-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --fm-ease: cubic-bezier(0.3, 1.22, 0.42, 1);
-  --fm-cell: clamp(30px, 4.6cqw, 54px);
+  --fm-mat-cell: clamp(9px, 1.7cqw, 17px);
 
   position: relative;
   isolation: isolate;
-  container-type: inline-size;
+  container: fm-root / inline-size;
   box-sizing: border-box;
   inline-size: 100%;
   display: grid;
@@ -454,152 +568,44 @@ export default function FlipMenuCard({
   color: #2a1c14;
   font-family: var(--fm-ui);
   font-weight: 500;
+  /* the lettering faces come in one weight; never let the browser fake a bold version */
+  font-synthesis: none;
 }
 
 .root::selection {
-  background: #c23a1e;
+  background: #c43a14;
   color: #fbf5e4;
 }
 
-.defs {
-  position: absolute;
-  inline-size: 0;
-  block-size: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
+/* a torn gingham mat framing the slip, like a picnic-blanket mount */
 
-.cloth {
-  position: absolute;
-  inset: 0;
-  z-index: -3;
+.mat {
+  position: relative;
+  box-sizing: border-box;
+  inline-size: min(100%, calc(490px + clamp(44px, 7.6cqw, 76px)));
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 3.6cqw, 36px);
+  border-radius: 3.2% 4.2% 2.6% 3.8% / 4% 2.4% 4.4% 2.8%;
+  background-color: #fceef0;
   background-image:
     repeating-linear-gradient(
       90deg,
-      rgba(200, 60, 32, 0.52) 0,
-      rgba(200, 60, 32, 0.52) calc(var(--fm-cell) / 2),
-      transparent calc(var(--fm-cell) / 2),
-      transparent var(--fm-cell)
+      rgba(193, 46, 52, 0.42) 0,
+      rgba(193, 46, 52, 0.42) calc(var(--fm-mat-cell) / 2),
+      transparent calc(var(--fm-mat-cell) / 2),
+      transparent var(--fm-mat-cell)
     ),
     repeating-linear-gradient(
       0deg,
-      rgba(200, 60, 32, 0.52) 0,
-      rgba(200, 60, 32, 0.52) calc(var(--fm-cell) / 2),
-      transparent calc(var(--fm-cell) / 2),
-      transparent var(--fm-cell)
+      rgba(193, 46, 52, 0.42) 0,
+      rgba(193, 46, 52, 0.42) calc(var(--fm-mat-cell) / 2),
+      transparent calc(var(--fm-mat-cell) / 2),
+      transparent var(--fm-mat-cell)
     );
-  background-position: 50% 0;
-}
-
-/* woven threads + vignette */
-.cloth::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(60, 20, 8, 0.07) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(-45deg, rgba(255, 250, 235, 0.16) 0 1px, transparent 1px 3px),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32  0 0 0 0 0.22  0 0 0 0 0.1  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  mix-blend-mode: multiply;
-  opacity: 0.8;
-}
-
-.cloth::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(120% 95% at 50% 46%, transparent 40%, rgba(74, 20, 6, 0.5) 100%);
-}
-
-.pool {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: radial-gradient(48% 54% at 50% 46%, rgba(255, 246, 214, 0.62), rgba(255, 246, 214, 0) 72%);
-  pointer-events: none;
-}
-
-.coffee {
-  position: absolute;
-  inset-inline-start: 5.5cqw;
-  inset-block-end: 9%;
-  inline-size: clamp(110px, 16cqw, 190px);
-  aspect-ratio: 1;
-  z-index: -2;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle closest-side,
-    rgba(96, 52, 20, 0.05) 0,
-    rgba(96, 52, 20, 0.04) 60%,
-    rgba(96, 52, 20, 0.34) 77%,
-    rgba(96, 52, 20, 0.12) 84%,
-    transparent 92%
-  );
-  mix-blend-mode: multiply;
-  transform: rotate(18deg) scaleY(0.96);
-  pointer-events: none;
-}
-
-.pencil {
-  position: absolute;
-  inset-inline-end: 3.2cqw;
-  inset-block-end: 17%;
-  z-index: -1;
-  inline-size: clamp(230px, 31cqw, 400px);
-  block-size: clamp(15px, 2.1cqw, 26px);
-  transform: rotate(-19deg);
-  clip-path: polygon(0 50%, 3% 40%, 21% 0, 96% 0, 100% 14%, 100% 86%, 96% 100%, 21% 100%, 3% 60%);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0, rgba(255, 255, 255, 0) 26%, rgba(0, 0, 0, 0) 58%, rgba(40, 20, 0, 0.36) 100%),
-    linear-gradient(
-      90deg,
-      #2f2a26 0 3%,
-      #d9b68a 3% 21%,
-      #f0b323 21% 82%,
-      #c3c6cc 82% 83.2%,
-      #9da1a8 83.2% 84.4%,
-      #c3c6cc 84.4% 85.6%,
-      #9da1a8 85.6% 86.8%,
-      #c3c6cc 86.8% 90%,
-      #e58a94 90% 100%
-    );
-  filter: drop-shadow(0 1cqw 0.9cqw rgba(60, 18, 6, 0.38));
-  pointer-events: none;
-}
-
-.basil {
-  position: absolute;
-  z-index: -1;
-  inline-size: clamp(70px, 11cqw, 136px);
-  aspect-ratio: 1;
-  border-radius: 0 100% 0 100%;
-  background:
-    linear-gradient(45deg, transparent 48.8%, rgba(226, 244, 190, 0.55) 49.4%, rgba(226, 244, 190, 0.55) 50.6%, transparent 51.2%),
-    repeating-linear-gradient(45deg, transparent 0 9%, rgba(20, 64, 20, 0.16) 9% 9.8%, transparent 9.8% 18%),
-    radial-gradient(90% 90% at 30% 28%, #6fae4a 0%, #3f8a34 55%, #2a6a26 100%);
-  filter: drop-shadow(0.5cqw 1cqw 0.8cqw rgba(50, 16, 4, 0.42));
-  pointer-events: none;
-}
-
-.basilA {
-  inset-inline-end: 6cqw;
-  inset-block-start: 9%;
-  transform: rotate(8deg);
-}
-
-.basilB {
-  inset-inline-end: 14.5cqw;
-  inset-block-start: 15%;
-  inline-size: clamp(54px, 8.4cqw, 104px);
-  transform: rotate(-48deg);
-  filter: drop-shadow(0.5cqw 1cqw 0.8cqw rgba(50, 16, 4, 0.42)) saturate(0.92) brightness(1.06);
-}
-
-.basilC {
-  inset-inline-start: 5cqw;
-  inset-block-start: 8%;
-  inline-size: clamp(60px, 9cqw, 112px);
-  transform: rotate(-70deg);
+  filter:
+    drop-shadow(0 1.6cqw 2.4cqw rgba(60, 16, 10, 0.22))
+    drop-shadow(0 0.3cqw 0.5cqw rgba(60, 16, 10, 0.16));
 }
 
 /* ───────── the slip on the counter ───────── */
@@ -607,12 +613,10 @@ export default function FlipMenuCard({
 .tilt {
   --fm-tx: 0;
   --fm-ty: 0;
-  --fm-mx: 50%;
-  --fm-my: 28%;
 
   position: relative;
-  container-type: inline-size;
-  inline-size: min(100%, 490px);
+  container: fm-card / inline-size;
+  inline-size: 100%;
   perspective: 1800px;
   cursor: pointer;
   touch-action: manipulation;
@@ -627,61 +631,8 @@ export default function FlipMenuCard({
 
 .stack {
   position: relative;
-  transform: rotate(var(--fm-slant, -2.2deg)) rotateX(calc(var(--fm-ty) * -2.6deg)) rotateY(calc(var(--fm-tx) * 3.4deg));
+  transform: rotate(var(--fm-slant, -1.2deg)) rotateX(calc(var(--fm-ty) * -2.6deg)) rotateY(calc(var(--fm-tx) * 3.4deg));
   transition: transform 320ms ease-out;
-}
-
-.shadow {
-  position: absolute;
-  inset-inline: 4%;
-  inset-block-end: -2.2cqw;
-  block-size: 7cqw;
-  border-radius: 50%;
-  background: rgba(58, 14, 4, 0.6);
-  filter: blur(2.2cqw);
-  pointer-events: none;
-}
-
-.cast {
-  position: absolute;
-  inset: 4cqw -0.6cqw -3cqw 1.8cqw;
-  border-radius: 1.2cqw;
-  background: rgba(58, 14, 4, 0.34);
-  filter: blur(2.6cqw);
-  pointer-events: none;
-}
-
-/* the order pad under the slip: triplicate copies + chipboard */
-
-.pad {
-  position: absolute;
-  inset: 0;
-  border-radius: 0.5cqw;
-  pointer-events: none;
-}
-
-.padPink {
-  inset: 0 0 5.5cqw;
-  background: linear-gradient(180deg, #f7cdbd, #f1b7a4);
-  box-shadow: 0 0.25cqw 0.5cqw rgba(60, 20, 8, 0.28);
-  transform: translate(0.9cqw, 1.5cqw) rotate(0.9deg);
-}
-
-.padCanary {
-  inset: 0 0 5.5cqw;
-  background: linear-gradient(180deg, #f6e8a6, #ecd780);
-  box-shadow: 0 0.25cqw 0.5cqw rgba(60, 20, 8, 0.28);
-  transform: translate(-0.8cqw, 2.5cqw) rotate(-1.3deg);
-}
-
-.padKraft {
-  inset: -0.6cqw -1.4cqw -4.6cqw;
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32  0 0 0 0 0.22  0 0 0 0 0.1  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-    linear-gradient(180deg, #bd9565, #a37a4f);
-  box-shadow: 0 0.3cqw 0.6cqw rgba(60, 20, 8, 0.4);
-  transform: translate(0.4cqw, 1cqw) rotate(0.5deg);
-  border-radius: 0.8cqw;
 }
 
 .liftInner {
@@ -698,16 +649,15 @@ export default function FlipMenuCard({
   transition: transform 900ms var(--fm-ease);
 }
 
-/* ───────── a sheet of paper (both sides share this) ───────── */
+/* ───────── a printed menu card (both sides share this) ───────── */
 
+/* flat cream card with a solid vermilion sheet peeking out behind it, up and to the right */
 .face {
   grid-area: 1 / 1;
   position: relative;
   display: grid;
-  background: #fffef8;
-  clip-path: var(--fm-tear-out);
-  -webkit-mask: radial-gradient(circle 1.75cqw at 50% 0, transparent 97%, #000 100%) 50% 0 / 6.4cqw 100% repeat-x;
-  mask: radial-gradient(circle 1.75cqw at 50% 0, transparent 97%, #000 100%) 50% 0 / 6.4cqw 100% repeat-x;
+  background: #fbf4e4;
+  box-shadow: 1.2cqw -1cqw 0 0 #e2471b;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -717,20 +667,27 @@ export default function FlipMenuCard({
   position: relative;
   min-block-size: 0;
   overflow: clip;
-  clip-path: var(--fm-tear-in);
-  background:
-    radial-gradient(130% 90% at 50% 42%, transparent 58%, rgba(166, 118, 52, 0.17) 100%),
-    linear-gradient(176deg, #fffcef 0%, #fbf5e4 48%, #eadcb8 100%);
+  background: #fbf4e4;
 }
 
+/* a faint print grain, so the cream reads as card stock rather than a screen fill */
 .paper::after {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32  0 0 0 0 0.22  0 0 0 0 0.1  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  opacity: 0.3;
-  mix-blend-mode: multiply;
   pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32  0 0 0 0 0.22  0 0 0 0 0.1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+  opacity: 0.18;
+}
+
+/* the thin printed outline around the card's edge */
+.paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: max(1px, 0.22cqw) solid #e2471b;
 }
 
 .faceFront {
@@ -741,18 +698,7 @@ export default function FlipMenuCard({
   transform: rotateY(180deg);
   contain: size;
   grid-template-rows: minmax(0, 1fr);
-  color: #fbf5e4;
-}
-
-.paperBack {
-  background:
-    radial-gradient(120% 60% at 18% 0%, rgba(255, 170, 125, 0.34), transparent 62%),
-    radial-gradient(130% 90% at 50% 42%, transparent 55%, rgba(60, 10, 0, 0.3) 100%),
-    linear-gradient(172deg, #cf4626 0%, #a02a12 100%);
-}
-
-.paperBack::after {
-  opacity: 0.24;
+  color: #c43a14;
 }
 
 [data-flipped='true'] .flipper {
@@ -763,143 +709,7 @@ export default function FlipMenuCard({
   transition: none;
 }
 
-/* ruled order-pad lines + a margin rule */
-
-.ruled {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(90deg, transparent 4cqw, rgba(194, 58, 30, 0.3) 4cqw, rgba(194, 58, 30, 0.3) 4.35cqw, transparent 4.35cqw),
-    repeating-linear-gradient(180deg, transparent 0, transparent calc(7.4cqw - 1px), rgba(194, 58, 30, 0.14) calc(7.4cqw - 1px), rgba(194, 58, 30, 0.14) 7.4cqw);
-  background-position:
-    0 0,
-    0 3.2cqw;
-  pointer-events: none;
-}
-
-.paperBack .ruled {
-  background-image:
-    linear-gradient(90deg, transparent 4cqw, rgba(255, 226, 200, 0.26) 4cqw, rgba(255, 226, 200, 0.26) 4.35cqw, transparent 4.35cqw),
-    repeating-linear-gradient(180deg, transparent 0, transparent calc(7.4cqw - 1px), rgba(255, 226, 200, 0.12) calc(7.4cqw - 1px), rgba(255, 226, 200, 0.12) 7.4cqw);
-}
-
-/* grease: soaked-in, translucent, lit from within */
-
-.grease {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgba(190, 126, 28, 0.3) 0,
-    rgba(190, 126, 28, 0.27) 50%,
-    rgba(150, 92, 20, 0.38) 68%,
-    rgba(190, 126, 28, 0.1) 84%,
-    transparent 100%
-  );
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-
-.greaseA {
-  inset-inline-start: -9cqw;
-  inset-block-end: 2cqw;
-  inline-size: 40cqw;
-  block-size: 27cqw;
-  transform: rotate(-14deg);
-}
-
-.greaseB {
-  inset-inline-end: -10cqw;
-  inset-block-start: 40cqw;
-  inline-size: 31cqw;
-  block-size: 22cqw;
-  transform: rotate(24deg);
-  opacity: 0.85;
-}
-
-.greaseC {
-  inset-inline-start: 55cqw;
-  inset-block-end: 6cqw;
-  inline-size: 11cqw;
-  block-size: 8cqw;
-  opacity: 0.9;
-}
-
-.greaseD {
-  inset-inline-end: -8cqw;
-  inset-block-end: 30cqw;
-  inline-size: 34cqw;
-  block-size: 24cqw;
-  transform: rotate(-18deg);
-  mix-blend-mode: multiply;
-  opacity: 0.8;
-}
-
-/* a fold line across the slip */
-
-.crease {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 88cqw;
-  block-size: 0.9cqw;
-  background: linear-gradient(180deg, transparent 0, rgba(90, 56, 20, 0.12) 46%, rgba(255, 255, 255, 0.6) 56%, transparent 100%);
-  transform: rotate(-0.7deg);
-  pointer-events: none;
-}
-
-/* dog-ear: the corner folded over, showing the other side of the paper */
-
-.flap {
-  position: absolute;
-  inset-inline-end: 0;
-  inset-block-end: 2.6cqw;
-  inline-size: 9cqw;
-  block-size: 9cqw;
-  z-index: 3;
-  filter: drop-shadow(-0.35cqw -0.35cqw 0.45cqw rgba(50, 20, 6, 0.38));
-  pointer-events: none;
-  transition: transform 260ms ease-out;
-  transform-origin: 100% 100%;
-}
-
-.flap::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-}
-
-.flapFront::before {
-  background: linear-gradient(135deg, #d9502f 0%, #b23218 62%, #8c2410 100%);
-}
-
-.flapBack::before {
-  background: linear-gradient(135deg, #fffdf2 0%, #f1e6c8 64%, #d8c79c 100%);
-}
-
-.tilt:hover .flap {
-  transform: scale(1.1);
-}
-
-/* light that follows the pointer, and sweeps across when the slip turns */
-
-.sheen {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  background: radial-gradient(circle at var(--fm-mx) var(--fm-my), rgba(255, 252, 238, 0.24), rgba(255, 252, 238, 0) 52%);
-}
-
-.sheen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: linear-gradient(104deg, transparent 38%, rgba(255, 250, 232, 0.5) 50%, transparent 62%) 140% 0 / 260% 100% no-repeat;
-}
-
-/* ───────── front: a tipped-in polaroid, a stamp, a sticker, handwriting ───────── */
+/* ───────── front: a mosaic photo, a price sticker, the name in script ───────── */
 
 .frontInner {
   position: relative;
@@ -908,51 +718,29 @@ export default function FlipMenuCard({
   flex-direction: column;
   box-sizing: border-box;
   min-block-size: 100%;
-  padding: 11.5cqw 7cqw 9cqw;
+  padding: 7cqw 5cqw 8cqw;
 }
 
+/* the photo sits in a flat printed frame: a cream border and a thin vermilion rule, no shadow */
 .polaroid {
   position: relative;
-  margin: 0;
-  inline-size: 84%;
-  transform: rotate(-2.4deg);
-  background: linear-gradient(170deg, #fffefa 0%, #fbf6e8 100%);
-  padding: 3.6cqw 3.6cqw 0;
-  border-radius: 0.5cqw;
-  box-shadow:
-    0 0.15cqw 0.35cqw rgba(50, 24, 8, 0.34),
-    0 1cqw 1.6cqw -0.4cqw rgba(50, 24, 8, 0.34),
-    0 2.6cqw 3.6cqw -1.4cqw rgba(50, 24, 8, 0.4),
-    inset 0 0 0 1px rgba(120, 90, 50, 0.1);
+  margin: 0 auto;
+  inline-size: 94%;
+  padding: 2.4cqw 2.4cqw 0;
+  background: #fffaee;
+  border: max(1px, 0.22cqw) solid #e2471b;
 }
 
-.tape,
-.noteTape {
-  position: absolute;
-  z-index: 2;
-  inline-size: 23cqw;
-  block-size: 7.2cqw;
-  background: linear-gradient(180deg, rgba(240, 224, 172, 0.82), rgba(224, 203, 142, 0.74));
-  clip-path: polygon(0 0, 2.4% 12%, 0 25%, 2.4% 37%, 0 50%, 2.4% 62%, 0 75%, 2.4% 87%, 0 100%, 100% 100%, 97.6% 87%, 100% 75%, 97.6% 62%, 100% 50%, 97.6% 37%, 100% 25%, 97.6% 12%, 100% 0);
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-
-.tape {
-  inset-block-start: -3.5cqw;
-  inset-inline-start: 50%;
-  margin-inline-start: -11.5cqw;
-  transform: rotate(-4deg);
+.photo {
+  position: relative;
 }
 
 .print {
   position: relative;
+  z-index: 1;
   aspect-ratio: 1;
   overflow: hidden;
   background: #2b2623;
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.3),
-    inset 0 0 1.4cqw rgba(0, 0, 0, 0.4);
 }
 
 .heroImg {
@@ -962,17 +750,115 @@ export default function FlipMenuCard({
   block-size: 100%;
   object-fit: cover;
   filter: saturate(1.1) contrast(1.05);
-  transform: translate(calc(var(--fm-tx) * -1.4cqw), calc(var(--fm-ty) * -1.1cqw)) scale(1.07);
-  transition: transform 300ms ease-out;
 }
 
-.printShade {
+.grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+}
+
+/* the vermilion rules of the grid, printed over the photo like the menu's tablecloth grid */
+.grid::after {
+  content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(142deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 38%),
-    radial-gradient(120% 100% at 50% 45%, rgba(40, 14, 4, 0) 58%, rgba(40, 14, 4, 0.34) 100%);
+    linear-gradient(90deg, #e2471b 1px, transparent 1px) 0 0 / calc(100% / 6) 100%,
+    linear-gradient(180deg, #e2471b 1px, transparent 1px) 0 0 / 100% calc(100% / 6);
+}
+
+/* Each square holds its own slice of the photo. Hovered, it grows over its neighbours like a loupe,
+   anchored toward the middle of the photo so edge squares grow inward and are never cut off. */
+.cell {
+  position: relative;
+  overflow: hidden;
+  transform-origin: calc(var(--c) * 20%) calc(var(--r) * 20%);
+  transition:
+    transform 380ms var(--fm-ease),
+    box-shadow 380ms var(--fm-ease);
+}
+
+.cellImg {
+  position: absolute;
+  inset-inline-start: calc(var(--c) * -100%);
+  inset-block-start: calc(var(--r) * -100%);
+  inline-size: 600%;
+  block-size: 600%;
+  max-inline-size: none;
+  object-fit: cover;
+  filter: saturate(1.1) contrast(1.05);
+  /* zoom into the centre of this square's own slice */
+  transform-origin: calc((var(--c) + 0.5) * 100% / 6) calc((var(--r) + 0.5) * 100% / 6);
+  transition: transform 380ms var(--fm-ease);
+}
+
+@media (hover: hover) {
+  /* only the picture grows: no frame, just a soft shadow so the magnified square lifts off the photo */
+  [data-zoom='true'] .cell:hover {
+    z-index: 2;
+    transform: scale(1.8);
+    box-shadow: 0 1.2cqw 2.6cqw -0.4cqw rgba(40, 12, 4, 0.45);
+  }
+
+  [data-zoom='true'] .cell:hover .cellImg {
+    transform: scale(1.25);
+  }
+}
+
+/* On phones (touch screens, and the narrow portrait card everywhere) the zoom plays by itself: once the
+   card is seen, the squares zoom one after another, row by row, snaking back and forth (about five
+   seconds), then rest for about seven seconds and sweep again. It pauses while the card is off-screen. */
+@media (hover: none) {
+  [data-zoom='true'][data-crossfade='false'][data-seen='true'] .cell {
+    animation: fm-cell 12s ease-in-out calc(1.2s + var(--o, 0) * 150ms) infinite;
+  }
+}
+
+@container fm-card (max-width: 499.98px) {
+  [data-zoom='true'][data-crossfade='false'][data-seen='true'] .cell {
+    animation: fm-cell 12s ease-in-out calc(1.2s + var(--o, 0) * 150ms) infinite;
+  }
+}
+
+[data-inview='false'] .cell {
+  animation-play-state: paused;
+}
+
+/* with a mouse over the card the automatic sweep steps aside, so the hover zoom answers the pointer;
+   it starts again when the mouse leaves */
+@media (hover: hover) {
+  [data-zoom][data-crossfade][data-seen] .tilt:hover .cell {
+    animation: none;
+  }
+}
+
+/* ───────── the ribbon: a blue wave behind the card, its text gliding along it (wide frame only) ───────── */
+
+.ribbon {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ribbonBand {
+  fill: none;
+  stroke: var(--ribbon);
+  stroke-width: 42px;
+}
+
+/* font, size and spacing can be restyled by selecting the ribbon text in the editor */
+.ribbonText {
+  font-family: var(--fm-display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--ribbon-text);
 }
 
 .tags {
@@ -983,14 +869,15 @@ export default function FlipMenuCard({
   box-sizing: border-box;
   min-block-size: 12.5cqw;
   margin: 0;
-  padding: 2.2cqw 22cqw 2.6cqw 1cqw;
+  padding: 8.5cqw 18cqw 2.6cqw 1cqw;
   list-style: none;
-  font-family: var(--fm-hand);
+  font-family: var(--fm-display);
   font-weight: 700;
-  font-size: 6.3cqw;
-  line-height: 1.1;
-  color: #8f2610;
-  transform: rotate(-0.8deg);
+  font-size: max(12px, 4.2cqw);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #c43a14;
 }
 
 .tag {
@@ -1002,11 +889,10 @@ export default function FlipMenuCard({
   display: inline-block;
   inline-size: 0.9cqw;
   block-size: 0.9cqw;
-  margin-inline: 2cqw;
+  margin-inline: 1.8cqw;
   border-radius: 50%;
   vertical-align: middle;
-  background: #c23a1e;
-  opacity: 0.7;
+  background: #e2471b;
 }
 
 .blank {
@@ -1014,139 +900,85 @@ export default function FlipMenuCard({
   block-size: 12.5cqw;
 }
 
-/* price sticker: die-cut vinyl, slapped on across the photo's corner */
-
+/* price: a solid red sale disc with the price in bold condensed caps, slapped over the corner */
 .sticker {
   position: absolute;
   z-index: 3;
-  inset-inline-end: -11cqw;
-  inset-block-end: -4.6cqw;
+  inset-inline-end: -5cqw;
+  inset-block-start: 100%;
+  inline-size: 30cqw;
+  aspect-ratio: 1;
+  transform: translateY(-58%) rotate(9deg);
+}
+
+/* a solid red supermarket "sale" disc with a faint printed grain; it rocks gently from side to side */
+.stickerDisc {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  min-inline-size: 25cqw;
-  max-inline-size: 31cqw;
-  min-block-size: 20cqw;
-  padding: 3.4cqw 5cqw;
-  border: 1cqw solid #fffaf0;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 3.6cqw;
   border-radius: 50%;
-  background: radial-gradient(120% 110% at 28% 18%, #de4f2d 0%, #c23a1e 55%, #a82d14 100%);
-  box-shadow:
-    0 0.2cqw 0.3cqw rgba(50, 14, 4, 0.4),
-    0 1.2cqw 2cqw -0.4cqw rgba(50, 14, 4, 0.5),
-    0 0 0 0.25cqw rgba(190, 150, 110, 0.35);
-  transform: rotate(9deg);
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.02  0 0 0 0 0.02  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    #d1301f;
+  transform-origin: 50% 50%;
 }
 
 .stickerText {
   position: relative;
-  z-index: 1;
   font-family: var(--fm-display);
-  font-weight: 800;
-  font-size: calc(var(--fm-price, 9.4) * 1cqw);
-  line-height: 1;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  font-size: calc(var(--fm-price, 8.6) * 1cqw);
+  line-height: 0.95;
+  letter-spacing: 0;
   text-align: center;
   text-transform: uppercase;
+  text-wrap: balance;
   word-break: keep-all;
   overflow-wrap: normal;
-  color: #fff6e2;
-  text-shadow: 0 0.2cqw 0 rgba(90, 20, 6, 0.4);
+  color: #fbf1df;
 }
 
-.peel {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 36%);
-  box-shadow:
-    inset -0.9cqw -1cqw 1.2cqw -0.4cqw rgba(60, 10, 0, 0.3),
-    inset 0.4cqw 0.5cqw 0.6cqw rgba(255, 255, 255, 0.3);
-  pointer-events: none;
+/* the currency mark sits small and raised beside the figure, as on a printed sale sticker */
+.priceCur {
+  display: inline-block;
+  margin-inline-end: 0.04em;
+  font-size: 0.5em;
+  vertical-align: 0.72em;
 }
 
-/* handwritten dish name: never breaks inside a word */
+/* the dish name in vermilion script, centred like a printed menu heading; never breaks inside a word */
 
 .name {
   position: relative;
-  margin: auto 0 0;
+  margin: 0;
   padding-block-start: 6.5cqw;
   font-family: var(--fm-hand);
   font-weight: 700;
   font-size: calc(var(--fm-name, 9.6) * 1cqw);
-  line-height: 1.04;
+  line-height: 1.02;
   letter-spacing: 0;
-  color: #2a1c14;
+  text-align: center;
+  color: #c43a14;
   text-wrap: balance;
   word-break: keep-all;
   overflow-wrap: normal;
   hyphens: manual;
-  mix-blend-mode: multiply;
-  transform: rotate(-1.2deg);
-  transform-origin: 0 100%;
 }
 
 .word {
   display: inline-block;
-  transform: translateY(var(--y, 0)) rotate(var(--r, 0deg));
-  transform-origin: 0 80%;
 }
 
-.scribble {
-  display: block;
-  inline-size: 62%;
-  aspect-ratio: 200 / 14;
-  margin-block-start: 0.4cqw;
-  margin-inline-start: 1cqw;
-  overflow: visible;
-  transform: rotate(-1.2deg);
+[data-crossfade='false'] .word {
+  animation: fm-write var(--w-len, 0.4s) cubic-bezier(0.5, 0, 0.3, 1) var(--w-at, 0.45s) both;
 }
 
-.scribblePath {
-  stroke: #c23a1e;
-  stroke-width: 1.9;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  opacity: 0.88;
-}
-
-.scribbleB {
-  stroke-width: 1.4;
-  opacity: 0.6;
-}
-
-/* rubber stamp: item number */
-
-.stamp {
-  position: absolute;
-  z-index: 3;
-  inset-block-start: 4.4cqw;
-  inset-inline-end: 3.6cqw;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 1cqw;
-  padding: 0.9cqw 2.6cqw 1cqw;
-  border: 0.6cqw solid #c23a1e;
-  border-radius: 1.4cqw;
-  outline: 0.22cqw solid #c23a1e;
-  outline-offset: 0.5cqw;
-  font-family: var(--fm-display);
-  font-weight: 800;
-  line-height: 1;
-  color: #c23a1e;
-  mix-blend-mode: multiply;
-  opacity: 0.93;
-  transform: rotate(8deg);
-}
-
-.stampNo {
-  font-size: 5cqw;
-  letter-spacing: 0.04em;
-}
-
-.stampNum {
-  font-size: 10cqw;
-  letter-spacing: 0.01em;
+/* the dish's category, set huge in soft blue behind the name; only the wide desktop card has room for it */
+.category {
+  display: none;
 }
 
 /* photo fallback (no photo / photo failed) */
@@ -1156,9 +988,7 @@ export default function FlipMenuCard({
   inset: 0;
   display: grid;
   place-items: center;
-  background:
-    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.4), transparent 50%),
-    linear-gradient(160deg, #d9c9a4, #bda877);
+  background: #f3e6e2;
 }
 
 .fbPlate {
@@ -1167,11 +997,10 @@ export default function FlipMenuCard({
   inline-size: 74%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 36% 30%, #fffdf3, #efe3c6);
+  background: #fffcf4;
   box-shadow:
-    inset 0 0 0 1.4cqw #fffaf0,
-    inset 0 0 0 1.9cqw rgba(194, 58, 30, 0.55),
-    0 1.4cqw 2.6cqw -0.6cqw rgba(50, 20, 6, 0.5);
+    inset 0 0 0 1.4cqw #fffcf4,
+    inset 0 0 0 1.8cqw #e2471b;
 }
 
 .fbMono {
@@ -1179,10 +1008,10 @@ export default function FlipMenuCard({
   font-weight: 700;
   font-size: 24cqw;
   line-height: 1;
-  color: #c23a1e;
+  color: #c43a14;
 }
 
-/* ───────── back: the reverse of the slip — red stock, written on in white pen ───────── */
+/* ───────── back: the same cream card, printed like a menu in vermilion ───────── */
 
 .backInner {
   position: absolute;
@@ -1191,154 +1020,138 @@ export default function FlipMenuCard({
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 5cqw;
-  padding: 12cqw 8cqw 10cqw 9cqw;
+  gap: 4cqw;
+  padding: 8cqw 8cqw 7.5cqw;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 226, 200, 0.4) transparent;
+  scrollbar-color: rgba(226, 71, 27, 0.5) transparent;
 }
 
 .backMain {
   display: flex;
   flex-direction: column;
-  gap: 4.6cqw;
+  gap: 3.6cqw;
 }
 
 .backTitle {
   margin: 0;
-  padding-block-end: 2.4cqw;
   font-family: var(--fm-hand);
   font-weight: 700;
-  font-size: calc(var(--fm-name, 9.6) * 0.72cqw);
-  line-height: 1.08;
-  color: #fff6e6;
+  font-size: calc(var(--fm-name, 9.6) * 0.64cqw);
+  line-height: 1.04;
+  text-align: center;
+  color: #c43a14;
   word-break: keep-all;
   overflow-wrap: normal;
   text-wrap: balance;
-  border-block-end: 0.5cqw solid rgba(255, 226, 200, 0.5);
-  border-image: linear-gradient(90deg, rgba(255, 226, 200, 0.6), rgba(255, 226, 200, 0.5) 60%, transparent) 1;
 }
 
 .sectionLabel {
-  margin: 0 0 1.6cqw;
+  margin: 0 0 0.6cqw;
   font-family: var(--fm-display);
-  font-weight: 800;
-  font-size: max(12px, 3.8cqw);
+  font-weight: 700;
+  font-size: max(12px, 4.2cqw);
   line-height: 1.1;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: rgba(255, 224, 196, 0.76);
+  color: #c43a14;
 }
 
+/* each ingredient on its own dashed line in a narrow serif, with a circled number, like the menu's rows */
 .ingredientList {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-family: var(--fm-hand);
-  font-weight: 700;
-  font-size: 7cqw;
-  line-height: 1.24;
-  color: #fff8ea;
+  counter-reset: fm-ing;
+  font-family: var(--fm-serif);
+  font-weight: 400;
+  font-size: 6.2cqw;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: #c43a14;
 }
 
 .ingredient {
-  display: inline;
+  counter-increment: fm-ing;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3cqw;
+  padding: 1.1cqw 0 0.7cqw;
+  border-block-end: max(1px, 0.2cqw) dashed #e2471b;
 }
 
-.ingredient + .ingredient::before {
-  content: '/';
-  margin-inline: 1.5cqw;
-  color: rgba(255, 214, 178, 0.6);
+.ingredient::after {
+  content: counter(fm-ing);
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 5.8cqw;
+  aspect-ratio: 1;
+  margin-block-end: 0.3cqw;
+  border: max(1px, 0.2cqw) solid #e2471b;
+  border-radius: 50%;
+  font-family: var(--fm-display);
+  font-weight: 700;
+  font-size: max(11px, 3.6cqw);
+  line-height: 1;
+  letter-spacing: 0;
 }
 
 .allergens {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.2cqw 2.4cqw;
+  gap: 1.6cqw 1.8cqw;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .allergen {
-  position: relative;
   display: inline-flex;
-  padding: 2cqw 4.6cqw 2.2cqw;
-  transform: rotate(var(--r, -1.5deg));
-}
-
-.allergenRing {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  fill: none;
-  stroke: #ffe4cb;
-  stroke-width: 1.6;
-  stroke-dasharray: 400;
-  stroke-dashoffset: 0;
-  overflow: visible;
-}
-
-.allergenText {
-  position: relative;
-  font-family: var(--fm-hand);
+  padding: 1.1cqw 3.2cqw 1cqw;
+  border: max(1px, 0.2cqw) solid #e2471b;
+  border-radius: 999px;
+  font-family: var(--fm-display);
   font-weight: 700;
-  font-size: 6.4cqw;
-  line-height: 1;
-  color: #fff8ea;
+  font-size: max(12px, 3.6cqw);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #c43a14;
 }
 
-/* the chef's note: a scrap of check paper, taped on */
+/* the chef's note: a ruled box printed at the foot of the card */
 
 .noteStrip {
   position: relative;
-  isolation: isolate;
   margin-block-start: auto;
-  padding: 6.4cqw 5.4cqw 5cqw;
-  color: #2a1c14;
-  transform: rotate(-1.3deg);
+  padding: 3.2cqw 4.2cqw 3.4cqw;
+  border: max(1px, 0.22cqw) solid #e2471b;
+  background: #fffaee;
   flex: none;
 }
 
-.noteStrip::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.32  0 0 0 0 0.22  0 0 0 0 0.1  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-    linear-gradient(176deg, #fffcef, #f6ebcf);
-  background-blend-mode: multiply, normal;
-  clip-path: polygon(0 1.3cqw, 4% 0.1cqw, 9% 1.4cqw, 15% 0.3cqw, 22% 1.5cqw, 30% 0.2cqw, 38% 1.3cqw, 46% 0, 54% 1.5cqw, 63% 0.3cqw, 71% 1.4cqw, 80% 0, 88% 1.3cqw, 94% 0.2cqw, 100% 1.1cqw, 100% 100%, 0 100%);
-  box-shadow: 0 1cqw 1.4cqw rgba(40, 8, 0, 0.4);
-  filter: drop-shadow(0 0.6cqw 0.8cqw rgba(40, 8, 0, 0.4));
-}
-
-.noteTape {
-  inset-block-start: -3.4cqw;
-  inset-inline-start: 50%;
-  margin-inline-start: -11.5cqw;
-  transform: rotate(2.6deg);
-}
-
 .noteLabel {
-  margin: 0 0 0.6cqw;
-  font-family: var(--fm-hand);
+  margin: 0 0 1.2cqw;
+  font-family: var(--fm-display);
   font-weight: 700;
-  font-size: 6cqw;
+  font-size: max(12px, 4.2cqw);
   line-height: 1.1;
-  color: #c23a1e;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #c43a14;
 }
 
 .note {
   margin: 0;
-  font-family: var(--fm-hand);
-  font-weight: 700;
-  font-size: 5.3cqw;
-  line-height: 1.28;
-  color: #2a1c14;
+  font-family: var(--fm-ui);
+  font-weight: 500;
+  font-size: max(13px, 4.1cqw);
+  line-height: 1.38;
+  color: #c43a14;
 }
 
 /* ───────── motion ───────── */
@@ -1347,64 +1160,35 @@ export default function FlipMenuCard({
   animation: fm-drop 760ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 
-[data-crossfade='false'] .heroImg {
-  animation: fm-develop 1700ms cubic-bezier(0.3, 0.6, 0.3, 1) 260ms both;
-}
-
-[data-crossfade='false'] .tape {
-  animation: fm-tape 520ms cubic-bezier(0.2, 0.9, 0.3, 1) 140ms both;
-}
-
-[data-crossfade='false'] .stamp {
-  animation: fm-thump 560ms cubic-bezier(0.3, 0.8, 0.3, 1) 760ms both;
-}
-
 [data-crossfade='false'] .sticker {
-  animation: fm-slap 560ms cubic-bezier(0.3, 0.8, 0.3, 1) 980ms both;
+  animation: fm-slap 520ms cubic-bezier(0.3, 0.8, 0.3, 1) 700ms both;
 }
 
-[data-crossfade='false'] .scribblePath {
-  animation: fm-scrawl 640ms cubic-bezier(0.5, 0, 0.2, 1) 1180ms both;
+/* once it lands, the sticker rocks gently side to side for a few seconds, then rests;
+   it rocks again for as long as the card is hovered */
+[data-crossfade='false'] .stickerDisc {
+  animation: fm-sway 2000ms ease-in-out 1250ms 2;
 }
 
-[data-crossfade='false'] .scribbleB {
-  animation-delay: 1380ms;
+@media (hover: hover) {
+  [data-crossfade='false'] .tilt:hover .stickerDisc {
+    animation: fm-sway 2000ms ease-in-out infinite;
+  }
 }
 
-/* turning the slip over: lift an edge, swing, drop it flat */
+[data-inview='false'] .stickerDisc {
+  animation-play-state: paused;
+}
+
+/* turning the card over: lift an edge, swing, drop it flat */
 
 [data-flipping='true'] .liftInner {
   animation: fm-lift 980ms cubic-bezier(0.4, 0, 0.25, 1);
 }
 
-[data-flipping='true'] .cast {
-  animation: fm-cast 980ms ease-in-out;
-}
-
-[data-flipping='true'] .shadow {
-  animation: fm-ground 980ms ease-in-out;
-}
-
-[data-flipping='true'] .padPink {
-  animation: fm-pad-a 980ms ease-in-out;
-}
-
-[data-flipping='true'] .padCanary {
-  animation: fm-pad-b 980ms ease-in-out;
-}
-
-[data-flipping='true'] .sheen::after {
-  animation: fm-sweep 900ms ease-in-out 80ms;
-}
-
 [data-flipped='true'] .rise {
   animation: fm-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--d, 0.4s);
-}
-
-[data-flipped='true'] .allergenRing {
-  animation: fm-ring 640ms cubic-bezier(0.5, 0, 0.2, 1) both;
-  animation-delay: calc(0.7s + var(--i, 0) * 120ms);
 }
 
 /* reduced motion: no turning, a quiet crossfade between the two sides */
@@ -1441,8 +1225,8 @@ export default function FlipMenuCard({
 }
 
 [data-crossfade='true'] .stack,
-[data-crossfade='true'] .heroImg,
-[data-crossfade='true'] .flap {
+[data-crossfade='true'] .cell,
+[data-crossfade='true'] .cellImg {
   transition: none;
 }
 
@@ -1450,34 +1234,139 @@ export default function FlipMenuCard({
   animation-delay: calc(var(--d, 0.4s) - 0.34s);
 }
 
-[data-crossfade='true'] .allergenRing {
-  animation-delay: calc(0.2s + var(--i, 0) * 60ms);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .tilt,
-  .heroImg,
-  .tape,
-  .stamp,
   .sticker,
-  .scribblePath {
+  .stickerDisc,
+  .word,
+  .category,
+  .cell {
     animation: none !important;
   }
-}
 
-/* ───────── narrow stages: drop the props, keep the slip ───────── */
-
-@container (max-width: 700px) {
-  .coffee,
-  .pencil,
-  .basil {
-    display: none;
+  .cell,
+  .cellImg {
+    transition: none !important;
   }
 }
 
-@container (min-width: 701px) {
+/* ───────── wide stages: a landscape slip, photo on the left, the name written large beside it ───────── */
+
+.colText {
+  margin-block-start: auto;
+}
+
+/* on desktop the card sits smaller inside a wider band of picnic tablecloth */
+@container fm-root (min-width: 640px) {
+  .mat {
+    inline-size: min(100%, 1000px);
+    padding: clamp(32px, 5cqw, 60px) clamp(40px, 8.5cqw, 104px);
+  }
+}
+/* The slip is now about twice as wide. Each column becomes its own sizing box, so everything inside
+   keeps the proportions it has on the portrait card; only the slip's own frame is rescaled here. */
+@container fm-card (min-width: 500px) {
   .tilt {
-    margin-inline-start: -5cqw;
+    --fm-slant: -1deg;
+  }
+
+  .flipper {
+    min-block-size: 58cqw;
+  }
+
+  .face {
+    box-shadow: 0.65cqw -0.55cqw 0 0 #e2471b;
+  }
+
+  .paper::before {
+    border-width: max(1px, 0.12cqw);
+  }
+
+  .frontInner {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+    column-gap: 4cqw;
+    padding: 4cqw 5.5cqw 4.5cqw 4.5cqw;
+  }
+
+  .colPhoto,
+  .colText {
+    container-type: inline-size;
+    min-inline-size: 0;
+  }
+
+  .polaroid {
+    inline-size: 100%;
+  }
+
+  .colText {
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-block-start: 0;
+  }
+
+  .category {
+    display: block;
+    margin: 0;
+    font-family: var(--fm-display);
+    font-weight: 700;
+    font-size: calc(var(--fm-cat, 30) * 1cqw);
+    line-height: 0.85;
+    letter-spacing: -0.01em;
+    text-align: center;
+    text-transform: uppercase;
+    text-wrap: balance;
+    word-break: keep-all;
+    overflow-wrap: normal;
+    color: #c4d7ec;
+  }
+
+  [data-crossfade='false'] .category {
+    animation: fm-rise-soft 700ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+  }
+
+  /* the name is written over the lower half of the category word */
+  .name {
+    position: relative;
+    z-index: 1;
+    font-size: calc(var(--fm-name, 9.6) * 1.2cqw);
+    padding-block-start: 0;
+  }
+
+  .category + .name {
+    margin-block-start: calc(var(--fm-cat, 30) * -0.42cqw);
+  }
+
+  .backInner {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: 2.5cqw 5cqw;
+    padding: 5.5cqw 6cqw 6cqw 5.5cqw;
+  }
+
+  .backMain {
+    container-type: inline-size;
+    min-inline-size: 0;
+    gap: 2.3cqw;
+  }
+
+  .noteStrip {
+    container-type: inline-size;
+    min-inline-size: 0;
+    margin-block-start: 0;
+    padding: 3.4cqw 3cqw 2.8cqw;
+  }
+
+  .noteLabel {
+    font-size: max(12px, 4.6cqw);
+  }
+
+  .note {
+    font-size: max(13px, 5.6cqw);
   }
 }
 
@@ -1497,65 +1386,77 @@ export default function FlipMenuCard({
   }
 }
 
-@keyframes fm-develop {
-  0% {
-    filter: brightness(1.9) saturate(0) contrast(0.5) sepia(0.4);
-  }
-  55% {
-    filter: brightness(1.25) saturate(0.55) contrast(0.8) sepia(0.15);
-  }
+@keyframes fm-sway {
+  0%,
   100% {
-    filter: saturate(1.1) contrast(1.05);
+    transform: none;
+  }
+  25% {
+    transform: translateX(-0.7cqw) rotate(-7deg);
+  }
+  75% {
+    transform: translateX(0.7cqw) rotate(7deg);
   }
 }
 
-@keyframes fm-tape {
-  0% {
-    opacity: 0;
-    transform: translateY(-2cqw) rotate(-9deg) scale(1.08);
+/* each word is written in, left to right, as if by a pen */
+@keyframes fm-write {
+  from {
+    clip-path: inset(-30% 100% -30% -12%);
   }
-  100% {
+  to {
+    clip-path: inset(-30% -12% -30% -12%);
+  }
+}
+
+@keyframes fm-rise-soft {
+  from {
+    opacity: 0;
+    transform: translateY(2cqw) scale(0.96);
+  }
+  to {
     opacity: 1;
-    transform: rotate(-4deg);
-  }
-}
-
-@keyframes fm-thump {
-  0% {
-    opacity: 0;
-    transform: rotate(14deg) scale(1.6);
-  }
-  55% {
-    opacity: 0.98;
-    transform: rotate(7deg) scale(0.93);
-  }
-  100% {
-    opacity: 0.93;
-    transform: rotate(8deg) scale(1);
+    transform: none;
   }
 }
 
 @keyframes fm-slap {
   0% {
     opacity: 0;
-    transform: rotate(24deg) scale(1.55);
+    transform: translateY(calc(-58% - 2cqw)) rotate(24deg) scale(1.4);
   }
   58% {
     opacity: 1;
-    transform: rotate(7deg) scale(0.92);
+    transform: translateY(-58%) rotate(6deg) scale(0.93);
   }
   100% {
     opacity: 1;
-    transform: rotate(9deg) scale(1);
+    transform: translateY(-58%) rotate(9deg) scale(1);
   }
 }
 
-@keyframes fm-scrawl {
-  from {
-    stroke-dashoffset: 1;
+/* one square's turn in the phone sweep: a gentle zoom of about half a second, then rest until next cycle */
+@keyframes fm-cell {
+  0% {
+    z-index: 2;
+    transform: none;
+    box-shadow: 0 0 0 rgba(40, 12, 4, 0);
   }
-  to {
-    stroke-dashoffset: 0;
+  2.6% {
+    z-index: 2;
+    transform: scale(1.65);
+    box-shadow: 0 1cqw 2.4cqw -0.4cqw rgba(40, 12, 4, 0.42);
+  }
+  6.5% {
+    z-index: 2;
+    transform: none;
+    box-shadow: 0 0 0 rgba(40, 12, 4, 0);
+  }
+  6.6%,
+  100% {
+    z-index: 0;
+    transform: none;
+    box-shadow: 0 0 0 rgba(40, 12, 4, 0);
   }
 }
 
@@ -1580,67 +1481,6 @@ export default function FlipMenuCard({
   }
 }
 
-@keyframes fm-cast {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 1;
-  }
-  46% {
-    transform: translate(2.6cqw, 5cqw) scale(1.05);
-    opacity: 0.5;
-  }
-  89% {
-    transform: translate(-0.4cqw, -0.6cqw) scale(0.99);
-    opacity: 1.2;
-  }
-}
-
-@keyframes fm-ground {
-  0%,
-  100% {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-  46% {
-    transform: translateY(2cqw) scaleX(1.1);
-    opacity: 0.35;
-  }
-  89% {
-    transform: scaleX(0.97);
-    opacity: 1;
-  }
-}
-
-@keyframes fm-pad-a {
-  40% {
-    transform: translate(1.5cqw, 2.1cqw) rotate(1.8deg);
-  }
-  90% {
-    transform: translate(0.5cqw, 1.3cqw) rotate(0.6deg);
-  }
-}
-
-@keyframes fm-pad-b {
-  40% {
-    transform: translate(-1.6cqw, 3cqw) rotate(-2.2deg);
-  }
-  90% {
-    transform: translate(-0.6cqw, 2.4cqw) rotate(-1deg);
-  }
-}
-
-@keyframes fm-sweep {
-  0% {
-    opacity: 1;
-    background-position: 140% 0;
-  }
-  100% {
-    opacity: 1;
-    background-position: -40% 0;
-  }
-}
-
 @keyframes fm-rise {
   from {
     opacity: 0;
@@ -1649,15 +1489,6 @@ export default function FlipMenuCard({
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes fm-ring {
-  from {
-    stroke-dashoffset: 400;
-  }
-  to {
-    stroke-dashoffset: 0;
   }
 }
 ```

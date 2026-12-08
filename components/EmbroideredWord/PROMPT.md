@@ -1,26 +1,39 @@
 Create a custom element called "Embroidered Word". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: text, stitch style (filled or outline), re-sew a letter on hover (on/off, default off). Add other settings if they help.
+The site owner must be able to change: text, text position (top; middle, default; bottom), frame shape (landscape, default; portrait), top-left caption (small text in the corner; leave empty to hide), top-right caption (leave empty to hide), bottom-left caption (leave empty to hide), bottom-right caption (leave empty to hide), re-sew a letter on hover (on/off, default off). Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: embroidered panel (background photo or colour, thread colour, font, corner radius), top corner captions (font, size, colour), bottom corner captions (font, size, colour).
 
 ```tsx
+/*
+ * Embroidered Word: a word or phrase that a needle sews onto a photo, stitch by stitch.
+ * 1. The text is laid out in the script font and each letter is traced to a single centre line.
+ * 2. Each centre line is split into short backstitches, drawn from pre-rendered cotton-floss images.
+ * 3. A small animation loop moves the needle and thread along the stitches and lays each one down.
+ */
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import styles from './Component.module.css';
 
-export type StitchStyle = 'filled' | 'outline';
+export type TextPosition = 'top' | 'middle' | 'bottom';
+
+export type FrameShape = 'landscape' | 'portrait';
 
 export interface EmbroideredWordProps {
   text?: string;
-  stitchStyle?: StitchStyle;
   resewOnHover?: boolean;
+  textPosition?: TextPosition;
+  frameShape?: FrameShape;
+  captionTopLeft?: string;
+  captionTopRight?: string;
+  captionBottomLeft?: string;
+  captionBottomRight?: string;
   className?: string;
 }
 
 type RGB = [number, number, number];
 type Pt = [number, number];
-type Tone = 0 | 1;
-type Wrinkle = { x: number; y: number; nx: number; ny: number; len: number };
-type Link = { ax: number; ay: number; bx: number; by: number; mx: number; my: number; ang: number; glyph: number; tone: Tone; sew: boolean; v: number; wr?: Wrinkle };
+type Link = { ax: number; ay: number; bx: number; by: number; mx: number; my: number; ang: number; sew: boolean; v: number };
 type Box = { x0: number; y0: number; x1: number; y1: number };
 type Palette = { base: RGB; shade: RGB; hi: RGB };
 type Scene = {
@@ -35,13 +48,12 @@ type Scene = {
   firstSew: number;
   lastSew: number;
   spool: Pt;
-  denim: HTMLCanvasElement;
-  sprites: HTMLCanvasElement[][][];
+  sprites: HTMLCanvasElement[][];
   spriteSize: number;
   dark: HTMLCanvasElement;
   light: HTMLCanvasElement;
-  beds: [HTMLCanvasElement, HTMLCanvasElement];
-  tones: [Palette, Palette];
+  bed: HTMLCanvasElement;
+  tone: Palette;
 };
 type Node = { x: number; y: number; px: number; py: number };
 type Fiber = { x: number; y: number; vx: number; vy: number; a: number; life: number };
@@ -55,8 +67,9 @@ const LIGHT: Pt = [-0.5, -0.866];
 const NEEDLE_AXIS: Pt = [0.38, -0.925];
 const ROPE_EYE = 6;
 const ROPE_END = 26;
-const HELP = 'Chain-stitched lettering on denim. Press Enter to sew the whole word again.';
-const HELP_RESEW = 'Chain-stitched lettering on denim. Hover or tap a letter to sew it again; press Enter to sew the whole word again.';
+const HELP = 'Script lettering hand-embroidered in cotton thread. Press Enter to sew the whole word again.';
+const HELP_RESEW = 'Script lettering hand-embroidered in cotton thread. Hover or tap a letter to sew it again; press Enter to sew the whole word again.';
+const SHADOW = (a: number) => `rgba(28,26,8,${a})`;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -84,25 +97,25 @@ function parseColor(value: string, fallback: string): RGB {
   return [d[0], d[1], d[2]];
 }
 
-const palette = (base: RGB): Palette => ({ base, shade: mix(base, [20, 18, 30], 0.42), hi: mix(base, [255, 252, 242], 0.7) });
+const palette = (base: RGB): Palette => ({ base, shade: mix(base, [60, 10, 16], 0.25), hi: mix(base, [255, 236, 226], 0.45) });
 
 /* ---------- lettering layout ---------- */
 
-type Placed = { ch: string; x: number; y: number; rot: number; cx: number; cy: number };
+type Placed = { ch: string; x: number; y: number; rot: number; cw: number };
 
-function layoutText(c: CanvasRenderingContext2D, text: string, family: string, availW: number) {
+function layoutText(c: CanvasRenderingContext2D, text: string, family: string, availW: number, oneLine: boolean) {
   const words = text.trim().split(/\s+/).filter(Boolean);
-  const maxF = clamp(availW * 0.3, 44, 210);
-  const minF = clamp(availW * 0.075, 30, 62);
+  const maxF = clamp(availW * (oneLine ? 0.24 : 0.42), 44, 260);
+  const minF = clamp(availW * 0.11, 40, 80);
   let f = maxF;
   let lines: string[] = [];
   const setFont = (size: number) => {
-    c.font = `800 ${size}px ${family}`;
+    c.font = `400 ${size}px ${family}`;
   };
   const width = (s: string) => {
     let wsum = 0;
-    for (const ch of Array.from(s)) wsum += c.measureText(ch).width + f * 0.012;
-    return wsum - f * 0.012;
+    for (const ch of Array.from(s)) wsum += c.measureText(ch).width;
+    return wsum;
   };
   for (let i = 0; i < 40 && words.length; i++) {
     setFont(f);
@@ -127,11 +140,11 @@ function layoutText(c: CanvasRenderingContext2D, text: string, family: string, a
   setFont(f);
   const asc = c.measureText('Hdlkb').actualBoundingBoxAscent || f * 0.74;
   const desc = c.measureText('gjpqy').actualBoundingBoxDescent || f * 0.22;
-  const sag = f * 0.15;
+  const sag = f * 0.08;
   const lineW = lines.map(width);
   const maxW = Math.max(1, ...lineW);
   const R = (maxW * maxW) / (8 * sag) + sag / 2;
-  const adv = asc + desc * 0.55 + f * 0.1 + sag * 0.6;
+  const adv = asc + desc * 0.35 + f * 0.02 + sag * 0.6;
   const blockH = asc + (lines.length - 1) * adv + desc + sag * 0.6;
   const placed: Placed[] = [];
   lines.forEach((line, li) => {
@@ -143,302 +156,131 @@ function layoutText(c: CanvasRenderingContext2D, text: string, family: string, a
       const th = u / R;
       const px = R * Math.sin(th);
       const py = yb + R * (1 - Math.cos(th));
-      if (ch.trim()) {
-        const [ox, oy] = rot([0, -asc * 0.45], th);
-        placed.push({ ch, x: px, y: py, rot: th, cx: px + ox, cy: py + oy });
-      }
-      x += cw + f * 0.012;
+      if (ch.trim()) placed.push({ ch, x: px, y: py, rot: th, cw });
+      x += cw;
     }
   });
   return { font: f, placed, blockH };
 }
 
-/* ---------- distance field + contours ---------- */
+/* ---------- single-line strokes (skeleton of the script) ---------- */
 
-function edt1d(f: Float64Array, n: number, d: Float64Array, v: Int32Array, z: Float64Array) {
-  let k = 0;
-  v[0] = 0;
-  z[0] = -1e20;
-  z[1] = 1e20;
-  for (let q = 1; q < n; q++) {
-    let s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
-    while (s <= z[k]) {
-      k--;
-      s = (f[q] + q * q - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
-    }
-    k++;
-    v[k] = q;
-    z[k] = s;
-    z[k + 1] = 1e20;
-  }
-  k = 0;
-  for (let q = 0; q < n; q++) {
-    while (z[k + 1] < q) k++;
-    const dq = q - v[k];
-    d[q] = dq * dq + f[v[k]];
-  }
-}
-
-function distanceField(alpha: Uint8ClampedArray, gw: number, gh: number) {
-  const grid = new Float32Array(gw * gh);
-  for (let i = 0; i < gw * gh; i++) grid[i] = alpha[i * 4 + 3] > 127 ? 1e20 : 0;
-  const n = Math.max(gw, gh);
-  const f = new Float64Array(n);
-  const d = new Float64Array(n);
-  const v = new Int32Array(n);
-  const z = new Float64Array(n + 1);
-  for (let x = 0; x < gw; x++) {
-    for (let y = 0; y < gh; y++) f[y] = grid[y * gw + x];
-    edt1d(f, gh, d, v, z);
-    for (let y = 0; y < gh; y++) grid[y * gw + x] = d[y];
-  }
-  for (let y = 0; y < gh; y++) {
-    for (let x = 0; x < gw; x++) f[x] = grid[y * gw + x];
-    edt1d(f, gw, d, v, z);
-    for (let x = 0; x < gw; x++) grid[y * gw + x] = Math.sqrt(d[x]);
-  }
-  return grid;
-}
-
-function isoContours(F: Float32Array, gw: number, gh: number, lv: number): Pt[][] {
-  const adj = new Map<number, number[]>();
-  const link = (a: number, b: number) => {
-    (adj.get(a) ?? adj.set(a, []).get(a)!).push(b);
-    (adj.get(b) ?? adj.set(b, []).get(b)!).push(a);
-  };
-  for (let y = 0; y < gh - 1; y++) {
-    for (let x = 0; x < gw - 1; x++) {
-      const i = y * gw + x;
-      const idx = (F[i] > lv ? 8 : 0) | (F[i + 1] > lv ? 4 : 0) | (F[i + gw + 1] > lv ? 2 : 0) | (F[i + gw] > lv ? 1 : 0);
-      if (idx === 0 || idx === 15) continue;
-      const T = i * 2;
-      const B = (i + gw) * 2;
-      const L = i * 2 + 1;
-      const R = (i + 1) * 2 + 1;
-      const center = (F[i] + F[i + 1] + F[i + gw] + F[i + gw + 1]) / 4 > lv;
-      switch (idx) {
-        case 1: case 14: link(L, B); break;
-        case 2: case 13: link(B, R); break;
-        case 3: case 12: link(L, R); break;
-        case 4: case 11: link(T, R); break;
-        case 6: case 9: link(T, B); break;
-        case 7: case 8: link(L, T); break;
-        case 5:
-          if (center) { link(T, L); link(B, R); } else { link(T, R); link(L, B); }
-          break;
-        case 10:
-          if (center) { link(T, R); link(L, B); } else { link(T, L); link(B, R); }
-          break;
+function thin(img: Uint8Array, w: number, h: number) {
+  const del: number[] = [];
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let pass = 0; pass < 2; pass++) {
+      del.length = 0;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = y * w + x;
+          if (!img[i]) continue;
+          const p2 = img[i - w];
+          const p3 = img[i - w + 1];
+          const p4 = img[i + 1];
+          const p5 = img[i + w + 1];
+          const p6 = img[i + w];
+          const p7 = img[i + w - 1];
+          const p8 = img[i - 1];
+          const p9 = img[i - w - 1];
+          const b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+          if (b < 2 || b > 6) continue;
+          const ring = [p2, p3, p4, p5, p6, p7, p8, p9, p2];
+          let a = 0;
+          for (let k = 0; k < 8; k++) if (!ring[k] && ring[k + 1]) a++;
+          if (a !== 1) continue;
+          if (pass === 0 ? (p2 && p4 && p6) || (p4 && p6 && p8) : (p2 && p4 && p8) || (p2 && p6 && p8)) continue;
+          del.push(i);
+        }
       }
-    }
-  }
-  const pt = (e: number): Pt => {
-    const cell = e >> 1;
-    const x = cell % gw;
-    const y = (cell - x) / gw;
-    const v0 = F[cell];
-    const v1 = e & 1 ? F[cell + gw] : F[cell + 1];
-    const t = clamp((lv - v0) / (v1 - v0 || 1), 0, 1);
-    return e & 1 ? [x, y + t] : [x + t, y];
-  };
-  const seen = new Set<number>();
-  const polys: Pt[][] = [];
-  for (const start of adj.keys()) {
-    if (seen.has(start)) continue;
-    const poly: Pt[] = [];
-    let prev = -1;
-    let cur = start;
-    for (;;) {
-      seen.add(cur);
-      poly.push(pt(cur));
-      const ns = adj.get(cur)!;
-      const nxt = ns[0] === prev ? ns[1] : ns[0];
-      if (nxt === undefined || seen.has(nxt)) break;
-      prev = cur;
-      cur = nxt;
-    }
-    if (poly.length > 6) polys.push(poly);
-  }
-  return polys;
-}
-
-function resampleClosed(poly: Pt[], step: number): Pt[] {
-  const n = poly.length;
-  const cum = [0];
-  for (let i = 1; i <= n; i++) {
-    const a = poly[i - 1];
-    const b = poly[i % n];
-    cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
-  }
-  const total = cum[n];
-  const count = Math.max(3, Math.round(total / step));
-  const out: Pt[] = [];
-  let j = 0;
-  for (let k = 0; k < count; k++) {
-    const d = (k / count) * total;
-    while (cum[j + 1] < d) j++;
-    const a = poly[j];
-    const b = poly[(j + 1) % n];
-    const t = (d - cum[j]) / (cum[j + 1] - cum[j] || 1);
-    out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
-  }
-  for (let pass = 0; pass < 2; pass++) {
-    const src = out.map((p) => [...p] as Pt);
-    for (let k = 0; k < count; k++) {
-      const p = src[(k + count - 1) % count];
-      const q = src[(k + 1) % count];
-      out[k] = [(p[0] + 2 * src[k][0] + q[0]) / 4, (p[1] + 2 * src[k][1] + q[1]) / 4];
-    }
-  }
-  return out;
-}
-
-/* ---------- fabric ---------- */
-
-function makeDenim(w: number, h: number, dpr: number, fab: RGB, seamY: (x: number) => number, row: number, top: Palette) {
-  const W = Math.ceil(w * dpr);
-  const H = Math.ceil(h * dpr);
-  const cv = makeCanvas(W, H);
-  const c = ctx2d(cv);
-  const img = c.createImageData(W, H);
-  const d = img.data;
-  const p = 2.4 * dpr;
-  const weft = mix(fab, [226, 223, 212], 0.56);
-  const cols = Math.ceil(W / p) + 2;
-  const rowsN = Math.ceil(H / p) + 2;
-  const colTone = new Float32Array(cols);
-  const colPhase = new Float32Array(cols);
-  const colFreq = new Float32Array(cols);
-  const rowTone = new Float32Array(rowsN);
-  for (let i = 0; i < cols; i++) {
-    colTone[i] = 0.84 + 0.28 * hash(i * 1.7) ** 1.6;
-    colPhase[i] = hash(i * 3.1) * TAU;
-    colFreq[i] = (0.006 + 0.02 * hash(i * 5.3)) / dpr;
-  }
-  for (let j = 0; j < rowsN; j++) rowTone[j] = 0.88 + 0.18 * hash(j * 2.9 + 7);
-  const seam = new Float32Array(W);
-  for (let x = 0; x < W; x++) seam[x] = seamY(x / dpr) * dpr;
-  let seed = 1234567;
-  let o = 0;
-  for (let y = 0; y < H; y++) {
-    const yj = y / p;
-    const j = Math.floor(yj);
-    const fy = yj - j;
-    const weftShade = (0.5 + 0.55 * Math.sin(Math.PI * fy)) * rowTone[j];
-    for (let x = 0; x < W; x++, o += 4) {
-      const xi = x / p;
-      const i = Math.floor(xi);
-      const fx = xi - i;
-      const yoke = y < seam[x];
-      const m = yoke ? (((i - j) % 4) + 4) % 4 : (i + j) % 4;
-      seed = (seed * 1664525 + 1013904223) | 0;
-      const n = ((seed >>> 24) / 255 - 0.5) * 16;
-      if (m === 0) {
-        d[o] = weft[0] * weftShade + n;
-        d[o + 1] = weft[1] * weftShade + n;
-        d[o + 2] = weft[2] * weftShade + n;
-      } else {
-        const along = ((yoke ? 3 - m : m - 1) + fy) / 3;
-        const slub = 0.9 + 0.1 * Math.sin(y * colFreq[i] + colPhase[i]);
-        const s = (0.52 + 0.56 * Math.sin(Math.PI * fx)) * (0.76 + 0.28 * Math.sin(Math.PI * along)) * colTone[i] * slub;
-        d[o] = fab[0] * s + n;
-        d[o + 1] = fab[1] * s + n;
-        d[o + 2] = fab[2] * s + n;
-      }
-      d[o + 3] = 255;
-    }
-  }
-  c.putImageData(img, 0, 0);
-
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const seamPath = (off: number) => {
-    c.beginPath();
-    for (let x = -4; x <= w + 4; x += 6) c.lineTo(x, seamY(x) + off);
-  };
-
-  c.save();
-  seamPath(0);
-  c.lineTo(w + 4, -4);
-  c.lineTo(-4, -4);
-  c.closePath();
-  c.globalCompositeOperation = 'multiply';
-  c.fillStyle = 'rgb(214,220,234)';
-  c.fill();
-  c.restore();
-
-  c.globalCompositeOperation = 'screen';
-  for (let k = 0; k < 7; k++) {
-    c.save();
-    c.translate(w * (0.08 + 0.84 * hash(k * 9.1)), h * (0.15 + 0.8 * hash(k * 4.7)));
-    c.rotate(-0.5 + 0.25 * hash(k * 2.3));
-    c.scale(1, 0.12 + 0.1 * hash(k));
-    const r = w * (0.12 + 0.16 * hash(k * 6.6));
-    const g = c.createRadialGradient(0, 0, 0, 0, 0, r);
-    g.addColorStop(0, 'rgba(120,150,210,0.1)');
-    g.addColorStop(1, 'rgba(120,150,210,0)');
-    c.fillStyle = g;
-    c.fillRect(-r, -r, r * 2, r * 2);
-    c.restore();
-  }
-  const key = c.createRadialGradient(w * 0.26, -h * 0.1, 0, w * 0.26, -h * 0.1, Math.max(w, h) * 0.95);
-  key.addColorStop(0, 'rgba(150,178,235,0.2)');
-  key.addColorStop(1, 'rgba(150,178,235,0)');
-  c.fillStyle = key;
-  c.fillRect(0, 0, w, h);
-
-  c.globalCompositeOperation = 'multiply';
-  const vig = c.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.3, w * 0.5, h * 0.48, Math.hypot(w, h) * 0.6);
-  vig.addColorStop(0, 'rgb(255,255,255)');
-  vig.addColorStop(1, 'rgb(112,118,138)');
-  c.fillStyle = vig;
-  c.fillRect(0, 0, w, h);
-  const fold = c.createLinearGradient(0, 0, w, h);
-  [0, 0.22, 0.4, 0.63, 0.8, 1].forEach((s, k) => fold.addColorStop(s, k % 2 ? 'rgb(255,255,255)' : 'rgb(226,230,240)'));
-  c.fillStyle = fold;
-  c.fillRect(0, 0, w, h);
-  c.globalCompositeOperation = 'source-over';
-
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  [[2.4, 0.16], [1.4, 0.26], [0.6, 0.5]].forEach(([wd, a]) => {
-    seamPath(0);
-    c.strokeStyle = `rgba(0,5,18,${a})`;
-    c.lineWidth = row * wd;
-    c.stroke();
-  });
-  c.globalCompositeOperation = 'screen';
-  seamPath(row * 1.1);
-  c.strokeStyle = 'rgba(150,175,230,0.16)';
-  c.lineWidth = row * 1.6;
-  c.stroke();
-  c.globalCompositeOperation = 'source-over';
-  [[1.5, 0.12], [0.7, 0.22]].forEach(([wd, a]) => {
-    seamPath(row * 5.6);
-    c.strokeStyle = `rgba(0,5,18,${a})`;
-    c.lineWidth = row * wd;
-    c.stroke();
-  });
-
-  const tw = row * 0.62;
-  [row * 2.0, row * 4.1].forEach((off) => {
-    const dash = row * 2.3;
-    const gap = row * 1.05;
-    let x = 4 + (off % gap);
-    while (x < w - 4) {
-      const x2 = Math.min(w - 2, x + dash * 0.96);
-      const a: Pt = [x, seamY(x) + off];
-      const b: Pt = [x2, seamY(x2) + off];
-      threadStroke(c, [a, b], tw, top, row);
-      c.fillStyle = 'rgba(0,4,16,0.55)';
-      [a, b].forEach((q) => {
-        c.beginPath();
-        c.arc(q[0], q[1] + tw * 0.15, tw * 0.32, 0, TAU);
-        c.fill();
+      del.forEach((i) => {
+        img[i] = 0;
       });
-      x += dash + gap;
+      if (del.length) changed = true;
     }
+  }
+}
+
+const NB: Pt[] = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+
+function tracePaths(img: Uint8Array, w: number, h: number): Pt[][] {
+  const seen = new Uint8Array(w * h);
+  const deg = (i: number) => NB.reduce((n, [dx, dy]) => n + img[i + dy * w + dx], 0);
+  const walk = (start: number, skipFirst: boolean) => {
+    const out: Pt[] = [];
+    let cur = start;
+    let dir: Pt | null = null;
+    seen[cur] = 1;
+    if (!skipFirst) out.push([cur % w, Math.floor(cur / w)]);
+    for (;;) {
+      let best = -1;
+      let bs = -Infinity;
+      let bd: Pt = [0, 0];
+      NB.forEach(([dx, dy]) => {
+        const j = cur + dy * w + dx;
+        if (!img[j] || seen[j]) return;
+        const l = Math.hypot(dx, dy);
+        const score = (dir ? (dx * dir[0] + dy * dir[1]) / l : 0) + (l > 1 ? 0 : 0.05);
+        if (score > bs) {
+          bs = score;
+          best = j;
+          bd = [dx / l, dy / l];
+        }
+      });
+      if (best < 0) break;
+      dir = dir ? [dir[0] * 0.5 + bd[0] * 0.5, dir[1] * 0.5 + bd[1] * 0.5] : bd;
+      cur = best;
+      seen[cur] = 1;
+      out.push([cur % w, Math.floor(cur / w)]);
+    }
+    return out;
+  };
+  const paths: Pt[][] = [];
+  for (let i = w; i < w * (h - 1); i++) if (img[i] && !seen[i] && deg(i) === 1) paths.push(walk(i, false));
+  for (let i = w; i < w * (h - 1); i++) {
+    if (!img[i] || seen[i]) continue;
+    const a = walk(i, false);
+    const b = walk(i, true);
+    paths.push([...b.reverse(), ...a]);
+  }
+  return paths;
+}
+
+function smoothResample(raw: Pt[], step: number): Pt[] {
+  const n = raw.length;
+  const sm: Pt[] = raw.map((_, k) => {
+    let x = 0;
+    let y = 0;
+    let c = 0;
+    for (let j = Math.max(0, k - 2); j <= Math.min(n - 1, k + 2); j++) {
+      x += raw[j][0];
+      y += raw[j][1];
+      c++;
+    }
+    return [x / c, y / c];
   });
-  return cv;
+  if (n > 6 && Math.hypot(raw[0][0] - raw[n - 1][0], raw[0][1] - raw[n - 1][1]) < 2.2) sm.push([...sm[0]] as Pt);
+  const out: Pt[] = [sm[0]];
+  let need = step;
+  for (let k = 1; k < sm.length; k++) {
+    let [ax, ay] = sm[k - 1];
+    const [bx, by] = sm[k];
+    let seg = Math.hypot(bx - ax, by - ay);
+    while (seg >= need) {
+      const t = need / seg;
+      ax += (bx - ax) * t;
+      ay += (by - ay) * t;
+      out.push([ax, ay]);
+      seg -= need;
+      need = step;
+    }
+    need -= seg;
+  }
+  const lastP = sm[sm.length - 1];
+  const prev = out[out.length - 1];
+  if (Math.hypot(lastP[0] - prev[0], lastP[1] - prev[1]) > step * 0.45) out.push(lastP);
+  return out;
 }
 
 function threadStroke(c: CanvasRenderingContext2D, pts: Pt[], tw: number, pal: Palette, row: number) {
@@ -449,9 +291,9 @@ function threadStroke(c: CanvasRenderingContext2D, pts: Pt[], tw: number, pal: P
     else for (let k = 1; k < pts.length; k++) c.lineTo(pts[k][0] + dx, pts[k][1] + dy);
   };
   c.lineCap = 'round';
-  path(row * 0.22, row * 0.4);
-  c.strokeStyle = 'rgba(1,4,16,0.5)';
-  c.lineWidth = tw * 1.3;
+  path(row * 0.18, row * 0.32);
+  c.strokeStyle = SHADOW(0.22);
+  c.lineWidth = tw * 1.2;
   c.stroke();
   path(0, 0);
   c.strokeStyle = rgba(pal.shade);
@@ -459,124 +301,110 @@ function threadStroke(c: CanvasRenderingContext2D, pts: Pt[], tw: number, pal: P
   c.stroke();
   path(-tw * 0.06, -tw * 0.1);
   c.strokeStyle = rgba(pal.base);
-  c.lineWidth = tw * 0.72;
+  c.lineWidth = tw * 0.7;
   c.stroke();
-  path(-tw * 0.16, -tw * 0.24);
-  c.strokeStyle = rgba(pal.hi, 0.8);
-  c.lineWidth = tw * 0.26;
+  path(-tw * 0.14, -tw * 0.22);
+  c.strokeStyle = rgba(pal.hi, 0.55);
+  c.lineWidth = tw * 0.22;
   c.stroke();
-  const [a, b] = [pts[0], pts[pts.length - 1]];
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const ux = (b[0] - a[0]) / (len || 1);
-  const uy = (b[1] - a[1]) / (len || 1);
-  const [dx, dy] = rot([ux, uy], 0.75);
-  c.lineWidth = tw * 0.13;
-  for (let s = tw * 0.5; s < len - tw * 0.4; s += tw * 0.7) {
-    const x = a[0] + ux * s;
-    const y = a[1] + uy * s;
-    c.strokeStyle = rgba(pal.shade, 0.55);
-    c.beginPath();
-    c.moveTo(x - dx * tw * 0.4 + ux * tw * 0.3, y - dy * tw * 0.4 + uy * tw * 0.3);
-    c.lineTo(x + dx * tw * 0.4 + ux * tw * 0.3, y + dy * tw * 0.4 + uy * tw * 0.3);
-    c.stroke();
-    c.strokeStyle = rgba(pal.hi, 0.45);
-    c.beginPath();
-    c.moveTo(x - dx * tw * 0.4, y - dy * tw * 0.4);
-    c.lineTo(x + dx * tw * 0.4, y + dy * tw * 0.4);
-    c.stroke();
-  }
 }
 
-/* ---------- chain-stitch link sprites ---------- */
+/* ---------- stitch sprites ---------- */
 
-function bez(p: Pt[], t: number): Pt {
-  const u = 1 - t;
-  return [
-    u * u * u * p[0][0] + 3 * u * u * t * p[1][0] + 3 * u * t * t * p[2][0] + t * t * t * p[3][0],
-    u * u * u * p[0][1] + 3 * u * u * t * p[1][1] + 3 * u * t * t * p[2][1] + t * t * t * p[3][1],
-  ];
-}
-
-function makeSprites(row: number, dpr: number, tones: [Palette, Palette]) {
-  const W = row * 1.08;
-  const L = row * 1.46;
-  const t = W * 0.42;
-  const hh = W / 2 - t / 2;
-  const S = Math.ceil(L + W + row * 1.8);
+function flossSprites(row: number, step: number, dpr: number, tone: Palette) {
+  const L = step * 0.97;
+  const S = Math.ceil(L + row * 5);
   const px = Math.ceil(S * dpr);
-  const sprites = tones.map((tone) =>
-    VARIANTS.map((k) => {
-      const base = scaleRGB(tone.base, k);
-      const deep = mix(base, [16, 12, 20], 0.62);
-      const shade = scaleRGB(tone.shade, k);
-      const hi = tone.hi;
-      return Array.from({ length: ANGLES }, (_, a) => {
-        const th = (a / ANGLES) * TAU;
-        const cv = makeCanvas(px, px);
-        const c = ctx2d(cv);
-        c.setTransform(dpr, 0, 0, dpr, px / 2, px / 2);
-        c.rotate(th);
-        c.lineCap = 'round';
-        const ll = rot(LIGHT, -th);
-        const B: Pt = [-L / 2 + t * 0.5, 0];
-        const Fp: Pt = [L / 2 - t * 0.5, 0];
-        const upper: Pt[] = [B, [B[0] + L * 0.3, -hh * 1.42], [Fp[0], -hh * 1.38], Fp];
-        const lower: Pt[] = upper.map(([x, y]) => [x, -y]);
-        const strand = (p: Pt[], dx = 0, dy = 0) => {
-          c.beginPath();
-          c.moveTo(p[0][0] + dx, p[0][1] + dy);
-          c.bezierCurveTo(p[1][0] + dx, p[1][1] + dy, p[2][0] + dx, p[2][1] + dy, p[3][0] + dx, p[3][1] + dy);
-        };
-        c.save();
-        c.shadowColor = 'rgba(1,4,16,0.62)';
-        c.shadowBlur = row * 0.5 * dpr;
-        c.shadowOffsetX = row * 0.2 * dpr;
-        c.shadowOffsetY = row * 0.36 * dpr;
+  const sprites = VARIANTS.map((k, vi) => {
+    const base = scaleRGB(tone.base, k);
+    const deep = mix(base, [50, 10, 16], 0.42);
+    const shade = scaleRGB(tone.shade, k);
+    return Array.from({ length: ANGLES }, (_, a) => {
+      const th = (a / ANGLES) * TAU;
+      const cv = makeCanvas(px, px);
+      const c = ctx2d(cv);
+      c.setTransform(dpr, 0, 0, dpr, px / 2, px / 2);
+      c.rotate(th);
+      c.lineCap = 'round';
+      const ll = rot(LIGHT, -th);
+      const tw = row * 1.5;
+      const xa = -L / 2 + tw * 0.15;
+      const xb = L / 2 - tw * 0.15;
+      const rnd = (n: number) => hash(n * 1.37 + vi * 7.1 + a * 0.61);
+      const bowAll = (rnd(1) - 0.5) * tw * 0.25;
+      [xa - tw * 0.22, xb + tw * 0.22].forEach((x) => {
         c.beginPath();
-        c.moveTo(B[0], 0);
-        c.bezierCurveTo(upper[1][0], upper[1][1] - t * 0.5, upper[2][0] + t * 0.5, upper[2][1] - t * 0.5, Fp[0] + t * 0.5, 0);
-        c.bezierCurveTo(lower[2][0] + t * 0.5, lower[2][1] + t * 0.5, lower[1][0], lower[1][1] + t * 0.5, B[0], 0);
-        c.fillStyle = rgba(deep);
+        c.arc(x, 0, tw * 0.13, 0, TAU);
+        c.fillStyle = SHADOW(0.3);
         c.fill();
-        c.restore();
-        [upper, lower].forEach((p, si) => {
-          const facing = (si ? 1 : -1) * ll[1];
-          const lit = 0.9 + 0.16 * -facing;
-          strand(p);
-          c.strokeStyle = rgba(shade);
-          c.lineWidth = t * 1.05;
-          c.stroke();
-          strand(p, ll[0] * t * 0.1, ll[1] * t * 0.1);
-          c.strokeStyle = rgba(scaleRGB(base, lit));
-          c.lineWidth = t * 0.74;
-          c.stroke();
-          strand(p, ll[0] * t * 0.27, ll[1] * t * 0.27);
-          c.strokeStyle = rgba(hi, 0.55 + 0.3 * -facing);
-          c.lineWidth = t * 0.26;
-          c.stroke();
-          c.lineWidth = t * 0.15;
-          for (let k = 1; k < 8; k++) {
-            const u = k / 8;
-            const q = bez(p, u);
-            const q2 = bez(p, Math.min(1, u + 0.01));
-            const tg = Math.atan2(q2[1] - q[1], q2[0] - q[0]);
-            const [dx, dy] = rot([Math.cos(tg), Math.sin(tg)], 0.7);
-            c.strokeStyle = rgba(deep, 0.4);
-            c.beginPath();
-            c.moveTo(q[0] - dx * t * 0.36 + 0.4 * t * Math.cos(tg), q[1] - dy * t * 0.36 + 0.4 * t * Math.sin(tg));
-            c.lineTo(q[0] + dx * t * 0.36 + 0.4 * t * Math.cos(tg), q[1] + dy * t * 0.36 + 0.4 * t * Math.sin(tg));
-            c.stroke();
-            c.strokeStyle = rgba(hi, 0.42);
-            c.beginPath();
-            c.moveTo(q[0] - dx * t * 0.36, q[1] - dy * t * 0.36);
-            c.lineTo(q[0] + dx * t * 0.36, q[1] + dy * t * 0.36);
-            c.stroke();
-          }
-        });
-        return cv;
       });
-    }),
-  );
+      c.save();
+      c.shadowColor = SHADOW(0.32);
+      c.shadowBlur = row * 0.6 * dpr;
+      c.shadowOffsetX = row * 0.12 * dpr;
+      c.shadowOffsetY = row * 0.28 * dpr;
+      c.beginPath();
+      c.ellipse(0, bowAll * 0.5, (xb - xa) / 2, tw * 0.42, 0, 0, TAU);
+      c.fillStyle = rgba(deep);
+      c.fill();
+      c.restore();
+      [-1, 0, 1].forEach((sd, si) => {
+        const spread = tw * (0.33 + 0.05 * rnd(si + 3));
+        const ws = tw * (0.4 + 0.06 * rnd(si + 9));
+        const lit = 1 + 0.08 * -sd * ll[1];
+        const sb = scaleRGB(base, lit * (0.96 + 0.08 * rnd(si + 21)));
+        const strand = (dx: number, dy: number) => {
+          c.beginPath();
+          c.moveTo(xa + dx, sd * spread * 0.22 + dy);
+          c.quadraticCurveTo(dx, sd * spread + bowAll + dy, xb + dx, sd * spread * 0.22 + dy);
+        };
+        strand(0, 0);
+        c.strokeStyle = rgba(shade);
+        c.lineWidth = ws;
+        c.stroke();
+        strand(ll[0] * ws * 0.1, ll[1] * ws * 0.1);
+        c.strokeStyle = rgba(sb);
+        c.lineWidth = ws * 0.6;
+        c.stroke();
+        strand(ll[0] * ws * 0.22, ll[1] * ws * 0.22);
+        c.strokeStyle = rgba(mix(sb, [255, 236, 230], 0.18), 0.5);
+        c.lineWidth = ws * 0.18;
+        c.stroke();
+        const n = Math.max(5, Math.round((xb - xa) / (ws * 0.42)));
+        for (let q = 1; q < n; q++) {
+          const u = q / n;
+          const x = xa + (xb - xa) * u;
+          const y = 2 * u * (1 - u) * (sd * spread + bowAll) + (1 - 2 * u * (1 - u)) * sd * spread * 0.22;
+          c.beginPath();
+          c.moveTo(x - ws * 0.2, y - ws * 0.34);
+          c.lineTo(x + ws * 0.2, y + ws * 0.34);
+          c.strokeStyle = rgba(deep, 0.55);
+          c.lineWidth = ws * 0.16;
+          c.stroke();
+          c.beginPath();
+          c.moveTo(x - ws * 0.32, y - ws * 0.3);
+          c.lineTo(x + ws * 0.05, y + ws * 0.32);
+          c.strokeStyle = rgba(mix(sb, [255, 240, 235], 0.22), 0.4);
+          c.lineWidth = ws * 0.1;
+          c.stroke();
+        }
+      });
+      c.lineWidth = Math.max(0.3, tw * 0.05);
+      for (let h = 0; h < 7; h++) {
+        const u = 0.08 + 0.84 * rnd(h * 2 + 40);
+        const x = xa + (xb - xa) * u;
+        const side = rnd(h + 70) > 0.5 ? 1 : -1;
+        const y0 = side * tw * (0.36 + 0.08 * rnd(h + 90));
+        const hl = tw * (0.1 + 0.18 * rnd(h + 110));
+        c.beginPath();
+        c.moveTo(x, y0);
+        c.quadraticCurveTo(x + hl * 0.5, y0 + side * hl * 0.4, x + hl * (rnd(h + 130) - 0.3), y0 + side * hl);
+        c.strokeStyle = rgba(base, 0.45);
+        c.stroke();
+      }
+      return cv;
+    });
+  });
   return { sprites, size: px / dpr };
 }
 
@@ -594,126 +422,97 @@ function softDot(dpr: number, size: number, color: string) {
 
 /* ---------- scene ---------- */
 
-type SceneInput = { w: number; text: string; family: string; fab: RGB; fill: RGB; outline: RGB; style: StitchStyle; dpr: number };
+type SceneInput = { w: number; text: string; family: string; thread: RGB; dpr: number; pos: TextPosition; capTop: number; capBottom: number; shape: FrameShape };
 
-function buildScene({ w, text, family, fab, fill, outline, style, dpr }: SceneInput): Scene {
-  const padX = clamp(w * 0.06, 18, 72);
-  const padTop = clamp(w * 0.095, 46, 104);
-  const padBottom = clamp(w * 0.075, 36, 88);
+function buildScene({ w, text, family, thread, dpr, pos, capTop, capBottom, shape }: SceneInput): Scene {
+  const padX = clamp(w * 0.07, 20, 90);
+  const padMin = clamp(w * 0.16, 56, 200);
   const probe = ctx2d(makeCanvas(1, 1));
-  const lay = layoutText(probe, text, family, w - padX * 2);
-  const h = Math.ceil(padTop + lay.blockH + padBottom);
-  const row = clamp(lay.font * 0.036, 2.8, 6.2);
-  const tones: [Palette, Palette] = [palette(outline), palette(fill)];
-
-  const G = clamp(Math.sqrt(1.1e6 / (w * h)), 1, 2);
-  const gw = Math.ceil(w * G);
-  const gh = Math.ceil(h * G);
-  const mask = makeCanvas(gw, gh);
-  const mc = ctx2d(mask);
-  mc.font = `800 ${lay.font}px ${family}`;
-  mc.fillStyle = '#fff';
-  mc.textBaseline = 'alphabetic';
-  lay.placed.forEach((g) => {
-    mc.setTransform(G, 0, 0, G, (w / 2 + g.x) * G, (padTop + g.y) * G);
-    mc.rotate(g.rot);
-    mc.fillText(g.ch, -mc.measureText(g.ch).width / 2, 0);
-  });
-  const F = distanceField(mc.getImageData(0, 0, gw, gh).data, gw, gh);
-
-  const centers = lay.placed.map((g) => [w / 2 + g.cx, padTop + g.cy] as Pt);
-  const levels = style === 'outline' ? 2 : 14;
-  const byGlyph: { level: number; pts: Pt[] }[][] = centers.map(() => []);
-  for (let k = 0; k < levels; k++) {
-    const polys = isoContours(F, gw, gh, (k + 0.5) * row * G + 0.5);
-    if (!polys.length) break;
-    polys.forEach((poly) => {
-      const pts = resampleClosed(poly, row * 1.1 * G).map(([x, y]) => [x / G, y / G] as Pt);
-      if (pts.length < 5) return;
-      let cx = 0;
-      let cy = 0;
-      pts.forEach((q) => {
-        cx += q[0];
-        cy += q[1];
-      });
-      cx /= pts.length;
-      cy /= pts.length;
-      let best = 0;
-      let bd = Infinity;
-      centers.forEach((c, gi) => {
-        const dd = (c[0] - cx) ** 2 + ((c[1] - cy) * 1.6) ** 2;
-        if (dd < bd) {
-          bd = dd;
-          best = gi;
-        }
-      });
-      byGlyph[best]?.push({ level: k, pts });
-    });
-  }
-
-  const inside = (x: number, y: number) => {
-    const gx = Math.round(x * G);
-    const gy = Math.round(y * G);
-    return gx >= 0 && gy >= 0 && gx < gw && gy < gh && F[gy * gw + gx] > 0.5;
-  };
+  const lay = layoutText(probe, text, family, w - padX * 2, pos !== 'middle' || shape === 'landscape');
+  const f = lay.font;
+  const gap = clamp(w * 0.035, 10, 24);
+  const topClear = Math.max(padMin * 0.55, capTop ? capTop + gap : 0);
+  const botClear = Math.max(padMin * 0.55, capBottom ? capBottom + gap : 0);
+  const h = Math.ceil(Math.max(topClear + lay.blockH + botClear, (shape === 'landscape' ? padMin : padMin * 2) + lay.blockH, w * (shape === 'landscape' ? 0.66 : 1.4)));
+  const room = h - lay.blockH;
+  const padTop = pos === 'top' ? topClear : pos === 'bottom' ? room - botClear : clamp(room * 0.46, topClear, room - botClear);
+  const row = clamp(f * 0.038, 2.1, 6);
+  const step = row * 1.95;
+  const tone = palette(thread);
+  const G = clamp(220 / f, 1, 2.4);
 
   const links: Link[] = [];
   const glyphLinks: number[][] = [];
   let cursor: Pt | null = null;
-  const push = (a: Pt, b: Pt, glyph: number, tone: Tone, sew: boolean) => {
+  const push = (a: Pt, b: Pt, glyph: number, sew: boolean) => {
     const idx = links.length;
     links.push({
       ax: a[0], ay: a[1], bx: b[0], by: b[1],
       mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2,
       ang: Math.atan2(b[1] - a[1], b[0] - a[0]),
-      glyph, tone, sew, v: Math.floor(hash(idx * 0.73) * VARIANTS.length),
+      sew, v: Math.floor(hash(idx * 0.73) * VARIANTS.length),
     });
     glyphLinks[glyph].push(idx);
-    return links[idx];
   };
-  byGlyph.forEach((list, gi) => {
+
+  lay.placed.forEach((g, gi) => {
     glyphLinks[gi] = [];
-    list.sort((p, q) => p.level - q.level);
-    const remaining = [...list];
-    while (remaining.length) {
-      const lvl = remaining[0].level;
-      let pick = 0;
-      let start = 0;
-      if (cursor) {
-        let bd = Infinity;
-        remaining.forEach((c, ci) => {
-          if (c.level !== lvl) return;
-          c.pts.forEach((q, qi) => {
-            const dd = (q[0] - cursor![0]) ** 2 + (q[1] - cursor![1]) ** 2;
-            if (dd < bd) {
-              bd = dd;
-              pick = ci;
-              start = qi;
-            }
-          });
-        });
+    const ox = w / 2 + g.x;
+    const oy = padTop + g.y;
+    const x0 = ox - g.cw / 2 - f * 0.6;
+    const y0 = oy - f * 1.25;
+    const bw = Math.ceil((g.cw + f * 1.2) * G);
+    const bh = Math.ceil(f * 2.05 * G);
+    const mc = ctx2d(makeCanvas(bw, bh));
+    mc.setTransform(G, 0, 0, G, (ox - x0) * G, (oy - y0) * G);
+    mc.rotate(g.rot);
+    mc.font = `400 ${f}px ${family}`;
+    mc.fillStyle = '#fff';
+    mc.fillText(g.ch, -g.cw / 2, 0);
+    const alpha = mc.getImageData(0, 0, bw, bh).data;
+    const bin = new Uint8Array(bw * bh);
+    for (let y = 1; y < bh - 1; y++) for (let x = 1; x < bw - 1; x++) bin[y * bw + x] = alpha[(y * bw + x) * 4 + 3] > 110 ? 1 : 0;
+    const solid = bin.slice();
+    const insideSeg = (p: Pt, q: Pt) => {
+      for (let k = 1; k < 10; k++) {
+        const x = Math.round(p[0] + ((q[0] - p[0]) * k) / 10);
+        const y = Math.round(p[1] + ((q[1] - p[1]) * k) / 10);
+        if (!solid[y * bw + x]) return false;
       }
-      const { level, pts: raw } = remaining.splice(pick, 1)[0];
-      const pts = [...raw.slice(start), ...raw.slice(0, start)];
-      const tone: Tone = level === 0 ? 0 : 1;
-      if (cursor) push(cursor, pts[0], gi, tone, false);
-      pts.forEach((a, k) => {
-        const b = pts[(k + 1) % pts.length];
-        const l = push(a, b, gi, tone, true);
-        if (level === 0 && hash(links.length * 1.37) < 0.075) {
-          let nx = -(b[1] - a[1]);
-          let ny = b[0] - a[0];
-          const nl = Math.hypot(nx, ny) || 1;
-          nx /= nl;
-          ny /= nl;
-          if (inside(l.mx + nx * row * 1.3, l.my + ny * row * 1.3)) {
-            nx = -nx;
-            ny = -ny;
+      return true;
+    };
+    const closeGaps = (p: Pt[]) => {
+      const a0 = p[0];
+      const a1 = p[p.length - 1];
+      const d = Math.hypot(a0[0] - a1[0], a0[1] - a1[1]);
+      return p.length > 12 && d > 2.2 && (d < f * 0.1 * G || (d < f * 0.24 * G && insideSeg(a1, a0))) ? [...p, a0] : p;
+    };
+    thin(bin, bw, bh);
+    const toPx = ([x, y]: Pt): Pt => [x0 + (x + 0.5) / G, y0 + (y + 0.5) / G];
+    const remaining = tracePaths(bin, bw, bh)
+      .filter((p) => p.length > row * 0.7 * G)
+      .map((p) => smoothResample(closeGaps(p), step * G).map(toPx))
+      .filter((p) => p.length >= 2);
+    while (remaining.length) {
+      let pick = 0;
+      let rev = false;
+      let bd = Infinity;
+      remaining.forEach((p, pi) => {
+        const ends: [Pt, boolean][] = [[p[0], false], [p[p.length - 1], true]];
+        ends.forEach(([q, r]) => {
+          const dd = cursor ? (q[0] - cursor[0]) ** 2 + (q[1] - cursor[1]) ** 2 : q[0] * 4 + q[1];
+          if (dd < bd) {
+            bd = dd;
+            pick = pi;
+            rev = r;
           }
-          l.wr = { x: l.mx + nx * row * 0.9, y: l.my + ny * row * 0.9, nx, ny, len: row * (1.8 + 2.2 * hash(links.length)) };
-        }
+        });
       });
-      cursor = pts[0];
+      const raw = remaining.splice(pick, 1)[0];
+      const pts = rev ? [...raw].reverse() : raw;
+      if (cursor) push(cursor, pts[0], gi, false);
+      for (let k = 0; k < pts.length - 1; k++) push(pts[k], pts[k + 1], gi, true);
+      cursor = pts[pts.length - 1];
     }
   });
 
@@ -722,30 +521,28 @@ function buildScene({ w, text, family, fab, fill, outline, style, dpr }: SceneIn
     ids.forEach((i) => {
       const l = links[i];
       if (!l.sew) return;
-      b.x0 = Math.min(b.x0, l.mx - row * 2);
-      b.x1 = Math.max(b.x1, l.mx + row * 2);
-      b.y0 = Math.min(b.y0, l.my - row * 2);
-      b.y1 = Math.max(b.y1, l.my + row * 2);
+      b.x0 = Math.min(b.x0, l.mx - row * 3);
+      b.x1 = Math.max(b.x1, l.mx + row * 3);
+      b.y0 = Math.min(b.y0, l.my - row * 3);
+      b.y1 = Math.max(b.y1, l.my + row * 3);
     });
     return b;
   });
   const sewIdx = links.map((l, i) => (l.sew ? i : -1)).filter((i) => i >= 0);
-  const { sprites, size } = makeSprites(row, dpr, tones);
-  const seamY = (x: number) => padTop * 0.2 + padTop * 0.09 * (1 - ((2 * x) / w - 1) ** 2);
+  const { sprites, size } = flossSprites(row, step, dpr, tone);
 
   return {
     w, h, dpr, row,
-    needleLen: clamp(lay.font * 0.62, 58, 118),
+    needleLen: clamp(f * 0.62, 58, 118),
     links, boxes, glyphLinks,
     firstSew: sewIdx[0] ?? -1,
     lastSew: sewIdx[sewIdx.length - 1] ?? -1,
     spool: [w + 50, -70],
-    denim: makeDenim(w, h, dpr, fab, seamY, row, tones[0]),
     sprites, spriteSize: size,
-    dark: softDot(dpr, row * 3.4, 'rgba(0,3,14,0.9)'),
-    light: softDot(dpr, row * 3, 'rgba(170,195,250,0.9)'),
-    beds: [0, 1].map((t) => softDot(dpr, row * 2.6, rgba(mix(tones[t].shade, [10, 8, 16], 0.25), 0.95))) as [HTMLCanvasElement, HTMLCanvasElement],
-    tones,
+    dark: softDot(dpr, row * 3.4, SHADOW(0.9)),
+    light: softDot(dpr, row * 3, 'rgba(255,255,255,0.9)'),
+    bed: softDot(dpr, row * 1.6, SHADOW(0.4)),
+    tone,
   };
 }
 
@@ -779,7 +576,6 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
   let last = 0;
   let hoverGlyph = -1;
   let runGlyph = -1;
-  let ropeTone: Tone = 0;
   let pinned0 = false;
   let fibers: Fiber[] = [];
   let endTailShown = false;
@@ -796,50 +592,34 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
     const S = sc.spriteSize;
     c.setTransform(cs, sn, -sn, cs, l.mx * dpr, (l.my + lift) * dpr);
     c.globalAlpha = alpha;
-    c.drawImage(sc.sprites[l.tone][l.v][ai], -S / 2, -S / 2, S, S);
+    c.drawImage(sc.sprites[l.v][ai], -S / 2, -S / 2, S, S);
     c.globalAlpha = 1;
   };
 
   const pucker = (l: Link) => {
     fx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const D = row * 3.4;
-    fx.globalAlpha = 0.13;
+    fx.globalAlpha = 0.07;
     fx.drawImage(sc.dark, l.mx + row * 0.3 - D / 2, l.my + row * 0.5 - D / 2, D, D);
     fx.globalCompositeOperation = 'screen';
-    fx.globalAlpha = 0.05;
+    fx.globalAlpha = 0.06;
     const E = row * 3;
     fx.drawImage(sc.light, l.mx - row * 0.9 - E / 2, l.my - row * 1.3 - E / 2, E, E);
     fx.globalCompositeOperation = 'source-over';
     fx.globalAlpha = 1;
     const Bd = row * 2.6;
-    fx.drawImage(sc.beds[l.tone], l.mx - Bd / 2, l.my - Bd / 2, Bd, Bd);
-    const wr = l.wr;
-    if (!wr) return;
-    const ex = wr.x + wr.nx * wr.len;
-    const ey = wr.y + wr.ny * wr.len;
-    const bend = wr.len * 0.18;
-    fx.lineCap = 'round';
-    const stroke = (dx: number, dy: number, color: string, width: number) => {
-      fx.beginPath();
-      fx.moveTo(wr.x + dx, wr.y + dy);
-      fx.quadraticCurveTo((wr.x + ex) / 2 - wr.ny * bend + dx, (wr.y + ey) / 2 + wr.nx * bend + dy, ex + dx, ey + dy);
-      fx.strokeStyle = color;
-      fx.lineWidth = width;
-      fx.stroke();
-    };
-    stroke(row * 0.25, row * 0.35, 'rgba(0,4,16,0.26)', row * 0.7);
-    stroke(-row * 0.2, -row * 0.3, 'rgba(160,185,240,0.13)', row * 0.45);
+    fx.drawImage(sc.bed, l.mx - Bd / 2, l.my - Bd / 2, Bd, Bd);
   };
 
-  const tail = (c: CanvasRenderingContext2D, x: number, y: number, dx: number, dy: number, tone: Tone) => {
-    const pal = sc.tones[tone];
-    const len = row * 3.6;
+  const tail = (c: CanvasRenderingContext2D, x: number, y: number, dx: number, dy: number) => {
+    const pal = sc.tone;
+    const len = row * 4.2;
     const nx = -dy;
     const ny = dx;
     const end: Pt = [x + dx * len + nx * len * 0.45, y + dy * len + ny * len * 0.45];
     const mid: Pt = [x + dx * len * 0.65 - nx * len * 0.1, y + dy * len * 0.65 - ny * len * 0.1];
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    threadStroke(c, [[x, y], mid, end], row * 0.58, pal, row);
+    threadStroke(c, [[x, y], mid, end], row * 0.85, pal, row);
     c.lineCap = 'round';
     c.strokeStyle = rgba(pal.hi, 0.75);
     c.lineWidth = row * 0.14;
@@ -861,53 +641,33 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
   const startTail = () => {
     const l = links[sc.firstSew];
     const [dx, dy] = linkDir(l);
-    tail(sx, l.ax - dx * row * 0.3, l.ay - dy * row * 0.3, -dx, -dy, l.tone);
+    tail(sx, l.ax - dx * row * 0.3, l.ay - dy * row * 0.3, -dx, -dy);
   };
   const endTail = () => {
     const l = links[sc.lastSew];
     const [dx, dy] = linkDir(l);
-    tail(sx, l.bx, l.by, dx, -Math.abs(dy) - 0.4, l.tone);
+    tail(sx, l.bx, l.by, dx, -Math.abs(dy) - 0.4);
   };
 
-  const stray = (l: Link, i: number) => {
-    if (!l.wr || hash(i * 2.17) > 0.35) return;
-    const pal = sc.tones[l.tone];
-    const len = row * (1.4 + 1.6 * hash(i * 4.1));
-    const ex = l.mx + l.wr.nx * len;
-    const ey = l.my + l.wr.ny * len;
-    const bend = (hash(i * 9.7) - 0.5) * len;
-    sx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sx.lineCap = 'round';
-    [[row * 0.18, row * 0.28, 'rgba(1,4,16,0.35)', row * 0.16], [0, 0, rgba(pal.hi, 0.8), row * 0.1]].forEach(([dx, dy, color, width]) => {
-      sx.beginPath();
-      sx.moveTo(l.mx + +dx, l.my + +dy);
-      sx.quadraticCurveTo((l.mx + ex) / 2 - l.wr!.ny * bend + +dx, (l.my + ey) / 2 + l.wr!.nx * bend + +dy, ex + +dx, ey + +dy);
-      sx.strokeStyle = color as string;
-      sx.lineWidth = width as number;
-      sx.stroke();
-    });
+  const layStitch = (l: Link) => {
+    drawLink(sx, l, 1, 0, 1);
+    pucker(l);
   };
 
   const commit = (i: number) => {
     done[i] = 1;
-    const l = links[i];
-    if (!l.sew) return;
-    drawLink(sx, l, 1, 0, 1);
-    stray(l, i);
-    pucker(l);
+    if (!links[i].sew) return;
+    layStitch(links[i]);
     if (i === sc.firstSew) startTail();
   };
 
   const repaint = () => {
     fx.setTransform(1, 0, 0, 1, 0, 0);
-    fx.drawImage(sc.denim, 0, 0);
+    fx.clearRect(0, 0, fabric.width, fabric.height);
     sx.setTransform(1, 0, 0, 1, 0, 0);
     sx.clearRect(0, 0, stitches.width, stitches.height);
     links.forEach((l, i) => {
-      if (!done[i] || !l.sew) return;
-      drawLink(sx, l, 1, 0, 1);
-      stray(l, i);
-      pucker(l);
+      if (done[i] && l.sew) layStitch(l);
     });
     if (sc.firstSew >= 0 && done[sc.firstSew]) startTail();
     if (endTailShown) endTail();
@@ -977,8 +737,8 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
 
   const drawRope = (alpha: number) => {
     if (!rope.length || alpha < 0.01) return;
-    const pal = sc.tones[ropeTone];
-    const tw = row * 0.46;
+    const pal = sc.tone;
+    const tw = row * 0.8;
     const path = (dx: number, dy: number) => {
       lx.beginPath();
       lx.moveTo(rope[0].x + dx, rope[0].y + dy);
@@ -994,7 +754,7 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
     lx.lineCap = 'round';
     lx.lineJoin = 'round';
     path(row * 1.6, row * 2.8);
-    lx.strokeStyle = 'rgba(1,4,16,0.22)';
+    lx.strokeStyle = SHADOW(0.14);
     lx.lineWidth = tw * 1.8;
     lx.stroke();
     path(0, 0);
@@ -1037,15 +797,14 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
       lx.beginPath();
       lx.moveTo(s0[0], s0[1]);
       lx.lineTo(s1[0], s1[1]);
-      lx.strokeStyle = `rgba(1,4,16,${a})`;
+      lx.strokeStyle = SHADOW(a * 0.8);
       lx.lineWidth = nw * k;
       lx.stroke();
     });
-    const pts: Pt[] = [];
     const us = [u0, Math.max(u0, len * 0.32), len * 0.97];
-    us.forEach((u) => {
+    const pts = us.map((u): Pt => {
       const c = at(u);
-      pts.push([c[0] + nx * width(u), c[1] + ny * width(u)]);
+      return [c[0] + nx * width(u), c[1] + ny * width(u)];
     });
     const top = at(len);
     const back = [...us].reverse().map((u) => {
@@ -1091,10 +850,10 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
     lx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const r = row * 2.6;
     const g = lx.createRadialGradient(nd.x, nd.y, 0, nd.x, nd.y, r);
-    g.addColorStop(0, `rgba(0,3,14,${0.55 * k})`);
-    g.addColorStop(0.45, `rgba(0,3,14,${0.18 * k})`);
-    g.addColorStop(0.75, `rgba(150,175,235,${0.08 * k})`);
-    g.addColorStop(1, 'rgba(150,175,235,0)');
+    g.addColorStop(0, SHADOW(0.32 * k));
+    g.addColorStop(0.45, SHADOW(0.1 * k));
+    g.addColorStop(0.75, `rgba(255,255,255,${0.3 * k})`);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
     lx.fillStyle = g;
     lx.beginPath();
     lx.ellipse(nd.x, nd.y, r, r * 0.8, 0, 0, TAU);
@@ -1127,7 +886,6 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
       nd.y += nd.vy * dt;
       nd.z += (-len * 0.3 - nd.z) * Math.min(1, dt * 8);
       nd.alpha = Math.min(1, nd.alpha + dt * 5);
-      ropeTone = links[seq[0]].tone;
       if (phaseT > 0.42) {
         phase = 'sew';
         phaseT = 0;
@@ -1150,9 +908,7 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
       nd.y = P[1];
       nd.z = nd.amp * (-len * 0.3 + (len * 0.52) * nd.pierce) + (1 - nd.amp) * -len * 0.06;
       slack = 1 + 0.22 * nd.amp * nd.pierce + 0.04 * (1 - nd.amp);
-      anchor = pointAt(Math.max(0, Math.floor(s) - (nd.pierce > 0.5 ? 0 : 0)));
-      const cur = links[seq[Math.min(n - 1, Math.floor(s))]];
-      if (cur.sew) ropeTone = cur.tone;
+      anchor = pointAt(Math.floor(s));
       if (s >= n) {
         while (bornN < n) born[seq[bornN++]] = now;
         phase = 'finish';
@@ -1231,7 +987,7 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
 
     fibers = fibers.filter((p) => p.life > 0);
     if (fibers.length) {
-      const pal = sc.tones[ropeTone];
+      const pal = sc.tone;
       lx.setTransform(dpr, 0, 0, dpr, 0, 0);
       lx.lineCap = 'round';
       lx.lineWidth = row * 0.16;
@@ -1314,17 +1070,14 @@ function createEngine(sc: Scene, fabric: HTMLCanvasElement, stitches: HTMLCanvas
       else pending = true;
     },
     finished() {
-      links.forEach((_, i) => {
-        done[i] = 1;
-      });
+      done.fill(1);
       endTailShown = sc.lastSew >= 0;
       phase = 'done';
       repaint();
       clearLive();
     },
     replay() {
-      if (!links.length) return;
-      start(all, false);
+      if (links.length) start(all, false);
     },
     setVisible(v: boolean) {
       visible = v;
@@ -1362,8 +1115,13 @@ type Engine = ReturnType<typeof createEngine>;
 
 export default function EmbroideredWord({
   text = 'Made by hand',
-  stitchStyle = 'filled',
   resewOnHover = false,
+  textPosition = 'middle',
+  frameShape = 'landscape',
+  captionTopLeft = 'Small-batch pieces\nsewn by hand',
+  captionTopRight = 'Made to order\nin our studio',
+  captionBottomLeft = 'Every piece is\none of a kind',
+  captionBottomRight = 'Visit the\nstudio shop',
   className,
 }: EmbroideredWordProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -1415,7 +1173,13 @@ export default function EmbroideredWord({
     if (!root || !width) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
-      await document.fonts?.ready;
+      const family = getComputedStyle(root).getPropertyValue('--ew-font').trim() || 'sans-serif';
+      try {
+        await document.fonts?.load(`400 64px ${family}`);
+        await document.fonts?.ready;
+      } catch {
+        /* draw with whatever face is available */
+      }
       const fab = fabricRef.current;
       const sti = stitchRef.current;
       const live = liveRef.current;
@@ -1424,11 +1188,12 @@ export default function EmbroideredWord({
       const scene = buildScene({
         w: width,
         text: text.trim() || ' ',
-        family: cs.getPropertyValue('--ew-font').trim() || 'sans-serif',
-        fab: parseColor(cs.backgroundColor, '#253f69'),
-        fill: parseColor(cs.color, '#efe4c8'),
-        outline: parseColor(cs.getPropertyValue('--accent'), '#eaa233'),
-        style: stitchStyle === 'outline' ? 'outline' : 'filled',
+        family,
+        thread: parseColor(cs.color, '#cf2430'),
+        capTop: Math.max(0, ...Array.from(root.querySelectorAll<HTMLElement>(`.${styles.capTop}`)).map((el) => el.offsetTop + el.offsetHeight)),
+        capBottom: Math.max(0, ...Array.from(root.querySelectorAll<HTMLElement>(`.${styles.capBottom}`)).map((el) => root.clientHeight - el.offsetTop)),
+        shape: frameShape === 'portrait' ? 'portrait' : 'landscape',
+        pos: textPosition === 'top' || textPosition === 'bottom' ? textPosition : 'middle',
         dpr: Math.min(2, window.devicePixelRatio || 1),
       });
       engine.current?.destroy();
@@ -1446,11 +1211,11 @@ export default function EmbroideredWord({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [width, text, stitchStyle, reduced]);
+  }, [width, text, textPosition, frameShape, captionTopLeft, captionTopRight, captionBottomLeft, captionBottomRight, reduced]);
 
   useEffect(() => {
     played.current = false;
-  }, [text, stitchStyle]);
+  }, [text, textPosition]);
 
   const local = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -1475,9 +1240,9 @@ export default function EmbroideredWord({
       c.setTransform(k, 0, 0, k * 0.55, 0, y * k * 0.45);
       const r = Math.max(120, src.clientWidth * 0.32);
       const g = c.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(255,246,222,0.42)');
-      g.addColorStop(0.5, 'rgba(255,246,222,0.12)');
-      g.addColorStop(1, 'rgba(255,246,222,0)');
+      g.addColorStop(0, 'rgba(255,236,230,0.3)');
+      g.addColorStop(0.5, 'rgba(255,236,230,0.08)');
+      g.addColorStop(1, 'rgba(255,236,230,0)');
       c.fillStyle = g;
       c.fillRect(x - r, y - r * 3, r * 2, r * 6);
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -1508,7 +1273,7 @@ export default function EmbroideredWord({
       ref={rootRef}
       className={[styles.root, className].filter(Boolean).join(' ')}
       style={rootStyle}
-      role="img"
+      role="group"
       aria-label={text}
       aria-describedby={helpId}
       tabIndex={0}
@@ -1532,6 +1297,19 @@ export default function EmbroideredWord({
       <canvas ref={stitchRef} className={styles.layer} aria-hidden="true" />
       <canvas ref={sheenRef} className={[styles.sheen, sheenOn ? styles.sheenOn : ''].filter(Boolean).join(' ')} aria-hidden="true" />
       <canvas ref={liveRef} className={styles.layer} aria-hidden="true" />
+      {[
+        [captionTopLeft, styles.capTop, styles.capTopLeft],
+        [captionTopRight, styles.capTop, styles.capTopRight],
+        [captionBottomLeft, styles.capBottom, styles.capBottomLeft],
+        [captionBottomRight, styles.capBottom, styles.capBottomRight],
+      ].map(([value, row, corner]) => {
+        const words = value.trim();
+        return words ? (
+          <p key={corner} className={`${styles.caption} ${row} ${corner}`}>
+            {words}
+          </p>
+        ) : null;
+      })}
     </div>
   );
 }
@@ -1539,31 +1317,31 @@ export default function EmbroideredWord({
 
 ```css
 .root {
-  --accent: #eaa233;
-  --ew-font: 'Arial Rounded MT Bold', 'Nunito', 'Varela Round', 'Helvetica Neue', Arial, sans-serif;
-  --ew-radius: 20px;
+  --ew-font: 'Sacramento', cursive;
+  --ew-radius: 18px;
 
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
   inline-size: 100%;
+  container-type: inline-size;
   min-block-size: 220px;
   overflow: clip;
   border-radius: var(--ew-radius);
-  background: #253f69;
-  color: #efe4c8;
+  background: #d8c9b6 url('https://static.wixstatic.com/media/2245eb_add36420548e4e86ac430578f8738101~mv2.jpg') 50% 46% / 142% auto no-repeat;
+  color: #cf2430;
   box-shadow:
-    0 1px 2px rgba(8, 14, 30, 0.18),
-    0 28px 60px -34px rgba(8, 14, 30, 0.7);
+    0 1px 2px rgba(28, 26, 8, 0.18),
+    0 24px 56px -34px rgba(28, 26, 8, 0.45);
   touch-action: manipulation;
   outline: none;
 }
 
 .root:focus-visible {
   box-shadow:
-    0 0 0 3px #f6f2e8,
-    0 0 0 6px var(--accent),
-    0 28px 60px -34px rgba(8, 14, 30, 0.7);
+    0 0 0 3px #ffffff,
+    0 0 0 5px currentColor,
+    0 24px 56px -34px rgba(28, 26, 8, 0.45);
 }
 
 .layer {
@@ -1597,11 +1375,10 @@ export default function EmbroideredWord({
   min-block-size: 220px;
   padding: 48px 24px;
   font-family: var(--ew-font);
-  font-weight: 800;
-  font-size: 44px;
+  font-weight: 400;
+  font-size: 64px;
   line-height: 1.1;
   text-align: center;
-  color: #efe4c8;
 }
 
 .srOnly {
@@ -1614,5 +1391,52 @@ export default function EmbroideredWord({
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+.caption {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  max-inline-size: 42%;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 400;
+  font-size: clamp(12px, 1.7cqi, 13px);
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.capTop {
+  color: #3a2e25;
+}
+
+.capBottom {
+  color: #3a2e25;
+}
+
+.capTopLeft {
+  inset-block-start: clamp(16px, 5cqi, 40px);
+  inset-inline-start: clamp(16px, 6cqi, 48px);
+  text-align: start;
+}
+
+.capTopRight {
+  inset-block-start: clamp(16px, 5cqi, 40px);
+  inset-inline-end: clamp(16px, 6cqi, 48px);
+  text-align: end;
+}
+
+.capBottomLeft {
+  inset-block-end: clamp(16px, 5cqi, 40px);
+  inset-inline-start: clamp(16px, 6cqi, 48px);
+  text-align: start;
+}
+
+.capBottomRight {
+  inset-block-end: clamp(16px, 5cqi, 40px);
+  inset-inline-end: clamp(16px, 6cqi, 48px);
+  text-align: end;
 }
 ```

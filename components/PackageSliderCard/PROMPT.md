@@ -69,8 +69,6 @@ const toNumber = (price: string) => {
 const formatPrice = (value: number, decimals: number) =>
   value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
 const FACES = Array.from({ length: 10 }, (_, d) => d);
 
 function OdometerColumn({ index, char }: { index: number; char: string | undefined }) {
@@ -115,12 +113,12 @@ export default function PackageSliderCard({
   const stopPos = useCallback((i: number) => (i + 0.5) / Math.max(1, count), [count]);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const tapeRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
   const inView = useRef(true);
   const spring = useRef({ pos: stopPos(startIndex), vel: 0, goal: stopPos(startIndex), drag: false, raf: 0 });
 
   const paint = useCallback(() => {
-    tapeRef.current?.style.setProperty('--pos', spring.current.pos.toFixed(4));
+    innerRef.current?.style.setProperty('--pos', spring.current.pos.toFixed(4));
   }, []);
 
   const run = useCallback(() => {
@@ -296,23 +294,16 @@ export default function PackageSliderCard({
 
   const priceText = target === null ? stop.price : formatPrice(target, decimals);
   const fitLength = target === null ? stop.price.length : priceText.length;
-  const tapeStyle = { '--pos': stopPos(active) } as CSSProperties;
+  const posStyle = { '--pos': stopPos(active) } as CSSProperties;
   const valueText = `${stop.name}, ${target === null ? stop.price : `${currencySymbol}${priceText}`}`;
 
   return (
     <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')}>
-      <div className={styles.inner}>
+      <div ref={innerRef} className={styles.inner} style={posStyle}>
+        <span className={styles.glow} aria-hidden="true" />
         <div className={styles.measure}>
-          <p className={styles.topline} aria-hidden="true">
-            <span>Package</span>
-            <span>
-              {pad(active + 1)} / {pad(count)}
-            </span>
-          </p>
           <div
-            ref={tapeRef}
             className={styles.tape}
-            style={tapeStyle}
             data-dragging={dragging || undefined}
             role="slider"
             tabIndex={0}
@@ -415,7 +406,11 @@ export default function PackageSliderCard({
                       style={{ '--d': `${delay}ms` } as CSSProperties}
                     >
                       <span className={styles.itemText}>{item}</span>
-                      <span className={styles.mark} aria-hidden="true" />
+                      <span className={styles.mark} aria-hidden="true">
+                        <svg className={styles.check} viewBox="0 0 12 12">
+                          <path d="M2.5 6.4 5 8.9l4.5-5.3" pathLength={1} />
+                        </svg>
+                      </span>
                       <span className={styles.srOnly}>{on ? ', included' : ', not included'}</span>
                     </li>
                   );
@@ -432,19 +427,21 @@ export default function PackageSliderCard({
 
 ```css
 .root {
-  --accent: #e2411c;
-  --ps-font: 'Inter', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --accent: #c8ff5a;
 
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  padding: clamp(20px, 5cqw, 56px);
-  background: #f2f1ed;
-  color: #111110;
-  font-family: var(--ps-font);
+  border-radius: 28px;
+  background: #0c0c0e;
+  color: #f5f5f7;
+  font-family: 'Inter', 'Helvetica Neue', Arial, system-ui, sans-serif;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+  accent-color: var(--accent);
 }
 
 .root *,
@@ -453,25 +450,32 @@ export default function PackageSliderCard({
   box-sizing: border-box;
 }
 
+.root ::selection {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: #fff;
+}
+
+/* light that follows the thumb */
+.glow {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 14%;
+  inset-inline-start: calc(var(--pos, 0.5) * 100%);
+  inline-size: 90cqw;
+  block-size: 56cqw;
+  translate: -50% 0;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent);
+}
+
+.glow:dir(rtl) {
+  translate: 50% 0;
+}
+
 .inner {
   display: grid;
-  gap: clamp(20px, 3.5cqw, 40px);
-}
-
-.topline {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
-
-.topline span:last-child {
-  color: #66655f;
+  gap: clamp(28px, 5cqw, 56px);
+  padding: clamp(24px, 5.5cqw, 64px);
 }
 
 /* slider */
@@ -488,36 +492,32 @@ export default function PackageSliderCard({
   cursor: grabbing;
 }
 
-.tape:focus-visible .thumb {
-  outline: 2px solid #111110;
-  outline-offset: 3px;
-}
-
 .track,
 .fill {
   position: absolute;
   inset-inline: 0;
   inset-block-start: 50%;
-  block-size: 2px;
+  block-size: 6px;
   translate: 0 -50%;
-  background: color-mix(in srgb, #111110 16%, transparent);
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.1);
 }
 
 .fill {
   inset-inline-end: auto;
   inline-size: calc(var(--pos) * 100%);
-  background: #111110;
+  background: var(--accent);
 }
 
 .stopMark {
   position: absolute;
   inset-block-start: 50%;
-  inline-size: 10px;
-  block-size: 10px;
+  inline-size: 6px;
+  block-size: 6px;
   translate: -50% -50%;
-  background: #f2f1ed;
-  border: 2px solid #111110;
-  transition: background-color 0.2s;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.28);
+  transition: background-color 0.25s;
 }
 
 .stopMark:dir(rtl) {
@@ -525,18 +525,24 @@ export default function PackageSliderCard({
 }
 
 .stopMark[data-on] {
-  background: #111110;
+  background: #0c0c0e;
 }
 
 .thumb {
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: calc(var(--pos) * 100%);
-  inline-size: 26px;
-  block-size: 26px;
+  inline-size: 28px;
+  block-size: 28px;
   translate: -50% -50%;
-  background: var(--accent);
-  transition: scale 0.18s ease-out;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent),
+    0 6px 18px rgb(0 0 0 / 0.45);
+  transition:
+    box-shadow 0.25s ease-out,
+    scale 0.2s ease-out;
 }
 
 .thumb:dir(rtl) {
@@ -544,12 +550,20 @@ export default function PackageSliderCard({
 }
 
 .tape[data-dragging] .thumb {
-  scale: 1.18;
+  scale: 1.08;
+  box-shadow:
+    0 0 0 11px color-mix(in srgb, var(--accent) 24%, transparent),
+    0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+.tape:focus-visible .thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 8px;
 }
 
 .labels {
   display: grid;
-  margin-block-start: 6px;
+  margin-block-start: 4px;
 }
 
 .label {
@@ -557,12 +571,12 @@ export default function PackageSliderCard({
   background: none;
   border: 0;
   margin: 0;
-  padding: 6px 4px;
+  padding: 8px 4px;
   font: inherit;
   font-size: 15px;
   font-weight: 500;
   line-height: 1.25;
-  color: #66655f;
+  color: #8a8a92;
   text-align: center;
   cursor: pointer;
   display: -webkit-box;
@@ -570,39 +584,37 @@ export default function PackageSliderCard({
   -webkit-line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
-  transition: color 0.2s;
+  transition: color 0.25s;
 }
 
 .label[data-on] {
-  color: #111110;
-  font-weight: 700;
+  color: #fff;
+  font-weight: 600;
 }
 
 @media (hover: hover) {
   .label:hover {
-    color: #111110;
+    color: #fff;
   }
 }
 
 /* package */
 .card {
   display: grid;
-  gap: clamp(20px, 3.5cqw, 40px);
-  padding-block-start: clamp(16px, 2.5cqw, 28px);
-  border-block-start: 2px solid #111110;
+  gap: clamp(24px, 4cqw, 48px);
   min-inline-size: 0;
 }
 
 .priceRow {
   --size: 1;
-  --fit: min(20cqw * var(--size), 100cqw / (var(--len) * 0.52 + var(--cur) * 0.2 + 0.9));
+  --fit: min(22cqw * var(--size), 100cqw / (var(--len) * 0.52 + var(--cur) * 0.2 + 0.9));
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   column-gap: 0.14em;
   margin: 0;
   min-inline-size: 0;
-  font-size: max(30px, var(--fit));
+  font-size: max(36px, var(--fit));
   line-height: 1;
 }
 
@@ -622,18 +634,17 @@ export default function PackageSliderCard({
 
 .currency {
   margin-block-start: 0.2em;
-  margin-inline-end: 0.05em;
+  margin-inline-end: 0.06em;
   font-size: 0.3em;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.02em;
-  color: #66655f;
+  color: #8a8a92;
 }
 
 .price {
   padding-block-start: 0.1em;
   font-size: 0.5em;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
   min-inline-size: 0;
@@ -698,7 +709,7 @@ export default function PackageSliderCard({
   display: grid;
   place-items: end center;
   padding-block-end: 0.04em;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   opacity: 0;
 }
@@ -719,7 +730,7 @@ export default function PackageSliderCard({
   font-size: 15px;
   font-weight: 500;
   line-height: 1;
-  color: #66655f;
+  color: #8a8a92;
 }
 
 .cols {
@@ -728,6 +739,8 @@ export default function PackageSliderCard({
   column-gap: clamp(24px, 5cqw, 64px);
   row-gap: 28px;
   align-items: start;
+  padding-block-start: clamp(24px, 4cqw, 40px);
+  border-block-start: 1px solid rgb(255 255 255 / 0.1);
 }
 
 .head {
@@ -736,69 +749,95 @@ export default function PackageSliderCard({
 
 .name {
   margin: 0;
-  font-size: clamp(28px, 4.6cqw, 52px);
-  font-weight: 700;
-  line-height: 1;
+  font-size: clamp(28px, 4.2cqw, 48px);
+  font-weight: 600;
+  line-height: 1.05;
   letter-spacing: -0.035em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
-  animation: ps-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: ps-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .tagline {
   margin: 14px 0 0;
   max-inline-size: 30ch;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 400;
-  line-height: 1.4;
-  color: #66655f;
+  line-height: 1.45;
+  color: #8a8a92;
   overflow-wrap: anywhere;
-  animation: ps-rise 0.4s 60ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: ps-rise 0.45s 60ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 .items {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-block-end: 1px solid color-mix(in srgb, #111110 16%, transparent);
+  display: grid;
+  gap: 4px;
 }
 
 .item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 22px minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
-  padding-block: 14px;
-  border-block-start: 1px solid color-mix(in srgb, #111110 16%, transparent);
+  gap: 14px;
+  padding-block: 8px;
   font-size: 17px;
   font-weight: 500;
-  line-height: 1.3;
-  color: color-mix(in srgb, #111110 42%, #f2f1ed);
-  transition: color 0.25s var(--d, 0ms);
+  line-height: 1.35;
+  color: #8a8a92;
+  transition: color 0.3s var(--d, 0ms);
 }
 
 .item[data-on] {
-  color: #111110;
+  color: #f5f5f7;
 }
 
 .itemText {
+  grid-column: 2;
+  grid-row: 1;
   overflow-wrap: anywhere;
 }
 
 .mark {
-  inline-size: 12px;
-  block-size: 12px;
-  border: 2px solid color-mix(in srgb, #111110 30%, #f2f1ed);
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.18);
   background: transparent;
   transition:
-    background-color 0.25s var(--d, 0ms),
-    border-color 0.25s var(--d, 0ms),
-    scale 0.3s var(--d, 0ms) cubic-bezier(0.3, 1.5, 0.5, 1);
+    background-color 0.3s var(--d, 0ms),
+    box-shadow 0.3s var(--d, 0ms),
+    scale 0.4s var(--d, 0ms) cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
 .item[data-on] .mark {
   background: var(--accent);
-  border-color: var(--accent);
-  scale: 1.15;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  scale: 1.05;
+}
+
+.check {
+  inline-size: 12px;
+  block-size: 12px;
+  fill: none;
+  stroke: #0c0c0e;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.35s var(--d, 0ms) ease-out;
+}
+
+.item[data-on] .check {
+  stroke-dashoffset: 0;
+  transition-delay: calc(var(--d, 0ms) + 120ms);
 }
 
 .srOnly {
@@ -829,6 +868,10 @@ export default function PackageSliderCard({
   .name {
     font-size: 32px;
   }
+  .glow {
+    inset-block-start: 20%;
+    block-size: 110cqw;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -838,6 +881,7 @@ export default function PackageSliderCard({
   }
   .item,
   .mark,
+  .check,
   .stopMark,
   .thumb,
   .label,

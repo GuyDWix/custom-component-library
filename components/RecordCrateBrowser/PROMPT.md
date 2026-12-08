@@ -1,6 +1,8 @@
 Create a custom element called "Record Crate Browser". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: items (image, title, subtitle), sleeve count visible. Add other settings if they help.
+The site owner must be able to change: items (image, title, subtitle or price label), records visible in the fan (default 6). Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: big title behind the records, record sleeve image, price label, crate, title under the crate, counter, previous and next buttons, jump-to list.
 
 ```tsx
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -52,18 +54,13 @@ const DEFAULT_ITEMS: CrateItem[] = [
   },
 ];
 
-const SLOTS = [
-  { lean: 34, shift: 0, lift: 2 },
-  { lean: 56, shift: 18, lift: 6 },
-  { lean: 61, shift: -14, lift: 10 },
-  { lean: 65, shift: 30, lift: 14 },
-  { lean: 68, shift: -26, lift: 18 },
-  { lean: 71, shift: 40, lift: 22 },
-  { lean: 74, shift: -38, lift: 25 },
-  { lean: 77, shift: 48, lift: 28 },
-] as const;
+// Fan: the front sleeve stands upright in the middle, the rest alternate right and left behind it.
+const SLOTS = Array.from({ length: 8 }, (_, rel) => ({
+  lean: rel === 0 ? 8 : 13,
+  fan: rel === 0 ? 0 : (rel % 2 === 1 ? 1 : -1) * Math.ceil(rel / 2) * 10,
+}));
 
-const HIDDEN_SLOT = { lean: 82, shift: 0, lift: 36 } as const;
+const HIDDEN_SLOT = { lean: 20, fan: 0 } as const;
 
 const HELP =
   'Use the previous and next buttons, arrow keys, scroll or swipe to flick through the crate. Press Enter or Space to open the front sleeve, Escape to put it back.';
@@ -74,7 +71,7 @@ const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean
 
 export default function RecordCrateBrowser({
   items = DEFAULT_ITEMS,
-  visibleCount = 5,
+  visibleCount = 6,
   className,
 }: RecordCrateBrowserProps) {
   const [index, setIndex] = useState(0);
@@ -84,6 +81,7 @@ export default function RecordCrateBrowser({
   const [dragging, setDragging] = useState(false);
   const [nudge, setNudge] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mover, setMover] = useState<{ i: number; k: number; dir: number } | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -102,21 +100,29 @@ export default function RecordCrateBrowser({
     (dir: number) => {
       if (n < 2) return;
       setOpen(false);
+      setMover((m) => ({ i: dir > 0 ? index : (index - 1 + n) % n, k: (m?.k ?? 0) + 1, dir }));
       setIndex((i) => (i + dir + n) % n);
       setNudge((k) => k + 1);
     },
-    [n],
+    [n, index],
   );
 
   const goTo = useCallback(
     (target: number) => {
       if (target === index) return;
       setOpen(false);
+      setMover(null);
       setIndex(target);
       setNudge((k) => k + 1);
     },
     [index],
   );
+
+  useEffect(() => {
+    if (!mover) return;
+    const t = window.setTimeout(() => setMover(null), 1000);
+    return () => window.clearTimeout(t);
+  }, [mover]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -184,7 +190,14 @@ export default function RecordCrateBrowser({
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d.active) return;
+    if (!d.active) {
+      if (e.pointerType === 'mouse' && !reduced && sceneRef.current) {
+        const r = sceneRef.current.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        sceneRef.current.style.setProperty('--px', px.toFixed(3));
+      }
+      return;
+    }
     const dy = d.y - e.clientY;
     if (Math.abs(dy) > 8) d.moved = true;
     if (d.moved && !reduced) {
@@ -200,6 +213,7 @@ export default function RecordCrateBrowser({
     const dy = d.y - e.clientY;
     setDragging(false);
     sceneRef.current?.style.setProperty('--sceneDrag', '0deg');
+    sceneRef.current?.style.setProperty('--px', '0');
     if (d.moved && Math.abs(dy) > 44) advance(dy > 0 ? 1 : -1);
   };
 
@@ -239,8 +253,8 @@ export default function RecordCrateBrowser({
   };
 
 
-  const renderFace = (item: CrateItem, visible: boolean) => (
-    <>
+  const renderFace = (item: CrateItem, visible: boolean, flip?: string) => (
+    <span className={cx(styles.flip, flip)}>
       <span className={styles.sleeveFace}>
         {item.image ? (
           <img className={styles.sleeveImg} src={item.image} alt="" loading="lazy" draggable={false} />
@@ -256,7 +270,7 @@ export default function RecordCrateBrowser({
         </span>
       ) : null}
       <span className={styles.sleeveRim} />
-    </>
+    </span>
   );
 
   return (
@@ -284,6 +298,8 @@ export default function RecordCrateBrowser({
           </span>
         </span>
 
+        <span className={styles.crateBack} aria-hidden="true" />
+
         <div className={styles.stack}>
           <span className={styles.disc} aria-hidden="true">
             <span className={styles.discLabel}>
@@ -296,41 +312,57 @@ export default function RecordCrateBrowser({
             const isFront = rel === 0;
             const visible = rel < vis;
             const slot = visible ? SLOTS[rel] : HIDDEN_SLOT;
+            const isMover = !reduced && mover?.i === i;
+            const flip = undefined;
+            // Next (right arrow): the front sleeve slides out to the right, then goes to the back.
+            // Previous (left arrow): the last sleeve comes out on the left and returns to the front.
+            const moverCls = isMover
+              ? cx(
+                  mover.dir > 0 ? styles.moverOut : styles.moverIn,
+                  mover.dir > 0 ? (mover.k % 2 ? styles.outA : styles.outB) : mover.k % 2 ? styles.inA : styles.inB,
+                )
+              : undefined;
+            const fromRel = mover?.dir && mover.dir > 0 ? 0 : n - 1;
+            const fromSlot = fromRel < vis ? SLOTS[fromRel] : HIDDEN_SLOT;
             const style = {
               '--lean': `${slot.lean}deg`,
-              '--shift': `${slot.shift}px`,
-              '--lift': `${-slot.lift}px`,
+              '--fan': `${slot.fan}deg`,
               '--rel': rel,
+              ...(isMover
+                ? {
+                    '--from-lean': `${fromSlot.lean}deg`,
+                    '--from-fan': `${fromSlot.fan}deg`,
+                    '--from-z': `${Math.min(fromRel, vis) * -20}px`,
+                  }
+                : null),
               zIndex: visible ? 100 - rel : 1,
               opacity: visible ? 1 : 0,
             } as CSSProperties;
 
-            if (isFront && current) {
-              return (
-                <button
-                  key={`${item.title}-${i}`}
-                  type="button"
-                  className={cx(styles.sleeve, styles.isFront)}
-                  style={style}
-                  aria-expanded={open}
-                  aria-label={`${current.title} — record ${index + 1} of ${n}`}
-                  aria-description={HELP}
-                  onClick={onFrontClick}
-                >
-                  {renderFace(item, visible)}
-                </button>
-              );
-            }
-
+            // One element type for every sleeve (a stable div), so a sleeve that moves between the
+            // front and the back is animated instead of being re-created.
             return (
               <div
                 key={`${item.title}-${i}`}
-                className={cx(styles.sleeve, visible && styles.neighbour)}
+                className={cx(styles.sleeve, isFront && styles.isFront, !isFront && visible && styles.neighbour, moverCls)}
                 style={style}
-                aria-hidden="true"
-                onClick={visible ? () => onNeighbourClick(i) : undefined}
+                aria-hidden={isFront ? undefined : true}
+                onClick={!isFront && visible ? () => onNeighbourClick(i) : undefined}
               >
-                {renderFace(item, visible)}
+                {isFront && current ? (
+                  <button
+                    type="button"
+                    className={styles.frontBtn}
+                    aria-expanded={open}
+                    aria-label={`${current.title} — record ${index + 1} of ${n}`}
+                    aria-description={HELP}
+                    onClick={onFrontClick}
+                  >
+                    {renderFace(item, visible, flip)}
+                  </button>
+                ) : (
+                  renderFace(item, false, flip)
+                )}
               </div>
             );
           })}
@@ -341,6 +373,8 @@ export default function RecordCrateBrowser({
         <div ref={crateRef} className={styles.crate} aria-hidden="true">
           <span className={styles.crateFace} />
           <span className={styles.crateLip} />
+          <span className={cx(styles.crateHandle, styles.crateHandleStart)} />
+          <span className={cx(styles.crateHandle, styles.crateHandleEnd)} />
         </div>
       </div>
 
@@ -417,9 +451,8 @@ export default function RecordCrateBrowser({
 
 ```css
 .root {
-  --rc-font-display: 'Futura', 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --rc-font-ui: 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --sleeve: clamp(170px, 34cqi, 300px);
+  --rc-font-display: 'Montserrat', sans-serif;
+  --rc-font-ui: 'Montserrat', sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -466,12 +499,16 @@ export default function RecordCrateBrowser({
 }
 
 .scene {
+  --sleeve: clamp(190px, 44cqi, 400px);
+  --crate-h: calc(var(--sleeve) * 0.3);
+  --title-size: clamp(40px, 12cqi, 128px);
+
   position: relative;
   inline-size: min(100%, 920px);
   margin-inline: auto;
-  block-size: clamp(420px, 66cqi, 620px);
+  block-size: calc(var(--title-size) * 1.85 + var(--sleeve) * 1.3 + var(--crate-h) * 0.8 + 28px);
   perspective: 1200px;
-  perspective-origin: 50% 10%;
+  perspective-origin: calc(50% + var(--px, 0) * 10%) 6%;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -481,11 +518,11 @@ export default function RecordCrateBrowser({
 .wallType {
   position: absolute;
   inset-inline: 0;
-  inset-block-start: 4%;
+  inset-block-start: 0;
   z-index: 1;
   display: flex;
   justify-content: center;
-  max-block-size: 34%;
+  block-size: calc(var(--title-size) * 1.9);
   overflow: hidden;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
@@ -494,35 +531,42 @@ export default function RecordCrateBrowser({
 
 .wallTypeInner {
   font-family: var(--rc-font-display);
-  font-size: clamp(44px, 13cqi, 140px);
+  font-size: var(--title-size);
   font-weight: 800;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   line-height: 0.94;
   text-align: center;
   text-transform: uppercase;
   text-wrap: balance;
-  color: color-mix(in srgb, #e0a32e 15%, transparent);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: color-mix(in srgb, #e0a32e 34%, transparent);
+  transform: translateX(calc(var(--px, 0) * -18px));
+  transition: transform 300ms ease-out;
   animation: typeIn 720ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes typeIn {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    translate: 0 18px;
   }
 
   to {
     opacity: 1;
-    transform: none;
+    translate: 0 0;
   }
 }
 
 .stack {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: 15%;
+  inset-block-end: calc(var(--crate-h) * 0.62 + 12px);
   z-index: 10;
-  block-size: 55%;
+  block-size: calc(var(--sleeve) * 1.3);
   transform-style: preserve-3d;
   animation: stackSway 9s ease-in-out infinite alternate;
 }
@@ -551,7 +595,7 @@ export default function RecordCrateBrowser({
   color: inherit;
   text-align: start;
   transform-origin: 50% 100%;
-  transform: translateX(-50%) translate3d(var(--shift), var(--lift), 0) rotateX(calc(var(--lean) + var(--drag, 0deg)));
+  transform: translateX(-50%) translate3d(0, 0, calc(var(--rel) * -20px)) rotateZ(var(--fan)) rotateX(calc(var(--lean) + var(--drag, 0deg)));
   transition:
     transform 620ms cubic-bezier(0.3, 1.36, 0.42, 1),
     opacity 480ms ease;
@@ -560,14 +604,115 @@ export default function RecordCrateBrowser({
   pointer-events: none;
 }
 
+.outA {
+  animation: slideOutA 900ms both;
+}
+
+.outB {
+  animation: slideOutB 900ms both;
+}
+
+.inA {
+  animation: slideInA 900ms both;
+}
+
+.inB {
+  animation: slideInB 900ms both;
+}
+
+@keyframes slideOutA {
+  0% {
+    transform: translateX(-50%) translate3d(0, 0, var(--from-z, 0px)) rotateZ(var(--from-fan, 0deg)) rotateX(var(--from-lean, 8deg));
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1);
+  }
+
+  42% {
+    transform: translateX(-50%) translate3d(calc(var(--sleeve) * 0.66), -2%, 70px) rotateZ(9deg) rotateX(8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+
+  100% {
+    transform: translateX(-50%) translate3d(0, 0, calc(var(--rel) * -20px)) rotateZ(var(--fan)) rotateX(var(--lean));
+  }
+}
+
+@keyframes slideOutB {
+  0% {
+    transform: translateX(-50%) translate3d(0, 0, var(--from-z, 0px)) rotateZ(var(--from-fan, 0deg)) rotateX(var(--from-lean, 8deg));
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1);
+  }
+
+  42% {
+    transform: translateX(-50%) translate3d(calc(var(--sleeve) * 0.66), -2%, 70px) rotateZ(9deg) rotateX(8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+
+  100% {
+    transform: translateX(-50%) translate3d(0, 0, calc(var(--rel) * -20px)) rotateZ(var(--fan)) rotateX(var(--lean));
+  }
+}
+
+@keyframes slideInA {
+  0% {
+    transform: translateX(-50%) translate3d(0, 0, var(--from-z, 0px)) rotateZ(var(--from-fan, 0deg)) rotateX(var(--from-lean, 8deg));
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1);
+  }
+
+  42% {
+    transform: translateX(-50%) translate3d(calc(var(--sleeve) * -0.66), -2%, 70px) rotateZ(-9deg) rotateX(8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+
+  100% {
+    transform: translateX(-50%) translate3d(0, 0, calc(var(--rel) * -20px)) rotateZ(var(--fan)) rotateX(var(--lean));
+  }
+}
+
+@keyframes slideInB {
+  0% {
+    transform: translateX(-50%) translate3d(0, 0, var(--from-z, 0px)) rotateZ(var(--from-fan, 0deg)) rotateX(var(--from-lean, 8deg));
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.3, 1);
+  }
+
+  42% {
+    transform: translateX(-50%) translate3d(calc(var(--sleeve) * -0.66), -2%, 70px) rotateZ(-9deg) rotateX(8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+  }
+
+  100% {
+    transform: translateX(-50%) translate3d(0, 0, calc(var(--rel) * -20px)) rotateZ(var(--fan)) rotateX(var(--lean));
+  }
+}
+
+.moverOut {
+  transition: opacity 200ms ease 480ms;
+}
+
+.moverIn {
+  transition: opacity 100ms ease 0ms;
+}
+
 .isFront {
   --drag: var(--sceneDrag, 0deg);
-  cursor: pointer;
   pointer-events: auto;
+}
+
+.frontBtn {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
   appearance: none;
 }
 
-.isFront:focus-visible {
+.frontBtn:focus-visible {
   outline: 3px solid #3aa08c;
   outline-offset: 5px;
   border-radius: 10px;
@@ -579,6 +724,8 @@ export default function RecordCrateBrowser({
   overflow: hidden;
   border-radius: 7px;
   background: linear-gradient(165deg, #ded4c0 0%, #cfc3ab 100%);
+  filter: brightness(calc(1 - var(--rel) * 0.075));
+  transition: filter 480ms ease;
   box-shadow:
     0 24px 38px -22px rgba(0, 0, 0, 0.7),
     0 6px 14px -8px rgba(0, 0, 0, 0.5);
@@ -670,6 +817,11 @@ export default function RecordCrateBrowser({
   letter-spacing: 0.01em;
   line-height: 1.25;
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 .stickerText::selection {
@@ -729,10 +881,10 @@ export default function RecordCrateBrowser({
 
 .floorShadow {
   position: absolute;
-  inset-inline: 14%;
+  inset-inline: 10%;
   inset-block-end: 0;
   z-index: 30;
-  block-size: 44px;
+  block-size: 54px;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent 72%);
   filter: blur(6px);
@@ -742,11 +894,29 @@ export default function RecordCrateBrowser({
 .crate {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: 2%;
+  inset-block-end: 12px;
   z-index: 40;
-  inline-size: calc(var(--sleeve) * 1.9);
-  block-size: calc(var(--sleeve) * 0.56);
+  inline-size: min(calc(var(--sleeve) * 1.8), 100%);
+  block-size: var(--crate-h);
   margin-inline: auto;
+}
+
+.crateBack {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(12px + var(--crate-h) * 0.55);
+  z-index: 5;
+  inline-size: min(calc(var(--sleeve) * 1.8), 100%);
+  block-size: calc(var(--sleeve) * 0.5);
+  margin-inline: auto;
+  border-radius: 12px 12px 4px 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0, transparent 3px),
+    linear-gradient(180deg, #2c2822 0%, #15120e 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transform: translateX(calc(var(--px, 0) * 6px));
+  transition: transform 300ms ease-out;
+  pointer-events: none;
 }
 
 .crateNudged {
@@ -755,7 +925,7 @@ export default function RecordCrateBrowser({
 
 @keyframes crateNudge {
   35% {
-    transform: translateY(3px);
+    transform: translateY(4px);
   }
 
   0%,
@@ -767,25 +937,53 @@ export default function RecordCrateBrowser({
 .crateFace {
   position: absolute;
   inset: 0;
-  border-radius: 14px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, #3a3631 90%, #fff) 0%,
-    #3a3631 30%,
-    color-mix(in srgb, #3a3631 82%, #000) 100%
-  );
+  border-radius: 6px 6px 14px 14px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, transparent 6%, transparent 94%, rgba(0, 0, 0, 0.35) 100%),
+    linear-gradient(90deg, transparent calc(100% - 1px), rgba(255, 255, 255, 0.05) 0),
+    linear-gradient(180deg, #4a453e 0%, #38342e 22%, #2a2722 100%);
+  /* 8 equal slats at any width: 7 hairlines, evenly spaced across the whole front */
+  background-size:
+    100% 100%,
+    12.5% 100%,
+    100% 100%;
+  background-repeat: no-repeat, repeat-x, no-repeat;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 22px 34px -16px rgba(0, 0, 0, 0.7);
+    inset 0 -10px 18px -8px rgba(0, 0, 0, 0.5),
+    0 24px 36px -14px rgba(0, 0, 0, 0.75);
 }
 
 .crateLip {
   position: absolute;
-  inset-inline: 14px;
+  inset-inline: 0;
   inset-block-start: 0;
-  block-size: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4) 30%, rgba(255, 255, 255, 0.4) 70%, transparent);
+  block-size: 10px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05));
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
   pointer-events: none;
+}
+
+.crateHandle {
+  position: absolute;
+  inset-block-start: 32%;
+  inline-size: 18%;
+  block-size: 24%;
+  border-radius: 999px;
+  background: #0f0d0a;
+  box-shadow:
+    inset 0 3px 6px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.09);
+  pointer-events: none;
+}
+
+.crateHandleStart {
+  inset-inline-start: 6%;
+}
+
+.crateHandleEnd {
+  inset-inline-end: 6%;
 }
 
 .neighbour {
@@ -794,7 +992,7 @@ export default function RecordCrateBrowser({
 }
 
 .neighbour:hover .sleeveFace {
-  filter: brightness(1.1);
+  filter: brightness(calc(1.08 - var(--rel) * 0.04));
 }
 
 .nav {
@@ -978,6 +1176,13 @@ export default function RecordCrateBrowser({
   .wallTypeInner,
   .sticker,
   .crateNudged {
+    animation: none;
+  }
+
+  .outA,
+  .outB,
+  .inA,
+  .inB {
     animation: none;
   }
 

@@ -1,6 +1,8 @@
 Create a custom element called "Story Reel". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: slides (image, caption), seconds per slide, start playing automatically, repeat from the start. Add other settings if they help.
+The site owner must be able to change: slides (photo, caption and alt text for each), seconds per slide (default 5, from 1.5 to 15), start playing automatically (default on), repeat from the start (default on), arrow buttons: hidden, on the photo, or in the bottom panel (default bottom panel), color mode: dark or light (default dark), show pause button (default on), show slide numbers (default on), show more text (default "Show more"), show less text (default "Show less"). Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: card frame, progress bar, photo, caption, show more link, arrow buttons, play/pause button, slide numbers.
 
 ```tsx
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -13,15 +15,22 @@ export interface StoryReelSlide {
   alt?: string;
 }
 
+export type StoryReelArrowButtons = 'hidden' | 'onPhoto' | 'belowPhoto';
+export type StoryReelColorMode = 'dark' | 'light';
+
 export interface StoryReelProps {
   slides?: StoryReelSlide[];
   secondsPerSlide?: number;
   autoPlay?: boolean;
   loop?: boolean;
+  arrowButtons?: StoryReelArrowButtons;
+  colorMode?: StoryReelColorMode;
+  showPauseButton?: boolean;
+  showSlideNumbers?: boolean;
+  showMoreLabel?: string;
+  showLessLabel?: string;
   className?: string;
 }
-
-const HOLD_MS = 240;
 
 export const defaultSlides: StoryReelSlide[] = [
   {
@@ -51,14 +60,47 @@ export const defaultSlides: StoryReelSlide[] = [
   },
 ];
 
+function Chevron({ dir }: { dir: -1 | 1 }) {
+  return (
+    <svg className={styles.toggleIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d={dir < 0 ? 'M14.5 5.5 8 12l6.5 6.5' : 'M9.5 5.5 16 12l-6.5 6.5'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function PlayPauseIcon({ paused }: { paused: boolean }) {
+  return paused ? (
+    <svg className={styles.toggleIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+    </svg>
+  ) : (
+    <svg className={styles.toggleIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M9 5v14M15 5v14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 const REEL_HELP =
-  'Story reel: tap the left or right side of the photo to move between photos, press and hold to pause, or use the left and right arrow keys.';
+  'Story reel: click the photo to pause or play, hover to pause, or use the left and right arrow keys to move between photos.';
 
 export default function StoryReel({
   slides = defaultSlides,
-  secondsPerSlide = 4,
+  secondsPerSlide = 5,
   autoPlay = true,
-  loop = false,
+  loop = true,
+  arrowButtons = 'belowPhoto',
+  colorMode = 'dark',
+  showPauseButton = true,
+  showSlideNumbers = true,
+  showMoreLabel = 'Show more',
+  showLessLabel = 'Show less',
   className,
 }: StoryReelProps) {
   const count = slides.length;
@@ -69,26 +111,34 @@ export default function StoryReel({
   const [inView, setInView] = useState(true);
   const [tabHidden, setTabHidden] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
-  const [held, setHeld] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [expandedIndex, setExpandedIndex] = useState(-1);
+  const [overflowing, setOverflowing] = useState(false);
+  const [fadeTop, setFadeTop] = useState(false);
+  const [fadeBottom, setFadeBottom] = useState(false);
+
+  const expanded = expandedIndex === index;
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const segRef = useRef<HTMLSpanElement>(null);
+  const segRef = useRef<HTMLSpanElement | null>(null);
+  const setActiveSeg = useCallback((el: HTMLSpanElement | null) => {
+    // Runs during React's commit, before paint: the bar that stops being
+    // active hands its progress over to its done/upcoming class, so it never
+    // shows an empty frame in between.
+    if (segRef.current && segRef.current !== el) segRef.current.style.removeProperty('--p');
+    if (el) el.style.removeProperty('--p');
+    segRef.current = el;
+  }, []);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const bankedRef = useRef(0);
   const resumedAtRef = useRef(0);
   const lastIndexRef = useRef(0);
-  const holdTimerRef = useRef(0);
-  const holdActiveRef = useRef(false);
 
   const duration = Math.min(15000, Math.max(1500, secondsPerSlide * 1000));
-  const playing =
-    autoPlay &&
-    count > 1 &&
-    !reduced &&
-    !userPaused &&
-    !held &&
-    inView &&
-    !tabHidden &&
-    (loop || index < count - 1);
+  const canPlay = autoPlay && count > 1 && !reduced;
+  const playing = canPlay && !userPaused && !ended && !hoverPaused && !expanded && inView && !tabHidden;
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -117,14 +167,48 @@ export default function StoryReel({
     return () => document.removeEventListener('visibilitychange', sync);
   }, []);
 
-  useEffect(() => () => window.clearTimeout(holdTimerRef.current), []);
+  // Does the active caption need more than 3 lines? Measured while clamped.
+  useEffect(() => {
+    if (expanded) return;
+    const el = textRef.current;
+    if (!el) {
+      setOverflowing(false);
+      return;
+    }
+    const measure = () => setOverflowing(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [index, slides, expanded]);
+
+  const syncFades = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el || !expanded) {
+      setFadeTop(false);
+      setFadeBottom(false);
+      return;
+    }
+    setFadeTop(el.scrollTop > 2);
+    setFadeBottom(el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+  }, [expanded]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = 0;
+    syncFades();
+    if (!el || !expanded) return;
+    const ro = new ResizeObserver(syncFades);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [expanded, index, syncFades]);
 
   const goTo = useCallback(
     (next: number) => {
       if (count === 0) return;
       const target = ((next % count) + count) % count;
       bankedRef.current = 0;
-      segRef.current?.style.removeProperty('--p');
+      setEnded(false);
       setRawIndex(target);
     },
     [count],
@@ -143,6 +227,7 @@ export default function StoryReel({
       segRef.current?.style.setProperty('--p', (elapsed / duration).toFixed(4));
       if (elapsed >= duration) {
         if (loop || index < count - 1) goTo(index + 1);
+        else setEnded(true);
         return;
       }
       id = requestAnimationFrame(tick);
@@ -157,23 +242,27 @@ export default function StoryReel({
     };
   }, [playing, index, duration, loop, count, goTo]);
 
-  const zoneDown = (e: PointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    holdActiveRef.current = false;
-    window.clearTimeout(holdTimerRef.current);
-    holdTimerRef.current = window.setTimeout(() => {
-      holdActiveRef.current = true;
-      setHeld(true);
-    }, HOLD_MS);
+  const showPaused = userPaused || ended;
+
+  const togglePause = () => {
+    if (ended) {
+      setUserPaused(false);
+      setHoverPaused(false);
+      goTo(0);
+    } else if (userPaused) {
+      setUserPaused(false);
+      setHoverPaused(false);
+    } else {
+      setUserPaused(true);
+    }
   };
 
-  const zoneEnd = (dir: number, cancelled: boolean) => {
-    window.clearTimeout(holdTimerRef.current);
-    const wasHold = holdActiveRef.current;
-    holdActiveRef.current = false;
-    setHeld(false);
-    if (!wasHold && !cancelled) goTo(index + dir);
+  const onViewportEnter = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse') setHoverPaused(true);
+  };
+
+  const onViewportLeave = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse') setHoverPaused(false);
   };
 
   const onFrameKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -194,20 +283,24 @@ export default function StoryReel({
 
   if (count === 0) return null;
 
-  const showToggle = autoPlay && count > 1 && !reduced;
   const pad = (n: number) => String(n).padStart(2, '0');
+  const hasArrows = count > 1;
+  const arrowsBelow = hasArrows && arrowButtons === 'belowPhoto';
+  const arrowsOnPhoto = hasArrows && arrowButtons === 'onPhoto';
+  const pauseBelow = showPauseButton && canPlay;
+  const showFooter = showSlideNumbers || pauseBelow || arrowsBelow;
+  const light = colorMode === 'light';
+  const tone = (base: string, lightClass: string) => (light ? `${base} ${lightClass}` : base);
+  const toggleClass = tone(styles.toggle, styles.toggleLight);
 
   return (
-    <div
-      ref={rootRef}
-      className={[styles.root, className].filter(Boolean).join(' ')}
-    >
+    <div ref={rootRef} className={[styles.root, light ? styles.rootLight : '', className].filter(Boolean).join(' ')}>
       <span className={styles.glowCool} aria-hidden="true" />
       <span className={styles.glowCoral} aria-hidden="true" />
       <span className={styles.grain} aria-hidden="true" />
 
       <section
-        className={styles.frame}
+        className={tone(styles.frame, styles.frameLight)}
         role="group"
         aria-roledescription="story reel"
         aria-label="Photo story reel"
@@ -218,12 +311,8 @@ export default function StoryReel({
           {slides.map((_, n) => (
             <span
               key={n}
-              ref={n === index ? segRef : undefined}
-              className={[
-                styles.seg,
-                n < index ? styles.segDone : '',
-                n === index ? styles.segActive : '',
-              ]
+              ref={n === index ? setActiveSeg : undefined}
+              className={[styles.seg, light ? styles.segLight : '', n < index ? styles.segDone : '', n === index ? styles.segActive : '']
                 .filter(Boolean)
                 .join(' ')}
             >
@@ -232,17 +321,13 @@ export default function StoryReel({
           ))}
         </div>
 
-        <div className={styles.viewport}>
-          <div className={styles.stack} aria-live={playing ? 'off' : 'polite'} aria-atomic="false">
+        <div className={tone(styles.viewport, styles.viewportLight)} onPointerEnter={onViewportEnter} onPointerLeave={onViewportLeave}>
+          <div className={styles.stack}>
             {slides.map((s, n) => {
               const active = n === index;
               const glyph = (s.caption ?? '').trim().charAt(0).toUpperCase();
               return (
-                <div
-                  key={n}
-                  className={active ? styles.slideActive : styles.slide}
-                  aria-hidden={!active}
-                >
+                <div key={n} className={active ? styles.slideActive : styles.slide} aria-hidden={!active}>
                   {s.image ? (
                     <img
                       className={styles.photo}
@@ -253,94 +338,140 @@ export default function StoryReel({
                       draggable={false}
                     />
                   ) : (
-                    <span className={styles.fallback} aria-hidden="true">
+                    <span className={tone(styles.fallback, styles.fallbackLight)} aria-hidden="true">
                       {glyph}
                     </span>
                   )}
                   <span className={styles.vignette} aria-hidden="true" />
                   {s.caption && <span className={styles.scrim} aria-hidden="true" />}
-                  {s.caption && <span className={styles.caption}>{s.caption}</span>}
                 </div>
               );
             })}
           </div>
 
-          <button
-            type="button"
-            className={[styles.zone, styles.zonePrev].join(' ')}
-            aria-label="Previous photo"
-            onPointerDown={zoneDown}
-            onPointerUp={() => zoneEnd(-1, false)}
-            onPointerCancel={() => zoneEnd(-1, true)}
-            onClick={(e) => {
-              if (e.detail === 0) goTo(index - 1);
-            }}
-          >
-            <svg className={styles.zoneGlyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path
-                d="M15.5 4 8 12l7.5 8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            className={[styles.zone, styles.zoneNext].join(' ')}
-            aria-label="Next photo"
-            onPointerDown={zoneDown}
-            onPointerUp={() => zoneEnd(1, false)}
-            onPointerCancel={() => zoneEnd(1, true)}
-            onClick={(e) => {
-              if (e.detail === 0) goTo(index + 1);
-            }}
-          >
-            <svg className={styles.zoneGlyph} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path
-                d="M8.5 4 16 12l-7.5 8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        </div>
-
-        <div className={styles.footer}>
-          <span className={styles.counter}>
-            {pad(index + 1)} / {pad(count)}
-          </span>
-          {showToggle && (
+          {canPlay && (
             <button
               type="button"
-              className={styles.toggle}
-              aria-label={userPaused ? 'Play reel' : 'Pause reel'}
-              onClick={() => setUserPaused((p) => !p)}
-            >
-              {userPaused ? (
-                <svg className={styles.toggleIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-                </svg>
-              ) : (
-                <svg className={styles.toggleIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path
-                    d="M9 5v14M15 5v14"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              )}
-            </button>
+              className={styles.imageToggle}
+              aria-label={showPaused ? 'Play reel' : 'Pause reel'}
+              aria-hidden={pauseBelow || undefined}
+              tabIndex={pauseBelow ? -1 : undefined}
+              onClick={togglePause}
+            />
+          )}
+
+          <div className={styles.captions} aria-live={playing ? 'off' : 'polite'}>
+            {slides.map((s, n) => {
+              if (!s.caption) return null;
+              const active = n === index;
+              const open = active && expanded;
+              return (
+                <div
+                  key={n}
+                  className={[
+                    active ? styles.captionBoxActive : styles.captionBox,
+                    open ? styles.captionBoxOpen : '',
+                    open && arrowsOnPhoto ? styles.captionBoxBelowArrows : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  aria-hidden={!active}
+                >
+                  <div
+                    ref={active ? scrollRef : undefined}
+                    className={[
+                      open ? styles.captionScrollOpen : styles.captionScroll,
+                      open && fadeTop && fadeBottom ? styles.fadeBoth : '',
+                      open && fadeTop && !fadeBottom ? styles.fadeTop : '',
+                      open && !fadeTop && fadeBottom ? styles.fadeBottom : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    onScroll={active ? syncFades : undefined}
+                    tabIndex={open && fadeBottom ? 0 : undefined}
+                  >
+                    <p
+                      ref={active ? textRef : undefined}
+                      className={open ? styles.captionTextOpen : styles.captionText}
+                    >
+                      {s.caption}
+                    </p>
+                  </div>
+                  {active && (overflowing || expanded) && (
+                    <button
+                      type="button"
+                      className={styles.more}
+                      aria-expanded={expanded}
+                      onClick={() => setExpandedIndex(expanded ? -1 : index)}
+                    >
+                      {expanded ? showLessLabel : showMoreLabel}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {arrowsOnPhoto && (
+            <>
+              <button
+                type="button"
+                className={[styles.navOnPhoto, styles.navOnPhotoPrev].join(' ')}
+                aria-label="Previous photo"
+                onClick={() => goTo(index - 1)}
+              >
+                <Chevron dir={-1} />
+              </button>
+              <button
+                type="button"
+                className={[styles.navOnPhoto, styles.navOnPhotoNext].join(' ')}
+                aria-label="Next photo"
+                onClick={() => goTo(index + 1)}
+              >
+                <Chevron dir={1} />
+              </button>
+            </>
           )}
         </div>
+
+        {showFooter && (
+          <div className={styles.footer}>
+            {showSlideNumbers ? (
+              <span className={tone(styles.counter, styles.counterLight)}>
+                {pad(index + 1)} / {pad(count)}
+              </span>
+            ) : (
+              <span />
+            )}
+            <div className={styles.controls}>
+              {arrowsBelow && (
+                <button
+                  type="button"
+                  className={toggleClass}
+                  aria-label="Previous photo"
+                  onClick={() => goTo(index - 1)}
+                >
+                  <Chevron dir={-1} />
+                </button>
+              )}
+              {arrowsBelow && (
+                <button type="button" className={toggleClass} aria-label="Next photo" onClick={() => goTo(index + 1)}>
+                  <Chevron dir={1} />
+                </button>
+              )}
+              {pauseBelow && (
+                <button
+                  type="button"
+                  className={toggleClass}
+                  aria-label={showPaused ? 'Play reel' : 'Pause reel'}
+                  onClick={togglePause}
+                >
+                  <PlayPauseIcon paused={showPaused} />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );
@@ -556,90 +687,194 @@ export default function StoryReel({
   pointer-events: none;
 }
 
-.caption {
+.imageToggle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.imageToggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+
+.captions {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.captionBox,
+.captionBoxActive {
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: clip;
-  padding: 18px 18px 18px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-block-size: 100%;
+  padding: 48px 18px 18px;
+  background: linear-gradient(180deg, transparent 0, rgba(12, 14, 16, 0.42) 48px, rgba(12, 14, 16, 0.42) 100%);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 520ms cubic-bezier(0.32, 0.72, 0.18, 1),
+    transform 640ms cubic-bezier(0.22, 0.68, 0.24, 1),
+    visibility 0s linear 520ms;
+}
+
+.captionBoxActive {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition:
+    opacity 520ms cubic-bezier(0.32, 0.72, 0.18, 1) 120ms,
+    transform 640ms cubic-bezier(0.22, 0.68, 0.24, 1) 120ms,
+    visibility 0s;
+}
+
+.captionBoxOpen {
+  background: linear-gradient(180deg, transparent 0, rgba(12, 14, 16, 0.62) 48px, rgba(12, 14, 16, 0.7) 100%);
+}
+
+.captionBoxBelowArrows {
+  max-block-size: calc(50% + 21px);
+}
+
+.captionScroll,
+.captionScrollOpen {
+  align-self: stretch;
+  min-block-size: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+.captionScrollOpen {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(243, 239, 230, 0.32) transparent;
+  padding-inline-end: 6px;
+  margin-inline-end: -6px;
+}
+
+.captionScrollOpen:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.fadeTop {
+  mask-image: linear-gradient(180deg, transparent 0, #000 28px);
+}
+
+.fadeBottom {
+  mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent 100%);
+}
+
+.fadeBoth {
+  mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+}
+
+.captionText,
+.captionTextOpen {
+  margin: 0;
   font-size: clamp(13px, 4.4cqi, 16.5px);
   line-height: 1.5;
   letter-spacing: 0.002em;
   color: #f3efe6;
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.4);
   overflow-wrap: anywhere;
-  transform: translateY(12px);
-  transition: transform 640ms cubic-bezier(0.22, 0.68, 0.24, 1) 120ms;
 }
 
-.slideActive .caption {
-  transform: translateY(0);
+.captionText {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.zone {
-  position: absolute;
-  z-index: 2;
-  block-size: 100%;
+.more {
+  flex: none;
+  pointer-events: auto;
   border: 0;
-  padding: 0;
+  padding: 2px 0;
   background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #ffffff;
+  opacity: 0.8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
   cursor: pointer;
-  touch-action: pan-y;
-  -webkit-tap-highlight-color: transparent;
+  transition: opacity 200ms ease;
 }
 
-.zonePrev {
-  inset-inline-start: 0;
-  inline-size: 34%;
+.more:hover {
+  opacity: 1;
 }
 
-.zoneNext {
-  inset-inline-end: 0;
-  inline-size: 66%;
+.more:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
-.zoneGlyph {
+.navOnPhoto {
   position: absolute;
+  z-index: 4;
   inset-block-start: 50%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
   inline-size: 30px;
   block-size: 30px;
   margin-block-start: -15px;
-  color: rgba(243, 239, 230, 0.85);
-  opacity: 0;
+  padding: 0;
+  font: inherit;
+  line-height: 0;
+  appearance: none;
+  border-radius: 50%;
+  border: 1px solid rgba(243, 239, 230, 0.22);
+  background: rgba(18, 20, 24, 0.46);
+  color: rgba(243, 239, 230, 0.88);
+  cursor: pointer;
   transition:
-    opacity 220ms ease,
-    transform 220ms ease;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 8px rgba(0, 0, 0, 0.45));
+    color 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
 }
 
-.zonePrev .zoneGlyph {
+.navOnPhotoPrev {
   inset-inline-start: 10px;
-  transform: translateX(-6px);
 }
 
-.zoneNext .zoneGlyph {
+.navOnPhotoNext {
   inset-inline-end: 10px;
-  transform: translateX(6px);
 }
 
-.zone:focus-visible .zoneGlyph {
-  opacity: 0.9;
-  transform: none;
+.navOnPhoto:hover {
+  color: #f3efe6;
+  border-color: rgba(243, 239, 230, 0.36);
+  background: rgba(18, 20, 24, 0.62);
 }
 
-@media (hover: hover) {
-  .zone:hover .zoneGlyph {
-    opacity: 0.35;
-    transform: none;
-  }
-
-  .zone:focus-visible:hover .zoneGlyph {
-    opacity: 0.9;
-  }
+.navOnPhoto:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .footer {
@@ -648,6 +883,12 @@ export default function StoryReel({
   justify-content: space-between;
   gap: 12px;
   padding-inline: 4px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .counter {
@@ -660,8 +901,14 @@ export default function StoryReel({
 .toggle {
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   inline-size: 30px;
   block-size: 30px;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  line-height: 0;
+  appearance: none;
   border-radius: 50%;
   border: 1px solid rgba(243, 239, 230, 0.16);
   background: rgba(243, 239, 230, 0.06);
@@ -685,8 +932,61 @@ export default function StoryReel({
 }
 
 .toggleIcon {
+  display: block;
+  flex: none;
   inline-size: 14px;
   block-size: 14px;
+}
+
+/* Light mode: same layout, cool light surfaces. The caption scrim, on-photo
+   buttons and Show more stay dark/white because they sit on the photo. */
+.rootLight {
+  background: linear-gradient(180deg, #f1f3f6 0%, #e4e8ed 100%);
+  color: #1b1f24;
+}
+
+.rootLight::before {
+  background:
+    repeating-linear-gradient(180deg, rgba(27, 31, 36, 0.022) 0 1px, transparent 1px 11px),
+    radial-gradient(52% 40% at 16% 6%, rgba(120, 142, 172, 0.16) 0%, transparent 70%);
+}
+
+.frameLight {
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9fb 100%);
+  border-color: rgba(27, 31, 36, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 42px 90px -40px rgba(30, 40, 56, 0.32),
+    0 14px 34px -20px rgba(30, 40, 56, 0.22);
+}
+
+.segLight {
+  background: rgba(27, 31, 36, 0.11);
+}
+
+.viewportLight {
+  background: #e6e9ed;
+}
+
+.fallbackLight {
+  background: radial-gradient(80% 60% at 50% 30%, #eef1f4 0%, #d3d9df 75%);
+  color: rgba(27, 31, 36, 0.16);
+}
+
+.counterLight {
+  color: #5b636d;
+}
+
+.toggleLight {
+  border-color: rgba(27, 31, 36, 0.16);
+  background: rgba(27, 31, 36, 0.035);
+  color: #4d555e;
+}
+
+.toggleLight:hover {
+  color: #14171b;
+  border-color: rgba(27, 31, 36, 0.3);
+  background: rgba(27, 31, 36, 0.07);
 }
 
 @container (min-width: 640px) {
@@ -709,8 +1009,8 @@ export default function StoryReel({
 
   .slide,
   .slideActive,
-  .caption,
-  .zoneGlyph {
+  .captionBox,
+  .captionBoxActive {
     transition: none;
   }
 
