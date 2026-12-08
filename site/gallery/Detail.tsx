@@ -36,7 +36,6 @@ type Tab = (typeof TABS)[number];
 
 const viewHref = (e: Entry) => `?view=${encodeURIComponent(e.name)}`;
 const previewHref = (e: Entry) => `?c=${encodeURIComponent(e.name)}`;
-const sentence = (s?: string) => (s ? s[0].toUpperCase() + s.slice(1) : undefined);
 
 type PreviewProps = { entry: Entry; code?: Code; label?: string; inspect?: InspectorFrame; fullPage?: boolean; maxHeight?: number };
 
@@ -126,32 +125,12 @@ function Group({ title, open, children }: { title: string; open?: boolean; child
   );
 }
 
-function Field({ label, children }: { label: string; children?: ReactNode }) {
-  if (!children) return null;
-  return (
-    <div className="g-field">
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
 function Details({ entry, history, inspector }: { entry: Entry; history?: ReactNode; inspector: InspectorState }) {
-  const behavior = [entry.visitorAction, entry.motion, entry.mobile].some(Boolean);
   const { schema } = inspector;
   const controls = schema ? controlCount(schema) : 0;
   const owner = controls || entry.ownerSettings.length;
   return (
     <div className="g-groups">
-      {behavior && (
-        <Group title="How it works" open>
-          <dl className="g-fields">
-            <Field label="Visitor action">{sentence(entry.visitorAction)}</Field>
-            <Field label="Motion">{sentence(entry.motion)}</Field>
-            <Field label="Mobile">{sentence(entry.mobile)}</Field>
-          </dl>
-        </Group>
-      )}
       {owner > 0 && (
         <Group title={`Owner settings (${owner})`} open>
           {schema && controls ? (

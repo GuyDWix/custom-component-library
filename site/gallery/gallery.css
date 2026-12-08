@@ -191,9 +191,6 @@ body.gallery-body {
 .g-group[open] > .g-group__title::after { transform: rotate(-135deg); margin-top: 3px; }
 .g-group__body { padding: 0 16px 16px; }
 
-.g-fields { display: grid; gap: 14px; }
-.g-field dt { font-size: 12px; font-weight: 600; color: var(--g-text-3); margin-bottom: 2px; }
-.g-field dd { color: var(--g-text-2); font-size: 14px; }
 .g-list { display: grid; gap: 6px; font-size: 14px; color: var(--g-text-2); }
 .g-list li { display: flex; gap: 10px; }
 .g-list li::before { content: ''; width: 4px; height: 4px; margin-top: 0.6em; flex: none; border-radius: 50%; background: var(--g-text-3); }
@@ -414,6 +411,7 @@ a.g-btn--ghost { color: var(--g-text); }
 
 .g-insp { display: grid; gap: 20px; }
 .g-insp__bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.g-insp > .g-seg { justify-self: start; }
 .g-insp__section { display: grid; gap: 12px; }
 .g-insp__section + .g-insp__section { padding-top: 20px; border-top: 1px solid var(--g-border); }
 .g-insp__heading { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--g-text-2); }
