@@ -26,8 +26,6 @@ export interface FlipFilterGridProps {
   className?: string;
 }
 
-const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=70`;
-
 export const defaultCategories: FlipFilterCategory[] = [
   { name: 'Produce' },
   { name: 'Bakery' },
@@ -36,18 +34,18 @@ export const defaultCategories: FlipFilterCategory[] = [
 ];
 
 export const defaultItems: FlipFilterItem[] = [
-  { title: 'Early strawberries', category: 'Produce', detail: '$6 / punnet', image: photo('1464965911861-746a04b4bca6') },
-  { title: 'Sourdough boule', category: 'Bakery', detail: '$7', image: photo('1486887396153-fa416526c108') },
-  { title: 'Aged blue cheese', category: 'Dairy', detail: '$9 / 200g', image: photo('1452195100486-9cc805987862') },
-  { title: 'Wildflower honey', category: 'Pantry', detail: '$12 / jar', image: photo('1558642452-9d2a7deb7f62') },
-  { title: 'Vine tomatoes', category: 'Produce', detail: '$5 / kg', image: photo('1534940519139-f860fb3c6e38') },
-  { title: 'Butter croissants', category: 'Bakery', detail: '$3.50 each', image: photo('1555507036-ab1f4038808a') },
-  { title: 'Farmhouse wheel', category: 'Dairy', detail: '$14', image: photo('1486297678162-eb2a19b0a32d') },
-  { title: 'House spice blend', category: 'Pantry', detail: '$6', image: photo('1506368249639-73a05d6f6488') },
-  { title: 'Market veg box', category: 'Produce', detail: '$22 / box', image: photo('1566385101042-1a0aa0c1268c') },
-  { title: 'Seeded rye loaf', category: 'Bakery', detail: '$8', image: photo('1509440159596-0249088772ff') },
-  { title: 'Single-origin beans', category: 'Pantry', detail: '$16 / 250g', image: photo('1509042239860-f550ce710b93') },
-  { title: 'Tropical fruit box', category: 'Produce', detail: '$18', image: photo('1610832958506-aa56368176cf') },
+  { title: 'Early strawberries', category: 'Produce', detail: '$6 / punnet', image: 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Sourdough boule', category: 'Bakery', detail: '$7', image: 'https://images.unsplash.com/photo-1486887396153-fa416526c108?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Aged blue cheese', category: 'Dairy', detail: '$9 / 200g', image: 'https://images.unsplash.com/photo-1452195100486-9cc805987862?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Wildflower honey', category: 'Pantry', detail: '$12 / jar', image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Vine tomatoes', category: 'Produce', detail: '$5 / kg', image: 'https://images.unsplash.com/photo-1534940519139-f860fb3c6e38?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Butter croissants', category: 'Bakery', detail: '$3.50 each', image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Farmhouse wheel', category: 'Dairy', detail: '$14', image: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=900&q=70' },
+  { title: 'House spice blend', category: 'Pantry', detail: '$6', image: 'https://images.unsplash.com/photo-1506368249639-73a05d6f6488?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Market veg box', category: 'Produce', detail: '$22 / box', image: 'https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Seeded rye loaf', category: 'Bakery', detail: '$8', image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Single-origin beans', category: 'Pantry', detail: '$16 / 250g', image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Tropical fruit box', category: 'Produce', detail: '$18', image: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=900&q=70' },
 ];
 
 /* ---------- layout ---------- */

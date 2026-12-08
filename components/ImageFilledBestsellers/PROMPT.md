@@ -22,16 +22,13 @@ export interface ImageFilledBestsellersProps {
   className?: string;
 }
 
-const Q = '?w=1200&h=360&fit=crop&auto=format&q=70';
-const shot = (u: string) => u + Q;
-
 export const defaultProducts: BestsellerProduct[] = [
-  { name: 'Signature classic', units: 1284, photo: shot('https://images.unsplash.com/photo-1509440159596-0249088772ff') },
-  { name: 'Customer favourite', units: 1032, photo: shot('https://images.unsplash.com/photo-1555507036-ab1f4038808a') },
-  { name: 'Everyday essential', units: 846, photo: shot('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085') },
-  { name: 'Seasonal special', units: 612, photo: shot('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38') },
-  { name: 'Starter pick', units: 438, photo: shot('https://images.unsplash.com/photo-1512621776951-a57141f2eefd') },
-  { name: 'Limited edition', units: 297, photo: shot('https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445') },
+  { name: 'Signature classic', units: 1284, photo: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1200&h=360&fit=crop&auto=format&q=70' },
+  { name: 'Customer favourite', units: 1032, photo: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&h=360&fit=crop&auto=format&q=70' },
+  { name: 'Everyday essential', units: 846, photo: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&h=360&fit=crop&auto=format&q=70' },
+  { name: 'Seasonal special', units: 612, photo: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&h=360&fit=crop&auto=format&q=70' },
+  { name: 'Starter pick', units: 438, photo: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1200&h=360&fit=crop&auto=format&q=70' },
+  { name: 'Limited edition', units: 297, photo: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=1200&h=360&fit=crop&auto=format&q=70' },
 ];
 
 type Phase = 'static' | 'armed' | 'play';

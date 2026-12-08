@@ -129,7 +129,7 @@ interface TargetState {
 }
 
 export default function LoupeZoomImage({
-  image = WATCH_ART,
+  image = '',
   imageAlt = 'Silver wristwatch with a cream dial on a dark leather strap, on a neutral backdrop',
   caption = 'Sterling wristwatch, ref. 1948',
   detail = 'Polished silver case, enamel dial with a sunburst finish, hand-wound movement',

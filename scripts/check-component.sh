@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Mechanical gate for ONE component (never judges taste). Usage: scripts/check-component.sh <Name>
 # Checks: tsc (this folder only), portable-rule greps, never-loaded font families, remote URLs return 200,
-# meta.json fields, PROMPT.md freshness. Exit 1 if any FAIL. Read-only: it changes no files.
+# owner settings (static prop defaults, CSS vars Studio can type: check-vars.mjs), meta.json fields, PROMPT.md freshness. Exit 1 if any FAIL. Read-only: it changes no files.
 set -uo pipefail
 N=${1:?usage: check-component.sh <Name>}
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -49,7 +49,10 @@ for u in $urls; do
 done
 [ -z "$urls" ] && ok "no remote URLs"
 
-# 5. files + meta.json + PROMPT freshness
+# 5. owner settings Studio 2 can tweak (SKILL.md paste-safe rules 2 + 4)
+(cd "$REPO" && node scripts/check-vars.mjs "$N") || fail=1
+
+# 6. files + meta.json + PROMPT freshness
 for f in Component.tsx Component.module.css preview.tsx meta.json PROMPT.md; do [ -f "$D/$f" ] || bad "missing $f"; done
 if [ -f "$D/meta.json" ]; then
   python3 - "$D/meta.json" <<'PY' || fail=1

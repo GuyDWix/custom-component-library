@@ -379,7 +379,7 @@ const STATE_SELECTOR = /:(hover|focus|focus-visible|focus-within|active|checked|
 
 type Rule = { selector: string; decls: [string, string][]; secondary: boolean };
 
-function cssRules(css: string, parent = '', inAtRule = false): { rules: Rule[]; registered: Record<string, string> } {
+export function cssRules(css: string, parent = '', inAtRule = false): { rules: Rule[]; registered: Record<string, string> } {
   const rules: Rule[] = [];
   const registered: Record<string, string> = {};
   const decls: [string, string][] = [];

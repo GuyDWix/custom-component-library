@@ -163,6 +163,8 @@ export default function RadialContactFan({
   };
 
   const state = open ? 'true' : 'false';
+  const stageStyle = { '--base': fromTop ? '180deg' : '0deg', '--sign': fromLeft === fromTop ? -1 : 1 } as CSSProperties;
+  const drawStyle = { '--draw': open ? '100deg' : '0deg' } as CSSProperties;
 
   return (
     <div
@@ -180,10 +182,10 @@ export default function RadialContactFan({
           </div>
         )}
 
-        <div className={styles.stage} data-from={fanDirection} data-v={fromTop ? 'top' : 'bottom'}>
+        <div className={styles.stage} data-from={fanDirection} data-v={fromTop ? 'top' : 'bottom'} style={stageStyle}>
           <span className={styles.bloom} data-open={state} aria-hidden="true" />
-          <span className={styles.track} data-open={state} aria-hidden="true" />
-          <span className={styles.ticks} data-open={state} aria-hidden="true" />
+          <span className={styles.track} data-open={state} style={drawStyle} aria-hidden="true" />
+          <span className={styles.ticks} data-open={state} style={drawStyle} aria-hidden="true" />
 
           <span className={styles.mainLabel} data-open={state} aria-hidden="true" onClick={onMainClick}>
             {mainLabel}

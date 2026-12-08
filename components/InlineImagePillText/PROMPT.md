@@ -21,16 +21,14 @@ export interface InlineImagePillTextProps {
   className?: string;
 }
 
-const photo = (id: string) => `https://images.unsplash.com/photo-${id}?w=960&h=320&fit=crop&q=75`;
-
 export const defaultSentence =
   'Every plate starts with morning bread, garden tomatoes, a splash of olive oil and a table by the sea.';
 
 export const defaultPills: InlineImagePill[] = [
-  { position: 6, image: photo('1509440159596-0249088772ff') },
-  { position: 8, image: photo('1546094096-0df4bcaaa337') },
-  { position: 13, image: photo('1474979266404-7eaacbcd87c5') },
-  { position: 19, image: photo('1507525428034-b723cf961d3e') },
+  { position: 6, image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=960&h=320&fit=crop&q=75' },
+  { position: 8, image: 'https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=960&h=320&fit=crop&q=75' },
+  { position: 13, image: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=960&h=320&fit=crop&q=75' },
+  { position: 19, image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=960&h=320&fit=crop&q=75' },
 ];
 
 const COLLAPSED = 1.6;

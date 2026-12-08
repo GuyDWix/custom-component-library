@@ -20,25 +20,23 @@ export interface HoneycombLensProps {
   className?: string;
 }
 
-const img = (id: string) => `https://images.unsplash.com/photo-${id}?w=640&h=640&fit=crop&auto=format&q=70`;
-
 export const defaultPhotos: HoneycombLensPhoto[] = [
-  { image: img('1558642452-9d2a7deb7f62'), caption: 'Wildflower honey, poured slow' },
-  { image: img('1509440159596-0249088772ff'), caption: 'Rye and spelt loaves' },
-  { image: img('1567620905732-2d1ec7ab7445'), caption: 'Buttermilk stack' },
-  { image: img('1495474472287-4d71bcdd2085'), caption: 'Flat whites for two' },
-  { image: img('1499636136210-6f4ee915583e'), caption: 'Brown butter cookies' },
-  { image: img('1490750967868-88aa4486c946'), caption: 'Poppies from the hive field' },
-  { image: img('1484723091739-30a097e8f929'), caption: 'Brioche French toast' },
-  { image: img('1488477181946-6428a0291777'), caption: 'Strawberry cream pots' },
-  { image: img('1482049016688-2d3e1b311543'), caption: 'Soft eggs on greens' },
-  { image: img('1563729784474-d77dbb933a9e'), caption: 'Rose cupcakes' },
-  { image: img('1476224203421-9ac39bcb3327'), caption: 'The brunch board' },
-  { image: img('1517248135467-4c7edcad34c4'), caption: 'Our dining room' },
-  { image: img('1546069901-ba9599a7e63c'), caption: 'Salmon harvest bowl' },
-  { image: img('1414235077428-338989a2e8c0'), caption: 'Supper club, Fridays' },
-  { image: img('1506354666786-959d6d497f1a'), caption: 'Wood-fired pizza' },
-  { image: img('1551218808-94e220e084d2'), caption: 'Prep at first light' },
+  { image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Wildflower honey, poured slow' },
+  { image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Rye and spelt loaves' },
+  { image: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Buttermilk stack' },
+  { image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Flat whites for two' },
+  { image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Brown butter cookies' },
+  { image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Poppies from the hive field' },
+  { image: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Brioche French toast' },
+  { image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Strawberry cream pots' },
+  { image: 'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Soft eggs on greens' },
+  { image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Rose cupcakes' },
+  { image: 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=640&h=640&fit=crop&auto=format&q=70', caption: 'The brunch board' },
+  { image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Our dining room' },
+  { image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Salmon harvest bowl' },
+  { image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Supper club, Fridays' },
+  { image: 'https://images.unsplash.com/photo-1506354666786-959d6d497f1a?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Wood-fired pizza' },
+  { image: 'https://images.unsplash.com/photo-1551218808-94e220e084d2?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Prep at first light' },
 ];
 
 type Cell = { x: number; y: number; r: number; photo: number; hero: boolean };

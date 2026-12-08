@@ -23,7 +23,7 @@ Sources: CONTRACT §4, §6; BUILDER-BRIEF; REDESIGN-TASK; decisions 2026-11-22/2
    npx tsc --noEmit 2>&1 | grep "components/<Name>/"     # empty = pass
    ```
 5. **Write the real `preview.tsx`** (default + `?worst=1`), fill `meta.json`.
-6. **Mechanical gate:** `bash scripts/check-component.sh <Name>`: tsc, portable-rule greps, fonts (no `@font-face`), URL 200s, meta fields, PROMPT freshness. One fix attempt, then `rejected:build`.
+6. **Mechanical gate:** `bash scripts/check-component.sh <Name>`: tsc, portable-rule greps, fonts (no `@font-face`), URL 200s, owner settings (static defaults, typed CSS vars), meta fields, PROMPT freshness. One fix attempt, then `rejected:build`.
 7. **Self-verify with your own captures** (needs `npm run dev`; port 5188):
    ```bash
    bash scripts/shot.sh <Name> <scratch-dir>/<Name>-shots      # -1280, -375, -worst, -reduced PNGs + console errors

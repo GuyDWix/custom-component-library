@@ -26,15 +26,13 @@ export interface ShortlistSwipeDeckProps {
   className?: string;
 }
 
-const photo = (id: string) => `https://images.unsplash.com/photo-${id}?w=720&h=720&fit=crop&auto=format&q=80`;
-
 export const defaultItems: ShortlistItem[] = [
-  { image: photo('1555041469-a586c61ea9bc'), title: 'Fern Velvet Sofa', brand: 'Fernwood Studio', tag: 'Sofa', note: 'Deep green three-seater on solid oak legs. Made to order in six weeks.' },
-  { image: photo('1567538096630-e0c55bd6374c'), title: 'Pearl Boudoir Chair', brand: 'Maison Lune', tag: 'Chair', note: 'Button-tufted cream upholstery on whitewashed turned legs.' },
-  { image: photo('1507473885765-e6ed057f782c'), title: 'Graphite Arc Lamp', brand: 'Northline Home', tag: 'Lighting', note: 'Matte steel floor lamp with a tilting shade for reading corners.' },
-  { image: photo('1503602642458-232111445657'), title: 'Pale Ash Stool', brand: 'Oak & Ash', tag: 'Stool', note: 'Counter-height stool in limed ash. Sold singly or as a pair.' },
-  { image: photo('1540574163026-643ea20ade25'), title: 'Saddle Leather Sofa', brand: 'Saddle & Co', tag: 'Leather', note: 'Vegetable-tanned leather that softens and darkens with every year.' },
-  { image: photo('1493663284031-b7e3aefcae8e'), title: 'Dove Chesterfield', brand: 'Dove House', tag: 'Sofa', note: 'Deep-buttoned grey linen with a low, generous seat.' },
+  { image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=720&h=720&fit=crop&auto=format&q=80', title: 'Fern Velvet Sofa', brand: 'Fernwood Studio', tag: 'Sofa', note: 'Deep green three-seater on solid oak legs. Made to order in six weeks.' },
+  { image: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=720&h=720&fit=crop&auto=format&q=80', title: 'Pearl Boudoir Chair', brand: 'Maison Lune', tag: 'Chair', note: 'Button-tufted cream upholstery on whitewashed turned legs.' },
+  { image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=720&h=720&fit=crop&auto=format&q=80', title: 'Graphite Arc Lamp', brand: 'Northline Home', tag: 'Lighting', note: 'Matte steel floor lamp with a tilting shade for reading corners.' },
+  { image: 'https://images.unsplash.com/photo-1503602642458-232111445657?w=720&h=720&fit=crop&auto=format&q=80', title: 'Pale Ash Stool', brand: 'Oak & Ash', tag: 'Stool', note: 'Counter-height stool in limed ash. Sold singly or as a pair.' },
+  { image: 'https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=720&h=720&fit=crop&auto=format&q=80', title: 'Saddle Leather Sofa', brand: 'Saddle & Co', tag: 'Leather', note: 'Vegetable-tanned leather that softens and darkens with every year.' },
+  { image: 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=720&h=720&fit=crop&auto=format&q=80', title: 'Dove Chesterfield', brand: 'Dove House', tag: 'Sofa', note: 'Deep-buttoned grey linen with a low, generous seat.' },
 ];
 
 type Body = { x: number; y: number; r: number; s: number; vx: number; vy: number; vr: number; vs: number };
