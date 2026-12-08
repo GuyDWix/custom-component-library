@@ -15,6 +15,7 @@
       .is-preview #root { max-width: none; }
     </style>
     <style id="component-css"></style>
+    <style id="inspector-css"></style>
     <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.development.js"></script>
     <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.development.js"></script>
     <script src="/frame-probe.js"></script>
@@ -65,8 +66,38 @@
         return module.exports;
       }
 
+      // Inspector overrides re-render the component in place (no remount)
+      let overrides = { props: {}, css: '' };
+      const rerenders = new Set();
+
+      function inspectable(Component) {
+        return function Inspected(props) {
+          const [, rerender] = React.useReducer((n) => n + 1, 0);
+          React.useEffect(() => {
+            rerenders.add(rerender);
+            return () => { rerenders.delete(rerender); };
+          }, []);
+          return h(Component, { ...props, ...overrides.props });
+        };
+      }
+
+      function applyOverrides({ props = {}, css = '' }) {
+        overrides = { props, css };
+        document.getElementById('inspector-css').textContent = css;
+        rerenders.forEach((rerender) => rerender());
+      }
+
+      function postDefaults(component) {
+        if (typeof component.__inspectorDefaults !== 'function') return;
+        try {
+          post({ type: 'defaults', values: JSON.parse(JSON.stringify(component.__inspectorDefaults())) });
+        } catch (err) {}
+      }
+
       function loadRoot(js, previewJs, assetBase) {
-        const component = load(js, makeRequire(assetBase), 'Component.tsx');
+        const loaded = load(js, makeRequire(assetBase), 'Component.tsx');
+        postDefaults(loaded);
+        const component = { ...loaded, __esModule: true, default: inspectable(loaded.default) };
         return previewJs ? load(previewJs, makeRequire(assetBase, component), 'preview.tsx').default : component.default;
       }
 
@@ -106,7 +137,9 @@
       }
 
       addEventListener('message', (e) => {
-        if (e.source === parent && e.data && e.data.type === 'render') render(e.data);
+        if (e.source !== parent || !e.data) return;
+        if (e.data.type === 'render') render(e.data);
+        if (e.data.type === 'overrides') applyOverrides(e.data);
       });
       addEventListener('error', (e) => reportError(e.error || e.message));
       addEventListener('unhandledrejection', (e) => reportError(e.reason));

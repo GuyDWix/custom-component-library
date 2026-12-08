@@ -3,6 +3,7 @@ import { SHOW_REVIEW, isRepoName, metaLine, type Entry } from './data';
 import { entryFor, useCatalog } from './catalog';
 import { fetchVersion, loadRepoCode, type Code, type Version } from './edits';
 import Editor from './Editor';
+import Inspector, { useInspector, type InspectorFrame, type InspectorState } from './inspector/Inspector';
 import { galleryHref } from './filters';
 import Notes from './Notes';
 import { CodePanel, PromptPanel } from './PromptPanel';
@@ -27,7 +28,7 @@ const DATA = [
   { value: 'extreme', label: 'Extreme case' },
 ] as const;
 
-const TABS = ['Details', 'Prompt', 'Code'] as const;
+const TABS = ['Details', 'Inspector', 'Prompt', 'Code'] as const;
 
 type Device = (typeof DEVICES)[number]['value'];
 type Data = (typeof DATA)[number]['value'];
@@ -37,7 +38,7 @@ const viewHref = (e: Entry) => `?view=${encodeURIComponent(e.name)}`;
 const previewHref = (e: Entry) => `?c=${encodeURIComponent(e.name)}`;
 const sentence = (s?: string) => (s ? s[0].toUpperCase() + s.slice(1) : undefined);
 
-function Preview({ entry, code, label }: { entry: Entry; code?: Code; label?: string }) {
+function Preview({ entry, code, label, inspect }: { entry: Entry; code?: Code; label?: string; inspect?: InspectorFrame }) {
   const [device, setDevice] = useState<Device>('desktop');
   const [data, setData] = useState<Data>('optimal');
   const src = previewHref(entry) + (data === 'extreme' ? '&worst=1' : '');
@@ -45,7 +46,20 @@ function Preview({ entry, code, label }: { entry: Entry; code?: Code; label?: st
   const hasData = !code || !!code.preview;
   const frame = (width: number, height: number, maxScale?: number, grow?: boolean) =>
     code ? (
-      <SandboxFrame key={device} name={entry.name} code={code} title={title} width={width} height={height} maxScale={maxScale} grow={grow} worst={data === 'extreme'} />
+      <SandboxFrame
+        key={device}
+        name={entry.name}
+        code={code}
+        title={title}
+        width={width}
+        height={height}
+        maxScale={maxScale}
+        grow={grow}
+        worst={data === 'extreme'}
+        extraTsx={inspect?.extraTsx}
+        overrides={inspect?.overrides}
+        onDefaults={inspect?.onDefaults}
+      />
     ) : (
       <ScaledFrame key={src} src={src} title={title} width={width} height={height} maxScale={maxScale} grow={grow} />
     );
@@ -134,10 +148,18 @@ function Details({ entry, history }: { entry: Entry; history?: ReactNode }) {
   );
 }
 
-type PanelProps = { entry: Entry; code?: Code | null; history?: ReactNode; kit?: ReactNode; onEdit?: () => void };
+type PanelProps = {
+  entry: Entry;
+  code?: Code | null;
+  history?: ReactNode;
+  kit?: ReactNode;
+  onEdit?: () => void;
+  tab: Tab;
+  onTab: (t: Tab) => void;
+  inspector: InspectorState;
+};
 
-function Panel({ entry, code, history, kit, onEdit }: PanelProps) {
-  const [tab, setTab] = useState<Tab>('Details');
+function Panel({ entry, code, history, kit, onEdit, tab, onTab, inspector }: PanelProps) {
   const actions = (kit || onEdit) && (
     <div className="g-panel__actions">
       {kit}
@@ -146,9 +168,10 @@ function Panel({ entry, code, history, kit, onEdit }: PanelProps) {
   );
   return (
     <section className="g-panel" aria-label="Component information">
-      <Tabs label="Component information" tabs={TABS} value={tab} onChange={setTab} end={actions} />
+      <Tabs label="Component information" tabs={TABS} value={tab} onChange={onTab} end={actions} />
       <TabPanel tab={tab}>
         {tab === 'Details' && <Details entry={entry} history={history} />}
+        {tab === 'Inspector' && <Inspector code={code} inspector={inspector} />}
         {tab === 'Prompt' && <PromptPanel entry={entry} code={code} />}
         {tab === 'Code' && <CodePanel code={code} />}
       </TabPanel>
@@ -188,12 +211,15 @@ export default function Detail({ name }: { name: string }) {
   const { saved, setSaved, current } = useCode(name);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Code>();
+  const [tab, setTab] = useState<Tab>('Details');
+  const inspector = useInspector(current);
   const inRepo = isRepoName(name);
   const isNew = !inRepo && saved === null;
   const wantsNew = new URLSearchParams(location.search).get('new') === '1';
   const entry = inRepo || saved ? entryFor(name, saved?.meta) : isNew && wantsNew ? entryFor(name) : undefined;
   const index = entries.findIndex((e) => e.name === name);
-  const previewCode = draft ?? saved ?? undefined;
+  const inspecting = !editing && (tab === 'Inspector' || inspector.dirty);
+  const previewCode = draft ?? saved ?? (inspecting ? current : undefined) ?? undefined;
   const holder = work.state?.assigneeEmail;
   const showState = SHOW_REVIEW && !isNew && work.state !== undefined;
   const canEdit = work.state !== undefined && (!holder || holder === me?.email);
@@ -245,7 +271,10 @@ export default function Detail({ name }: { name: string }) {
         code={current}
         history={SHOW_REVIEW && <History name={name} version={work.changes} />}
         kit={kit}
-        onEdit={SHOW_REVIEW && canEdit ? () => setEditing(true) : undefined}
+        onEdit={SHOW_REVIEW && canEdit ? () => { inspector.reset(); setEditing(true); } : undefined}
+        tab={tab}
+        onTab={setTab}
+        inspector={inspector}
       />
     );
 
@@ -267,7 +296,12 @@ export default function Detail({ name }: { name: string }) {
       </header>
       <div className="g-detail__layout">
         {(!isNew || previewCode) && (
-          <Preview entry={entry} code={previewCode} label={draft ? 'Unsaved preview' : saved ? 'Edited' : undefined} />
+          <Preview
+            entry={entry}
+            code={previewCode}
+            label={draft ? 'Unsaved preview' : inspector.dirty ? 'Inspector changes' : saved ? 'Edited' : undefined}
+            inspect={editing ? undefined : inspector.frame}
+          />
         )}
         {SHOW_REVIEW && !isNew && <Notes name={name} />}
         {side}

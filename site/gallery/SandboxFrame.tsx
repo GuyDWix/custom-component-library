@@ -5,7 +5,10 @@ import { thumbQuery, useFrameFit } from './frameFit';
 
 type SandboxMessage =
   | { type: 'ready' | 'rendered' }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string }
+  | { type: 'defaults'; values: Record<string, unknown> };
+
+export type SandboxOverrides = { props: Record<string, unknown>; css: string };
 
 type Props = {
   name: string;
@@ -19,27 +22,41 @@ type Props = {
   onRendered?: () => void;
   fit?: { scroll?: number };
   grow?: boolean;
+  extraTsx?: string;
+  overrides?: SandboxOverrides;
+  onDefaults?: (values: Record<string, unknown>) => void;
 };
 
 const assetBase = (name: string) => `${location.origin}/component-assets/${name}/`;
 
-function useCompiled(tsx: string, preview?: string | null) {
+function compileWith(tsx: string, extra?: string) {
+  if (extra) {
+    try {
+      return compile(tsx + extra);
+    } catch {}
+  }
+  return compile(tsx);
+}
+
+function useCompiled(tsx: string, preview?: string | null, extra?: string) {
   return useMemo(() => {
     try {
-      return { js: compile(tsx), previewJs: preview ? compile(preview) : undefined };
+      return { js: compileWith(tsx, extra), previewJs: preview ? compile(preview) : undefined };
     } catch (err) {
       return { error: `Compile error: ${(err as Error).message}` };
     }
-  }, [tsx, preview]);
+  }, [tsx, preview, extra]);
 }
 
-export default function SandboxFrame({ name, code, title, width, height, maxScale = Infinity, worst, decorative, onRendered, fit, grow }: Props) {
+export default function SandboxFrame({ name, code, title, width, height, maxScale = Infinity, worst, decorative, onRendered, fit, grow, extraTsx, overrides, onDefaults }: Props) {
   const [ref, box] = useWidth<HTMLDivElement>();
   const frame = useRef<HTMLIFrameElement>(null);
   const [loads, setLoads] = useState(0);
   const [fonts, setFonts] = useState<string[]>([]);
   const [runtimeError, setRuntimeError] = useState<string>();
-  const compiled = useCompiled(code.tsx, code.preview);
+  const compiled = useCompiled(code.tsx, code.preview, extraTsx);
+  const onDefaultsRef = useRef(onDefaults);
+  onDefaultsRef.current = onDefaults;
   const scale = box ? Math.min(box / width, maxScale) : 0;
   const [rendered, setRendered] = useState(false);
   const fitted = useFrameFit(frame, { fit: !!fit, grow: !!grow, width, height, base: scale });
@@ -59,6 +76,7 @@ export default function SandboxFrame({ name, code, title, width, height, maxScal
         setRendered(true);
       }
       if (msg.type === 'error') setRuntimeError(msg.message);
+      if (msg.type === 'defaults') onDefaultsRef.current?.(msg.values);
     };
     addEventListener('message', onMessage);
     return () => removeEventListener('message', onMessage);
@@ -72,6 +90,10 @@ export default function SandboxFrame({ name, code, title, width, height, maxScal
       '*',
     );
   }, [loads, compiled, code.css, fonts, name]);
+
+  useEffect(() => {
+    if (loads && overrides) frame.current?.contentWindow?.postMessage({ type: 'overrides', ...overrides }, '*');
+  }, [loads, overrides]);
 
   const error = compiled.error ?? runtimeError;
   return (
