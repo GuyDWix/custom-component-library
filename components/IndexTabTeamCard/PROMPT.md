@@ -1,4 +1,4 @@
-Create a custom element called "Index Tab Team Card". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Index Tab Team Card". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: people (name, role, photo, bio), stamp text, form labels (role, file number). Add other settings if they help.
 

@@ -1,4 +1,4 @@
-Create a custom element called "Marker Highlight Headline". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Marker Highlight Headline". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: headline text, words to mark, mark style (highlight, underline, circle), small label above the headline. Add other settings if they help.
 

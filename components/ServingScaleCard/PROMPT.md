@@ -1,4 +1,4 @@
-Create a custom element called "Serving Scale Card". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Serving Scale Card". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: title and subtitle, photo, base servings, ingredients (name, amount and unit), method note, section labels (servings, ingredients, method). Add other settings if they help.
 

@@ -1,4 +1,4 @@
-Create a custom element called "Quote Marquee". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Quote Marquee". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: quotes (text, person name, role, photo, star rating), speed, direction, number of rows (1 by default, or 2). Add other settings if they help.
 

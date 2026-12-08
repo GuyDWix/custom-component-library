@@ -1,4 +1,4 @@
-Create a custom element called "Mat Board Frame". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Mat Board Frame". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: image (or text shown when there is no image), plaque title, price, plaque note, frame finish (oak, walnut, ebony, white). Add other settings if they help.
 

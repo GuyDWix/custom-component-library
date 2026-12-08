@@ -1,4 +1,4 @@
-Create a custom element called "Drawer Pull Card". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Drawer Pull Card". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: card title, image, drawer contents (rows of label and value), handle label, subtitle, image description. Add other settings if they help.
 

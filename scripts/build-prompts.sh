@@ -10,7 +10,7 @@ for n in "${names[@]}"; do
   settings=$(read_meta "', '.join(s[0].lower()+s[1:] for s in m['owner_settings'])")
   parts=$(read_meta "', '.join(s[0].lower()+s[1:] for s in m.get('selectable_parts', []))")
   {
-    printf 'Create a custom element called "%s". Build it exactly as this React reference (same look, behavior and defaults).\n\n' "$title"
+    printf 'Create a custom element called "%s". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.\n\n' "$title"
     printf 'The site owner must be able to change: %s. Add other settings if they help.\n\n' "$settings"
     [ -n "$parts" ] && printf 'The site owner must be able to select and style each of these separately: %s.\n\n' "$parts"
     printf '```tsx\n'; cat "$n/Component.tsx"; printf '```\n\n'

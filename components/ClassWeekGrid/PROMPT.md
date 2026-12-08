@@ -1,4 +1,4 @@
-Create a custom element called "Class Week Grid". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Class Week Grid". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: classes (name, day, start, end, type), types and colours, week starts on, highlight today on/off, clock format (12 or 24 hour). Add other settings if they help.
 

@@ -1,4 +1,4 @@
-Create a custom element called "Lenticular Switch". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Lenticular Switch". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: image A, image B, image A description, image B description, strip width, idle sway hint on/off. Add other settings if they help.
 
