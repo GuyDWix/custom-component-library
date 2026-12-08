@@ -2,6 +2,8 @@ Create a custom element called "Sun Arc Opening Hours". Build it exactly as this
 
 The site owner must be able to change: hours per weekday (day, opens, closes), closed days, open-now badge on/off, time zone, 12-hour or 24-hour clock, title and badge wording, day selection trigger: click (default) or hover (selectTrigger). Add other settings if they help.
 
+The site owner must be able to select and style each of these separately: card, title, open-now badge, day and hours readout, weekday toggle, sun.
+
 ```tsx
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
@@ -356,10 +358,12 @@ export default function SunArcOpeningHours({
     const p = pt(g, sx);
     const sy = p.y + (1 - lift) * Math.max(g.R * 2.6, g.stageH - p.y + 120);
 
-    box.style.setProperty('--sx', `${p.x.toFixed(1)}px`);
-    box.style.setProperty('--sb', `${(g.stageH - sy).toFixed(1)}px`);
-    box.style.setProperty('--phase', clamp(sx * 0.82 + (1 - lift1) * 0.22, 0, 1).toFixed(3));
-    box.style.setProperty('--lift', lift1.toFixed(3));
+    const rs = rootRef.current?.style ?? box.style;
+    rs.setProperty('--sx', `${p.x.toFixed(1)}px`);
+    rs.setProperty('--sb', `${(g.stageH - sy).toFixed(1)}px`);
+    rs.setProperty('--phase', clamp(sx * 0.82 + (1 - lift1) * 0.22, 0, 1).toFixed(3));
+    rs.setProperty('--lift', lift1.toFixed(3));
+    rs.setProperty('--elev', (Math.sin(Math.PI * clamp(sx, 0, 1)) * lift1).toFixed(3));
     if (sunRef.current) sunRef.current.style.transform = `translate3d(${p.x.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
 
     const sa = clamp(e.ga.x, 0, 1);
@@ -382,7 +386,7 @@ export default function SunArcOpeningHours({
       if (h === undefined) return;
       const s = (h - marks.start) / span;
       const lit = amt > 0.05 && s >= sa - 0.002 && s <= el + 0.002;
-      c.setAttribute('fill', lit ? '#fff4d6' : 'currentColor');
+      c.style.fill = lit ? 'var(--sa-arc)' : '';
       c.setAttribute('fill-opacity', lit ? '1' : '0.4');
     });
 
@@ -500,6 +504,7 @@ export default function SunArcOpeningHours({
     };
     const intro = e.intro && !reduced;
     e.intro = false;
+
 
     if (dm.open) {
       aim(e.amt, 1, 90, 15, intro ? 420 : 0);
@@ -660,9 +665,8 @@ export default function SunArcOpeningHours({
       className={[styles.root, g.compact ? styles.rootCompact : '', className].filter(Boolean).join(' ')}
       style={rootStyle}
     >
+      <span className={styles.glow} aria-hidden="true" />
       <div ref={boxRef} className={styles.box}>
-        <span className={styles.sky} aria-hidden="true" />
-        <span className={styles.skyGlow} aria-hidden="true" />
 
         <div className={styles.header}>
           <h3 className={styles.title}>{title}</h3>
@@ -692,8 +696,8 @@ export default function SunArcOpeningHours({
             focusable="false"
           >
             <path className={styles.track} d={arcD(g, 0, 1)} />
-            <path ref={coreRemainRef} fill="none" stroke="#f3d9b0" strokeLinecap="round" opacity="0" />
-            <path ref={coreBrightRef} fill="none" stroke="#fff6e0" strokeLinecap="round" opacity="0" />
+            <path ref={coreRemainRef} className={styles.coreRemain} opacity="0" />
+            <path ref={coreBrightRef} className={styles.coreBright} opacity="0" />
             <g className={styles.dots}>
               {model.hourMarks.map((h, i) => {
                 const p = pt(g, (h - model.start) / span);
@@ -798,8 +802,8 @@ export default function SunArcOpeningHours({
 
 ```css
 .root {
-  --sa-gap: 6px;
-  --sa-font: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --sa-gap: 0px;
+  --sa-font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -807,18 +811,20 @@ export default function SunArcOpeningHours({
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  border-radius: 24px;
-  background: #171a3d;
-  color: #171a3d;
+  border-radius: 28px;
+  border: 1px solid #ececea;
+  background: #fbfaf8;
+  color: #0b0b0c;
   font-family: var(--sa-font);
   box-shadow:
-    0 30px 60px -34px rgba(23, 26, 61, 0.55),
-    0 1px 2px rgba(23, 26, 61, 0.18);
+    0 60px 120px -40px rgba(38, 44, 90, 0.28),
+    0 24px 48px -28px rgba(38, 44, 90, 0.16),
+    0 1px 2px rgba(11, 11, 12, 0.04);
 }
 
 .root::selection {
-  background: #f6dca2;
-  color: #171a3d;
+  background: #ffd3c4;
+  color: #0b0b0c;
 }
 
 .rootCompact {
@@ -832,38 +838,31 @@ export default function SunArcOpeningHours({
 
 /* ---------- sky ---------- */
 
-.sky {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(
-        in oklab,
-        color-mix(in oklab, #9ba7f5 70%, #fff) calc((1 - var(--phase, 0.3)) * 100%),
-        color-mix(in oklab, #9ba7f5 55%, #1d2052)
-      )
-      0%,
-    color-mix(
-        in oklab,
-        color-mix(in oklab, #9ba7f5 45%, #f4cfb4) calc((1 - var(--phase, 0.3)) * 100%),
-        color-mix(in oklab, #9ba7f5 50%, #e9a79a)
-      )
-      62%,
-    color-mix(in oklab, #f4cfb4 calc((1 - var(--phase, 0.3)) * 100%), #e9a79a) 100%
-  );
+.root {
+  --sa-arc: color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78);
 }
 
-.skyGlow {
+.glow {
   position: absolute;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
-  opacity: calc(0.25 + 0.55 * var(--lift, 0));
-  background: radial-gradient(
-    ellipse 42% 60% at var(--sx, 20%) calc(100% - var(--sb, 0px)),
-    rgba(255, 238, 205, 0.7) 0,
-    rgba(255, 224, 190, 0.28) 30%,
-    transparent 70%
-  );
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='.55 .55 .55 0 -.32  .55 .55 .55 0 -.32  .55 .55 .55 0 -.32  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(
+      ellipse 46% 70% at var(--sx, 50%) 78%,
+      color-mix(in oklab, #fff0b8 calc(var(--elev, 0) * 100%), #ff6a3d) 0,
+      color-mix(in oklab, #ffe3b0 calc(var(--elev, 0) * 100%), #ff8a63 55%) 38%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, #8fb0ff calc(var(--elev, 0) * 100%), #b9a8f2) 0%,
+      color-mix(in oklab, #c4d8ff calc(var(--elev, 0) * 100%), #f6bfc0) 55%,
+      color-mix(in oklab, #fff4e0 calc(var(--elev, 0) * 100%), #ffb08a) 100%
+    );
+  background-size: 220px 220px, auto, auto;
+  background-blend-mode: overlay, normal, normal;
 }
 
 /* ---------- header ---------- */
@@ -884,7 +883,7 @@ export default function SunArcOpeningHours({
   margin: 0;
   max-inline-size: 100%;
   font-size: clamp(1.0625rem, 1.7cqi, 1.375rem);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
   text-wrap: balance;
@@ -899,11 +898,12 @@ export default function SunArcOpeningHours({
   box-sizing: border-box;
   padding-block: 7px;
   padding-inline: 12px 15px;
-  border: 1px solid rgba(23, 26, 61, 0.2);
+  border: 1px solid #e4e3e0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 24px -14px rgba(38, 44, 90, 0.3);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
   transition: opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -918,12 +918,12 @@ export default function SunArcOpeningHours({
 }
 
 .dotOpen {
-  background: #171a3d;
-  box-shadow: 0 0 0 3px rgba(23, 26, 61, 0.16);
+  background: var(--sa-arc);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--sa-arc) 22%, transparent);
 }
 
 .dotClosed {
-  box-shadow: inset 0 0 0 1.5px #171a3d;
+  box-shadow: inset 0 0 0 1.5px #8a8a90;
 }
 
 /* ---------- stage (the arc) ---------- */
@@ -940,18 +940,25 @@ export default function SunArcOpeningHours({
   inset-inline-start: 0;
   overflow: visible;
   pointer-events: none;
-  color: #171a3d;
+  color: #0b0b0c;
 }
 
 .track {
   fill: none;
-  stroke: #171a3d;
-  stroke-opacity: 0.3;
+  stroke: #0b0b0c;
+  stroke-opacity: 0.16;
   stroke-width: 1;
 }
 
+.coreRemain,
+.coreBright {
+  fill: none;
+  stroke: var(--sa-arc);
+  stroke-linecap: round;
+}
+
 .dots {
-  color: #171a3d;
+  color: #0b0b0c;
 }
 
 .sunLayer {
@@ -977,8 +984,15 @@ export default function SunArcOpeningHours({
   inline-size: calc(var(--sa-R) * 2);
   block-size: calc(var(--sa-R) * 2);
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 34%, #fffaf0 0, #fbe9bf 55%, #f2d08e 100%);
-  box-shadow: 0 0 calc(var(--sa-R) * 1.6) calc(var(--sa-R) * 0.2) rgba(255, 232, 190, 0.5);
+  background: radial-gradient(
+    circle at 40% 34%,
+    #ffffff 0,
+    color-mix(in oklab, #fff6cf calc(var(--elev, 0) * 100%), #ffd2b0) 55%,
+    color-mix(in oklab, #ffe08a calc(var(--elev, 0) * 100%), #ff7a4d) 100%
+  );
+  box-shadow:
+    0 0 calc(var(--sa-R) * 1.8) calc(var(--sa-R) * 0.2) color-mix(in oklab, rgba(255, 214, 120, 0.6) calc(var(--elev, 0) * 100%), rgba(255, 104, 64, 0.6)),
+    0 8px 20px -6px rgba(38, 44, 90, 0.3);
 }
 
 .endLabel {
@@ -989,7 +1003,7 @@ export default function SunArcOpeningHours({
   padding-block: 2px;
   font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
@@ -1005,32 +1019,31 @@ export default function SunArcOpeningHours({
   flex-direction: column;
   gap: 6px;
   box-sizing: border-box;
-  color: #171a3d;
+  color: #0b0b0c;
   transition: opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .readoutCompact {
   position: relative;
   gap: 2px;
-  margin-block: 6px 18px;
-  color: #f4f1fa;
+  margin-block: 6px 22px;
+  color: #0b0b0c;
 }
 
 .dayName {
   margin: 0;
-  font-size: calc(var(--sa-day-fs) * 0.72);
-  font-weight: 650;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--sa-day-fs);
+  font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1.3;
-  opacity: 0.72;
+  color: #4a4a50;
 }
 
 .hours {
   margin: 0;
   font-size: var(--sa-hours-fs);
-  font-weight: 400;
-  letter-spacing: -0.045em;
+  font-weight: 600;
+  letter-spacing: -0.055em;
   line-height: 1.02;
   font-variant-numeric: tabular-nums;
   text-wrap: balance;
@@ -1039,8 +1052,8 @@ export default function SunArcOpeningHours({
 
 .hoursDash {
   margin-inline: 0.12em;
-  font-weight: 300;
-  opacity: 0.45;
+  font-weight: 400;
+  opacity: 0.35;
 }
 
 .rise {
@@ -1067,13 +1080,7 @@ export default function SunArcOpeningHours({
   box-sizing: border-box;
   padding-block: var(--sa-ref) clamp(16px, 2.6cqi, 26px);
   padding-inline: var(--sa-pad);
-  border-block-start: 1px solid rgba(255, 255, 255, 0.28);
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, #9ba7f5 28%, #171a3d) 0%,
-    #171a3d 100%
-  );
-  color: #f4f1fa;
+  color: #0b0b0c;
 }
 
 /* ---------- weekday chips ---------- */
@@ -1083,17 +1090,21 @@ export default function SunArcOpeningHours({
   display: grid;
   grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr));
   gap: var(--sa-gap);
+  border: 1px solid #e4e3e0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 16px 40px -24px rgba(38, 44, 90, 0.3);
 }
 
 .pill {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: calc((100% - (var(--n, 7) - 1) * var(--sa-gap)) / var(--n, 7));
-  border-radius: 10px;
-  background: linear-gradient(180deg, #fffaf0, #f6dca2);
-  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.5);
-  transform: translateX(calc(var(--i, 0) * (100% + var(--sa-gap))));
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  inline-size: calc(100% / var(--n, 7) - 8px);
+  border-radius: 999px;
+  background: #0b0b0c;
+  box-shadow: 0 8px 18px -8px rgba(11, 11, 12, 0.55);
+  transform: translateX(calc(var(--i, 0) * (100% + 8px)));
   transition: transform 560ms cubic-bezier(0.3, 1.15, 0.45, 1);
 }
 
@@ -1110,52 +1121,62 @@ export default function SunArcOpeningHours({
   box-sizing: border-box;
   padding-block: 8px;
   padding-inline: 4px;
-  border: 1px solid rgba(244, 241, 250, 0.2);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 999px;
   background: transparent;
-  color: #f4f1fa;
+  color: #0b0b0c;
   font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color 220ms ease,
-    border-color 220ms ease,
     color 220ms ease;
 }
 
+.chip + .chip::before {
+  content: '';
+  position: absolute;
+  inset-block: 24%;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  background: #e4e3e0;
+}
+
 .chip:hover {
-  background: rgba(244, 241, 250, 0.1);
-  border-color: rgba(244, 241, 250, 0.4);
+  background: rgba(11, 11, 12, 0.04);
 }
 
 .chip:focus-visible {
-  outline: 2px solid #f6dca2;
-  outline-offset: 3px;
+  outline: 2px solid #4a63ff;
+  outline-offset: 2px;
 }
 
 .chipCompact {
   padding-inline: 2px;
   min-block-size: 46px;
-  border-radius: 9px;
 }
 
 .chipOn {
-  border-color: transparent;
   background: transparent;
-  color: #171a3d;
+  color: #ffffff;
 }
 
 .chipOn:hover {
   background: transparent;
 }
 
+.chipOn::before,
+.chipOn + .chip::before {
+  opacity: 0;
+}
+
 .chipLabel {
   max-inline-size: 100%;
   overflow: hidden;
   font-size: 0.8125rem;
-  font-weight: 650;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1165,10 +1186,10 @@ export default function SunArcOpeningHours({
   max-inline-size: 100%;
   overflow: hidden;
   font-size: 0.75rem;
-  font-weight: 450;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
-  opacity: 0.8;
+  opacity: 0.6;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1184,11 +1205,11 @@ export default function SunArcOpeningHours({
 }
 
 .todayDot {
-  background: #f6dca2;
+  background: var(--sa-arc);
 }
 
 .todayDotOn {
-  background: #171a3d;
+  background: #ffffff;
 }
 
 /* ---------- finish ---------- */
@@ -1198,10 +1219,10 @@ export default function SunArcOpeningHours({
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.11  0 0 0 0 0.10  0 0 0 0 0.34  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.04  0 0 0 0 0.04  0 0 0 0 0.05  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 180px 180px;
   mix-blend-mode: multiply;
-  opacity: 0.06;
+  opacity: 0.05;
 }
 
 .srOnly {

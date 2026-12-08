@@ -1,6 +1,8 @@
 Create a custom element called "Wax Seal Invite". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: card heading, card text, date line, seal initials. Add other settings if they help.
+The site owner must be able to change: corner title (top left), corner text (top left), dates (top right), card heading, card text (put **stars** around words to make them bold), details (address, times), footer line, seal initials, photo, photo description (for screen readers). Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: wax seal, envelope, photo print, card, corner title, corner text, dates, heading, card text, details, footer line.
 
 ```tsx
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -8,10 +10,16 @@ import type { CSSProperties, KeyboardEvent } from 'react';
 import styles from './Component.module.css';
 
 export interface WaxSealInviteProps {
+  cornerTitle?: string;
+  cornerText?: string;
+  dateLine?: string;
   heading?: string;
   text?: string;
-  dateLine?: string;
+  details?: string;
+  footer?: string;
   sealInitials?: string;
+  imageUrl?: string;
+  imageAlt?: string;
   className?: string;
 }
 
@@ -59,40 +67,6 @@ const BLOB = smoothClosedPath(
   }),
 );
 
-const CRACK_ORIGIN: Point = [106, 94];
-const CRACK_ANGLES = [-96, -32, 24, 86, 146, 204];
-const ray = (deg: number, r: number, jitter: number): Point => {
-  const a = (deg * Math.PI) / 180;
-  return [
-    CRACK_ORIGIN[0] + r * Math.cos(a) - jitter * Math.sin(a),
-    CRACK_ORIGIN[1] + r * Math.sin(a) + jitter * Math.cos(a),
-  ];
-};
-const RAYS = CRACK_ANGLES.map((deg, i) => {
-  const s = i % 2 ? 1 : -1;
-  return [ray(deg, 24, 4 * s), ray(deg, 52, -5 * s), ray(deg, 80, 3 * s), ray(deg, 160, 0)];
-});
-const fmt = (pts: Point[]) => pts.map(([x, y]) => `${round(x)},${round(y)}`).join(' ');
-
-const SHARDS = CRACK_ANGLES.map((deg, i) => {
-  const next = CRACK_ANGLES[(i + 1) % CRACK_ANGLES.length] + (i === CRACK_ANGLES.length - 1 ? 360 : 0);
-  const arc = [1, 2].map((k) => ray(deg + ((next - deg) * k) / 3, 160, 0));
-  const nextRay = RAYS[(i + 1) % RAYS.length];
-  const mid = (((deg + next) / 2) * Math.PI) / 180;
-  return {
-    points: fmt([CRACK_ORIGIN, ...RAYS[i], ...arc, ...[...nextRay].reverse()]),
-    dx: round(Math.cos(mid) * (16 + (i % 3) * 6)),
-    dy: round(Math.sin(mid) * (12 + (i % 2) * 6) - 10),
-    spin: (i % 2 ? 1 : -1) * (24 + i * 9),
-  };
-});
-const CRACKS = RAYS.map((r) => `M${CRACK_ORIGIN.join(',')} L${fmt(r.slice(0, 3)).replace(/ /g, ' L')}`).join(' ');
-
-const BEADS = Array.from({ length: 40 }, (_, i) => {
-  const a = (i / 40) * Math.PI * 2;
-  return [round(100 + 56.5 * Math.cos(a)), round(100 + 56.5 * Math.sin(a))];
-});
-
 const POCKET = [
   { d: 'M0,5 Q0,0 5,3 L276,186 Q292,197 276,208 L5,381 Q0,384 0,379 Z', fill: 'left' },
   { d: 'M600,5 Q600,0 595,3 L324,186 Q308,197 324,208 L595,381 Q600,384 600,379 Z', fill: 'right' },
@@ -101,10 +75,15 @@ const POCKET = [
 const FLAP_BASE = 'M0,0 L600,0 L600,6 L433,131 L167,131 L0,6 Z';
 const FLAP_TIP = 'M165.7,0 L434.3,0 L330,78 Q300,100 270,78 Z';
 
+/* "Seven courses and **natural wines**" -> plain text with the starred part in bold. */
+function withBold(value: string) {
+  return value.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+}
+
 const sanitize = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '');
 
-function WaxSeal({ id, initials, glint, crack }: { id: string; initials: string; glint: boolean; crack: boolean }) {
-  const size = initials.length <= 1 ? 74 : initials.length === 2 ? 60 : initials.length === 3 ? 46 : 36;
+function WaxSeal({ id, initials, glint }: { id: string; initials: string; glint: boolean }) {
+  const size = initials.length <= 1 ? 92 : initials.length === 2 ? 68 : initials.length === 3 ? 50 : 40;
   return (
     <svg className={styles.sealSvg} viewBox="-20 -20 240 240" aria-hidden="true">
       <defs>
@@ -120,79 +99,57 @@ function WaxSeal({ id, initials, glint, crack }: { id: string; initials: string;
         <filter id={`${id}-wax`} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
           <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="pool" />
           <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="relief" />
-          <feGaussianBlur in="relief" stdDeviation="1.2" result="reliefSoft" />
+          <feGaussianBlur in="relief" stdDeviation="2" result="reliefSoft" />
           <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="7" result="noise" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.09 0 0 0 0" result="mottle" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.035 0 0 0 0" result="mottle" />
           <feComposite in="pool" in2="reliefSoft" operator="arithmetic" k1="1" result="relief2" />
           <feComposite in="relief2" in2="mottle" operator="arithmetic" k2="1" k3="1" result="height" />
           <feDiffuseLighting in="height" surfaceScale="7" diffuseConstant="1.2" lightingColor="#fff" result="diffuse">
             <feDistantLight azimuth="235" elevation="48" />
           </feDiffuseLighting>
-          <feSpecularLighting in="height" surfaceScale="7" specularConstant="0.9" specularExponent="24" lightingColor="#fff" result="spec">
+          <feSpecularLighting in="height" surfaceScale="7" specularConstant="1.05" specularExponent="34" lightingColor="#fff" result="spec">
             <feDistantLight azimuth="235" elevation="54" />
           </feSpecularLighting>
           <feFlood className={styles.floodWax} result="wax" />
-          <feComposite in="wax" in2="diffuse" operator="arithmetic" k1="1.12" result="lit" />
+          <feComposite in="wax" in2="diffuse" operator="arithmetic" k1="0.98" result="lit" />
           <feComposite in="SourceAlpha" in2="pool" operator="arithmetic" k2="1" k3="-1" result="rim" />
           <feFlood className={styles.floodGlow} result="glowColor" />
           <feComposite in="glowColor" in2="rim" operator="in" result="glow" />
-          <feComposite in="glow" in2="lit" operator="arithmetic" k2="0.9" k3="1" result="translucent" />
-          <feComposite in="spec" in2="translucent" operator="arithmetic" k2="0.8" k3="1" result="shine" />
+          <feComposite in="glow" in2="lit" operator="arithmetic" k2="0.55" k3="1" result="translucent" />
+          <feComposite in="spec" in2="translucent" operator="arithmetic" k2="0.55" k3="1" result="shine" />
           <feComposite in="shine" in2="SourceAlpha" operator="in" />
         </filter>
       </defs>
+      {/* Smooth poured wax: a rounded raised rim, a flat pressed centre and a tone-on-tone script monogram. */}
       <g id={`${id}-body`} filter={`url(#${id}-wax)`}>
-        <use href={`#${id}-blob`} fill="#9a9a9a" />
-        <circle cx="101.5" cy="98.8" r="66" fill="none" stroke="#e6e6e6" strokeWidth="13" />
-        <circle cx="99" cy="101" r="64" fill="none" stroke="#cfcfcf" strokeWidth="6" />
-        <circle cx="100" cy="100" r="59.5" fill="#666" />
-        <circle cx="100" cy="100" r="52" fill="none" stroke="#a4a4a4" strokeWidth="2.2" />
-        {BEADS.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r="1.5" fill="#9c9c9c" />
-        ))}
-        <text x="100" y="101" className={styles.sealType} fontSize={size} fill="#d2d2d2" textAnchor="middle" dominantBaseline="central">
+        <use href={`#${id}-blob`} fill="#8c8c8c" />
+        <circle cx="100" cy="100" r="72" fill="none" stroke="#b2b2b2" strokeWidth="5" />
+        <circle cx="100.5" cy="99.5" r="68" fill="none" stroke="#d4d4d4" strokeWidth="6" />
+        <circle cx="100" cy="100" r="64" fill="none" stroke="#e6e6e6" strokeWidth="5" />
+        <circle cx="100" cy="100" r="60.5" fill="none" stroke="#c2c2c2" strokeWidth="3" />
+        <circle cx="100" cy="100" r="59" fill="#767676" />
+        <text x="100" y="104" className={styles.sealType} fontSize={size} fill="#a2a2a2" textAnchor="middle" dominantBaseline="central">
           {initials}
         </text>
       </g>
       <g clipPath={`url(#${id}-clip)`}>
-        <path className={crack ? `${styles.cracks} ${styles.cracking}` : styles.cracks} d={CRACKS} pathLength={120} />
         {glint && <rect className={styles.glint} x="-20" y="-20" width="120" height="240" fill={`url(#${id}-glint)`} />}
       </g>
     </svg>
   );
 }
 
-function SealShards({ id }: { id: string }) {
-  return (
-    <span className={styles.shards} aria-hidden="true">
-      {SHARDS.map((s, i) => (
-        <span
-          key={i}
-          className={styles.shard}
-          style={{ '--dx': s.dx, '--dy': s.dy, '--spin': s.spin, '--i': i } as CSSProperties}
-        >
-          <svg className={styles.sealSvg} viewBox="-20 -20 240 240">
-            <clipPath id={`${id}-shard${i}`}>
-              <polygon points={s.points} />
-            </clipPath>
-            <g clipPath={`url(#${id}-shard${i})`}>
-              <use href={`#${id}-body`} />
-              <g clipPath={`url(#${id}-clip)`}>
-                <polygon className={styles.shardEdge} points={s.points} />
-              </g>
-            </g>
-          </svg>
-        </span>
-      ))}
-    </span>
-  );
-}
-
 export default function WaxSealInvite({
-  heading = 'Supper after dark',
-  text = 'A long table under the station clock: seven courses, natural wines and a late train home. Bring someone you would write a letter to.',
-  dateLine = 'Friday 21 March · 8.30 pm',
-  sealInitials = 'NP',
+  cornerTitle = 'Summer supper /\nat the studio',
+  cornerText = 'One long table.\nBring someone dear.',
+  dateLine = 'Friday 20\nJune 2027\n8 pm',
+  heading = 'Cherry Supper',
+  text = 'Seven courses and **natural wines**',
+  details = 'Friday 20 June\n8 pm till late\n14 Orchard Lane',
+  footer = 'Kindly reply by **6 June** so we can set your place.',
+  sealInitials = 'CS',
+  imageUrl = 'https://static.wixstatic.com/media/a9d1be_b2b9776ae545405a850706aaed5871fc~mv2.png/v1/fill/w_720,h_1008,al_c,q_80/photo.jpg',
+  imageAlt = 'Cherries in a crystal bowl and coupe on a sunlit tablecloth',
   className,
 }: WaxSealInviteProps) {
   const [open, setOpen] = useState(false);
@@ -239,24 +196,51 @@ export default function WaxSealInvite({
     const measure = () => {
       const envH = env.offsetHeight;
       const top = env.offsetTop;
-      const cardH = card.offsetHeight;
+      const baseH = card.offsetHeight;
+      // Both prints grow once they are out of the envelope (--ws-grow, set in CSS).
+      const grow = parseFloat(getComputedStyle(frameRef.current ?? root).getPropertyValue('--ws-grow')) || 1;
+      const cardH = baseH * grow;
       const closedH = envH + 2 * top;
-      const openH = Math.max(closedH, cardH + 2 * Math.max(28, top * 0.55));
+      // Extra headroom for the photo print that peeks above the card.
+      const photoRoom = env.offsetWidth * 0.18 * grow;
       const inset = envH * 0.05;
-      const sink = envH * 0.38;
-      const rise = Math.min(-envH * 0.2, envH * 0.62 - (inset + cardH));
-      const settledTop = (openH - cardH) / 2 - top - envH * 0.02;
+      const rise = Math.min(-envH * 0.2, envH * 0.62 - (inset + baseH));
+      // How far the envelope drops while opening: enough that the rising prints (photo sits at 2%)
+      // never pass the top edge mid-flight, at any width.
+      const margin = 8;
+      const sink = Math.max(envH * 0.38, margin - top - envH * 0.02 - rise);
+      // Tall enough for the settled prints and for the dropped envelope.
+      const openH = Math.max(closedH, cardH + 2 * Math.max(28, top * 0.55) + photoRoom, top + sink + envH + margin);
+      const settledTop = (openH - cardH + photoRoom) / 2 - top - envH * 0.02;
       const settle = settledTop - sink - inset - rise;
       const set = (k: string, v: number) => root.style.setProperty(k, `${Math.round(v)}px`);
       set('--ws-open-h', openH);
+      set('--ws-center', (openH - closedH) / 2);
+      set('--ws-card-h', baseH);
       set('--ws-sink', sink);
       set('--ws-rise', rise);
       set('--ws-settle', settle);
+
+      // Fit a fixed-height host (e.g. a Studio box sized when the component was placed):
+      // find the nearest ancestor that ends before our open height and scale the scene into it.
+      // Hosts that grow with us (auto height) never trigger this, so the scale stays 1.
+      const rect = root.getBoundingClientRect();
+      const zoom = root.offsetHeight ? rect.height / root.offsetHeight : 1;
+      let avail = Infinity;
+      let node = root.parentElement;
+      for (let i = 0; node && i < 4; i++, node = node.parentElement) {
+        const room = (node.getBoundingClientRect().bottom - rect.top) / (zoom || 1);
+        if (room > 40) avail = Math.min(avail, room);
+      }
+      const fit = avail < openH - 1 ? Math.max(0.3, avail / openH) : 1;
+      root.style.setProperty('--ws-fit', String(Math.round(fit * 1000) / 1000));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(root);
     ro.observe(card);
+    let host = root.parentElement;
+    for (let i = 0; host && i < 4; i++, host = host.parentElement) ro.observe(host);
     return () => ro.disconnect();
   }, []);
 
@@ -275,7 +259,6 @@ export default function WaxSealInvite({
   const hover = (on: boolean) => rootRef.current?.style.setProperty('--ws-h', on ? '1' : '0');
 
   const initials = sealInitials.trim().slice(0, 4);
-  const animate = played && !reduced;
   const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
   // State classes drive a fixed keyframe timeline (see Component.module.css):
@@ -321,29 +304,61 @@ export default function WaxSealInvite({
                   <span className={cx(styles.face, styles.faceFull, styles.lining, styles.liningTip)}>
                     <span className={cx(styles.liner, styles.linerTip)} />
                   </span>
+                  {/* The seal rides on the flap tip: it lets go of the pocket whole and swings away with the flap. */}
+                  <span className={styles.sealMount}>
+                    <span className={styles.sealWhole}>
+                      <svg className={styles.sealShadow} viewBox="-20 -20 240 240">
+                        <filter id={`${uid}-blurS`}>
+                          <feGaussianBlur stdDeviation="2.4" />
+                        </filter>
+                        <filter id={`${uid}-blurL`} x="-40%" y="-40%" width="180%" height="180%">
+                          <feGaussianBlur stdDeviation="10" />
+                        </filter>
+                        <use className={styles.shadowFar} href={`#${uid}-blob`} filter={`url(#${uid}-blurL)`} />
+                        <use className={styles.shadowNear} href={`#${uid}-blob`} filter={`url(#${uid}-blurS)`} />
+                      </svg>
+                      <span className={styles.sealLift}>
+                        <WaxSeal id={uid} initials={initials} glint={seen && !reduced} />
+                      </span>
+                    </span>
+                  </span>
                 </span>
               </span>
             </span>
           </span>
 
           <div className={cx(styles.layer, styles.cardTrack)}>
+            <div className={styles.photoLift}>
+              <div className={styles.photoSettle}>
+                <figure className={styles.photo}>
+                  <span className={styles.photoFrame}>
+                    {imageUrl && <img className={styles.photoImg} src={imageUrl} alt={imageAlt} loading="lazy" decoding="async" />}
+                  </span>
+                </figure>
+              </div>
+            </div>
             <div className={styles.cardLift}>
               <div className={styles.cardSettle}>
                 <article ref={cardRef} id={cardId} className={styles.card} aria-hidden={!open} aria-labelledby={headingId}>
-                  <h3 id={headingId} className={styles.heading}>
-                    {heading}
-                  </h3>
-                  {text && <p className={styles.text}>{text}</p>}
-                  {(dateLine || initials) && (
-                    <div className={styles.meta}>
-                      {dateLine && <p className={styles.date}>{dateLine}</p>}
-                      {initials && (
-                        <span className={styles.mark} aria-hidden="true">
-                          {initials}
-                        </span>
+                  {(cornerTitle || cornerText || dateLine) && (
+                    <div className={styles.top}>
+                      {(cornerTitle || cornerText) && (
+                        <div className={styles.corner}>
+                          {cornerTitle && <p className={styles.cornerTitle}>{cornerTitle}</p>}
+                          {cornerText && <p className={styles.cornerText}>{withBold(cornerText)}</p>}
+                        </div>
                       )}
+                      {dateLine && <p className={styles.date}>{dateLine}</p>}
                     </div>
                   )}
+                  <div className={styles.body}>
+                    <h3 id={headingId} className={styles.heading}>
+                      {heading}
+                    </h3>
+                    {text && <p className={styles.text}>{withBold(text)}</p>}
+                    {details && <p className={styles.details}>{withBold(details)}</p>}
+                  </div>
+                  {footer && <p className={styles.footer}>{withBold(footer)}</p>}
                 </article>
               </div>
             </div>
@@ -381,7 +396,7 @@ export default function WaxSealInvite({
                 <feGaussianBlur stdDeviation="5" />
               </filter>
               <filter id={`${uid}-fold`} x="-10%" y="-10%" width="120%" height="130%">
-                <feDropShadow dx="0" dy="2.5" stdDeviation="3.5" floodColor="#000" floodOpacity="0.5" />
+                <feDropShadow dx="0" dy="2.5" stdDeviation="3.5" floodColor="#000" floodOpacity="0.14" />
               </filter>
             </defs>
             {POCKET.map((p) => (
@@ -392,24 +407,6 @@ export default function WaxSealInvite({
             ))}
           </svg>
 
-          <span className={cx(styles.layer, styles.sealLayer)} aria-hidden="true">
-            <span className={cx(styles.sealWhole, animate && (open ? styles.sealBreak : styles.sealPress))}>
-              <svg className={styles.sealShadow} viewBox="-20 -20 240 240">
-                <filter id={`${uid}-blurS`}>
-                  <feGaussianBlur stdDeviation="2.4" />
-                </filter>
-                <filter id={`${uid}-blurL`} x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="10" />
-                </filter>
-                <use className={styles.shadowFar} href={`#${uid}-blob`} filter={`url(#${uid}-blurL)`} />
-                <use className={styles.shadowNear} href={`#${uid}-blob`} filter={`url(#${uid}-blurS)`} />
-              </svg>
-              <span className={styles.sealLift}>
-                <WaxSeal id={uid} initials={initials} glint={seen && !reduced} crack={animate && open} />
-              </span>
-            </span>
-            {animate && open && <SealShards id={uid} />}
-          </span>
         </div>
       </div>
 
@@ -418,7 +415,7 @@ export default function WaxSealInvite({
         className={styles.button}
         aria-expanded={open}
         aria-controls={cardId}
-        aria-label={open ? `Close the invitation: ${heading}` : `Break the seal to open the invitation: ${heading}`}
+        aria-label={open ? `Close the invitation: ${heading}` : `Open the invitation: ${heading}`}
         onClick={toggle}
         onKeyDown={onKeyDown}
         onPointerEnter={() => hover(true)}
@@ -433,15 +430,15 @@ export default function WaxSealInvite({
 
 ```css
 .root {
-  --seal: #d9432c;
-  --envelope: #1c2747;
-  --ws-font-display: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --ws-font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --seal: #6e0f19;
+  --envelope: #ecebe8;
+  --ws-font-display: 'Pinyon Script', 'Snell Roundhand', cursive;
+  --ws-font-ui: 'Montserrat', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   --ws-font-seal: 'Didot', 'Bodoni 72', 'Bodoni Moda', 'Playfair Display', Georgia, serif;
   --ws-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.3%, 1);
   --ws-easeOut: cubic-bezier(0.22, 1, 0.36, 1);
   --ws-gutter: clamp(16px, 6cqi, 64px);
-  --ws-w: min(calc(100cqi - 2 * var(--ws-gutter)), 620px);
+  --ws-w: min(calc(100cqi - 2 * var(--ws-gutter)), 400px);
   --ws-o: 0;
   --ws-h: 0;
 
@@ -449,12 +446,14 @@ export default function WaxSealInvite({
   isolation: isolate;
   overflow: clip;
   container-type: inline-size;
+  container-name: wsroot;
   box-sizing: border-box;
   inline-size: 100%;
-  min-block-size: calc(var(--ws-o) * var(--ws-open-h, 0px));
+  /* Always as tall as the open state, so a fixed-height host frame never clips the cards. */
+  min-block-size: var(--ws-open-h, calc(var(--ws-w) * 1.3));
   border-radius: 28px;
-  background: linear-gradient(165deg, color-mix(in oklab, color-mix(in oklab, var(--envelope) 42%, #05060b) 88%, #6f82c4) 0%, color-mix(in oklab, var(--envelope) 42%, #05060b) 46%, color-mix(in oklab, color-mix(in oklab, var(--envelope) 42%, #05060b) 80%, black) 100%);
-  color: color-mix(in oklab, var(--envelope) 86%, black);
+  background: radial-gradient(120% 90% at 50% 40%, #141414 0%, #070707 70%), #070707;
+  color: #c0272b;
   font-family: var(--ws-font-ui);
 }
 
@@ -463,18 +462,11 @@ export default function WaxSealInvite({
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(90% 70% at 78% 112%, color-mix(in oklab, var(--seal) 16%, transparent) 0%, transparent 62%);
+  background: radial-gradient(80% 60% at 50% 100%, color-mix(in oklab, var(--seal) 7%, transparent) 0%, transparent 62%);
   pointer-events: none;
 }
 
 /* Open/close state classes (set from TSX) drive the fixed keyframe timeline below. */
-.open {
-  transition: min-block-size 900ms var(--ws-easeOut) 620ms;
-}
-
-.close {
-  transition: min-block-size 650ms cubic-bezier(0.4, 0, 0.2, 1) 260ms;
-}
 
 .lamp {
   position: absolute;
@@ -485,7 +477,7 @@ export default function WaxSealInvite({
   z-index: -1;
   pointer-events: none;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in oklab, #b9c6f0 26%, transparent), transparent);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.07), transparent);
   filter: blur(30px);
 }
 
@@ -500,6 +492,15 @@ export default function WaxSealInvite({
 }
 
 .frame {
+  /* --ws-fit (set in TSX) shrinks the whole scene when the host box is shorter than the open state. */
+  transform: scale(var(--ws-fit, 1));
+  transform-origin: 50% 0;
+  --ws-ink: #c0272b;
+  --ws-paper: #f3f0ea;
+  --ws-grow: 1.32;
+  /* Nudges the open pair right so it sits centred on the envelope. */
+  --ws-shift: 0.08;
+
   display: grid;
   justify-items: center;
   padding-block: clamp(44px, 11cqi, 96px);
@@ -511,7 +512,8 @@ export default function WaxSealInvite({
   inline-size: var(--ws-w);
   aspect-ratio: 600 / 384;
   transform-origin: 50% 60%;
-  transform: rotate(-2.4deg);
+  /* --ws-center (set in TSX) drops the closed envelope to the middle of the reserved height. */
+  transform: translateY(var(--ws-center, 0px)) rotate(-2.4deg);
 }
 
 .layer {
@@ -522,9 +524,9 @@ export default function WaxSealInvite({
 .back {
   z-index: 1;
   border-radius: 6px;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--envelope) 70%, black) 0%, color-mix(in oklab, var(--envelope) 86%, black) 60%);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--envelope) 90%, black) 0%, color-mix(in oklab, var(--envelope) 84%, black) 60%);
   box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--envelope) 60%, white),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
     0 1px 2px rgba(0, 0, 0, 0.45),
     0 6px 12px -4px rgba(0, 0, 0, 0.45),
     calc(var(--ws-w) * 0.04) calc(var(--ws-w) * 0.07) calc(var(--ws-w) * 0.09) calc(var(--ws-w) * -0.02) rgba(0, 0, 0, 0.6);
@@ -535,16 +537,14 @@ export default function WaxSealInvite({
   inset-block: 2.6% 38%;
   inset-inline: 2.4%;
   border-radius: 3px 3px 0 0;
-  box-shadow: inset 0 calc(var(--ws-w) * 0.03) calc(var(--ws-w) * 0.04) rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 calc(var(--ws-w) * 0.02) calc(var(--ws-w) * 0.03) rgba(0, 0, 0, 0.12);
 }
 
 .liner,
 .backLiner {
   background:
-    repeating-linear-gradient(45deg, color-mix(in oklab, #f3f2ee 26%, transparent) 0 1px, transparent 1px 11px),
-    repeating-linear-gradient(-45deg, color-mix(in oklab, #f3f2ee 26%, transparent) 0 1px, transparent 1px 11px),
-    radial-gradient(120% 90% at 30% 0%, color-mix(in oklab, var(--seal) 92%, white) 0%, transparent 70%),
-    color-mix(in oklab, var(--seal) 78%, black);
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.3) 0%, transparent 70%),
+    color-mix(in oklab, var(--envelope) 88%, black);
 }
 
 .flapLayer {
@@ -556,7 +556,8 @@ export default function WaxSealInvite({
 }
 
 .close .flapLayer {
-  transition: z-index 0s linear 980ms;
+  /* Back in front of the pocket and cards as soon as the closing flap passes upright. */
+  transition: z-index 0s linear 800ms;
 }
 
 .flapTug {
@@ -632,7 +633,7 @@ export default function WaxSealInvite({
 
 .lining {
   transform: rotateY(180deg);
-  background: color-mix(in oklab, var(--envelope) 80%, black);
+  background: color-mix(in oklab, var(--envelope) 92%, black);
 }
 
 .liningBase {
@@ -658,8 +659,8 @@ export default function WaxSealInvite({
 }
 
 .flapShadow {
-  fill: rgba(0, 0, 0, 0.55);
-  transform: translateY(5px);
+  fill: rgba(0, 0, 0, 0.16);
+  transform: translateY(4px);
   opacity: calc(1 - var(--ws-o));
 }
 
@@ -673,44 +674,51 @@ export default function WaxSealInvite({
 
 .crease {
   fill: none;
-  stroke: rgba(0, 0, 0, 0.35);
+  stroke: rgba(0, 0, 0, 0.1);
   stroke-width: 1.4;
   vector-effect: non-scaling-stroke;
 }
 
 .paperEdge {
-  stroke: color-mix(in oklab, var(--envelope) 45%, white);
-  stroke-opacity: 0.32;
+  stroke: #fff;
+  stroke-opacity: 0.55;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
+/* Glassine has no laid lines: a faint frost replaces them. */
 .laidLine {
-  fill: rgba(255, 255, 255, 0.045);
+  fill: rgba(255, 255, 255, 0.05);
 }
 
 .chainLine {
-  fill: rgba(255, 255, 255, 0.03);
+  fill: rgba(255, 255, 255, 0);
 }
 
+/* Solid paper: nothing inside shows through before the cards come out. */
 .stopBright {
-  stop-color: color-mix(in oklab, var(--envelope) 84%, white);
+  stop-color: color-mix(in oklab, var(--envelope) 60%, white);
+  stop-opacity: 1;
 }
 
 .stopLit {
-  stop-color: color-mix(in oklab, var(--envelope) 92%, white);
+  stop-color: color-mix(in oklab, var(--envelope) 80%, white);
+  stop-opacity: 1;
 }
 
 .stopBase {
   stop-color: var(--envelope);
+  stop-opacity: 1;
 }
 
 .stopShade {
-  stop-color: color-mix(in oklab, var(--envelope) 84%, black);
+  stop-color: color-mix(in oklab, var(--envelope) 92%, black);
+  stop-opacity: 1;
 }
 
 .stopDeep {
-  stop-color: color-mix(in oklab, var(--envelope) 72%, black);
+  stop-color: color-mix(in oklab, var(--envelope) 86%, black);
+  stop-opacity: 1;
 }
 
 .cardTrack {
@@ -724,15 +732,16 @@ export default function WaxSealInvite({
 }
 
 .close .cardTrack {
-  animation: clipClose 180ms ease-in 900ms both;
+  /* Trim at the pocket's bottom edge the moment the cards drop behind it. */
+  animation: clipClose 60ms linear 520ms both;
   transition: z-index 0s linear 520ms;
 }
 
 .cardLift {
   position: absolute;
-  inset-block-start: 5%;
-  inset-inline-start: 8%;
-  inline-size: 84%;
+  inset-block-start: 6%;
+  inset-inline-start: 30%;
+  inline-size: 50%;
 }
 
 .open .cardLift {
@@ -758,20 +767,21 @@ export default function WaxSealInvite({
 .card {
   position: relative;
   box-sizing: border-box;
-  display: grid;
-  gap: clamp(12px, 2.4cqi, 18px);
-  padding-block: clamp(24px, 5.4cqi, 44px) clamp(20px, 4.4cqi, 34px);
-  padding-inline: clamp(22px, 5.4cqi, 44px);
-  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  aspect-ratio: 5 / 7;
+  padding-block: 8% 7%;
+  padding-inline: 7%;
+  border-radius: 2px;
   isolation: isolate;
-  background-color: #f3f2ee;
-  background-image: radial-gradient(120% 80% at 18% 0%, #fff 0%, transparent 60%);
+  background-color: var(--ws-paper);
+  background-image: radial-gradient(120% 80% at 18% 0%, #fbfaf7 0%, transparent 60%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(20, 28, 60, 0.12),
     0 1px 2px rgba(0, 0, 0, 0.3),
     0 calc(4px + var(--ws-o) * 26px) calc(8px + var(--ws-o) * 46px) calc(var(--ws-o) * -8px) rgba(0, 0, 0, calc(0.3 + var(--ws-o) * 0.32));
-  color: color-mix(in oklab, var(--envelope) 86%, black);
+  color: var(--ws-ink);
 }
 
 .card::before {
@@ -780,7 +790,7 @@ export default function WaxSealInvite({
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='140'><path d='M0 2h160M0 13h160M0 25h160M0 36h160M0 48h160M0 60h160M0 71h160M0 83h160M0 94h160M0 106h160M0 118h160M0 129h160' stroke='rgb(26,36,74)' stroke-opacity='.045' stroke-width='.8'/><path d='M0 6h160M0 17h160M0 29h160M0 41h160M0 52h160M0 64h160M0 76h160M0 87h160M0 99h160M0 111h160M0 123h160M0 134h160' stroke='rgb(26,36,74)' stroke-opacity='.026' stroke-width='.6'/><path d='M30 0v140M92 0v140M151 0v140' stroke='rgb(26,36,74)' stroke-opacity='.014' stroke-width='1.2'/></svg>") 0 0 / 160px 140px 0 0 / 160px 140px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='140'><path d='M0 2h160M0 13h160M0 25h160M0 36h160M0 48h160M0 60h160M0 71h160M0 83h160M0 94h160M0 106h160M0 118h160M0 129h160' stroke='rgb(90,60,40)' stroke-opacity='.018' stroke-width='.8'/><path d='M0 6h160M0 17h160M0 29h160M0 41h160M0 52h160M0 64h160M0 76h160M0 87h160M0 99h160M0 111h160M0 123h160M0 134h160' stroke='rgb(90,60,40)' stroke-opacity='.012' stroke-width='.6'/><path d='M30 0v140M92 0v140M151 0v140' stroke='rgb(90,60,40)' stroke-opacity='.008' stroke-width='1.2'/></svg>") 0 0 / 160px 140px 0 0 / 160px 140px;
   pointer-events: none;
 }
 
@@ -792,69 +802,200 @@ export default function WaxSealInvite({
   transition: box-shadow 520ms ease 320ms;
 }
 
-.heading {
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8%;
+}
+
+/* The note takes what the dates leave, and wraps at word gaps only. */
+.corner {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: grid;
+  gap: 0.15em;
+}
+
+.cornerTitle,
+.cornerText,
+.date,
+.details {
   margin: 0;
-  max-inline-size: calc(var(--ws-hch, 16) * 1ch);
-  font-family: var(--ws-font-display);
-  font-size: calc(clamp(26px, 6.2cqi, 46px) * var(--ws-hf, 1));
-  font-weight: 650;
+  font-size: clamp(10px, 3.6cqi, 17px);
+  line-height: 1.14;
+  letter-spacing: 0.045em;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.cornerTitle {
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.cornerText {
+  font-weight: 500;
+  letter-spacing: 0.035em;
+}
+
+.date {
+  flex: 0 0 auto;
+  max-inline-size: 48%;
+  font-size: clamp(10.8px, 4.2cqi, 20px);
+  font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.035em;
+  text-align: end;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Heading sits just above the middle; the line and details hang right under it. */
+.body {
+  display: grid;
+  justify-items: center;
+  gap: 0.55em;
+  margin-block: auto;
+  padding-block: 6% 12%;
+  text-align: center;
+}
+
+.heading {
+  margin: 0 0 0.05em;
+  max-inline-size: 100%;
+  font-family: var(--ws-font-display);
+  font-size: calc(clamp(30px, 19cqi, 100px) * var(--ws-hf, 1));
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: 0;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
 .text {
   margin: 0;
-  max-inline-size: 46ch;
-  font-size: clamp(14px, 2.1cqi, 16px);
-  line-height: 1.58;
-  color: color-mix(in oklab, color-mix(in oklab, var(--envelope) 86%, black) 74%, #f3f2ee);
-  text-wrap: pretty;
+  font-size: clamp(10px, 3.4cqi, 16px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.045em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
-.meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-block-start: clamp(4px, 1.4cqi, 12px);
-  padding-block-start: clamp(12px, 2.2cqi, 16px);
-  border-block-start: 1px solid color-mix(in oklab, color-mix(in oklab, var(--envelope) 86%, black) 16%, transparent);
+.details {
+  margin-block-start: 0.5em;
+  font-size: clamp(10px, 3.7cqi, 17px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
 }
 
-.date {
+.footer {
   margin: 0;
-  font-size: clamp(13px, 1.9cqi, 15px);
-  font-weight: 600;
-  letter-spacing: 0.005em;
-  font-variant-numeric: tabular-nums lining-nums;
-  color: color-mix(in oklab, var(--seal) 86%, black);
+  font-size: clamp(10px, 2.9cqi, 14px);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.045em;
+  text-align: center;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
-.mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 38px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in oklab, var(--seal) 80%, black);
-  box-shadow: inset 0 0 0 3px #f3f2ee, inset 0 0 0 4px color-mix(in oklab, var(--seal) 45%, transparent);
-  font-family: var(--ws-font-seal);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: color-mix(in oklab, var(--seal) 86%, black);
+.text strong,
+.details strong,
+.footer strong,
+.cornerText strong {
+  font-weight: 700;
+}
+
+/* Photo print tucked behind the card: white border, rises a beat earlier and tilts the other way. */
+.photoLift {
+  position: absolute;
+  inset-block-start: 2%;
+  inset-inline-start: 14%;
+  inline-size: 50%;
+}
+
+.photo {
+  margin: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 5 / 7;
+  block-size: var(--ws-card-h, auto);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -10px rgba(0, 0, 0, 0.55);
+}
+
+.photoFrame {
+  position: relative;
+  display: block;
+  block-size: 100%;
+  overflow: hidden;
+  background: radial-gradient(70% 60% at 35% 35%, color-mix(in oklab, var(--seal) 70%, white) 0%, transparent 70%), color-mix(in oklab, var(--seal) 80%, black);
+}
+
+.photoImg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.open .photoLift {
+  animation: photoRise 680ms var(--ws-easeOut) 640ms both;
+}
+
+.close .photoLift {
+  animation: photoRiseIn 460ms cubic-bezier(0.4, 0, 0.2, 1) 420ms both;
+}
+
+.open .photoSettle {
+  animation: photoOut 1000ms var(--ws-spring) 1160ms both;
+}
+
+.close .photoSettle {
+  animation: photoIn 480ms cubic-bezier(0.5, 0, 0.3, 1) 60ms both;
+}
+
+.photoSettle {
+  transform-origin: 50% 0;
+}
+
+@keyframes photoRise {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--ws-rise, 0px)); }
+}
+
+@keyframes photoRiseIn {
+  from { transform: translateY(var(--ws-rise, 0px)); }
+  to { transform: translateY(0); }
+}
+
+@keyframes photoOut {
+  from { transform: translate(0, 0) rotate(0deg) scale(1); }
+  to { transform: translate(calc(var(--ws-w) * (var(--ws-shift) - 0.08)), calc(var(--ws-settle, 0px) - var(--ws-w) * 0.15)) rotate(-1deg) scale(var(--ws-grow)); }
+}
+
+@keyframes photoIn {
+  from { transform: translate(calc(var(--ws-w) * (var(--ws-shift) - 0.08)), calc(var(--ws-settle, 0px) - var(--ws-w) * 0.15)) rotate(-1deg) scale(var(--ws-grow)); }
+  to { transform: translate(0, 0) rotate(0deg) scale(1); }
 }
 
 .heading::selection,
 .text::selection,
-.date::selection {
-  background: color-mix(in oklab, var(--seal) 30%, transparent);
-  color: color-mix(in oklab, var(--envelope) 86%, black);
+.date::selection,
+.cornerTitle::selection,
+.cornerText::selection,
+.details::selection,
+.footer::selection {
+  background: color-mix(in oklab, var(--seal) 22%, transparent);
+  color: var(--ws-ink);
 }
 
 .pocket {
@@ -864,18 +1005,30 @@ export default function WaxSealInvite({
   overflow: visible;
 }
 
-.sealLayer {
-  z-index: 6;
-}
-
-.sealWhole,
-.shards {
+/* On the flap tip: 90.2% of the tip height lands the seal where the flap meets the pocket. */
+.sealMount {
   position: absolute;
   inset-inline-start: 50%;
-  inset-block-start: 55.4%;
+  inset-block-start: 90.2%;
   inline-size: 24.5%;
   aspect-ratio: 1;
-  translate: -50% -50%;
+  transform: translate(-50%, -50%) translateZ(1px);
+  backface-visibility: hidden;
+}
+
+.sealWhole {
+  position: absolute;
+  inset: 0;
+}
+
+.open .sealWhole {
+  animation: sealRelease 460ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+
+@keyframes sealRelease {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-4%) scale(1.05); }
+  100% { transform: translateY(-2%) scale(1.02); }
 }
 
 .sealShadow,
@@ -917,34 +1070,13 @@ export default function WaxSealInvite({
 }
 
 .floodGlow {
-  flood-color: color-mix(in oklab, var(--seal) 60%, #ffc27a);
+  flood-color: color-mix(in oklab, var(--seal) 72%, #ff7a6a);
 }
 
 .sealType {
-  font-family: var(--ws-font-seal);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.cracks {
-  fill: none;
-  stroke: rgba(30, 4, 0, 0.75);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-dasharray: 120;
-  stroke-dashoffset: 120;
-  opacity: 0;
-}
-
-.cracking {
-  animation: crackDraw 240ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
-}
-
-@keyframes crackDraw {
-  to {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
+  font-family: var(--ws-font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 
 .glint {
@@ -957,63 +1089,6 @@ export default function WaxSealInvite({
   to {
     transform: translateX(260px) skewX(-18deg);
   }
-}
-
-.sealBreak {
-  animation: sealBreak 320ms cubic-bezier(0.3, 0, 0.4, 1) 180ms both;
-}
-
-@keyframes sealBreak {
-  0% { transform: scale(1); opacity: 1; }
-  55% { transform: scale(1.045) translateY(-2%); opacity: 1; }
-  100% { transform: scale(0.93); opacity: 0; }
-}
-
-.sealPress {
-  animation: sealPress 460ms cubic-bezier(0.3, 0, 0.3, 1) 1120ms both;
-}
-
-@keyframes sealPress {
-  0% { transform: translateY(-16%) scale(1.26); opacity: 0; }
-  35% { opacity: 1; }
-  58% { transform: translateY(0) scale(0.93); }
-  80% { transform: scale(1.02); }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-.shard {
-  position: absolute;
-  inset: 0;
-  filter: drop-shadow(1px 3px 3px rgba(0, 0, 0, 0.45));
-  will-change: transform, opacity;
-  animation: shardFall 1150ms calc(300ms + var(--i) * 30ms) both;
-}
-
-@keyframes shardFall {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: 1;
-    animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1);
-  }
-  22% {
-    transform: translate(calc(var(--dx) * 1.4 * var(--ws-w) / 600), calc(var(--dy) * 1.4 * var(--ws-w) / 600)) rotate(calc(var(--spin) * 0.35deg));
-    opacity: 1;
-    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.45);
-  }
-  78% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(calc(var(--dx) * 2.4 * var(--ws-w) / 600), calc((var(--dy) + 340) * var(--ws-w) / 600)) rotate(calc(var(--spin) * 1.2deg));
-    opacity: 0;
-  }
-}
-
-.shardEdge {
-  fill: none;
-  stroke: color-mix(in oklab, var(--seal) 55%, #ffd2a0);
-  stroke-width: 2.4;
-  stroke-opacity: 0.9;
 }
 
 .button {
@@ -1035,14 +1110,12 @@ export default function WaxSealInvite({
 }
 
 /* --- Open choreography (fixed timeline, every beat capturable) ---
-   0-240ms    cracks draw across the seal
-   180-500ms  seal flexes, bursts and vanishes
-   300-1450ms shards arc out, spin and fall
-   420-1380ms flap swings open in 3D while the tip folds against it
+   0-460ms    the seal lets go of the pocket whole (lift and swell)
+   420-1380ms flap swings open in 3D, carrying the seal, while the tip folds against it
    480-1380ms envelope sinks into the stage
-   700-1460ms clip releases as the card rises
-   1240-2220ms card swings forward and settles on a spring
-   Closing mirrors it (card returns first, then the flap, then a fresh seal presses on). */
+   640-1460ms photo print and card rise out together
+   1160-2220ms both fan apart and settle on a spring
+   Closing mirrors it: the cards slide back in and the flap brings the seal down onto the pocket. */
 
 .open .envelope {
   animation: envTilt 900ms var(--ws-easeOut) 480ms both;
@@ -1053,7 +1126,7 @@ export default function WaxSealInvite({
 }
 
 @keyframes envTilt {
-  from { transform: translate(0, 0) rotate(-2.4deg); }
+  from { transform: translate(0, var(--ws-center, 0px)) rotate(-2.4deg); }
   to {
     transform: translate(calc(var(--ws-w) * -0.045), var(--ws-sink, 0px)) rotate(-5deg);
   }
@@ -1063,7 +1136,7 @@ export default function WaxSealInvite({
   from {
     transform: translate(calc(var(--ws-w) * -0.045), var(--ws-sink, 0px)) rotate(-5deg);
   }
-  to { transform: translate(0, 0) rotate(-2.4deg); }
+  to { transform: translate(0, var(--ws-center, 0px)) rotate(-2.4deg); }
 }
 
 @keyframes flapOpen {
@@ -1087,17 +1160,17 @@ export default function WaxSealInvite({
 }
 
 @keyframes settleOut {
-  from { transform: translate(0, 0) rotate(0deg); }
+  from { transform: translate(0, 0) rotate(0deg) scale(1); }
   to {
-    transform: translate(calc(var(--ws-w) * 0.07), var(--ws-settle, 0px)) rotate(6.4deg);
+    transform: translate(calc(var(--ws-w) * (var(--ws-shift) + 0.07)), var(--ws-settle, 0px)) rotate(12deg) scale(var(--ws-grow));
   }
 }
 
 @keyframes settleIn {
   from {
-    transform: translate(calc(var(--ws-w) * 0.07), var(--ws-settle, 0px)) rotate(6.4deg);
+    transform: translate(calc(var(--ws-w) * (var(--ws-shift) + 0.07)), var(--ws-settle, 0px)) rotate(12deg) scale(var(--ws-grow));
   }
-  to { transform: translate(0, 0) rotate(0deg); }
+  to { transform: translate(0, 0) rotate(0deg) scale(1); }
 }
 
 @keyframes clipOpen {
@@ -1133,22 +1206,63 @@ export default function WaxSealInvite({
 }
 
 .staticOpen .cardSettle {
-  transform: translate(calc(var(--ws-w) * 0.07), var(--ws-settle, 0px)) rotate(6.4deg);
+  transform: translate(calc(var(--ws-w) * (var(--ws-shift) + 0.07)), var(--ws-settle, 0px)) rotate(12deg) scale(var(--ws-grow));
 }
 
-.staticOpen .sealWhole {
-  opacity: 0;
+.staticOpen .photoLift {
+  transform: translateY(var(--ws-rise, 0px));
 }
 
-.staticOpen .cracks {
-  opacity: 1;
-  stroke-dashoffset: 0;
+.staticOpen .photoSettle {
+  transform: translate(calc(var(--ws-w) * (var(--ws-shift) - 0.08)), calc(var(--ws-settle, 0px) - var(--ws-w) * 0.15)) rotate(-1deg) scale(var(--ws-grow));
 }
 
-@container (max-width: 520px) {
+@container wsroot (max-width: 520px) {
+  .frame {
+    --ws-grow: 1.08;
+    --ws-shift: 0;
+  }
+
+  /* Phones: fine-print type, about half the desktop scale (owner's call, 2026-11-26); shown 1.08x once out. */
+  .cornerTitle,
+  .cornerText,
+  .text,
+  .details,
+  .footer {
+    font-size: 7px;
+  }
+
+  .date {
+    font-size: 7.5px;
+  }
+
+  .heading {
+    font-size: calc(28px * var(--ws-hf, 1));
+  }
+
+  /* Keep the dates up in the top-right corner beside the note, as on desktop. */
+  .top {
+    flex-wrap: nowrap;
+  }
+
+  .corner {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .date {
+    flex: 0 0 auto;
+    max-inline-size: 48%;
+  }
+
+  .photoLift {
+    inset-inline-start: 17%;
+    inline-size: 62%;
+  }
+
   .cardLift {
-    inset-inline-start: 4%;
-    inline-size: 92%;
+    inset-inline-start: 30%;
+    inline-size: 62%;
   }
 }
 ```

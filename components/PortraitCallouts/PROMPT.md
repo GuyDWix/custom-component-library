@@ -1,55 +1,65 @@
-Create a custom element called "Portrait Callouts". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
+Create a custom element called "Product Callouts". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: portrait photo, name and role, callouts (label and text, up to 5). Add other settings if they help.
+The site owner must be able to change: product photo, photo description, background image (optional; leave empty for the plain stone background), callouts (label, text, and where the point sits on the photo across and down in %, up to 5), lens magnification. Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: background, product photo, callout label pills, callout texts, leader lines, magnifying lens.
 
 ```tsx
-import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent } from 'react';
 import styles from './Component.module.css';
 
-export interface PortraitCallout {
+export interface ProductCallout {
   label: string;
   text: string;
+  /** Where the point sits on the photo, from the left edge, 0 to 100 */
+  x?: number;
+  /** Where the point sits on the photo, from the top edge, 0 to 100 */
+  y?: number;
 }
 
-export interface PortraitCalloutsProps {
+export interface ProductCalloutsProps {
   image?: string;
   imageAlt?: string;
-  name?: string;
-  role?: string;
-  callouts?: PortraitCallout[];
+  backgroundImage?: string;
+  callouts?: ProductCallout[];
+  lensZoom?: number;
   className?: string;
 }
 
-export const defaultCallouts: PortraitCallout[] = [
-  { label: 'Years at the bench', text: '31, since an apprenticeship in Oaxaca' },
-  { label: 'Favourite tool', text: 'A 1940s No. 4 smoothing plane' },
-  { label: 'Signature piece', text: 'The walnut Riverbend dining table' },
-  { label: 'Off the clock', text: 'Restoring old fishing reels' },
+export const defaultCallouts: ProductCallout[] = [
+  { label: 'Cap', text: 'Brushed silver cap, fully recyclable', x: 50, y: 32 },
+  { label: 'Lime', text: 'Brightens and tones tired skin', x: 30, y: 66 },
+  { label: 'Bottle', text: '200 ml tinted glass that shields from light', x: 42, y: 70 },
+  { label: 'Green tea', text: 'Rich in antioxidants for clear skin', x: 50, y: 57 },
+  { label: 'Lavender', text: 'Calms and soothes redness', x: 74, y: 63 },
 ];
 
 type Spot = { fx: number; fy: number };
-type Leader = { d: string; joints: [number, number][]; tx: number; ty: number };
+type Leader = { d: string };
 
 const MAX_CALLOUTS = 5;
 const WIDE_AT = 760;
-const LONG_NAME = 22;
-const ELBOW_OUT = 26;
-const ELBOW_STEP = 12;
-const FIT_PULL = 0.6;
-const FIT_MIN = 0.14;
-const FIT_MAX = 0.92;
-const SNAP = 28;
+const LENS_SIZE = 0.4;
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-const spotFor = (index: number, startCount: number, total: number): Spot => {
+const autoSpot = (index: number, startCount: number, total: number): Spot => {
   const atStart = index < startCount;
   const k = atStart ? index : index - startCount;
   const n = atStart ? startCount : total - startCount;
-  const [top, bottom] = atStart ? [0.36, 0.76] : [0.5, 0.82];
+  const [top, bottom] = atStart ? [0.3, 0.7] : [0.42, 0.78];
   const fy = n > 1 ? top + ((bottom - top) * k) / (n - 1) : (top + bottom) / 2;
-  return { fx: atStart ? 0.2 : 0.8, fy };
+  return { fx: atStart ? 0.3 + 0.1 * k : 0.7 - 0.1 * k, fy };
+};
+
+const spotFor = (c: ProductCallout, index: number, startCount: number, total: number): Spot => {
+  const auto = autoSpot(index, startCount, total);
+  return {
+    fx: typeof c.x === 'number' && Number.isFinite(c.x) ? clamp(c.x, 4, 96) / 100 : auto.fx,
+    fy: typeof c.y === 'number' && Number.isFinite(c.y) ? clamp(c.y, 4, 96) / 100 : auto.fy,
+  };
 };
 
 const offsetIn = (el: HTMLElement, stage: HTMLElement) => {
@@ -64,17 +74,18 @@ const offsetIn = (el: HTMLElement, stage: HTMLElement) => {
   return { x, y };
 };
 
-export default function PortraitCallouts({
-  image = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&h=1125&fit=crop&crop=faces',
-  imageAlt,
-  name = 'Tomás Ibarra',
-  role = 'Master cabinetmaker, Ibarra & Daughters',
+export default function ProductCallouts({
+  image = 'https://static.wixstatic.com/media/2245eb_f8d6c0df51ed4d1f8a1027d5194fdd38~mv2.png',
+  imageAlt = 'Balancing toner in a green glass bottle with lime, lavender and driftwood on water',
+  backgroundImage = '',
   callouts = defaultCallouts,
+  lensZoom = 2,
   className,
-}: PortraitCalloutsProps) {
+}: ProductCalloutsProps) {
   const items = callouts.slice(0, MAX_CALLOUTS);
   const startCount = Math.ceil(items.length / 2);
-  const uid = useId();
+  const spots = items.map((c, i) => spotFor(c, i, startCount, items.length));
+  const zoom = clamp(Number.isFinite(lensZoom) ? lensZoom : 2, 1.2, 3);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -84,15 +95,12 @@ export default function PortraitCallouts({
 
   const [phase, setPhase] = useState<'armed' | 'play'>('armed');
   const [active, setActive] = useState<number | null>(null);
-  const [spot, setSpot] = useState<Spot>({ fx: 0.5, fy: 0.5 });
   const [leaders, setLeaders] = useState<Leader[]>([]);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const [fitted, setFitted] = useState<number[] | null>(null);
 
-  const spots = items.map((_, i) => {
-    const s = spotFor(i, startCount, items.length);
-    return fitted?.[i] === undefined ? s : { fx: s.fx, fy: fitted[i] };
-  });
+  const spotKey = spots.map((s) => `${s.fx},${s.fy}`).join('|');
+  const lensAt = active ?? 0;
+  const lensSpot = spots[lensAt] ?? { fx: 0.5, fy: 0.5 };
 
   const measure = useCallback(() => {
     const root = rootRef.current;
@@ -101,7 +109,6 @@ export default function PortraitCallouts({
     if (!root || !stage || !frame) return;
     if (root.clientWidth < WIDE_AT) {
       setLeaders([]);
-      setFitted(null);
       return;
     }
     const frameAt = offsetIn(frame, stage);
@@ -109,33 +116,22 @@ export default function PortraitCallouts({
     const fh = frame.offsetHeight;
     const left = frameAt.x - fw / 2;
     const top = frameAt.y - fh / 2;
-    const edges = [left, left + fw];
-    const perSide = [0, 0];
-    const fys: number[] = [];
-    const next = items.map((_, i) => {
+    const fixed = spotKey.split('|').map((p) => p.split(',').map(Number));
+    // One clean bend: straight down or up from the point, then across to the text.
+    const next = fixed.map(([fx, fy], i) => {
       const pin = pinRefs.current[i];
-      const base = spotFor(i, startCount, items.length);
-      fys[i] = base.fy;
-      if (!pin) return { d: '', joints: [], tx: 0, ty: 0 };
+      if (!pin) return { d: '' };
+      const a = { x: left + fx * fw, y: top + fy * fh };
       const t = offsetIn(pin, stage);
-      fys[i] = Math.min(FIT_MAX, Math.max(FIT_MIN, base.fy * (1 - FIT_PULL) + ((t.y - top) / fh) * FIT_PULL));
-      if (Math.abs(top + fys[i] * fh - t.y) < SNAP && t.y > top + fh * FIT_MIN && t.y < top + fh * FIT_MAX) fys[i] = (t.y - top) / fh;
-      const a = { x: left + base.fx * fw, y: top + fys[i] * fh };
-      const side = i < startCount ? 0 : 1;
-      const dir = side === 0 ? -1 : 1;
-      const gutter = Math.abs(t.x - edges[side]);
-      const jx = edges[side] + dir * Math.min(gutter * 0.5 + perSide[side]++ * ELBOW_STEP, gutter - ELBOW_OUT);
-      const bends = Math.abs(t.y - a.y) > 3;
-      const d = bends
-        ? `M${a.x.toFixed(1)} ${a.y.toFixed(1)} H${jx.toFixed(1)} V${t.y.toFixed(1)} H${t.x.toFixed(1)}`
-        : `M${a.x.toFixed(1)} ${a.y.toFixed(1)} H${t.x.toFixed(1)}`;
-      const joints: [number, number][] = bends ? [[jx, a.y], [jx, t.y]] : [];
-      return { d, joints, tx: t.x, ty: t.y };
+      const d =
+        Math.abs(t.y - a.y) > 3
+          ? `M${a.x.toFixed(1)} ${a.y.toFixed(1)} V${t.y.toFixed(1)} H${t.x.toFixed(1)}`
+          : `M${a.x.toFixed(1)} ${a.y.toFixed(1)} H${t.x.toFixed(1)}`;
+      return { d };
     });
     setBox({ w: stage.offsetWidth, h: stage.offsetHeight });
     setLeaders(next);
-    setFitted(fys);
-  }, [items.length, startCount]);
+  }, [spotKey]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -166,64 +162,52 @@ export default function PortraitCallouts({
     return () => io.disconnect();
   }, []);
 
-  const focusOn = (i: number | null) => {
-    setActive(i);
-    if (i !== null) setSpot(spots[i]);
-  };
-
   const notePointer = (e: PointerEvent) => {
     lastPointer.current = e.pointerType;
   };
 
   const onEnter = (i: number) => (e: PointerEvent) => {
     notePointer(e);
-    if (e.pointerType === 'mouse') focusOn(i);
+    if (e.pointerType === 'mouse') setActive(i);
   };
 
   const onLeave = (e: PointerEvent) => {
-    if (e.pointerType === 'mouse') focusOn(null);
+    if (e.pointerType === 'mouse') setActive(null);
   };
 
   const onTap = (i: number) => {
     if (lastPointer.current === 'mouse') return;
-    focusOn(active === i ? null : i);
+    setActive((cur) => (cur === i ? null : i));
   };
 
   const shown = phase === 'play';
   const focused = active !== null;
-  const longName = name.length > LONG_NAME;
-  const words = name.split(/\s+/).filter(Boolean);
-  const initials = words
-    .slice(0, 2)
-    .map((w) => w.charAt(0).toUpperCase())
-    .join('');
-  const rootStyle = {
-    '--pc-sx': `${(spot.fx * 100).toFixed(1)}%`,
-    '--pc-sy': `${(spot.fy * 100).toFixed(1)}%`,
+  const stageStyle = {
+    '--pc-sx': `${(lensSpot.fx * 100).toFixed(2)}%`,
+    '--pc-sy': `${(lensSpot.fy * 100).toFixed(2)}%`,
   } as CSSProperties;
+  const lensStyle = { '--pc-k': (zoom / LENS_SIZE).toFixed(3) } as CSSProperties;
 
-  const renderCallout = (c: PortraitCallout, i: number) => {
+  const renderCallout = (c: ProductCallout, i: number) => {
     const isActive = active === i;
     const atStart = i < startCount;
-    const order = atStart ? i : i - startCount;
     return (
-      <li key={i} className={styles.item} style={{ '--i': i, '--k': order } as CSSProperties}>
+      <li key={i} className={styles.item} style={{ '--i': i } as CSSProperties}>
         <button
           type="button"
           className={cx(
             styles.callout,
             atStart && styles.calloutStart,
-            isActive && styles.calloutActive,
-            active !== null && !isActive && styles.calloutDim,
+            focused && !isActive && styles.calloutDim,
           )}
           aria-pressed={isActive}
-          aria-description="Highlights this detail on the portrait"
+          aria-description="Shows this detail under the magnifying lens"
           onPointerEnter={onEnter(i)}
           onPointerLeave={onLeave}
           onPointerDown={notePointer}
           onClick={() => onTap(i)}
-          onFocus={() => focusOn(i)}
-          onBlur={() => focusOn(null)}
+          onFocus={() => setActive(i)}
+          onBlur={() => setActive(null)}
         >
           <span className={cx(styles.marker, shown ? styles.markerShown : styles.markerHidden, isActive && styles.markerActive)} aria-hidden="true">
             {i + 1}
@@ -245,38 +229,38 @@ export default function PortraitCallouts({
   };
 
   return (
-    <div
-      ref={rootRef}
-      className={cx(styles.root, className)}
-      style={rootStyle}
-    >
-      <span className={cx(styles.keylight, shown && styles.keylightShown)} aria-hidden="true" />
-      <span className={styles.sweep} aria-hidden="true" />
-      <span className={styles.grain} aria-hidden="true" />
+    <div ref={rootRef} className={cx(styles.root, className)}>
+      {backgroundImage ? (
+        <>
+          <img className={cx(styles.backdrop, shown && styles.backdropShown)} src={backgroundImage} alt="" aria-hidden="true" draggable={false} />
+          <span className={styles.wash} aria-hidden="true" />
+        </>
+      ) : (
+        <>
+          <span className={cx(styles.keylight, shown && styles.keylightShown)} aria-hidden="true" />
+          <span className={styles.sweep} aria-hidden="true" />
+        </>
+      )}
 
-      <figure className={styles.figure} aria-labelledby={`${uid}-name`}>
-        <div ref={stageRef} className={styles.stage}>
-          <div className={cx(styles.portrait, shown && styles.portraitShown)}>
+      <figure className={styles.figure} aria-label={imageAlt || 'Product details'}>
+        <div ref={stageRef} className={styles.stage} style={stageStyle}>
+          <div className={cx(styles.product, shown && styles.productShown)}>
             <span className={cx(styles.cast, shown && styles.castShown)} aria-hidden="true" />
             <div ref={frameRef} className={cx(styles.frame, shown && styles.frameShown)}>
-              <div className={cx(styles.lens, shown && styles.lensShown)}>
-                {image ? (
+              <span className={styles.fallback} aria-hidden="true" />
+              {image && (
+                <div className={cx(styles.focusPull, shown && styles.focusPullShown)}>
                   <img
                     className={cx(styles.photo, focused && styles.photoFocused)}
                     src={image}
-                    alt={imageAlt ?? `Portrait of ${name}`}
+                    alt={imageAlt}
                     draggable={false}
                     onLoad={measure}
                   />
-                ) : (
-                  <span className={styles.monogram} aria-hidden="true">
-                    {initials}
-                  </span>
-                )}
-              </div>
-              <span className={styles.spill} aria-hidden="true" />
+                </div>
+              )}
+              <span className={styles.vignette} aria-hidden="true" />
               <span className={cx(styles.shade, focused && styles.shadeFocused)} aria-hidden="true" />
-              <span className={cx(styles.ring, focused && styles.ringFocused)} aria-hidden="true" />
               {spots.map((s, i) => (
                 <span
                   key={i}
@@ -290,31 +274,26 @@ export default function PortraitCallouts({
               ))}
               <span className={styles.edge} aria-hidden="true" />
             </div>
-            <span className={cx(styles.marks, shown && styles.marksShown)} aria-hidden="true" />
+
+            {image && items.length > 0 && (
+              <span className={cx(styles.lens, focused && styles.lensFocused, shown ? styles.lensShown : styles.lensHidden)} style={lensStyle} aria-hidden="true">
+                <span className={styles.lensView}>
+                  <img className={styles.lensPhoto} src={image} alt="" draggable={false} />
+                </span>
+                <span className={styles.lensGlass} />
+                <span className={styles.lensMark}>
+                  <span className={styles.anchorNum}>{lensAt + 1}</span>
+                </span>
+              </span>
+            )}
           </div>
 
-          <figcaption className={styles.caption}>
-            <span id={`${uid}-name`} className={cx(styles.name, longName && styles.nameLong)}>
-              {words.map((w, i) => (
-                <Fragment key={i}>
-                  <span className={styles.word}>
-                    <span className={cx(styles.wordInner, shown ? styles.wordShown : styles.wordHidden)} style={{ '--w': i } as CSSProperties}>
-                      {w}
-                    </span>
-                  </span>
-                  {i < words.length - 1 ? ' ' : ''}
-                </Fragment>
-              ))}
-            </span>
-            {role && <span className={cx(styles.role, shown ? styles.roleShown : styles.roleHidden)}>{role}</span>}
-          </figcaption>
-
-          <ul className={styles.columnStart} aria-label={`Facts about ${name}`}>
+          <ul className={styles.columnStart} aria-label="Product details">
             {items.slice(0, startCount).map((c, i) => renderCallout(c, i))}
           </ul>
 
           {items.length > startCount && (
-            <ul className={styles.columnEnd} aria-label={`More facts about ${name}`}>
+            <ul className={styles.columnEnd} aria-label="More product details">
               {items.slice(startCount).map((c, j) => renderCallout(c, startCount + j))}
             </ul>
           )}
@@ -322,25 +301,8 @@ export default function PortraitCallouts({
           {leaders.length > 0 && (
             <svg className={styles.leaders} width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
               {leaders.map((l, i) => (
-                <g
-                  key={i}
-                  className={cx(styles.leader, active !== null && active !== i && styles.leaderDim)}
-                  style={{ '--i': i } as CSSProperties}
-                >
-                  <path className={styles.halo} d={l.d} />
+                <g key={i} className={cx(styles.leader, focused && active !== i && styles.leaderDim)} style={{ '--i': i } as CSSProperties}>
                   <path className={cx(styles.line, shown ? styles.lineShown : styles.lineHidden, active === i && styles.lineActive)} d={l.d} pathLength={1} />
-                  {l.joints.map(([x, y], j) => (
-                    <rect
-                      key={j}
-                      className={cx(styles.joint, shown ? styles.jointShown : styles.jointHidden)}
-                      x={x - 2.5}
-                      y={y - 2.5}
-                      width={5}
-                      height={5}
-                      style={{ '--j': j } as CSSProperties}
-                    />
-                  ))}
-                  <circle className={cx(styles.terminal, shown ? styles.terminalShown : styles.terminalHidden, active === i && styles.terminalActive)} cx={l.tx} cy={l.ty} r={3.5} />
                 </g>
               ))}
             </svg>
@@ -366,10 +328,7 @@ export default function PortraitCallouts({
 }
 
 .root {
-  --pc-font-display: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --pc-font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --pc-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --pc-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --accent: #1f3d14;
 
   position: relative;
   isolation: isolate;
@@ -377,54 +336,59 @@ export default function PortraitCallouts({
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  padding-block: 40px 44px;
+  padding-block: 32px 36px;
   padding-inline: 20px;
   border-radius: 28px;
-  background: #1c3fd6;
-  color: #ffffff;
-  font-family: var(--pc-font-ui);
-  accent-color: #e3ff5a;
+  background: #e6e5da;
+  color: #16241a;
+  font-family: 'Public Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  accent-color: var(--accent);
 }
 
-.root::selection,
-.name::selection,
-.wordInner::selection,
-.role::selection,
 .label::selection,
 .text::selection {
-  background: #e3ff5a;
-  color: #0a1a78;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, #ffffff 40%, transparent);
 }
 
 .keylight,
-.sweep,
-.grain {
+.sweep {
   position: absolute;
   pointer-events: none;
   z-index: -1;
 }
 
 .keylight {
-  inset-block-start: -10%;
+  inset-block-start: -18%;
   inset-inline-start: 0;
   inline-size: 100%;
-  block-size: 85%;
-  background: radial-gradient(46% 62% at 46% 30%, color-mix(in srgb, #4f74ff 80%, #fff 8%) 0%, transparent 72%);
-  transform-origin: 46% 30%;
+  block-size: 90%;
+  background: radial-gradient(42% 60% at 50% 34%, color-mix(in srgb, #ffffff 40%, transparent) 0%, color-mix(in srgb, #ffffff 0%, transparent) 72%);
+  transform-origin: 50% 34%;
 }
 
 .sweep {
   inset: 0;
-  background:
-    linear-gradient(180deg, transparent 58%, color-mix(in srgb, #0a1a78 55%, transparent) 100%),
-    radial-gradient(130% 100% at 50% 40%, transparent 55%, color-mix(in srgb, #0a1a78 70%, transparent) 100%);
-}
-
-.grain {
-  inset: 0;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 .8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  opacity: 0.2;
-  mix-blend-mode: soft-light;
+  background: radial-gradient(120% 70% at 50% 108%, color-mix(in srgb, #cfcebf 0%, transparent) 0%, transparent 60%);
 }
 
 .figure {
@@ -435,41 +399,53 @@ export default function PortraitCallouts({
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'portrait' 'caption' 'start' 'end';
+  grid-template-areas: 'product' 'start' 'end';
   justify-items: stretch;
 }
 
-.portrait {
-  grid-area: portrait;
+/* product hero */
+.product {
+  grid-area: product;
   position: relative;
   justify-self: center;
-  inline-size: min(100%, 420px);
+  inline-size: min(88%, 360px);
   z-index: 1;
 }
 
 .cast {
   position: absolute;
   z-index: -1;
-  inset-block: 20% -7%;
-  inset-inline: 22% -13%;
-  border-radius: 4px;
-  background: radial-gradient(closest-side, rgba(3, 9, 58, 0.85), rgba(3, 9, 58, 0.45) 60%, transparent);
-  filter: blur(26px);
-  transform: skewX(-6deg);
+  inset-block: 30% -6%;
+  inset-inline: 14% -8%;
+  border-radius: 8px;
+  background: radial-gradient(closest-side, rgba(25, 45, 30, 0.42), rgba(25, 45, 30, 0.16) 60%, transparent);
+  filter: blur(28px);
+  transform: skewX(-5deg);
 }
 
 .frame {
   position: relative;
   aspect-ratio: 4 / 5;
-  border-radius: 6px;
+  border-radius: 10px;
   overflow: hidden;
-  background: #0a1a78;
+  background: #d6e2cc;
   box-shadow:
-    0 2px 4px rgba(3, 9, 58, 0.35),
-    0 30px 60px -24px rgba(3, 9, 58, 0.8);
+    0 1px 2px rgba(25, 45, 30, 0.18),
+    0 30px 60px -28px rgba(25, 45, 30, 0.55);
 }
 
-.lens {
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(38% 30% at 50% 30%, color-mix(in srgb, #ffffff 42%, transparent), transparent 70%),
+    radial-gradient(26% 46% at 50% 62%, color-mix(in srgb, #e0ecd2 55%, transparent), transparent 72%),
+    linear-gradient(180deg, #a9c493 0%, #d6e2cc 62%, #5f8a4a 100%);
+}
+
+.focusPull {
   position: absolute;
   inset: 0;
 }
@@ -480,79 +456,37 @@ export default function PortraitCallouts({
   block-size: 100%;
   object-fit: cover;
   user-select: none;
-  filter: contrast(1.06) saturate(1.04);
-  transform: scale(1.04);
+  transform: scale(1.02);
   transform-origin: var(--pc-sx) var(--pc-sy);
-  transition:
-    transform 900ms var(--pc-out),
-    filter 600ms var(--pc-out);
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .photoFocused {
-  transform: scale(1.12);
+  transform: scale(1.06);
 }
 
-.monogram {
-  display: grid;
-  place-items: center;
-  block-size: 100%;
-  font-family: var(--pc-font-display);
-  font-size: 112px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  color: color-mix(in srgb, #ffffff 85%, transparent);
-  background:
-    radial-gradient(70% 55% at 30% 20%, color-mix(in srgb, #4f74ff 70%, transparent), transparent 70%),
-    linear-gradient(160deg, #1c3fd6 0%, #0a1a78 100%);
-}
-
-.spill {
+.vignette {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, #1c3fd6 34%, transparent) 0%, transparent 22%, transparent 78%, color-mix(in srgb, #1c3fd6 34%, transparent) 100%),
-    linear-gradient(180deg, transparent 62%, color-mix(in srgb, #0a1a78 48%, transparent) 100%);
-  mix-blend-mode: multiply;
+  background: radial-gradient(90% 70% at 50% 40%, transparent 60%, color-mix(in srgb, #1c3020 28%, transparent) 100%);
 }
 
 .shade {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: color-mix(in srgb, #0a1a78 72%, transparent);
-  mask-image: radial-gradient(ellipse 24% 19.2% at var(--pc-sx) var(--pc-sy), transparent 62%, #000 100%);
+  background: color-mix(in srgb, #1c3020 34%, transparent);
+  mask-image: radial-gradient(circle at var(--pc-sx) var(--pc-sy), transparent 22%, #000 34%);
   opacity: 0;
   transition:
-    opacity 420ms var(--pc-out),
-    --pc-sx 700ms var(--pc-out),
-    --pc-sy 700ms var(--pc-out);
+    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    --pc-sx 820ms cubic-bezier(0.34, 1.2, 0.4, 1),
+    --pc-sy 820ms cubic-bezier(0.34, 1.2, 0.4, 1);
 }
 
 .shadeFocused {
   opacity: 1;
-}
-
-.ring {
-  position: absolute;
-  inset-inline-start: var(--pc-sx);
-  inset-block-start: var(--pc-sy);
-  inline-size: 36%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, #ffffff 80%, transparent);
-  box-shadow: 0 0 0 1px rgba(3, 9, 58, 0.18);
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.6);
-  transition:
-    opacity 320ms var(--pc-out),
-    transform 620ms var(--pc-out);
-}
-
-.ringFocused {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
 }
 
 .anchor {
@@ -565,16 +499,14 @@ export default function PortraitCallouts({
   margin-inline-start: -13px;
   margin-block-start: -13px;
   border-radius: 50%;
-  background: #e3ff5a;
-  color: #0a1a78;
-  box-shadow:
-    0 0 0 1.5px #0a1a78,
-    0 4px 10px -2px rgba(3, 9, 58, 0.55);
-  transition: transform 420ms var(--pc-out);
+  background: #ffffff;
+  color: #16241a;
+  box-shadow: 0 4px 12px -2px rgba(25, 45, 30, 0.45);
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .anchorActive {
-  transform: scale(1.18);
+  transform: scale(1.16);
 }
 
 .anchorNum {
@@ -588,7 +520,7 @@ export default function PortraitCallouts({
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid #e3ff5a;
+  border: 1px solid #ffffff;
   opacity: 0;
 }
 
@@ -598,75 +530,88 @@ export default function PortraitCallouts({
   border-radius: inherit;
   pointer-events: none;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-.marks {
+/* the magnifying lens */
+.lens {
   position: absolute;
-  inset: -14px;
+  z-index: 3;
+  inset-inline-start: var(--pc-sx);
+  inset-block-start: var(--pc-sy);
+  inline-size: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
   pointer-events: none;
-  --m: color-mix(in srgb, #ffffff 55%, transparent);
+  transform: translate(-50%, -50%);
+  transition:
+    --pc-sx 820ms cubic-bezier(0.34, 1.2, 0.4, 1),
+    --pc-sy 820ms cubic-bezier(0.34, 1.2, 0.4, 1),
+    transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  filter: drop-shadow(0 22px 22px rgba(25, 45, 30, 0.32));
+}
+
+.lensFocused {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.lensView {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #d6e2cc;
+}
+
+.lensPhoto {
+  position: absolute;
+  inset-inline-start: calc(50% - var(--pc-sx) * var(--pc-k));
+  inset-block-start: calc(50% - var(--pc-sy) * var(--pc-k) * 1.25);
+  inline-size: calc(var(--pc-k) * 100%);
+  block-size: calc(var(--pc-k) * 125%);
+  max-inline-size: none;
+  object-fit: cover;
+  user-select: none;
+}
+
+.lensGlass {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
   background:
-    linear-gradient(var(--m), var(--m)) top left / 14px 1px no-repeat,
-    linear-gradient(var(--m), var(--m)) top left / 1px 14px no-repeat,
-    linear-gradient(var(--m), var(--m)) top right / 14px 1px no-repeat,
-    linear-gradient(var(--m), var(--m)) top right / 1px 14px no-repeat,
-    linear-gradient(var(--m), var(--m)) bottom left / 14px 1px no-repeat,
-    linear-gradient(var(--m), var(--m)) bottom left / 1px 14px no-repeat,
-    linear-gradient(var(--m), var(--m)) bottom right / 14px 1px no-repeat,
-    linear-gradient(var(--m), var(--m)) bottom right / 1px 14px no-repeat;
+    radial-gradient(30% 18% at 33% 20%, color-mix(in srgb, #ffffff 80%, transparent), transparent 72%),
+    radial-gradient(circle at 50% 50%, transparent 60%, color-mix(in srgb, #1c3020 18%, transparent) 86%, color-mix(in srgb, #ffffff 55%, transparent) 98%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #1c3020 30%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, #ffffff 92%, transparent),
+    inset 0 0 0 5px color-mix(in srgb, #eef4e6 38%, transparent),
+    inset -12px -16px 28px color-mix(in srgb, #ffffff 42%, transparent),
+    inset 10px 14px 26px color-mix(in srgb, #1c3020 30%, transparent);
 }
 
-.caption {
-  grid-area: caption;
+.lensMark {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
   display: grid;
-  gap: 12px;
-  margin-block-start: 36px;
-  min-inline-size: 0;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  margin-inline-start: -13px;
+  margin-block-start: -13px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #16241a;
+  box-shadow: 0 4px 12px -2px rgba(25, 45, 30, 0.45);
 }
 
-.name {
-  font-family: var(--pc-font-display);
-  font-size: 48px;
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-  overflow-wrap: anywhere;
-}
-
-.nameLong {
-  font-size: 36px;
-  line-height: 1;
-}
-
-.word {
-  display: inline-block;
-  max-inline-size: 100%;
-  overflow: clip;
-  overflow-clip-margin: 0.12em;
-  padding-block-end: 0.08em;
-  vertical-align: top;
-}
-
-.wordInner {
-  display: inline-block;
-  max-inline-size: 100%;
-}
-
-.role {
-  max-inline-size: 34ch;
-  font-size: 17px;
-  line-height: 1.45;
-  color: #d5dcff;
-  text-wrap: pretty;
-  overflow-wrap: anywhere;
-}
+/* callouts */
 
 .columnStart,
 .columnEnd {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   display: grid;
   margin: 0;
   padding: 0;
@@ -676,7 +621,7 @@ export default function PortraitCallouts({
 .columnStart {
   grid-area: start;
   margin-block-start: 28px;
-  border-block-start: 1px solid color-mix(in srgb, #ffffff 18%, transparent);
+  border-block-start: 1px solid color-mix(in srgb, #16241a 12%, transparent);
 }
 
 .columnEnd {
@@ -685,9 +630,8 @@ export default function PortraitCallouts({
 
 .item {
   display: block;
-  border-block-end: 1px solid color-mix(in srgb, #ffffff 18%, transparent);
+  border-block-end: 1px solid color-mix(in srgb, #16241a 12%, transparent);
 }
-
 
 .callout {
   position: relative;
@@ -708,17 +652,17 @@ export default function PortraitCallouts({
   text-align: start;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 320ms var(--pc-out);
+  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .callout:focus-visible {
-  outline: 2px solid #e3ff5a;
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 4px;
 }
 
 .calloutDim {
-  opacity: 0.42;
+  opacity: 0.4;
 }
 
 .marker {
@@ -731,13 +675,16 @@ export default function PortraitCallouts({
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: #0a1a78;
-  background: #e3ff5a;
-  transition: transform 420ms var(--pc-out);
+  color: #ffffff;
+  background: #16241a;
+  transition:
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .markerActive {
   transform: scale(1.12);
+  background: var(--accent);
 }
 
 .pin {
@@ -746,126 +693,107 @@ export default function PortraitCallouts({
 
 .copy {
   display: grid;
-  gap: 4px;
+  justify-items: start;
+  gap: 8px;
   min-inline-size: 0;
 }
 
 .label {
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding-block: 5px;
+  padding-inline: 14px;
+  border: 1px solid color-mix(in srgb, #16241a 55%, transparent);
+  border-radius: 999px;
   font-size: 14px;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.005em;
-  color: #c4cfff;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #16241a;
   overflow-wrap: anywhere;
-  transition: color 320ms var(--pc-out);
+  transition:
+    color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .labelActive {
-  color: #e3ff5a;
+  color: #16241a;
+  border-color: #16241a;
+  background: #def993;
 }
 
 .text {
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.012em;
-  color: #ffffff;
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.45;
+  color: #666664;
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
 
+/* leader lines */
 .leaders {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  z-index: 2;
+  z-index: 3;
   overflow: visible;
   pointer-events: none;
 }
 
 .leader {
-  transition: opacity 320ms var(--pc-out);
+  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .leaderDim {
-  opacity: 0.22;
-}
-
-.halo {
-  fill: none;
-  stroke: #0a1a78;
-  stroke-opacity: 0.35;
-  stroke-width: 3;
-  stroke-linejoin: miter;
+  opacity: 0.2;
 }
 
 .line {
   fill: none;
-  stroke: #ffffff;
+  stroke: #16241a;
   stroke-width: 1;
   stroke-linejoin: miter;
   stroke-dasharray: 1;
   shape-rendering: geometricPrecision;
-  transition: stroke-width 320ms var(--pc-out);
+  transition: stroke-width 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .lineActive {
   stroke-width: 1.75;
 }
 
-.joint {
-  fill: #1c3fd6;
-  stroke: #ffffff;
-  stroke-width: 1;
-  transform-box: fill-box;
-  transform-origin: center;
+/* entrance: light → product rises and pulls focus → anchors → lines → facts → lens lands */
+.backdropShown {
+  animation: fade 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.terminal {
-  fill: #e3ff5a;
-  stroke: #0a1a78;
-  stroke-width: 1.25;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 420ms var(--pc-out);
-}
-
-.terminalActive {
-  transform: scale(1.45);
-}
-
-/* entrance choreography: light → push-in → name → anchors → lines → facts */
 .keylightShown {
-  animation: light 1400ms var(--pc-out) both;
+  animation: light 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.portraitShown {
-  animation: push 1700ms var(--pc-out) 80ms both;
+.productShown {
+  animation: push 1700ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
 }
 
 .frameShown {
-  animation: wipe 1000ms var(--pc-inout) 80ms both;
+  animation: wipe 1000ms cubic-bezier(0.65, 0, 0.35, 1) 80ms both;
 }
 
-.lensShown {
-  animation: focus 1600ms var(--pc-out) 120ms both;
-}
-
-.marksShown {
-  animation: fade 700ms var(--pc-out) 700ms both;
+.focusPullShown {
+  animation: focus 1600ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
 }
 
 .castShown {
-  animation: fade 1200ms var(--pc-out) 400ms both;
+  animation: fade 1200ms cubic-bezier(0.16, 1, 0.3, 1) 400ms both;
 }
 
-.wordHidden,
-.roleHidden,
 .copyHidden,
 .markerHidden,
 .anchorHidden,
-.jointHidden,
-.terminalHidden {
+.lensHidden {
   opacity: 0;
 }
 
@@ -873,48 +801,33 @@ export default function PortraitCallouts({
   stroke-dashoffset: 1;
 }
 
-.wordShown {
-  animation: riseWord 900ms var(--pc-out) both;
-  animation-delay: calc(380ms + var(--w) * 90ms);
-}
-
-.roleShown {
-  animation: rise 700ms var(--pc-out) 640ms both;
-}
-
 .anchorShown {
-  animation: pop 560ms var(--pc-out) both;
-  animation-delay: calc(820ms + var(--i) * 130ms);
+  animation: pop 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(860ms + var(--i) * 130ms);
 }
 
 .rippleShown {
-  animation: ripple 1100ms var(--pc-out) both;
-  animation-delay: calc(900ms + var(--i) * 130ms);
+  animation: ripple 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(940ms + var(--i) * 130ms);
 }
 
 .lineShown {
-  animation: draw 760ms var(--pc-inout) both;
-  animation-delay: calc(980ms + var(--i) * 130ms);
-}
-
-.jointShown {
-  animation: pop 420ms var(--pc-out) both;
-  animation-delay: calc(1180ms + var(--i) * 130ms + var(--j) * 160ms);
-}
-
-.terminalShown {
-  animation: pop 480ms var(--pc-out) both;
-  animation-delay: calc(1560ms + var(--i) * 130ms);
+  animation: draw 760ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation-delay: calc(1020ms + var(--i) * 130ms);
 }
 
 .markerShown {
-  animation: pop 480ms var(--pc-out) both;
-  animation-delay: calc(900ms + var(--i) * 110ms);
+  animation: pop 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(940ms + var(--i) * 110ms);
 }
 
 .copyShown {
-  animation: rise 720ms var(--pc-out) both;
-  animation-delay: calc(1500ms + var(--i) * 130ms);
+  animation: rise 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(1540ms + var(--i) * 130ms);
+}
+
+.lensShown {
+  animation: land 1100ms cubic-bezier(0.16, 1, 0.3, 1) 1900ms both;
 }
 
 @keyframes light {
@@ -930,7 +843,7 @@ export default function PortraitCallouts({
 
 @keyframes push {
   from {
-    transform: scale(0.93) translateY(18px);
+    transform: scale(0.94) translateY(20px);
   }
   to {
     transform: none;
@@ -939,17 +852,17 @@ export default function PortraitCallouts({
 
 @keyframes wipe {
   from {
-    clip-path: inset(100% 0 0 0 round 6px);
+    clip-path: inset(100% 0 0 0 round 10px);
   }
   to {
-    clip-path: inset(0 0 0 0 round 6px);
+    clip-path: inset(0 0 0 0 round 10px);
   }
 }
 
 @keyframes focus {
   from {
-    transform: scale(1.2);
-    filter: blur(10px) brightness(0.7);
+    transform: scale(1.18);
+    filter: blur(10px) brightness(1.2);
   }
   to {
     transform: none;
@@ -966,12 +879,21 @@ export default function PortraitCallouts({
   }
 }
 
-@keyframes riseWord {
-  from {
-    transform: translateY(105%);
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -70%) scale(0.5);
   }
-  to {
-    transform: none;
+  55% {
+    opacity: 1;
+    transform: translate(-50%, -48%) scale(1.04, 0.96);
+  }
+  78% {
+    transform: translate(-50%, -51%) scale(0.98, 1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -1023,62 +945,37 @@ export default function PortraitCallouts({
 
 @container (min-width: 760px) {
   .root {
-    padding-block: 64px;
+    padding-block: 36px;
     padding-inline: 56px;
   }
 
   .stage {
-    grid-template-columns: minmax(0, 0.78fr) minmax(320px, 1.2fr) minmax(0, 1.05fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      'start portrait caption'
-      'start portrait end';
-    column-gap: 80px;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 1.3fr) minmax(0, 1fr);
+    grid-template-areas: 'start product end';
+    column-gap: 72px;
+    align-items: center;
   }
 
-  .portrait {
+  .product {
     inline-size: 100%;
-  }
-
-  .caption {
-    margin-block-start: 0;
-    margin-inline-start: -116px;
-    gap: 18px;
-    position: relative;
-    z-index: 4;
-  }
-
-  .name {
-    font-size: clamp(56px, 7.6cqi, 104px);
-    line-height: 0.9;
-    text-wrap: balance;
-    text-shadow: 0 1px 2px rgba(3, 9, 58, 0.25), 0 8px 30px rgba(3, 9, 58, 0.3);
-  }
-
-  .nameLong {
-    font-size: clamp(40px, 4.6cqi, 60px);
-  }
-
-  .role {
-    margin-inline-start: 116px;
-  }
-
-  .columnStart {
+    max-inline-size: 440px;
     align-self: center;
-    margin-block-start: 22%;
-    gap: 28px;
-  }
-
-  .columnEnd {
-    align-self: center;
-    margin-block-start: 48px;
-    gap: 22px;
   }
 
   .columnStart,
   .columnEnd {
-    display: grid;
+    align-self: stretch;
+    align-content: space-between;
+    row-gap: 28px;
+  }
+
+  .columnStart {
+    margin-block-start: 0;
+    padding-block: 6% 22%;
+  }
+
+  .columnEnd {
+    padding-block: 22% 6%;
   }
 
   .item,
@@ -1096,27 +993,26 @@ export default function PortraitCallouts({
     display: none;
   }
 
-  .anchor {
-    inline-size: 14px;
-    block-size: 14px;
-    margin-inline-start: -7px;
-    margin-block-start: -7px;
-    background: #0a1a78;
+  .anchor,
+  .lensMark {
+    inline-size: 12px;
+    block-size: 12px;
+    margin-inline-start: -6px;
+    margin-block-start: -6px;
+    background: transparent;
     box-shadow:
-      inset 0 0 0 1.5px #ffffff,
-      inset 0 0 0 4px #0a1a78,
-      inset 0 0 0 7px #e3ff5a,
-      0 2px 6px rgba(3, 9, 58, 0.5);
+      inset 0 0 0 1px #16241a,
+      0 0 0 1px color-mix(in srgb, #ffffff 45%, transparent);
   }
 
   .anchorActive {
-    transform: scale(1.4);
+    transform: scale(1.3);
   }
 
   .pin {
     display: block;
     position: absolute;
-    inset-block-start: 15px;
+    inset-block-start: 21px;
     inset-inline-start: -18px;
     inline-size: 1px;
     block-size: 1px;
@@ -1139,43 +1035,40 @@ export default function PortraitCallouts({
 @media (prefers-reduced-motion: reduce) {
   .photo,
   .shade,
-  .ring,
+  .lens,
   .anchor,
   .marker,
-  .terminal,
   .line {
     transition: opacity 200ms ease;
   }
 
   .photoFocused {
-    transform: scale(1.04);
+    transform: scale(1.02);
+  }
+
+  .lensFocused {
+    transform: translate(-50%, -50%);
   }
 
   .keylightShown,
-  .portraitShown,
+  .backdropShown,
+  .productShown,
   .frameShown,
-  .lensShown,
-  .marksShown,
+  .focusPullShown,
   .castShown,
-  .wordShown,
-  .roleShown,
   .anchorShown,
   .rippleShown,
   .lineShown,
-  .jointShown,
-  .terminalShown,
   .markerShown,
-  .copyShown {
+  .copyShown,
+  .lensShown {
     animation: none;
   }
 
-  .wordHidden,
-  .roleHidden,
   .copyHidden,
   .markerHidden,
   .anchorHidden,
-  .jointHidden,
-  .terminalHidden {
+    .lensHidden {
     opacity: 1;
   }
 

@@ -1,6 +1,6 @@
 Create a custom element called "Class Week Grid". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: classes (name, day, start, end, type), types and colours, week starts on, highlight today on/off, clock format (12 or 24 hour). Add other settings if they help.
+The site owner must be able to change: classes (name, day, start, end, type), types and colours, week starts on, highlight today on/off, clock format (12 or 24 hour), close button label. Add other settings if they help.
 
 ```tsx
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -44,6 +44,7 @@ export interface ClassWeekGridProps {
   startsInLabel?: string;
   earlierLabel?: string;
   emptyLabel?: string;
+  closeLabel?: string;
   hourUnit?: string;
   minuteUnit?: string;
   dayLabels?: DayLabel[];
@@ -51,9 +52,9 @@ export interface ClassWeekGridProps {
 }
 
 export const defaultTypes: ClassType[] = [
-  { name: 'Pilates', color: '#7e9b7c' },
-  { name: 'Yoga', color: '#c27a5c' },
-  { name: 'Strength', color: '#4b6b8c' },
+  { name: 'Pilates', color: '#e3b94c' },
+  { name: 'Yoga', color: '#ea7f90' },
+  { name: 'Strength', color: '#4a8fdb' },
 ];
 
 export const defaultClasses: ClassBlock[] = [
@@ -98,7 +99,7 @@ interface Item {
 }
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-const FALLBACK_COLOR = '#8a8578';
+const FALLBACK_COLOR = '#8b8190';
 const COMPACT_BELOW = 800;
 const WEEK_MIN = 7 * 1440;
 
@@ -148,6 +149,7 @@ export default function ClassWeekGrid({
   startsInLabel = 'in',
   earlierLabel = 'Earlier today',
   emptyLabel = 'Nothing scheduled',
+  closeLabel = 'Close',
   hourUnit = 'h',
   minuteUnit = 'm',
   dayLabels = defaultDayLabels,
@@ -155,6 +157,9 @@ export default function ClassWeekGrid({
 }: ClassWeekGridProps) {
   const rootRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLElement | null>(null);
   const swipe = useRef({ id: -1, x: 0, y: 0, dx: 0, active: false });
 
   const [now, setNow] = useState<Date | null>(null);
@@ -167,6 +172,9 @@ export default function ClassWeekGrid({
   const [picked, setPicked] = useState<number | null>(null);
   const [dayPick, setDayPick] = useState<number | null>(null);
   const [dir, setDir] = useState(0);
+  const [openId, setOpenId] = useState<number | null>(null);
+  const [nowY, setNowY] = useState<number | null>(null);
+  const [onScreen, setOnScreen] = useState(true);
 
   useIsoLayoutEffect(() => {
     const root = rootRef.current;
@@ -200,6 +208,14 @@ export default function ClassWeekGrid({
       },
       { threshold: 0.12 },
     );
+    io.observe(root);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
     io.observe(root);
     return () => io.disconnect();
   }, []);
@@ -257,6 +273,63 @@ export default function ClassWeekGrid({
   const todayWd = now ? now.getDay() : -1;
   const nowMin = now ? now.getHours() * 60 + now.getMinutes() : 0;
   const todayCol = highlightToday && now ? colOf(todayWd) : -1;
+
+  useIsoLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || compact || !now || starts.length === 0) {
+      setNowY(null);
+      return;
+    }
+    const measure = () => {
+      const rows = Array.from(grid.querySelectorAll<HTMLElement>('[data-row]'));
+      const last = starts.length - 1;
+      if (rows.length !== starts.length || nowMin < starts[0]) {
+        setNowY(null);
+        return;
+      }
+      let r = last;
+      for (let k = 0; k < last; k += 1) {
+        if (nowMin < starts[k + 1]) {
+          r = k;
+          break;
+        }
+      }
+      let y: number;
+      if (r < last) {
+        const frac = (nowMin - starts[r]) / (starts[r + 1] - starts[r]);
+        y = rows[r].offsetTop + frac * (rows[r + 1].offsetTop - rows[r].offsetTop);
+      } else {
+        const frac = (nowMin - starts[r]) / 60;
+        if (frac > 1) {
+          setNowY(null);
+          return;
+        }
+        y = rows[r].offsetTop + frac * rows[r].offsetHeight;
+      }
+      setNowY(Math.round(y));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(grid);
+    return () => ro.disconnect();
+  }, [compact, now, nowMin, starts, filter, timeFormat]);
+
+  useEffect(() => {
+    if (openId === null) return;
+    closeRef.current?.focus();
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenId(null);
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        closeRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      trigger.current?.focus();
+    };
+  }, [openId]);
 
   const delta = (i: Item) => {
     let d = ((i.wd - todayWd + 7) % 7) * 1440 + i.start - nowMin;
@@ -375,6 +448,7 @@ export default function ClassWeekGrid({
       i.id === nextId && i.id === activeId && styles.tileNextActive,
       i.id === nextId && lifted && !reduced && styles.tileRing,
       i.id === activeId && styles.tileActive,
+      highlightToday && now && i.wd === todayWd && i.start <= nowMin && nowMin < i.end && styles.tileLive,
       !matchIds.has(i.id) && styles.tileDim,
       phase === 'armed' && styles.tileHidden,
       phase === 'in' && styles.tileIn,
@@ -409,20 +483,21 @@ export default function ClassWeekGrid({
     </div>
   );
 
-  const status = activeItem ? statusOf(activeItem) : '';
-  const startClock = activeItem ? clock(activeItem.start, timeFormat) : null;
+  const dockItem = (compact ? activeItem : items.find((i) => i.id === nextId)) ?? activeItem;
+  const status = dockItem ? statusOf(dockItem) : '';
+  const startClock = dockItem ? clock(dockItem.start, timeFormat) : null;
 
-  const dock = activeItem && startClock && (
-    <div className={styles.dock} style={{ '--c': colorOf(activeItem.type) } as CSSProperties} aria-live="polite">
-      <div key={activeItem.id} className={styles.dockSwap}>
+  const dock = dockItem && startClock && (
+    <div className={styles.dock} style={{ '--c': colorOf(dockItem.type) } as CSSProperties} aria-live="polite">
+      <div key={dockItem.id} className={styles.dockSwap}>
         <div className={styles.dockSwatch}>
           <span className={styles.dockClock}>{startClock.text}</span>
           {startClock.suffix && <span className={styles.dockSuffix}>{startClock.suffix}</span>}
         </div>
         <div className={styles.dockBody}>
-          <p className={styles.dockName}>{activeItem.name}</p>
+          <p className={styles.dockName}>{dockItem.name}</p>
           <p className={styles.dockMeta}>
-            {labelOf(activeItem.wd).long} {'\u00b7'} {range(activeItem.start, activeItem.end, timeFormat)} {'\u00b7'} {span(length(activeItem))} {'\u00b7'} {activeItem.type}
+            {labelOf(dockItem.wd).long} {'\u00b7'} {range(dockItem.start, dockItem.end, timeFormat)} {'\u00b7'} {span(length(dockItem))} {'\u00b7'} {dockItem.type}
           </p>
         </div>
         {status && <p className={styles.dockStatus}>{status}</p>}
@@ -521,10 +596,13 @@ export default function ClassWeekGrid({
     byCell.set(key, [...(byCell.get(key) ?? []), i]);
   });
   const rowCount = starts.length;
+  const nowClock = clock(nowMin, timeFormat);
+  const openItem = openId !== null ? items.find((i) => i.id === openId) ?? null : null;
+  const openClock = openItem ? clock(openItem.start, timeFormat) : null;
 
   return (
     <section ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle} aria-label={ariaLabel}>
-      <div className={styles.grid} style={{ gridTemplateColumns: cols, gridTemplateRows: `auto repeat(${rowCount}, auto)` }}>
+      <div ref={gridRef} className={styles.grid} style={{ gridTemplateColumns: cols, gridTemplateRows: `auto repeat(${rowCount}, auto)` }}>
         {todayCol >= 0 && (
           <span
             className={lifted ? `${styles.panel} ${styles.panelUp}` : styles.panel}
@@ -533,8 +611,23 @@ export default function ClassWeekGrid({
           />
         )}
         {starts.map((s, r) => (
-          <span key={`l${s}`} className={styles.rowLine} style={{ gridColumn: '1 / -1', gridRow: r + 2 }} aria-hidden="true" />
+          <span key={`l${s}`} data-row={r} className={styles.rowLine} style={{ gridColumn: '1 / -1', gridRow: r + 2 }} aria-hidden="true" />
         ))}
+
+        {todayCol >= 0 && nowY !== null && (
+          <div
+            className={[styles.nowTrack, lifted && styles.nowUp, !onScreen && styles.nowPaused].filter(Boolean).join(' ')}
+            style={{ gridColumn: todayCol + 2, gridRow: `1 / span ${rowCount + 1}` }}
+            aria-hidden="true"
+          >
+            <span className={styles.nowLine} style={{ insetBlockStart: nowY }}>
+              <span className={styles.nowChip}>
+                {nowClock.text}
+                {nowClock.suffix && ` ${nowClock.suffix}`}
+              </span>
+            </span>
+          </div>
+        )}
 
         {weekOrder.map((wd, c) => {
           const isToday = c === todayCol;
@@ -593,7 +686,11 @@ export default function ClassWeekGrid({
                     aria-label={tileLabel(i)}
                     aria-hidden={!matchIds.has(i.id) || undefined}
                     tabIndex={matchIds.has(i.id) ? 0 : -1}
-                    onClick={() => setPicked(i.id)}
+                    onClick={(e) => {
+                      trigger.current = e.currentTarget;
+                      setPicked(i.id);
+                      setOpenId(i.id);
+                    }}
                   >
                     <span className={c === todayCol ? `${styles.tileName} ${styles.tileNameToday}` : styles.tileName}>{i.name}</span>
                     <span className={styles.tileTime}>{range(i.start, i.end, timeFormat)}</span>
@@ -611,13 +708,47 @@ export default function ClassWeekGrid({
         {dock}
         {chips}
       </div>
+
+      {openItem && openClock && (
+        <div className={styles.scrim} onClick={() => setOpenId(null)}>
+          <div
+            className={styles.glass}
+            role="dialog"
+            aria-modal="true"
+            aria-label={openItem.name}
+            style={{ '--c': colorOf(openItem.type) } as CSSProperties}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={styles.glassTop}>
+              <span className={styles.glassType}>
+                <span className={styles.chipDot} aria-hidden="true" />
+                {openItem.type}
+              </span>
+              <button ref={closeRef} type="button" className={styles.glassClose} aria-label={closeLabel} onClick={() => setOpenId(null)}>
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+                </svg>
+              </button>
+            </div>
+            <p className={styles.glassTime}>
+              {openClock.text}
+              {openClock.suffix && <span className={styles.glassSuffix}>{openClock.suffix}</span>}
+            </p>
+            <h3 className={styles.glassName}>{openItem.name}</h3>
+            <p className={styles.glassMeta}>
+              {labelOf(openItem.wd).long} {'\u00b7'} {range(openItem.start, openItem.end, timeFormat)} {'\u00b7'} {span(length(openItem))}
+            </p>
+            {statusOf(openItem) && <p className={styles.glassStatus}>{statusOf(openItem)}</p>}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
 ```
 
 ```css
-/* Studio linen: oat-white weave, sage / clay / denim paper tiles, today's column lifted off the cloth. */
+/* Clean modern: white ground, flat tinted tiles with hairlines, today's column lifted. */
 
 .root {
   --cw-font-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
@@ -628,33 +759,50 @@ export default function ClassWeekGrid({
   isolation: isolate;
   box-sizing: border-box;
   inline-size: 100%;
-  padding: 48px 28px 28px;
-  border-radius: 28px;
-  color: #24221e;
+  padding: 80px 56px 56px;
+  border-radius: 32px;
+  color: #2a2330;
   font-family: var(--cw-font-body);
   font-size: 16px;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
-  background: #f2eee4;
-  box-shadow: inset 0 0 0 1px rgba(70, 58, 38, 0.16);
+  background-color: #aab99c;
+  background-image: url('https://static.wixstatic.com/media/11062b_c6e36b742cae4614a9228bb4a1d8455d~mv2.jpg/v1/fill/w_1785,h_1190,al_c,q_90,usm_0.66_1.00_0.01,enc_avif,quality_auto/Green%20Landscape.jpg');
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px rgba(42, 35, 48, 0.08);
 }
 
+/* The frosted sheet is a pre-blurred copy of the photo, clipped to the sheet. No backdrop-filter, so hovering never re-renders it. */
 .root::before {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-color: #aab99c;
+  background-image: url('https://static.wixstatic.com/media/11062b_c6e36b742cae4614a9228bb4a1d8455d~mv2.jpg/v1/fill/w_1785,h_1190,al_c,q_90,usm_0.66_1.00_0.01,enc_avif,quality_auto/Green%20Landscape.jpg');
+  background-position: center;
+  background-size: cover;
+  filter: blur(28px);
+  will-change: transform;
+  clip-path: inset(44px round 24px);
+}
+
+.root::after {
+  content: '';
+  position: absolute;
+  inset: 44px;
   z-index: -1;
   pointer-events: none;
-  border-radius: inherit;
-  background:
-    repeating-linear-gradient(0deg, rgba(90, 72, 44, 0.05) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgba(90, 72, 44, 0.04) 0 1px, transparent 1px 5px),
-    radial-gradient(120% 70% at 18% 0%, rgba(255, 255, 255, 0.6), transparent 62%);
+  border-radius: calc(32px - 8px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.42) 55%, rgba(255, 255, 255, 0.5));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
 }
 
 .root::selection {
-  background: #cfdcea;
-  color: #24221e;
+  background: #f3cfdc;
+  color: #2a2330;
 }
 
 @supports (transition-timing-function: linear(0, 1)) {
@@ -664,8 +812,17 @@ export default function ClassWeekGrid({
 }
 
 .rootCompact {
-  padding: 16px 14px 18px;
-  border-radius: 24px;
+  padding: 40px 30px 42px;
+  border-radius: 16px;
+}
+
+.rootCompact::before {
+  clip-path: inset(24px round 14px);
+}
+
+.rootCompact::after {
+  inset: 24px;
+  border-radius: 14px;
 }
 
 /* ---------- wide grid ---------- */
@@ -681,12 +838,11 @@ export default function ClassWeekGrid({
   z-index: 1;
   margin-block: -14px;
   margin-inline: 2px;
-  border-radius: 24px;
-  background: #fdfbf6;
+  border-radius: 26px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.5));
   box-shadow:
-    0 0 0 1px rgba(70, 58, 38, 0.1),
-    0 2px 4px rgba(60, 48, 28, 0.06),
-    0 26px 40px -26px rgba(60, 48, 28, 0.45);
+    0 0 0 1px rgba(42, 35, 48, 0.08),
+    0 12px 28px -14px rgba(42, 35, 48, 0.18);
   opacity: 0;
   translate: 0 4px;
   transition:
@@ -701,7 +857,7 @@ export default function ClassWeekGrid({
 
 .rowLine {
   z-index: 0;
-  border-block-end: 1px dashed rgba(70, 58, 38, 0.24);
+  border-block-end: 1px solid rgba(42, 35, 48, 0.07);
   pointer-events: none;
 }
 
@@ -727,7 +883,7 @@ export default function ClassWeekGrid({
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: #665e51;
+  color: #5f5362;
 }
 
 .headToday {
@@ -752,7 +908,7 @@ export default function ClassWeekGrid({
   font-weight: 650;
   line-height: 0.9;
   letter-spacing: -0.045em;
-  color: #24221e;
+  color: #2a2330;
 }
 
 .todayText {
@@ -773,7 +929,7 @@ export default function ClassWeekGrid({
   align-self: flex-start;
   padding: 3px 10px;
   border-radius: 99px;
-  background: #3d5f86;
+  background: #211d26;
   color: #fff;
   font-size: 12px;
   font-weight: 650;
@@ -787,7 +943,7 @@ export default function ClassWeekGrid({
   font-size: 12px;
   font-weight: 560;
   line-height: 1.2;
-  color: #665e51;
+  color: #5f5362;
   white-space: nowrap;
 }
 
@@ -809,7 +965,7 @@ export default function ClassWeekGrid({
   inline-size: 4px;
   block-size: 4px;
   border-radius: 50%;
-  background: rgba(70, 58, 38, 0.2);
+  background: rgba(138, 79, 125, 0.35);
 }
 
 .cell {
@@ -828,8 +984,8 @@ export default function ClassWeekGrid({
 /* ---------- paper tiles ---------- */
 
 .tile {
-  --tile-ink: color-mix(in srgb, var(--c) 22%, #1b1a17);
-  --tile-strong: color-mix(in srgb, var(--c) 60%, #12161a);
+  --tile-ink: color-mix(in srgb, var(--c) 32%, #2a2330);
+  --tile-strong: color-mix(in srgb, var(--c) 78%, #1a161d);
 
   position: relative;
   box-sizing: border-box;
@@ -847,11 +1003,8 @@ export default function ClassWeekGrid({
   font: inherit;
   text-align: start;
   cursor: pointer;
-  background: color-mix(in srgb, var(--c) 34%, #fdfbf6);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent),
-    0 1px 1.5px rgba(60, 48, 28, 0.1),
-    0 10px 16px -12px rgba(60, 48, 28, 0.3);
+  background: color-mix(in srgb, var(--c) 30%, rgba(255, 255, 255, 0.9));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 24%, transparent);
   transition:
     opacity 380ms ease,
     transform 520ms var(--cw-spring),
@@ -860,8 +1013,8 @@ export default function ClassWeekGrid({
     background-color 240ms ease;
 }
 
-.tile:hover {
-  transform: translateY(-2px);
+.tile:hover:not(.tileDim):not(.tileNext):not(.tileActive):not(.tileLive) {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.95);
 }
 
 .tile:active {
@@ -870,7 +1023,7 @@ export default function ClassWeekGrid({
 }
 
 .tile:focus-visible {
-  outline: 3px solid #2f5d8f;
+  outline: 3px solid #8a4f7d;
   outline-offset: 3px;
 }
 
@@ -913,31 +1066,28 @@ export default function ClassWeekGrid({
 
 .tileActive {
   box-shadow:
-    0 0 0 2px #fdfbf6,
-    0 0 0 3.5px #24221e,
-    0 10px 16px -12px rgba(60, 48, 28, 0.3);
+    0 0 0 2px #ffffff,
+    0 0 0 3.5px #2a2330;
 }
 
 .tileNext {
   color: #fff;
-  background: var(--tile-strong);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.18),
-    0 14px 22px -12px color-mix(in srgb, var(--c) 80%, #000);
+  background: #211d26;
+  box-shadow: none;
 }
 
 .tileNextActive {
   box-shadow:
-    0 0 0 2px #fdfbf6,
-    0 0 0 3.5px #24221e,
-    0 14px 22px -12px color-mix(in srgb, var(--c) 80%, #000);
+    0 0 0 2px #ffffff,
+    0 0 0 3.5px #2a2330;
 }
 
 .tileTag {
   margin-block-start: 2px;
   padding: 2px 9px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.2);
+  background: #f4b6cc;
+  color: #3a1a2a;
   font-size: 12px;
   font-weight: 650;
   line-height: 1.35;
@@ -947,7 +1097,7 @@ export default function ClassWeekGrid({
   content: '';
   position: absolute;
   inset: -4px;
-  border-radius: 18px;
+  border-radius: 14px;
   border: 2px solid color-mix(in srgb, var(--c) 75%, transparent);
   opacity: 0;
   pointer-events: none;
@@ -1003,12 +1153,10 @@ export default function ClassWeekGrid({
   flex: 1 1 400px;
   min-inline-size: 0;
   padding: 8px;
-  border-radius: 22px;
-  background: #fdfbf6;
-  box-shadow:
-    0 0 0 1px rgba(70, 58, 38, 0.1),
-    0 1px 2px rgba(60, 48, 28, 0.06),
-    0 16px 26px -20px rgba(60, 48, 28, 0.4);
+  border-radius: 30px;
+  background: #211d26;
+  color: #fff;
+  box-shadow: 0 18px 30px -18px rgba(42, 35, 48, 0.55);
 }
 
 .dockSwap {
@@ -1035,9 +1183,10 @@ export default function ClassWeekGrid({
   gap: 2px;
   min-inline-size: 88px;
   padding: 12px 16px;
-  border-radius: 15px;
-  color: #fff;
-  background: color-mix(in srgb, var(--c) 60%, #12161a);
+  border-radius: 22px;
+  color: #3a1a2a;
+  background: #f4b6cc;
+  box-shadow: 0 0 22px rgba(244, 182, 204, 0.55);
 }
 
 .dockClock {
@@ -1079,7 +1228,7 @@ export default function ClassWeekGrid({
   margin: 0;
   font-size: 14px;
   line-height: 1.35;
-  color: #665e51;
+  color: rgba(255, 255, 255, 0.68);
   overflow-wrap: anywhere;
 }
 
@@ -1088,8 +1237,8 @@ export default function ClassWeekGrid({
   margin: 0 6px 0 0;
   padding: 7px 14px;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--c) 26%, #fdfbf6);
-  color: color-mix(in srgb, var(--c) 22%, #1b1a17);
+  background: rgba(255, 255, 255, 0.12);
+  color: #f4c9da;
   font-size: 13px;
   font-weight: 650;
   line-height: 1.25;
@@ -1111,7 +1260,7 @@ export default function ClassWeekGrid({
 }
 
 .chip {
-  --chip-strong: color-mix(in srgb, var(--c, #24221e) 62%, #12161a);
+  --chip-strong: color-mix(in srgb, var(--c, #2a2330) 78%, #1a161d);
 
   box-sizing: border-box;
   display: inline-flex;
@@ -1123,7 +1272,7 @@ export default function ClassWeekGrid({
   padding: 8px 16px;
   border: 0;
   border-radius: 99px;
-  color: #24221e;
+  color: #2a2330;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -1131,8 +1280,8 @@ export default function ClassWeekGrid({
   text-align: start;
   overflow-wrap: anywhere;
   cursor: pointer;
-  background: rgba(253, 251, 246, 0.6);
-  box-shadow: inset 0 0 0 1px rgba(70, 58, 38, 0.22);
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
   transition:
     background-color 220ms ease,
     color 220ms ease,
@@ -1141,7 +1290,7 @@ export default function ClassWeekGrid({
 }
 
 .chip:hover {
-  background: #fdfbf6;
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .chip:active {
@@ -1149,7 +1298,7 @@ export default function ClassWeekGrid({
 }
 
 .chip:focus-visible {
-  outline: 3px solid #2f5d8f;
+  outline: 3px solid #8a4f7d;
   outline-offset: 3px;
 }
 
@@ -1159,7 +1308,7 @@ export default function ClassWeekGrid({
   block-size: 10px;
   border-radius: 50%;
   background: var(--c);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  box-shadow: none;
 }
 
 .chipOn {
@@ -1177,10 +1326,228 @@ export default function ClassWeekGrid({
 }
 
 .chipAll {
-  --chip-strong: #24221e;
+  --chip-strong: #211d26;
+}
+
+.tileLive {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent),
+    0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 0 18px 2px rgba(255, 150, 190, 0.7);
+}
+
+/* ---------- live "now" line ---------- */
+
+.nowTrack {
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 500ms ease 300ms,
+    translate 820ms var(--cw-spring);
+}
+
+.nowUp {
+  opacity: 1;
+  translate: 0 -10px;
+}
+
+.nowLine {
+  position: absolute;
+  inset-inline: 6px;
+  block-size: 2px;
+  margin-block-start: -1px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ff8fb5, #f9c9da);
+  box-shadow: 0 0 12px 1px rgba(255, 143, 181, 0.85);
+  transition: inset-block-start 800ms var(--cw-spring);
+}
+
+.nowLine::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -4px;
+  inset-block-start: -4px;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: #ff8fb5;
+  box-shadow: 0 0 0 0 rgba(255, 143, 181, 0.7);
+  animation: nowPulse 2400ms ease-out infinite;
+}
+
+.nowPaused .nowLine::before {
+  animation-play-state: paused;
+}
+
+.nowChip {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 6px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #211d26;
+  color: #f9c9da;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+@keyframes nowPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 143, 181, 0.7);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px rgba(255, 143, 181, 0);
+  }
+}
+
+/* ---------- glass detail card ---------- */
+
+.scrim {
+  position: absolute;
+  inset: 44px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: scrimIn 360ms ease backwards;
+}
+
+.glass {
+  box-sizing: border-box;
+  inline-size: min(380px, 100%);
+  padding: 20px 22px 24px;
+  border-radius: 28px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.74));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 30px 60px -24px rgba(30, 24, 40, 0.55);
+  animation: glassIn 640ms var(--cw-spring) 60ms backwards;
+}
+
+.glassTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.glassType {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--c) 30%, rgba(255, 255, 255, 0.9));
+  color: #2a2330;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.glassClose {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin: -6px -8px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #2a2330;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.55);
+  transition: background-color 200ms ease;
+}
+
+.glassClose:hover {
+  background: #ffffff;
+}
+
+.glassClose:focus-visible {
+  outline: 3px solid #8a4f7d;
+  outline-offset: 2px;
+}
+
+.glassTime {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 18px 0 0;
+  font-family: var(--cw-font-display);
+  font-size: 64px;
+  font-weight: 650;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.glassSuffix {
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.glassName {
+  margin: 10px 0 0;
+  font-family: var(--cw-font-display);
+  font-size: 26px;
+  font-weight: 620;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.glassMeta {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #4a3f4d;
+  overflow-wrap: anywhere;
+}
+
+.glassStatus {
+  display: inline-block;
+  margin: 14px 0 0;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: #211d26;
+  color: #f9c9da;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@keyframes scrimIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes glassIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+  }
 }
 
 /* ---------- compact: one day at a time ---------- */
+
+.rootCompact .scrim {
+  inset: 24px;
+  border-radius: 14px;
+}
 
 .strip {
   display: grid;
@@ -1202,12 +1569,12 @@ export default function ClassWeekGrid({
   margin: 0;
   padding: 6px 2px;
   border: 0;
-  border-radius: 16px;
-  color: #24221e;
+  border-radius: 20px;
+  color: #2a2330;
   font: inherit;
   cursor: pointer;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px rgba(70, 58, 38, 0.16);
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(42, 35, 48, 0.16);
   transition:
     background-color 240ms ease,
     color 240ms ease,
@@ -1216,7 +1583,7 @@ export default function ClassWeekGrid({
 }
 
 .dayTab:focus-visible {
-  outline: 3px solid #2f5d8f;
+  outline: 3px solid #8a4f7d;
   outline-offset: 2px;
 }
 
@@ -1237,16 +1604,16 @@ export default function ClassWeekGrid({
 
 .dayTabToday {
   translate: 0 -4px;
-  background: #fdfbf6;
+  background: #ffffff;
   box-shadow:
-    0 0 0 1px rgba(70, 58, 38, 0.12),
-    0 12px 16px -10px rgba(60, 48, 28, 0.45);
+    0 0 0 1px rgba(42, 35, 48, 0.12),
+    0 8px 14px -10px rgba(42, 35, 48, 0.25);
 }
 
 .dayTabOn {
   color: #fff;
-  background: #24221e;
-  box-shadow: 0 12px 16px -10px rgba(60, 48, 28, 0.55);
+  background: #211d26;
+  box-shadow: none;
 }
 
 .dayTabDot {
@@ -1255,7 +1622,7 @@ export default function ClassWeekGrid({
   inline-size: 5px;
   block-size: 5px;
   border-radius: 50%;
-  background: #3d5f86;
+  background: #2a2330;
 }
 
 .dayTabDotOn {
@@ -1308,7 +1675,7 @@ export default function ClassWeekGrid({
 }
 
 .row {
-  --tile-ink: color-mix(in srgb, var(--c) 22%, #1b1a17);
+  --tile-ink: color-mix(in srgb, var(--c) 32%, #2a2330);
 
   box-sizing: border-box;
   display: flex;
@@ -1324,11 +1691,8 @@ export default function ClassWeekGrid({
   font: inherit;
   text-align: start;
   cursor: pointer;
-  background: color-mix(in srgb, var(--c) 34%, #fdfbf6);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent),
-    0 1px 1.5px rgba(60, 48, 28, 0.1),
-    0 10px 16px -12px rgba(60, 48, 28, 0.3);
+  background: color-mix(in srgb, var(--c) 30%, rgba(255, 255, 255, 0.9));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 24%, transparent);
   animation: rise 520ms var(--cw-spring) var(--d, 0ms) backwards;
   transition:
     transform 360ms var(--cw-spring),
@@ -1340,22 +1704,20 @@ export default function ClassWeekGrid({
 }
 
 .row:focus-visible {
-  outline: 3px solid #2f5d8f;
+  outline: 3px solid #8a4f7d;
   outline-offset: 3px;
 }
 
 .rowNext {
   color: #fff;
-  background: color-mix(in srgb, var(--c) 60%, #12161a);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.18),
-    0 14px 22px -12px color-mix(in srgb, var(--c) 80%, #000);
+  background: #211d26;
+  box-shadow: none;
 }
 
 .rowOpen {
   box-shadow:
-    0 0 0 2px #fdfbf6,
-    0 0 0 3.5px #24221e;
+    0 0 0 2px #ffffff,
+    0 0 0 3.5px #2a2330;
 }
 
 .rowClock {
@@ -1432,8 +1794,8 @@ export default function ClassWeekGrid({
   border-radius: 18px;
   text-align: center;
   font-size: 15px;
-  color: #665e51;
-  box-shadow: inset 0 0 0 1px rgba(70, 58, 38, 0.2);
+  color: #5f5362;
+  box-shadow: inset 0 0 0 1px rgba(42, 35, 48, 0.2);
 }
 
 /* ---------- reduced motion: a static, finished timetable ---------- */
@@ -1448,10 +1810,18 @@ export default function ClassWeekGrid({
   .dayTab,
   .dayPanel,
   .row,
-  .rowMore {
+  .rowMore,
+  .nowTrack,
+  .nowLine,
+  .glassClose {
     transition: none;
   }
 
+  .scrim,
+  .glass,
+  .nowTrack,
+  .nowLine,
+  .nowLine::before,
   .tileIn,
   .tileRing::after,
   .dockSwap,

@@ -29,12 +29,12 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 const cx = (...c: (string | undefined)[]) => c.filter(Boolean).join(' ');
 
 export default function StitchedCompare({
-  beforeImage = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1400&h=900&fit=crop&auto=format&q=80',
-  beforeAlt = 'The sitting room before the re-upholstery refresh',
-  beforeLabel = 'Before — the sitting room',
-  afterImage = 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=1400&h=900&fit=crop&auto=format&q=80',
-  afterAlt = 'The restored armchair after the re-upholstery refresh',
-  afterLabel = 'After — restyled & re-upholstered',
+  beforeImage = 'https://static.wixstatic.com/media/2245eb_6a41e16f24714c17864442b0929646fe~mv2.png/v1/fit/w_1200,h_1600,q_85/before.jpg',
+  beforeAlt = 'A translucent open flower in black and white on a grey background',
+  beforeLabel = 'Before',
+  afterImage = 'https://static.wixstatic.com/media/2245eb_4626fe2f94034c61a5c1e9a4219b0488~mv2.png/v1/fit/w_1200,h_1600,q_85/after.jpg',
+  afterAlt = 'The same translucent flower in full colour, with a warm orange centre on a teal background',
+  afterLabel = 'After',
   className,
 }: StitchedCompareProps) {
   const [reduced, setReduced] = useState(false);
@@ -216,7 +216,7 @@ export default function StitchedCompare({
         <span className={styles.swatch} role="img" aria-label={alt} />
       )}
       <span className={cx(styles.label, side === 'Before' ? styles.labelBefore : styles.labelAfter)}>
-        {label}
+        <span className={styles.labelText}>{label}</span>
       </span>
     </div>
   );
@@ -267,45 +267,49 @@ export default function StitchedCompare({
 
 ```css
 .root {
-  --thread: #9b2d2b;
-  --sc-gap: 10px;
+  --seam: #ffffff;
+  --stitches: #d4d4d4;
 
   position: relative;
   isolation: isolate;
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  padding: clamp(12px, 3cqw, 28px);
-  border-radius: 20px;
-  overflow: clip;
-  color: #24201b;
-  background: linear-gradient(180deg, #f6f3ee 0%, #ebe6dd 100%);
+  padding: clamp(10px, 1.4cqw, 16px);
+  border-radius: clamp(28px, 4.4cqw, 48px);
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #111111;
+  background: #ffffff;
   box-shadow:
-    inset 0 0 0 1px rgba(60, 48, 32, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 24px 48px -16px rgba(0, 0, 0, 0.16);
+}
+
+.root ::selection {
+  color: #ffffff;
+  background: #111111;
 }
 
 .plate {
   --sc-pos: 50%;
   --sc-grab: 0;
+  --sc-gap: 8px;
 
   position: relative;
   direction: ltr;
   inline-size: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: 10px;
+  border-radius: clamp(20px, 3.4cqw, 36px);
+  overflow: hidden;
   touch-action: pan-y;
   cursor: ew-resize;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  background: #1c1815;
-  box-shadow:
-    0 1px 2px rgba(36, 26, 14, 0.14),
-    0 10px 24px -8px rgba(36, 26, 14, 0.28);
+  background: var(--seam);
 }
 
-/* The channel between the two panels: shaded, with the thread bridging it. */
+/* The seam strip between the two photos. */
 .gap {
   position: absolute;
   inset-block: 0;
@@ -314,23 +318,22 @@ export default function StitchedCompare({
   translate: -50% 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, #26211c, #14110f 50%, #26211c);
+  background: var(--seam);
 }
 
 .layer {
   position: absolute;
   inset: 0;
   z-index: 1;
-  border-radius: 10px;
   overflow: hidden;
 }
 
 .layerBefore {
-  clip-path: inset(0 calc(100% - var(--sc-pos) + var(--sc-gap) / 2) 0 0);
+  clip-path: inset(0 calc(100% - var(--sc-pos) + var(--sc-gap) / 2) 0 0 round 0 18px 18px 0);
 }
 
 .layerAfter {
-  clip-path: inset(0 0 0 calc(var(--sc-pos) + var(--sc-gap) / 2));
+  clip-path: inset(0 0 0 calc(var(--sc-pos) + var(--sc-gap) / 2) round 18px 0 0 18px);
 }
 
 .photo {
@@ -338,59 +341,69 @@ export default function StitchedCompare({
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+  object-position: 50% 38%;
 }
 
 .swatch {
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  background: linear-gradient(160deg, #e9e3d7, #cfc6b4);
+  background: linear-gradient(160deg, #ececec, #d6d6d6);
+}
+
+.layerAfter .swatch {
+  background: linear-gradient(160deg, #e2e2e2, #c8c8c8);
+}
+
+/* Soft dark fade at the foot of each photo, under its label. */
+.layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.32) 100%);
 }
 
 .plateEdge {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  border-radius: 10px;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 -40px 50px -40px rgba(0, 0, 0, 0.35);
+  display: none;
 }
 
+/* White pills, like the reference's button. */
 .label {
   position: absolute;
-  inset-block-start: 14px;
+  inset-block-end: clamp(14px, 2.6cqw, 28px);
   box-sizing: border-box;
-  max-inline-size: min(40cqw, 280px);
-  padding: 7px 12px 6px;
+  max-inline-size: min(38cqw, 320px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  color: #111111;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.25);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.labelText {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #fbf8f2;
-  background: rgba(24, 20, 16, 0.64);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(10px) saturate(1.2);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
-  pointer-events: none;
 }
 
 .labelBefore {
-  inset-inline-start: 14px;
+  inset-inline-start: clamp(14px, 2.6cqw, 28px);
 }
 
 .labelAfter {
-  inset-inline-end: 14px;
+  inset-inline-end: clamp(14px, 2.6cqw, 28px);
 }
 
-/* One thread colour, small even running stitches. */
+/* Fine running stitches down the white seam. */
 .seam {
   position: absolute;
   inset-block: 0;
@@ -406,24 +419,18 @@ export default function StitchedCompare({
 .stitchSheen {
   fill: none;
   stroke-linecap: round;
-  stroke-dasharray: 6 7;
-  stroke-dashoffset: -3.5;
+  stroke-dasharray: 6 8;
+  stroke-dashoffset: -3;
 }
 
 .stitch {
-  stroke: var(--thread);
-  stroke-width: 2.2px;
+  stroke: var(--stitches);
+  stroke-width: 1.6px;
 }
 
-.stitchShadow {
-  stroke: rgba(0, 0, 0, 0.45);
-  stroke-width: 2.4px;
-}
-
+.stitchShadow,
 .stitchSheen {
-  stroke: color-mix(in srgb, var(--thread) 55%, #fff1e4);
-  stroke-width: 0.7px;
-  opacity: 0.75;
+  display: none;
 }
 
 .handle {
@@ -435,26 +442,27 @@ export default function StitchedCompare({
   scale: calc(1 + var(--sc-grab) * 0.06);
   display: grid;
   place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
+  inline-size: 52px;
+  block-size: 52px;
   border-radius: 50%;
   cursor: ew-resize;
-  color: #4a4238;
-  background: linear-gradient(160deg, #fffdf9 0%, #ece6db 100%);
+  color: #111111;
+  background: #ffffff;
   box-shadow:
-    0 0 0 1px rgba(40, 30, 18, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 0 0 4px rgba(255, 255, 255, 0.35),
-    0 1px 2px rgba(20, 14, 6, 0.3),
-    0 calc(6px + var(--sc-grab) * 4px) calc(14px + var(--sc-grab) * 6px) -4px rgba(20, 14, 6, 0.45);
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 calc(8px + var(--sc-grab) * 4px) calc(20px + var(--sc-grab) * 8px) -6px rgba(0, 0, 0, 0.3);
+  transition: background-color 160ms ease;
+}
+
+@media (hover: hover) {
+  .handle:hover {
+    background: #f4f4f4;
+  }
 }
 
 .handle:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid #111111;
   outline-offset: 3px;
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--thread) 80%, #000),
-    0 6px 14px -4px rgba(20, 14, 6, 0.45);
 }
 
 .chevrons {
@@ -468,28 +476,14 @@ export default function StitchedCompare({
 }
 
 @container (max-width: 540px) {
-  .root {
-    border-radius: 16px;
-  }
-
   .plate {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 4 / 5;
   }
 
   .label {
-    inset-block-start: 8px;
-    max-inline-size: 38cqw;
-    padding: 5px 9px 4px;
-    font-size: 10px;
-    letter-spacing: 0.1em;
-  }
-
-  .labelBefore {
-    inset-inline-start: 8px;
-  }
-
-  .labelAfter {
-    inset-inline-end: 8px;
+    max-inline-size: 40cqw;
+    padding: 7px 12px;
+    font-size: 12px;
   }
 
   .handle {

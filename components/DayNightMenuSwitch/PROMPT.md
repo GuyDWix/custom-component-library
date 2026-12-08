@@ -28,17 +28,17 @@ export interface DayNightMenuSwitchProps {
 }
 
 export const defaultDayItems: DayNightMenuItem[] = [
-  { name: 'Charred peach & burrata', description: 'Basil oil, toasted pistachio, warm focaccia', price: '$16' },
-  { name: 'Citrus-cured sea bream', description: 'Shaved fennel, blood orange, pink peppercorn', price: '$19' },
-  { name: 'Wild mushroom tartine', description: 'Soft egg, thyme, aged pecorino on sourdough', price: '$15' },
-  { name: 'Saffron risotto', description: 'Roasted lemon, parsley, brown-butter crumb', price: '$21' },
+  { name: 'Peach & burrata', description: 'Basil oil, pistachio', price: '$16' },
+  { name: 'Sea bream crudo', description: 'Fennel, blood orange', price: '$19' },
+  { name: 'Mushroom tartine', description: 'Soft egg, pecorino', price: '$15' },
+  { name: 'Saffron risotto', description: 'Lemon, brown butter', price: '$21' },
 ];
 
 export const defaultEveningItems: DayNightMenuItem[] = [
-  { name: 'Slow-braised short rib', description: 'Black garlic jus, charred shallot, whipped celeriac', price: '$34' },
-  { name: 'Hand-rolled pappardelle', description: 'Duck ragu, orange zest, rosemary, parmesan', price: '$27' },
-  { name: 'Whole roasted cauliflower', description: 'Miso butter, golden raisins, toasted hazelnut', price: '$24' },
-  { name: 'Burnt honey tart', description: 'Cultured cream, smoked sea salt', price: '$12' },
+  { name: 'Braised short rib', description: 'Black garlic jus, celeriac', price: '$34' },
+  { name: 'Pappardelle', description: 'Duck ragu, parmesan', price: '$27' },
+  { name: 'Roast cauliflower', description: 'Miso butter, hazelnut', price: '$24' },
+  { name: 'Burnt honey tart', description: 'Cream, sea salt', price: '$12' },
 ];
 
 // Fixed star field (x and y in % of the sky, size in px, twinkle offset in ms) so the render is deterministic.
@@ -79,12 +79,12 @@ function fitWord(el: HTMLElement) {
 export default function DayNightMenuSwitch({
   dayLabel = 'Lunch',
   eveningLabel = 'Dinner',
-  dayTitle = 'Sunlit plates',
-  eveningTitle = 'Lamplit plates',
-  dayHours = 'Served 12:00 – 15:30',
-  eveningHours = 'Served 18:00 – late',
-  dayNote = 'Terrace tables, long golden light',
-  eveningNote = 'Candles lit at six',
+  dayTitle = 'Sunlit',
+  eveningTitle = 'Lamplit',
+  dayHours = '12:00 – 15:30',
+  eveningHours = '18:00 – late',
+  dayNote = 'Golden-hour terrace',
+  eveningNote = 'Candlelit tables',
   dayItems = defaultDayItems,
   eveningItems = defaultEveningItems,
   className,
@@ -830,8 +830,8 @@ export default function DayNightMenuSwitch({
   background: transparent;
   color: color-mix(in srgb, #2a1234 88%, #000);
   font-family: var(--dn-font-display);
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.005em;
   text-align: start;
@@ -928,8 +928,8 @@ export default function DayNightMenuSwitch({
   align-items: center;
   gap: 10px;
   margin: 16px 0 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
   unicode-bidi: plaintext;
@@ -947,7 +947,7 @@ export default function DayNightMenuSwitch({
 .note {
   margin: 4px 0 0;
   color: var(--dn-soft);
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.4;
   unicode-bidi: plaintext;
 }
@@ -1013,8 +1013,8 @@ export default function DayNightMenuSwitch({
   margin: 0;
   min-inline-size: 0;
   font-family: var(--dn-font-display);
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 24px;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -1029,8 +1029,8 @@ export default function DayNightMenuSwitch({
   grid-row: 1;
   color: var(--dn-price);
   font-family: var(--dn-font-display);
-  font-size: 19px;
-  font-weight: 600;
+  font-size: 23px;
+  font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   text-align: end;
@@ -1042,8 +1042,8 @@ export default function DayNightMenuSwitch({
   max-inline-size: 48ch;
   margin: 0;
   color: var(--dn-soft);
-  font-size: 16px;
-  line-height: 1.45;
+  font-size: 19px;
+  line-height: 1.4;
   text-wrap: pretty;
   unicode-bidi: plaintext;
 }
@@ -1122,11 +1122,11 @@ export default function DayNightMenuSwitch({
   }
 
   .name {
-    font-size: 22px;
+    font-size: 27px;
   }
 
   .price {
-    font-size: 20px;
+    font-size: 25px;
   }
 
   .item {

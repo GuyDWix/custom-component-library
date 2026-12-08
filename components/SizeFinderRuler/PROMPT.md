@@ -3,11 +3,18 @@ Create a custom element called "Size Finder Ruler". Build it exactly as this Rea
 The site owner must be able to change: measurement label, unit (cm or in), size heading, size ranges (from, to, size, note). Add other settings if they help.
 
 ```tsx
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
-import styles from './Component.module.css';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
+import styles from "./Component.module.css";
 
-export type RulerUnit = 'cm' | 'in';
+export type RulerUnit = "cm" | "in";
 
 export interface SizeRange {
   from: number;
@@ -24,25 +31,75 @@ export interface SizeFinderRulerProps {
 }
 
 const DEFAULT_RANGES: SizeRange[] = [
-  { from: 21.5, to: 22.1, size: '35', note: 'Our smallest last. Leave a thumb of room beyond your longest toe.' },
-  { from: 22.2, to: 22.8, size: '36', note: 'Runs true to size. Pairs well with thin socks and light liners.' },
-  { from: 22.9, to: 23.5, size: '37', note: 'True to size. A comfortable fit for narrow and regular feet.' },
-  { from: 23.6, to: 24.2, size: '38', note: 'True to size. If your foot is wide, try a 39 for extra room.' },
-  { from: 24.3, to: 24.9, size: '39', note: 'True to size. The most popular size for everyday wear.' },
-  { from: 25.0, to: 25.6, size: '40', note: 'True to size. Roomy through the toe box, snug at the heel.' },
-  { from: 25.7, to: 26.3, size: '41', note: 'True to size. Add a half size up if you wear thick socks.' },
-  { from: 26.4, to: 27.0, size: '42', note: 'Runs slightly large. Go down a size if you are between two.' },
-  { from: 27.1, to: 27.7, size: '43', note: 'True to size. A relaxed fit with a little room to spare.' },
-  { from: 27.8, to: 28.4, size: '44', note: 'Our largest last. Cushioned insoles come as standard.' },
+  {
+    from: 21.5,
+    to: 22.1,
+    size: "35",
+    note: "Our smallest last. Leave a thumb of room beyond your longest toe.",
+  },
+  {
+    from: 22.2,
+    to: 22.8,
+    size: "36",
+    note: "Runs true to size. Pairs well with thin socks and light liners.",
+  },
+  {
+    from: 22.9,
+    to: 23.5,
+    size: "37",
+    note: "True to size. A comfortable fit for narrow and regular feet.",
+  },
+  {
+    from: 23.6,
+    to: 24.2,
+    size: "38",
+    note: "True to size. If your foot is wide, try a 39 for extra room.",
+  },
+  {
+    from: 24.3,
+    to: 24.9,
+    size: "39",
+    note: "True to size. The most popular size for everyday wear.",
+  },
+  {
+    from: 25.0,
+    to: 25.6,
+    size: "40",
+    note: "True to size. Roomy through the toe box, snug at the heel.",
+  },
+  {
+    from: 25.7,
+    to: 26.3,
+    size: "41",
+    note: "True to size. Add a half size up if you wear thick socks.",
+  },
+  {
+    from: 26.4,
+    to: 27.0,
+    size: "42",
+    note: "Runs slightly large. Go down a size if you are between two.",
+  },
+  {
+    from: 27.1,
+    to: 27.7,
+    size: "43",
+    note: "True to size. A relaxed fit with a little room to spare.",
+  },
+  {
+    from: 27.8,
+    to: 28.4,
+    size: "44",
+    note: "Our largest last. Cushioned insoles come as standard.",
+  },
 ];
 
-const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 const snap = (n: number) => Math.round(n * 10) / 10;
 const labelWidth = (text: string) => text.length * 7.6 + 24;
 
-type Phase = 'static' | 'armed' | 'play' | 'done';
+type Phase = "static" | "armed" | "play" | "done";
 
 interface Model {
   list: SizeRange[];
@@ -71,9 +128,12 @@ function buildModel(input: SizeRange[] | undefined): Model {
   if (hi <= lo) hi = lo + 1;
 
   let need = 100;
-  for (const r of list) need = Math.max(need, labelWidth(r.size) / (r.to - r.from + 0.1));
+  for (const r of list)
+    need = Math.max(need, labelWidth(r.size) / (r.to - r.from + 0.1));
   const ppu = Math.min(240, Math.ceil(need / 10) * 10);
-  const labelsFit = list.every((r) => labelWidth(r.size) <= (r.to - r.from + 0.1) * ppu);
+  const labelsFit = list.every(
+    (r) => labelWidth(r.size) <= (r.to - r.from + 0.1) * ppu,
+  );
 
   const mid = list[Math.floor(list.length / 2)];
   const start = clamp(snap((mid.from + mid.to) / 2), min, max);
@@ -99,9 +159,9 @@ function rubber(raw: number, min: number, max: number) {
 }
 
 export default function SizeFinderRuler({
-  measurementLabel = 'Foot length, heel to longest toe',
-  unit = 'cm',
-  sizeLabel = 'Your size',
+  measurementLabel = "Foot length, heel to longest toe",
+  unit = "cm",
+  sizeLabel = "Your size",
   ranges = DEFAULT_RANGES,
 }: SizeFinderRulerProps) {
   const model = useMemo(() => buildModel(ranges), [ranges]);
@@ -110,7 +170,6 @@ export default function SizeFinderRuler({
   const labelId = useId();
   const rootRef = useRef<HTMLElement | null>(null);
   const rulerRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
   const needleRef = useRef<HTMLSpanElement | null>(null);
 
   const xRef = useRef(start);
@@ -133,15 +192,26 @@ export default function SizeFinderRuler({
   cfg.current = { lo, min, max, ppu };
 
   const [tenths, setTenths] = useState(Math.round(start * 10));
-  const [phase, setPhase] = useState<Phase>('static');
+  const [phase, setPhase] = useState<Phase>("static");
 
   const commit = useCallback((x: number) => {
     const c = cfg.current;
-    trackRef.current?.style.setProperty('--off', (x - c.lo).toFixed(4));
+    rulerRef.current?.style.setProperty("--off", (x - c.lo).toFixed(4));
     const t = Math.round(clamp(x, c.min, c.max) * 10);
     if (t !== tenthsRef.current) {
       tenthsRef.current = t;
       setTenths(t);
+      if (
+        dragRef.current?.moved &&
+        typeof navigator !== "undefined" &&
+        "vibrate" in navigator
+      ) {
+        try {
+          navigator.vibrate(3);
+        } catch {
+          /* haptics unavailable */
+        }
+      }
     }
   }, []);
 
@@ -211,35 +281,52 @@ export default function SizeFinderRuler({
     const onMq = () => {
       reducedRef.current = mq.matches;
     };
-    mq.addEventListener('change', onMq);
+    mq.addEventListener("change", onMq);
 
     const timers: number[] = [];
     let io: IntersectionObserver | null = null;
-    if (!mq.matches && typeof IntersectionObserver !== 'undefined') {
-      const lead = Math.min(2.1, Math.max(0.8, (cfg.current.max - cfg.current.min) / 2));
+    if (!mq.matches) {
+      const lead = Math.min(
+        2.1,
+        Math.max(0.8, (cfg.current.max - cfg.current.min) / 2),
+      );
       xRef.current = clamp(start - lead, cfg.current.min, cfg.current.max);
       commit(xRef.current);
-      setPhase('armed');
-      io = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((e) => e.isIntersecting)) return;
-          io?.disconnect();
-          setPhase('play');
-          timers.push(
-            window.setTimeout(() => {
-              if (!interactedRef.current) run(start, 0, 6.4, 0.74);
-            }, 220),
-          );
-          timers.push(window.setTimeout(() => setPhase('done'), 1900));
-        },
-        { threshold: 0.12 },
-      );
-      io.observe(root);
+      setPhase("armed");
+      let started = false;
+      const begin = () => {
+        if (started) return;
+        started = true;
+        io?.disconnect();
+        setPhase("play");
+        timers.push(
+          window.setTimeout(() => {
+            if (!interactedRef.current) run(start, 0, 6.4, 0.74);
+          }, 260),
+        );
+        timers.push(window.setTimeout(() => setPhase("done"), 2000));
+      };
+      const r = root.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight * 0.92) {
+        timers.push(window.setTimeout(begin, 60));
+      } else if (typeof IntersectionObserver !== "undefined") {
+        io = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) begin();
+          },
+          { threshold: 0.12 },
+        );
+        io.observe(root);
+      } else {
+        begin();
+      }
+      /* safety net: never leave the card blank */
+      timers.push(window.setTimeout(begin, 4000));
     } else {
-      setPhase('done');
+      setPhase("done");
     }
     return () => {
-      mq.removeEventListener('change', onMq);
+      mq.removeEventListener("change", onMq);
       io?.disconnect();
       timers.forEach((t) => window.clearTimeout(t));
       halt();
@@ -257,24 +344,29 @@ export default function SizeFinderRuler({
       interactedRef.current = true;
       halt();
       const c = cfg.current;
-      const x = rubber(xRef.current + e.deltaX / c.ppu, c.min, c.max);
+      const x = rubber(xRef.current + (e.deltaX * 0.6) / c.ppu, c.min, c.max);
       xRef.current = x;
       targetRef.current = null;
       commit(x);
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
-        run(clamp(snap(xRef.current), cfg.current.min, cfg.current.max), 0, 11, 0.9);
+        run(
+          clamp(snap(xRef.current), cfg.current.min, cfg.current.max),
+          0,
+          11,
+          0.9,
+        );
       }, 140);
     };
-    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener("wheel", onWheel, { passive: false });
     return () => {
-      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener("wheel", onWheel);
       window.clearTimeout(timer);
     };
   }, [commit, halt, run]);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     interactedRef.current = true;
     halt();
     targetRef.current = null;
@@ -332,8 +424,8 @@ export default function SizeFinderRuler({
       run(target, 0, 9, 0.9);
       return;
     }
-    const v = now - d.lt > 90 ? 0 : clamp(d.v, -30, 30);
-    const target = clamp(snap(xRef.current + v * 0.35), c.min, c.max);
+    const v = now - d.lt > 90 ? 0 : clamp(d.v, -18, 18);
+    const target = clamp(snap(xRef.current + v * 0.18), c.min, c.max);
     targetRef.current = target;
     run(target, v, 9, 0.86);
   };
@@ -350,24 +442,24 @@ export default function SizeFinderRuler({
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const big = e.shiftKey ? 1 : 0.1;
     switch (e.key) {
-      case 'ArrowRight':
-      case 'ArrowUp':
+      case "ArrowRight":
+      case "ArrowUp":
         nudge(big);
         break;
-      case 'ArrowLeft':
-      case 'ArrowDown':
+      case "ArrowLeft":
+      case "ArrowDown":
         nudge(-big);
         break;
-      case 'PageUp':
+      case "PageUp":
         nudge(1);
         break;
-      case 'PageDown':
+      case "PageDown":
         nudge(-1);
         break;
-      case 'Home':
+      case "Home":
         nudge(0, cfg.current.min);
         break;
-      case 'End':
+      case "End":
         nudge(0, cfg.current.max);
         break;
       default:
@@ -381,34 +473,31 @@ export default function SizeFinderRuler({
   const active = list[index];
   const valueText = value.toFixed(1);
   const rangeText = `${active.from.toFixed(1)}\u2013${active.to.toFixed(1)} ${unit}`;
-  const valueEms = (valueText.length - 1) * 0.5 + 0.25 + 0.42;
+  const valueChars = valueText.split("");
+  const prevIndexRef = useRef(index);
+  const dir = index >= prevIndexRef.current ? "Up" : "Down";
+  useEffect(() => {
+    prevIndexRef.current = index;
+  }, [index]);
   const sizeChars = Math.max(2, active.size.length);
 
   const trackStyle = {
-    '--ppu': `${ppu}px`,
-    '--off': start - lo,
-    '--span': model.hi - lo,
+    "--ppu": `${ppu}px`,
+    "--off": start - lo,
+    "--span": model.hi - lo,
   } as CSSProperties;
 
-  const armed = phase === 'armed';
-  const play = phase === 'play';
+  const armed = phase === "armed";
+  const play = phase === "play";
   const pick = (base: string, armedCls: string, playCls: string) =>
     armed ? `${base} ${armedCls}` : play ? `${base} ${playCls}` : base;
 
   return (
-    <section
-      ref={rootRef}
-      className={styles.root}
-      aria-labelledby={labelId}
-    >
+    <section ref={rootRef} className={styles.root} aria-labelledby={labelId}>
       <div className={styles.card}>
         <div className={pick(styles.slab, styles.hidden, styles.slabIn)}>
           <p id={labelId} className={styles.measure}>
             {measurementLabel}
-          </p>
-          <p className={styles.readout} style={{ '--ems': valueEms } as CSSProperties}>
-            <span className={styles.value}>{valueText}</span>
-            <span className={styles.unit}>{unit}</span>
           </p>
         </div>
 
@@ -420,13 +509,36 @@ export default function SizeFinderRuler({
             </span>
           </p>
           <div className={pick(styles.fit, styles.hidden, styles.riseB)}>
-            <span key={active.size} className={styles.glyph} style={{ '--chars': sizeChars } as CSSProperties}>
-              {active.size}
-            </span>
+            {list.map((r, i) => (
+              <span
+                key={`${r.from}-${i}`}
+                className={
+                  i === index
+                    ? `${styles.glyph} ${styles[`roll${dir}`]}`
+                    : `${styles.glyph} ${styles.off}`
+                }
+                style={
+                  { "--chars": Math.max(2, r.size.length) } as CSSProperties
+                }
+                aria-hidden={i === index ? undefined : true}
+              >
+                {r.size}
+              </span>
+            ))}
           </div>
-          <p key={`note-${index}`} className={pick(styles.note, styles.hidden, styles.riseC)}>
-            {active.note}
-          </p>
+          <div className={pick(styles.noteStack, styles.hidden, styles.riseC)}>
+            {list.map((r, i) => (
+              <p
+                key={`${r.from}-${i}`}
+                className={
+                  i === index ? styles.note : `${styles.note} ${styles.off}`
+                }
+                aria-hidden={i === index ? undefined : true}
+              >
+                {r.note}
+              </p>
+            ))}
+          </div>
         </div>
 
         <div
@@ -446,33 +558,88 @@ export default function SizeFinderRuler({
           onPointerUp={(e) => endDrag(e, false)}
           onPointerCancel={(e) => endDrag(e, true)}
           onKeyDown={onKeyDown}
+          style={trackStyle}
         >
-          <div ref={trackRef} className={styles.track} style={trackStyle}>
-            <div className={styles.scale}>
-              <div className={styles.ticks}>
-                <div className={styles.tickMinor} />
-                <div className={styles.tickMajor} />
+          <div className={styles.fade}>
+            <div className={styles.track}>
+              <div className={styles.scale}>
+                <div className={styles.ticks}>
+                  <div className={styles.tickMinor} />
+                  <div className={styles.tickMajor} />
+                </div>
+                {numerals.map((n) => (
+                  <span
+                    key={n}
+                    className={styles.numeral}
+                    style={{ "--at": n - lo } as CSSProperties}
+                  >
+                    {n}
+                  </span>
+                ))}
+                {list.map((r, i) => (
+                  <span
+                    key={`${r.from}-${i}`}
+                    className={i === index ? styles.chipOn : styles.chip}
+                    style={
+                      {
+                        "--at": r.from - 0.05 - lo,
+                        "--w": r.to - r.from + 0.1,
+                      } as CSSProperties
+                    }
+                  >
+                    {labelsFit ? r.size : ""}
+                  </span>
+                ))}
               </div>
-              {numerals.map((n) => (
-                <span key={n} className={styles.numeral} style={{ '--at': n - lo } as CSSProperties}>
-                  {n}
-                </span>
-              ))}
-              {list.map((r, i) => (
-                <span
-                  key={`${r.from}-${i}`}
-                  className={i === index ? styles.chipOn : styles.chip}
-                  style={{ '--at': r.from - 0.05 - lo, '--w': r.to - r.from + 0.1 } as CSSProperties}
-                >
-                  {labelsFit ? r.size : ''}
-                </span>
-              ))}
             </div>
+            <div className={styles.lens} aria-hidden="true" />
           </div>
         </div>
 
         <div className={styles.needleLayer} aria-hidden="true">
-          <span ref={needleRef} className={pick(styles.needle, styles.needleHidden, styles.needleDrop)} />
+          <span
+            ref={needleRef}
+            className={pick(
+              styles.needle,
+              styles.needleHidden,
+              styles.needleDrop,
+            )}
+          />
+          <div className={styles.flagAt}>
+            <div className={pick(styles.flag, styles.hidden, styles.riseB)}>
+              <p className={styles.readout} aria-hidden="true">
+                <span className={styles.value}>
+                  {valueChars.map((ch, i) =>
+                    ch === "." ? (
+                      <span
+                        key={`p${valueChars.length - i}`}
+                        className={styles.point}
+                      >
+                        .
+                      </span>
+                    ) : (
+                      <span
+                        key={`d${valueChars.length - i}`}
+                        className={styles.digit}
+                      >
+                        <span
+                          className={styles.reel}
+                          style={{ "--d": Number(ch) } as CSSProperties}
+                        >
+                          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                            <span key={n} className={styles.cell}>
+                              {n}
+                            </span>
+                          ))}
+                        </span>
+                      </span>
+                    ),
+                  )}
+                </span>
+                <span className={styles.unit}>{unit}</span>
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -481,20 +648,16 @@ export default function SizeFinderRuler({
 ```
 
 ```css
-/* Precision instrument: graphite ground, a pale readout panel, one signal-yellow beam. The size is the hero. */
+/* Quiet instrument: one graphite surface, one signal-yellow beam. The size is the hero; the ruler lights up around the beam. */
 
 .root {
-  --sfr-font-display: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
-  --sfr-font-text: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
-  --accent: #f5e02d;
-  --sfr-spring: cubic-bezier(0.34, 1.45, 0.5, 1);
-  --sfr-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --accent: #e4ff1a;
 
   container: sfr / inline-size;
   display: block;
   box-sizing: border-box;
   inline-size: 100%;
-  font-family: var(--sfr-font-text);
+  font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   color: #f3f4f2;
   -webkit-font-smoothing: antialiased;
 }
@@ -505,78 +668,32 @@ export default function SizeFinderRuler({
 }
 
 .card {
-  --needle: 38cqw;
-  --ruler-h: 136px;
-  --avail: calc(100cqw - var(--needle) - 96px);
-  --glyph-max: min(24cqw, 300px);
-  --num-avail: calc(var(--needle) - 72px);
-  --num-max: 72px;
-  --muted: #aeb5b8;
+  --needle: 50cqw;
+  --ruler-h: 176px;
+  --avail: calc(60cqw - 112px);
+  --glyph-max: min(32cqw, 380px);
+  --muted: #9aa2a6;
 
   position: relative;
   display: grid;
-  grid-template-columns: var(--needle) minmax(0, 1fr);
-  grid-template-rows: minmax(clamp(280px, 30cqw, 380px), auto) var(--ruler-h);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: minmax(clamp(300px, 34cqw, 420px), auto) var(--ruler-h);
   box-sizing: border-box;
-  border-radius: 28px;
+  border-radius: 32px;
   overflow: hidden;
   isolation: isolate;
-  background: #14181a;
+  background:
+    radial-gradient(ellipse 60% 80% at 22% 40%, rgba(255, 255, 255, 0.055), transparent 70%),
+    linear-gradient(180deg, #181c1f 0%, #0e1113 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* ───────── Paper readout (left of the beam): what is being measured ───────── */
-
-.slab {
-  grid-column: 1;
-  grid-row: 1;
-  box-sizing: border-box;
-  inline-size: calc(var(--needle) - 2px);
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 40px 40px 36px 44px;
-  color: #14171a;
-  background: #eef0ed;
-}
-
-.measure {
-  margin: 0;
-  max-inline-size: 24ch;
-  font: 500 16px/1.4 var(--sfr-font-text);
-  color: #4d5357;
-  text-wrap: balance;
-}
-
-.readout {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  font-family: var(--sfr-font-display);
-  font-weight: 600;
-  font-size: min(var(--num-max), calc(var(--num-avail) / var(--ems)));
-  line-height: 0.9;
-  white-space: nowrap;
-  color: #14171a;
-}
-
-.value {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-}
-
-.unit {
-  margin-inline-start: 0.14em;
-  font-size: 0.4em;
-  color: #4d5357;
-}
-
-/* ───────── Size result (right of the beam): the hero ───────── */
+/* ───────── Result: the size is the hero ───────── */
 
 .info {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
   min-inline-size: 0;
   box-sizing: border-box;
@@ -584,8 +701,7 @@ export default function SizeFinderRuler({
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  padding: 40px 56px 36px 56px;
-  color: #f3f4f2;
+  padding: 44px 24px 40px 56px;
 }
 
 .infoLabel {
@@ -594,44 +710,161 @@ export default function SizeFinderRuler({
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 16px;
-  font: 500 16px/1.3 var(--sfr-font-text);
+  font: 500 16px/1.3 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   color: var(--muted);
 }
 
 .range {
   font-variant-numeric: tabular-nums;
-  animation: sfrRise 380ms var(--sfr-ease) 40ms both;
+  animation: sfrRise 380ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
 
 .fit {
+  display: grid;
   min-inline-size: 0;
+  /* the slot the size rolls through */
+  overflow: clip;
+  padding-block: 0.02em;
 }
 
 .glyph {
+  grid-area: 1 / 1;
   display: block;
   max-inline-size: 100%;
-  font-family: var(--sfr-font-display);
-  font-weight: 600;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 400;
   font-size: min(var(--glyph-max), calc(var(--avail) / var(--chars) * 1.85));
-  line-height: 0.9;
-  letter-spacing: -0.02em;
+  line-height: 1;
+  letter-spacing: -0.05em;
   color: #f3f4f2;
   text-wrap: balance;
   overflow-wrap: normal;
   word-break: normal;
-  transform-origin: 0 100%;
-  animation: sfrPop 480ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.rollUp {
+  animation: sfrRollUp 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rollDown {
+  animation: sfrRollDown 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.noteStack {
+  display: grid;
+}
+
+.off {
+  visibility: hidden;
 }
 
 .note {
+  grid-area: 1 / 1;
   margin: 0;
-  max-inline-size: 44ch;
-  font: 400 16px/1.55 var(--sfr-font-text);
+  max-inline-size: min(42ch, 38cqw);
+  font: 400 16px/1.55 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   color: var(--muted);
   text-wrap: pretty;
 }
 
-/* ───────── The ruler: one quiet strip on the ink ground ───────── */
+/* ───────── What is being measured, and the live number ───────── */
+
+.slab {
+  grid-column: 2;
+  grid-row: 1;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 44px 56px 40px 24px;
+  color: #f3f4f2;
+}
+
+.measure {
+  margin: 0;
+  max-inline-size: 24ch;
+  font: 500 16px/1.4 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--muted);
+  text-align: end;
+  text-wrap: balance;
+}
+
+.flagAt {
+  position: absolute;
+  inset-block-start: -22px;
+  inset-inline-start: var(--needle);
+  inline-size: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.flag {
+  display: flex;
+  align-items: center;
+  block-size: 44px;
+  padding-inline: 18px 16px;
+  border-radius: 22px;
+  background: var(--accent);
+  color: #14171a;
+  box-shadow: 0 6px 24px rgba(228, 255, 26, 0.18);
+}
+
+.readout {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.value {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.digit {
+  display: inline-block;
+  block-size: 1em;
+  overflow: hidden;
+  /* soft fade where the digits slide out of the window */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+
+.reel {
+  display: block;
+  transform: translate3d(0, calc(var(--d) * -1em), 0);
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cell {
+  display: block;
+  block-size: 1em;
+  line-height: 1;
+  text-align: center;
+}
+
+.point {
+  display: inline-block;
+  line-height: 1;
+  color: rgba(20, 23, 26, 0.6);
+}
+
+.unit {
+  margin-inline-start: 0.16em;
+  font-size: 0.62em;
+  font-weight: 400;
+  color: rgba(20, 23, 26, 0.62);
+}
+
+/* ───────── The ruler: dim ticks everywhere, a bright lens around the beam ───────── */
 
 .ruler {
   grid-column: 1 / -1;
@@ -647,21 +880,23 @@ export default function SizeFinderRuler({
   user-select: none;
   -webkit-user-select: none;
   outline: none;
-  border-block-start: 1px solid rgba(243, 244, 242, 0.14);
 }
 
 .ruler:active {
   cursor: grabbing;
 }
 
-.ruler:focus-visible::after {
-  content: '';
+.ruler:focus-visible {
+  outline: 2px solid #f3f4f2;
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+
+.fade {
   position: absolute;
   inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  border: 2px solid #f3f4f2;
-  box-shadow: inset 0 0 0 2px #14181a;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
 }
 
 .track {
@@ -682,11 +917,11 @@ export default function SizeFinderRuler({
 
 .ticks {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: 34px;
   /* ticks run the full track length; tile phase stays locked to the scale origin */
   inset-inline-start: calc(-100cqw - 2px);
   inline-size: calc(var(--span) * var(--ppu) + 200cqw + 4px);
-  block-size: 28px;
+  block-size: 24px;
 }
 
 .tickMinor,
@@ -699,58 +934,95 @@ export default function SizeFinderRuler({
 }
 
 .tickMinor {
-  block-size: 10px;
-  background-image: linear-gradient(90deg, transparent 0 1px, rgba(243, 244, 242, 0.32) 1px 2px, transparent 2px);
-  background-size: calc(var(--ppu) / 10) 100%;
+  block-size: 8px;
+  background-image: none;
 }
 
 .tickMajor {
-  block-size: 24px;
-  background-image: linear-gradient(90deg, transparent 0 1px, #f3f4f2 1px 3px, transparent 3px);
+  block-size: 14px;
+  background-image: linear-gradient(90deg, transparent 0 1px, rgba(243, 244, 242, 0.28) 1px 2px, transparent 2px);
   background-size: var(--ppu) 100%;
+}
+
+/* The lens: the same ticks, longer and brighter, only visible near the beam. It stays put while its pattern slides. */
+.lens {
+  position: absolute;
+  inset-block-start: 34px;
+  inset-inline: 0;
+  block-size: 52px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, transparent 0 1px, #f3f4f2 1px 2px, transparent 2px),
+    linear-gradient(90deg, transparent 0 1px, rgba(243, 244, 242, 0.6) 1px 2px, transparent 2px);
+  background-size:
+    var(--ppu) 52px,
+    calc(var(--ppu) / 10) 22px;
+  background-repeat: repeat-x, repeat-x;
+  background-position:
+    calc(var(--needle) - var(--off) * var(--ppu) - 2px) 0,
+    calc(var(--needle) - var(--off) * var(--ppu) - 2px) 0;
+  -webkit-mask-image: radial-gradient(ellipse 15cqw 100% at var(--needle) 0, #000 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 15cqw 100% at var(--needle) 0, #000 25%, transparent 100%);
 }
 
 .numeral {
   position: absolute;
-  inset-block-start: 36px;
+  inset-block-start: 104px;
   inset-inline-start: calc(var(--at) * var(--ppu));
   transform: translateX(-50%);
-  font: 500 14px/1 var(--sfr-font-text);
+  font: 400 14px/1 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
+/* size bands: a label over a thin bar; the active one lights up */
 .chip,
 .chipOn {
   position: absolute;
-  inset-block-start: 74px;
-  block-size: 40px;
-  inset-inline-start: calc(var(--at) * var(--ppu) + 2px);
-  inline-size: calc(var(--w) * var(--ppu) - 4px);
+  inset-block-start: 132px;
+  block-size: 28px;
+  inset-inline-start: calc(var(--at) * var(--ppu) + 3px);
+  inline-size: calc(var(--w) * var(--ppu) - 6px);
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  border-radius: 8px;
-  font: 600 14px/1 var(--sfr-font-text);
+  font: 500 14px/1 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: var(--muted);
-  box-shadow: inset 0 0 0 1px rgba(243, 244, 242, 0.18);
+  color: rgba(154, 162, 166, 0.7);
+  transition: color 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chip::after,
+.chipOn::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 4px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: transparent;
+  transform-origin: 50% 100%;
+  transition:
+    background-color 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 360ms cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 
 .chipOn {
-  color: #14171a;
-  background: var(--accent);
-  box-shadow: none;
-  animation: sfrChip 360ms var(--sfr-ease) both;
+  color: var(--accent);
+  font-weight: 600;
 }
+
+
 
 /* ───────── The signal beam: the only accent ───────── */
 
 .needleLayer {
   position: absolute;
-  inset: 0;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--ruler-h);
   z-index: 3;
   direction: ltr;
   pointer-events: none;
@@ -758,9 +1030,9 @@ export default function SizeFinderRuler({
 
 .needle {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(var(--needle) - 1.5px);
-  inline-size: 3px;
+  inset-block: 22px 0;
+  inset-inline-start: calc(var(--needle) - 1px);
+  inline-size: 2px;
   background: var(--accent);
   transform-origin: 50% 0;
 }
@@ -776,27 +1048,27 @@ export default function SizeFinderRuler({
 }
 
 .needleDrop {
-  animation: sfrDrop 680ms var(--sfr-ease) both;
+  animation: sfrDrop 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .rulerIn {
-  animation: sfrRuler 780ms var(--sfr-ease) 80ms both;
+  animation: sfrRuler 800ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
 }
 
 .slabIn {
-  animation: sfrRise 720ms var(--sfr-ease) 260ms both;
+  animation: sfrRise 720ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
 }
 
 .riseA {
-  animation: sfrRise 620ms var(--sfr-ease) 420ms both;
+  animation: sfrRise 620ms cubic-bezier(0.16, 1, 0.3, 1) 380ms both;
 }
 
 .riseB {
-  animation: sfrRise 640ms var(--sfr-ease) 500ms both;
+  animation: sfrRise 700ms cubic-bezier(0.16, 1, 0.3, 1) 460ms both;
 }
 
 .riseC {
-  animation: sfrRise 640ms var(--sfr-ease) 600ms both;
+  animation: sfrRise 640ms cubic-bezier(0.16, 1, 0.3, 1) 620ms both;
 }
 
 @keyframes sfrDrop {
@@ -811,7 +1083,7 @@ export default function SizeFinderRuler({
 @keyframes sfrRuler {
   from {
     opacity: 0;
-    transform: translateY(40px);
+    transform: translateY(36px);
   }
   to {
     opacity: 1;
@@ -822,7 +1094,7 @@ export default function SizeFinderRuler({
 @keyframes sfrRise {
   from {
     opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -830,40 +1102,35 @@ export default function SizeFinderRuler({
   }
 }
 
-@keyframes sfrPop {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.94);
-  }
-  60% {
-    opacity: 1;
-    transform: translateY(-1px) scale(1.01);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes sfrChip {
+@keyframes sfrRollUp {
   from {
-    opacity: 0.4;
+    opacity: 0;
+    transform: translateY(72%);
   }
   to {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* ───────── Narrow containers: one column, beam only through the ruler ───────── */
+@keyframes sfrRollDown {
+  from {
+    opacity: 0;
+    transform: translateY(-72%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ───────── Narrow containers: live number beside the label, result below ───────── */
 
 @container sfr (max-width: 639px) {
   .card {
-    --needle: 50cqw;
-    --ruler-h: 128px;
+    --ruler-h: 168px;
     --avail: calc(100cqw - 56px);
-    --glyph-max: 34cqw;
-    --num-avail: calc(100cqw - 56px);
-    --num-max: 56px;
+    --glyph-max: 36cqw;
 
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto var(--ruler-h);
@@ -873,42 +1140,33 @@ export default function SizeFinderRuler({
   .slab {
     grid-column: 1;
     grid-row: 1;
-    inline-size: auto;
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 28px;
+    align-items: flex-start;
+    padding: 28px 28px 0;
   }
 
   .measure {
-    max-inline-size: 18ch;
+    max-inline-size: 30ch;
     font-size: 14px;
+    text-align: start;
   }
 
   .info {
     grid-column: 1;
     grid-row: 2;
     gap: 16px;
-    padding: 28px;
+    padding: 20px 28px 28px;
   }
 
   .ruler {
     grid-row: 3;
   }
-
-  .needleLayer {
-    inset-block-start: auto;
-    block-size: var(--ruler-h);
-  }
 }
 
-/* ───────── Reduced motion: no momentum (handled in script), no choreography, instant swaps ───────── */
+/* ───────── Reduced motion: no choreography, instant swaps ───────── */
 
 @media (prefers-reduced-motion: reduce) {
   .glyph,
   .range,
-  .chipOn,
   .needleDrop,
   .rulerIn,
   .slabIn,
@@ -918,5 +1176,12 @@ export default function SizeFinderRuler({
     animation: none;
   }
 
+  .reel,
+  .chip,
+  .chipOn,
+  .chip::after,
+  .chipOn::after {
+    transition: none;
+  }
 }
 ```
