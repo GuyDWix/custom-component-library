@@ -1,3 +1,7 @@
+import '@fontsource/bricolage-grotesque/400.css';
+import '@fontsource/bricolage-grotesque/600.css';
+import '@fontsource/bricolage-grotesque/700.css';
+import '@fontsource/bricolage-grotesque/800.css';
 import { useMemo } from 'react';
 import JobRouteTracker from './Component';
 import type { JobRouteTrackerProps } from './Component';
@@ -59,7 +63,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(12px, 3vw, 48px)',
-  background: 'linear-gradient(180deg, #eceeea 0%, #e3e7e1 100%)',
 };
 
 export default function Preview() {

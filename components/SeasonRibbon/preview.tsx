@@ -1,3 +1,7 @@
+import '@fontsource/fredoka/400.css';
+import '@fontsource/fredoka/500.css';
+import '@fontsource/fredoka/600.css';
+import '@fontsource/fredoka/700.css';
 import { useMemo } from 'react';
 import SeasonRibbon from './Component';
 import type { SeasonItem } from './Component';
@@ -21,7 +25,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'radial-gradient(90% 70% at 20% 0%, #24402e 0%, #14241a 70%)',
 };
 
 export default function Preview() {

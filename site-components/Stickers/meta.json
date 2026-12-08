@@ -1,0 +1,41 @@
+{
+  "job": "A messy, playful sticker-book page of picture and word stickers that visitors can peel off and stick somewhere else",
+  "name": "StickerBoard",
+  "tier": "showpiece",
+  "notes": "2026-11-27: first build from the owner's reference GIF. 2026-11-27: word stickers after owner feedback. 2026-11-27: combined picture and word stickers, scattered layout, peel and press-down, caption removed. 2026-11-27: rebuilt the paper edge as one smooth die-cut outline with crinkle, gloss, grain and shadow, and redesigned the sticker set after the owner's sticker-pack references. 2026-11-27: peel rebuilt after the owner's GIF: the fold follows the pointer at any angle, shaded paper back, springs back on release, full peel frees the sticker; preview page transparent. 2026-11-27: removed the empty flower sticker, new red/pink/yellow/green/brown palette, thin crease-line paper texture, shadows cut to almost flat. 2026-11-27: added per-sticker palette colour, paper edge on/off, peel strength, remember positions and a reset button. 2026-12-01: moved to its own StickerBoard-kit; round badges and the text-only sticker no longer get a square frame when the word-sticker background is recoloured in the editor; softer peel (bigger first lift, paper trails the finger, flap curls up in 3D). 2026-12-01: reset is now a small round icon button. Known weakness: the fold is a flat crease with shading, not a 3D cylinder; the lift shadow is hard to see on very dark pages.",
+  "mobile": "board turns taller (3:4) under 640px wide and stickers scale down; peeling works with touch",
+  "motion": "stickers are slapped on one by one with an overshoot when the board scrolls into view; pressing lifts the grabbed edge, dragging peels it back along a fold that follows the pointer (spring-lagged like paper, paper back darker away from the fold with a bright bend line and a soft shadow); releasing springs it flat; a full peel pops it free, it lifts and leans with the drag, and letting go presses it down with a small squash; no idle motion (reduced-motion: no entrance or squash, the peel follows without spring)",
+  "status": "built",
+  "category": "ambient",
+  "site_types": [
+    "portfolio",
+    "agency",
+    "personal",
+    "event"
+  ],
+  "display_name": "Sticker Board",
+  "art_direction": "transparent background; sticker-pack scatter in a warm pop palette (cherry red, bubblegum pink, sunny yellow, deep green, chocolate brown) with a smooth cream paper die-cut edge, thin glued-paper crease lines, a faint gloss on the creases, fine grain and only a whisper of shadow so stickers sit flat on the page (half web, half real material); Wix Madefor Display ExtraBold, mostly capitals",
+  "owner_settings": [
+    "Stickers (shape, words, capitals, colour, own picture, picture description, position, size, tilt)",
+    "Allow peeling",
+    "Peel strength (easy, normal, stubborn)",
+    "Entrance animation",
+    "Crinkle strength",
+    "Paper edge",
+    "Remember positions",
+    "Show reset button",
+    "Reset button name (screen readers and hover)",
+    "Board name for screen readers",
+    "Move help for screen readers"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "presses a sticker and peels it: the grabbed point follows the pointer and the fold sweeps across at any angle, showing the shaded paper back; letting go springs it flat again; peeling all the way pops it free to carry and press down somewhere else; touch or mouse; Tab to a sticker and use the arrow keys to move it, Shift for bigger steps",
+  "selectable_parts": [
+    "Word stickers",
+    "Text stickers",
+    "Sticker text",
+    "Picture stickers",
+    "Round badges",
+    "Reset button"
+  ]
+}

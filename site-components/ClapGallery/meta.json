@@ -1,0 +1,50 @@
+{
+  "id": "g02",
+  "job": "A gallery shown as an endless ring of pictures standing in a pale studio, lit like a rendered frame: the work at the front turns to face the visitor and steps forward while its neighbours fold away.",
+  "name": "ClapGallery",
+  "tier": "showpiece",
+  "notes": "Honest weak points: frame rate was not measured (the preview pane throttles animation), and 60 cards with reflections and focus blur are the heavy part on slower phones. Reflections use -webkit-box-reflect, which Firefox does not draw (the ring simply has no reflection there). Cards are a fixed portrait shape, so pictures are cropped to it. With very few works the same pictures repeat close together around the ring; it looks best from about 16 works. The internal name stays ClapGallery so it replaces the same gallery entry, although there is no clapping any more. 2026-11-29: built as a dark exhibition wall with clap control. 2026-12-03: redesigned as the Ring, Lights switch removed. 2026-12-07: clap and microphone removed and the counter dropped at the owner's request; the ring is endless. 2026-12-07 (later): turn reworked after owner review: the old version enlarged the leaving and arriving works at the same time so they collided mid-turn, side cards flipped abruptly when crossing the front, and neighbours cut through the front picture; the 120ms pause before each turn was removed.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "builder's view 3, pending owner review",
+    "render": "pass (looked at 1280 and 375, default and worst case; arrows wrap past the last work; keys, drag and click on a card; no console errors of its own)"
+  },
+  "mobile": "Everything sizes from the container. The stage is 60 percent of the width tall; under 720px of container width the ring is drawn 1.3 times larger and under 480px 1.6 times larger, so the stage grows taller and the far sides of the ring run off the edges. The caption sits under the stage in normal flow, so long text grows the component instead of covering the ring, and the two arrow buttons stay beside it. The ring drags horizontally with touch (vertical page scroll is kept) and every control is 44px.",
+  "motion": "The ring holds about 64 cards: each work has one card, and when there are fewer works their pictures are repeated around the ring to fill it. Turning runs on a smooth spring (a flick carries its speed in); the ring keeps an open gap at the front, so the cards beside the work being shown never cut through it. Only one work is large at a time: the leaving work shrinks back and turns away before the next one turns to face the visitor, lifts and grows into the gap. Every card's place and twist follows one continuous curve around the ring, so nothing jumps or flips while it turns. Every frame each card gets its own highlight, shadow, distance haze and a little focus blur from one fixed key light, plus a floor shadow and a faint reflection. When the gallery first scrolls into view the ring starts as blank white cards gathered together, then spreads out and reveals the pictures over about 1.1s. The whole ring drifts slowly and leans slightly toward the pointer; the drift pauses off screen. Reduced motion: no drift, no lean, the ring jumps and the pictures show at once.",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "media",
+  "provenance": "original; redesigned from the Clap Gallery design directions, direction M (Ring), chosen by the owner",
+  "site_types": [
+    "portfolio",
+    "gallery",
+    "photographer",
+    "artist",
+    "studio"
+  ],
+  "craft_score": 3,
+  "display_name": "Clap Gallery",
+  "art_direction": "Pale studio cove, soft floor shadow, film grain and a light vignette, so the ring reads like a rendered frame rather than a web carousel. Inter for a quiet caption under the stage; the only controls are two thin outlined arrow circles.",
+  "owner_settings": [
+    "Works",
+    "Previous label",
+    "Next label"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Uses the previous and next buttons, drags or flicks the ring, or clicks any card to bring its work to the front. With the ring focused the left and right arrow keys turn it. The ring has no end and no counter: it keeps turning past the last work to the first, in both directions.",
+  "selectable_parts": [
+    "Studio stage",
+    "Ring of cards",
+    "Front work",
+    "Work title",
+    "Artist and year",
+    "Medium",
+    "Previous and next buttons",
+    "Caption bar"
+  ]
+}

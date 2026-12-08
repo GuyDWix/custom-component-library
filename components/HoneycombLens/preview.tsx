@@ -1,3 +1,5 @@
+import '@fontsource/wix-madefor-display/400.css';
+import '@fontsource/wix-madefor-display/700.css';
 import { useMemo } from 'react';
 import HoneycombLens, { defaultPhotos } from './Component';
 import type { HoneycombLensPhoto } from './Component';
@@ -21,7 +23,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #101319 0%, #05060a 100%)',
 };
 
 export default function Preview() {

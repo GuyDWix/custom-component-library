@@ -1,0 +1,49 @@
+{
+  "id": "g07",
+  "job": "A playground of pearl-white liquid tags (services, skills, values, categories) that drop into a dark panel and can be grabbed, thrown, burst and melted; each tag can be a link.",
+  "name": "FlingTags",
+  "tier": "showpiece",
+  "notes": "Honest weak points: droplets do not collide with each other (they pass through and merge visually on the goo layer), and a pile of 30 tags at 375 can keep creeping for a second before it sleeps. The goo filter blurs the droplet layer only; on a very weak device the layer can drop frames while a burst is in flight. Burst on a link tag runs alongside the navigation, so on a same-page link the tag is already gone when the page scrolls. Not tested on a real touch device. preview.tsx accepts ?size=medium, ?liquid=0, ?reduced=1 and ?w=<px> for checking; none of these are component props. 2026-11-29: built. 2026-12-03: default set raised from 18 to 40 tags and the pill size cap from 50px to 64px so wide panels fill up. 2026-12-03: redesigned to the Pearl liquid direction: uniform tag size, dark ground, pearl liquid with world-aligned bands, tap burst, hold melt, hard-throw shatter, droplets on a goo layer; font moved from Syne to Inter.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pending owner review",
+    "render": "pass (1280 and 375, default and worst case, tap burst, hold melt, drag and throw, reduced-motion layout; no console errors)"
+  },
+  "mobile": "Everything sizes from the container. The panel is 4:3 and turns 5:8 under 520px of container width; the tag height is 8.2% of the width between 28px and 64px, and the panel grows taller when a pile would not fit under the title. A label wider than the panel shrinks to a floor and only then wraps at its hyphens, so nothing leaves the panel. Tags take touch drags themselves (touch-action none on the pills only), so the page scrolls from the title area and the gaps between tags, not from a tag.",
+  "motion": "Hand-written rigid body simulation, no library: pills as capsules and droplets as circles, 4 sub-steps per frame, sequential impulses with friction and restitution, two contact points per pair so flat stacks do not rock, direct position correction so resting piles gain no energy, sleeping so a settled pile is perfectly still and the frame loop stops. The simulation keeps its own clock, so a panel that scrolls out of view pauses mid-phase and resumes where it was. Beats: (1) entrance when a fifth of the panel is in view: tags drop in from above in a shuffled order, each only where there is room, tumbling and landing on the growing pile; (2) grab: the pill lifts and its shadow deepens, it swings from a spring joint at the grab point; (3) throw: release speed is read from the last 110ms of pointer travel, an off-centre throw keeps its spin, a hard impact squashes the pill along the impact axis; (4) burst: a tap swells the tag for 160ms, then it blurs away and 15 to 21 droplets (two big, the rest small) fly out, hit the pile and shove any tag within 2.6 tag heights; (5) melt: a still press of 430ms stretches the tag downward, fades its label, drips a droplet from its underside every 110ms and after 1.3s splats it; (6) shatter: a throw faster than 540px/s arms the tag for 1.4s and its next hit above 420px/s bursts it; (7) droplets live on a gooey layer (blur plus contrast) so close ones bridge and merge, they rest for 750ms, then flatten into puddles over 1.7s and fade; (8) the liquid is a square of mother-of-pearl bands counter-rotated inside each pill and droplet, and shifted with height, so the bands stay level in the world while the tag tumbles. A pill that comes to rest upside down turns over with a small pop. Pauses off-screen. Reduced motion: no simulation at all, a static wrapped scatter of the same pills with small fixed rotations along the bottom of the panel.",
+  "scores": {
+    "reach": 3,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 3
+  },
+  "status": "built",
+  "category": "text",
+  "provenance": "original, built from concept card g07; physics written from scratch; redesigned after the round-six liquid exploration (direction E, Pearl)",
+  "site_types": [
+    "agency",
+    "studio",
+    "portfolio",
+    "freelancer",
+    "store"
+  ],
+  "craft_score": 3,
+  "display_name": "Fling Tags",
+  "art_direction": "Near-black panel, pearl-white liquid capsules with a faint mother-of-pearl drift (ice blue, blush, cream, mint) and a soft gloss, near-black Inter Medium labels, a deep soft shadow under each pill. One material only: no accent colour, the burst droplets are the same liquid. Title, if an owner adds one, is bone white Inter Medium behind the pile.",
+  "owner_settings": [
+    "Title",
+    "Tags",
+    "Size",
+    "Liquid",
+    "Bounciness"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Grabs any tag with mouse or finger: it swings from the point it is held and on release flies off with the speed of the hand, spins, bounces off the panel edges and knocks the other tags about. A quick tap swells the tag and bursts it into droplets that fly out, splash on the pile and shove the neighbours; a press held still for half a second makes the tag sag, drip from its underside and collapse into a puddle; a hard throw that then hits something hard shatters the tag on impact. Every burst tag drips away and falls back in from the top a moment and a half later. A tap on a tag with a link also follows the link. Keyboard: every tag is a link or a button in tab order, the arrow keys push the focused tag (up is a hop), Enter or Space bursts it (Enter also follows a link). Screen readers get a plain list of links and buttons under the heading.",
+  "selectable_parts": [
+    "Panel",
+    "Title",
+    "Tags",
+    "Tag labels",
+    "Droplets"
+  ]
+}

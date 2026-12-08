@@ -4,33 +4,46 @@
   "display_name": "Receipt Card",
   "category": "cards",
   "tier": "everyday",
-  "job": "Present a short list (menu, order summary, package contents) as a thermal receipt that prints out of a slot",
-  "visitor_action": "none (prints in view); hover lifts the curled bottom edge",
+  "job": "Present a short list (menu, order summary, package contents) as a shop receipt that prints out of a slot, with a small line illustration printed at the bottom",
+  "visitor_action": "none (prints in view); hover lifts the torn bottom edge",
   "owner_settings": [
-    "Title",
-    "Address line",
-    "Order details line",
+    "Top label (for example \"Receipt\")",
+    "Receipt number (optional, empty by default)",
+    "Logo style (logo or live text)",
+    "Upload logo (optional, replaces the built-in logo)",
+    "Shop name (the live-text logo, and the logo's alt text)",
+    "Line under the logo",
+    "Tagline",
+    "Date and details line",
     "Line items (name, price)",
     "Total label",
     "Currency symbol",
-    "Footer note",
-    "Paper tint",
-    "Ink color",
-    "Background color"
+    "Show the illustration",
+    "Contact line",
+    "Social handle",
+    "Print speed",
+    "Name read by screen readers"
   ],
-  "site_types": ["restaurant", "store", "events", "business"],
-  "mobile": "full width, prints shorter",
-  "motion": "paper feeds down line by line with tiny jitter, edge curls (reduced-motion: printed receipt, flat)",
-  "scores": { "concept": 3, "usefulness": 3, "uniqueness": 2, "reach": 2 },
+  "site_types": [
+    "restaurant",
+    "store",
+    "events",
+    "business"
+  ],
+  "mobile": "receipt fills the width; the illustration scales with it",
+  "motion": "like a real thermal printer: the whole strip slides down out of the slot, end of the receipt first and the header last; it starts slowly, speeds up, pauses for a moment, then accelerates to its fastest at the very end with a quick stop (about 1.5s), with a faint motor hum and a blinking printer light; never moves backward (reduced-motion: fully printed receipt, still)",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 2,
+    "usefulness": 3
+  },
   "checks": {
     "tsc": "pass",
-    "render": "pass (1 fix: feed loop stalled when frames were starved; now time-scheduled with timer backup)",
-    "craft": "3 (after 1 polish pass: real cork grain, seamless curl tail, printer width on mobile)"
+    "craft": "not re-scored after redesign",
+    "render": "pass (checked at desktop, 375 and ?worst=1; print measured frame by frame: forward only, ends fully printed)"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Corner cafe: thermal-paper white with faint warm fade, monospaced dark-grey print, torn zig-zag edge, soft drop shadow on a cork-tone ground",
-  "notes": "Total is summed from item prices (no tax/discount lines); the hover curl is subtle and absent on touch."
+  "art_direction": "Café counter: plain near-black ground with a fine grain, clean off-white thermal paper, everything printed in one soft black ink with a light worn grain inside the letters: a classic Garamond logotype (built-in vector logo by default, or live serif text that always fits on one line), monospace text, thin dashed rules and a small dashed-line cherub-with-coffee illustration"
 }

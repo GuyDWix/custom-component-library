@@ -1,6 +1,8 @@
-Create a custom element called "Season Ribbon". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Season Ribbon". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: items (name, first month, last month), current month marker on or off, season colours, row labels (season range text on or off). Add other settings if they help.
+The site owner must be able to change: items (name, first month, last month), current month marker on or off, season range text next to each name on or off (off by default), month names, in season now label, accessible description for screen readers. Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: sky header, month labels, current month label, item names, season ranges, in season now tags, season ribbons.
 
 ```tsx
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -18,7 +20,6 @@ export interface SeasonItem {
 export interface SeasonRibbonProps {
   items?: SeasonItem[];
   showCurrentMonth?: boolean;
-  seasonColors?: string[];
   showSeasonRange?: boolean;
   monthNames?: string[];
   nowLabel?: string;
@@ -27,15 +28,15 @@ export interface SeasonRibbonProps {
 }
 
 export const defaultItems: SeasonItem[] = [
-  { name: 'English asparagus', firstMonth: 4, lastMonth: 6 },
-  { name: 'Apricots', firstMonth: 6, lastMonth: 8 },
-  { name: 'Damsons', firstMonth: 8, lastMonth: 10 },
-  { name: 'Brussels sprouts', firstMonth: 10, lastMonth: 2 },
-  { name: 'Blood oranges', firstMonth: 11, lastMonth: 3 },
+  { name: 'Forced rhubarb', firstMonth: 2, lastMonth: 4 },
+  { name: 'Strawberries', firstMonth: 5, lastMonth: 8 },
+  { name: 'Sweetcorn', firstMonth: 8, lastMonth: 9 },
+  { name: 'Pumpkins', firstMonth: 9, lastMonth: 11 },
+  { name: 'Clementines', firstMonth: 11, lastMonth: 2 },
 ];
 
 const DEFAULT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DEFAULT_COLORS = ['var(--sr-leaf)', 'var(--sr-orange)', 'var(--sr-plum)'];
+const TONE_COUNT = 5;
 const MAX_STAGGER = 8;
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -56,12 +57,14 @@ const segmentsFor = (first: number, last: number): Seg[] =>
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
 type Phase = 'static' | 'hidden' | 'play';
+/* where a row's name sits: from its first month, from January of the next year, or ending with the bar */
+type LabelMode = 'start' | 'next' | 'end';
+
 
 export default function SeasonRibbon({
   items = defaultItems,
   showCurrentMonth = true,
-  seasonColors = DEFAULT_COLORS,
-  showSeasonRange = true,
+  showSeasonRange = false,
   monthNames = DEFAULT_MONTHS,
   nowLabel = 'In season now',
   ariaLabel = 'Seasonal availability by month',
@@ -74,6 +77,9 @@ export default function SeasonRibbon({
   const [pinned, setPinned] = useState<number | null>(null);
   const rootRef = useRef<HTMLElement>(null);
   const hitRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const plotRef = useRef<HTMLDivElement>(null);
+  const measureRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [modes, setModes] = useState<LabelMode[]>([]);
 
   useIsoLayoutEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -106,20 +112,45 @@ export default function SeasonRibbon({
   }, [phase]);
 
   const name = (m: number) => monthNames[m - 1] ?? DEFAULT_MONTHS[m - 1];
-  const palette = seasonColors.length ? seasonColors : DEFAULT_COLORS;
 
   const rows = items.map((item, i) => {
     const first = clampMonth(item.firstMonth);
     const last = clampMonth(item.lastMonth);
     const segs = segmentsFor(first, last);
-    const main = segs.length === 2 && segs[1].b - segs[1].a > segs[0].b - segs[0].a ? segs[1] : segs[0];
-    const s = (main.a - 1) / 12;
-    const e = main.b / 12;
-    const anchorEnd = 1 - s < e;
+    const wraps = segs.length === 2;
+    const mode: LabelMode = modes[i] ?? 'start';
+    const anchorEnd = mode === 'end';
+    const s = mode === 'next' ? 0 : (first - 1) / 12;
+    const e = last / 12;
     const range = first === last ? name(first) : `${name(first)} – ${name(last)}`;
     const live = now !== null && showCurrentMonth && inSeason(first, last, now);
-    return { item, i, first, last, segs, s, e, anchorEnd, range, live, color: palette[i % palette.length] };
+    return { item, i, first, last, segs, wraps, s, e, anchorEnd, range, live };
   });
+
+  // Does each name fit from its first month to the edge? If not, start it in January (next year),
+  // or, for a season that doesn't run into next year, end it with the bar.
+  const measureKey = items.map((it) => `${it.name}|${it.firstMonth}|${it.lastMonth}`).join('~');
+  useIsoLayoutEffect(() => {
+    const plot = plotRef.current;
+    if (!plot) return;
+    const run = () => {
+      const w = plot.clientWidth;
+      const next: LabelMode[] = items.map((item, i) => {
+        const first = clampMonth(item.firstMonth);
+        const last = clampMonth(item.lastMonth);
+        const need = measureRefs.current[i]?.offsetWidth ?? 0;
+        const room = w * (1 - (first - 1) / 12) - 4;
+        if (need <= room) return 'start';
+        return first > last ? 'next' : 'end';
+      });
+      setModes((prev) => (prev.join() === next.join() ? prev : next));
+    };
+    run();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(run);
+    ro.observe(plot);
+    return () => ro.disconnect();
+  }, [measureKey, showSeasonRange, nowLabel, now, showCurrentMonth]);
 
   const active = hovered ?? focused ?? pinned;
   const activeRow = active !== null ? rows[active] : undefined;
@@ -128,7 +159,6 @@ export default function SeasonRibbon({
 
   const rootStyle = {
     '--sr-pin': `${240 + visibleRows * 95 + 700}ms`,
-    ...(activeRow ? { '--sr-ac': activeRow.color } : null),
   } as CSSProperties;
 
   const move = (from: number, dir: number) => {
@@ -157,10 +187,14 @@ export default function SeasonRibbon({
       ref={rootRef}
       className={cx(styles.root, phase === 'hidden' && styles.hidden, phase === 'play' && styles.play, className)}
       style={rootStyle}
+      data-tone={activeRow ? activeRow.i % TONE_COUNT : undefined}
       aria-label={ariaLabel}
     >
+
+      <div className={styles.sky} aria-hidden="true" />
+
       <div className={styles.sheet}>
-        <div className={styles.plot}>
+        <div className={styles.plot} ref={plotRef}>
           <div className={styles.ledger} aria-hidden="true">
             {Array.from({ length: 12 }, (_, m) => (
               <span
@@ -179,7 +213,11 @@ export default function SeasonRibbon({
             {Array.from({ length: 12 }, (_, m) => (
               <span
                 key={m}
-                className={cx(styles.month, activeRow && inSeason(activeRow.first, activeRow.last, m + 1) && styles.monthOn)}
+                className={cx(
+                  styles.month,
+                  activeRow && inSeason(activeRow.first, activeRow.last, m + 1) && styles.monthOn,
+                  nowOn && now === m + 1 && styles.monthHide,
+                )}
               >
                 <span className={styles.monthFull}>{name(m + 1)}</span>
                 <span className={styles.monthInit}>{(name(m + 1) || '').charAt(0)}</span>
@@ -197,17 +235,32 @@ export default function SeasonRibbon({
             {rows.map((r) => {
               const rowStyle = {
                 '--sr-i': Math.min(r.i, MAX_STAGGER),
-                '--sr-c': r.color,
                 '--sr-lx': `${r.s * 100}%`,
                 '--sr-rx': `${(1 - r.e) * 100}%`,
                 '--sr-lw': r.anchorEnd ? `${r.e * 100}%` : `${(1 - r.s) * 100}%`,
               } as CSSProperties;
+              const measure = (
+                <span
+                  className={styles.measure}
+                  aria-hidden="true"
+                  ref={(n) => {
+                    measureRefs.current[r.i] = n;
+                  }}
+                >
+                  <span className={styles.head}>
+                    <span className={styles.name}>{r.item.name}</span>
+                    {showSeasonRange && <span className={styles.range}>{r.range}</span>}
+                  </span>
+                  {r.live && nowLabel && <span className={styles.badge}>{nowLabel}</span>}
+                </span>
+              );
               return (
                 <li
                   key={r.i}
                   className={cx(styles.row, active === r.i && styles.rowOn, active !== null && active !== r.i && styles.rowDim)}
                   style={rowStyle}
                 >
+                  {measure}
                   <button
                     type="button"
                     ref={(n) => {
@@ -232,8 +285,10 @@ export default function SeasonRibbon({
                     onKeyDown={onKey(r.i)}
                   >
                     <span className={cx(styles.label, r.anchorEnd && styles.labelEnd)}>
-                      <span className={styles.name}>{r.item.name}</span>
-                      {showSeasonRange && <span className={styles.range}>{r.range}</span>}
+                      <span className={styles.head}>
+                        <span className={styles.name}>{r.item.name}</span>
+                        {showSeasonRange && <span className={styles.range}>{r.range}</span>}
+                      </span>
                       {r.live && nowLabel && <span className={styles.badge}>{nowLabel}</span>}
                     </span>
                     <span className={styles.lane}>
@@ -254,9 +309,6 @@ export default function SeasonRibbon({
                           </span>
                         </span>
                       ))}
-                      {r.live && now !== null && (
-                        <span className={styles.dot} style={{ '--sr-now': now - 1 } as CSSProperties} />
-                      )}
                     </span>
                   </button>
                 </li>
@@ -271,24 +323,8 @@ export default function SeasonRibbon({
 ```
 
 ```css
-@font-face {
-  font-family: 'Familjen Grotesk';
-  src: url('./fonts/familjen-grotesk-latin-wght-normal.woff2') format('woff2');
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 .root {
-  --sr-linen: #f6f7f1;
-  --sr-ink: #17261c;
-  --sr-muted: rgba(23, 38, 28, 0.64);
-  --sr-hair: rgba(23, 38, 28, 0.13);
-  --sr-leaf: #2f8a4d;
-  --sr-orange: #e2531c;
-  --sr-plum: #6a2a5b;
-  --sr-font: 'Familjen Grotesk', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --sr-ac: var(--sr-ink);
+  --sr-font: 'Fredoka', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -296,31 +332,63 @@ export default function SeasonRibbon({
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  border-radius: 28px;
-  color: var(--sr-ink);
+  border-radius: 14px;
+  color: #1d2430;
   font-family: var(--sr-font);
   font-variant-numeric: tabular-nums;
-  background:
-    repeating-linear-gradient(0deg, rgba(23, 60, 36, 0.035) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(23, 60, 36, 0.03) 0 1px, transparent 1px 3px),
-    radial-gradient(80% 60% at 8% 0%, rgba(255, 255, 255, 0.9) 0%, transparent 70%),
-    var(--sr-linen);
+  background: #f4f4f0;
   box-shadow:
-    0 0 0 1px rgba(23, 38, 28, 0.08),
-    0 36px 70px -36px rgba(8, 24, 14, 0.55);
+    0 0 0 1px rgba(38, 48, 43, 0.1),
+    0 24px 48px -30px rgba(38, 48, 43, 0.35);
+}
+
+/* sky band -------------------------------------------------------- */
+
+.sky {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 52px;
+  background: #5b8fe0;
+  border-block-end: 1px solid rgba(19, 33, 58, 0.25);
+  z-index: 1;
+  pointer-events: none;
 }
 
 .root::selection {
-  background: color-mix(in srgb, var(--sr-leaf) 30%, transparent);
-  color: var(--sr-ink);
+  background: color-mix(in srgb, #5b8fe0 40%, transparent);
+  color: #26302b;
 }
 
 .sheet {
-  --sr-h: 48px;
-  --sr-rad: 18px;
+  position: relative;
+  z-index: 1;
+  --sr-ac: #26302b;
+  --sr-h: 26px;
+  --sr-rad: 4px;
   box-sizing: border-box;
-  padding-block: 22px 14px;
-  padding-inline: 44px;
+  padding-block: 0 20px;
+  padding-inline: 48px;
+}
+
+.root[data-tone='0'] .sheet {
+  --sr-ac: #a83f63;
+}
+
+.root[data-tone='1'] .sheet {
+  --sr-ac: #6f8a45;
+}
+
+.root[data-tone='2'] .sheet {
+  --sr-ac: #a87c14;
+}
+
+.root[data-tone='3'] .sheet {
+  --sr-ac: #d9602f;
+}
+
+.root[data-tone='4'] .sheet {
+  --sr-ac: #4c6430;
 }
 
 .plot {
@@ -340,36 +408,27 @@ export default function SeasonRibbon({
 
 .col {
   position: relative;
-  border-inline-start: 1px solid var(--sr-hair);
+  border-inline-start: 1px dashed rgba(29, 36, 48, 0.16);
   transform-origin: top;
   transition: background-color 0.3s ease;
 }
 
 .col:last-child {
-  border-inline-end: 1px solid var(--sr-hair);
+  border-inline-end: 1px dashed rgba(29, 36, 48, 0.16);
 }
 
 .colOn {
-  background-color: color-mix(in srgb, var(--sr-ac) 11%, transparent);
+  background-color: color-mix(in srgb, var(--sr-ac) 7%, transparent);
 }
 
 .colNow::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--sr-ink) 5.5%, transparent);
+  background: rgba(19, 33, 58, 0.07);
   transform-origin: top;
 }
 
-.colNow::after {
-  content: '';
-  position: absolute;
-  inset-block: 46px 0;
-  inset-inline-start: calc(50% - 1px);
-  inline-size: 2px;
-  background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--sr-ink) 55%, transparent) 0 6px, transparent 6px 11px);
-  transform-origin: top;
-}
 
 /* month ruler ---------------------------------------------------------- */
 
@@ -379,12 +438,13 @@ export default function SeasonRibbon({
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   align-items: center;
-  block-size: 46px;
-  border-block-end: 3px double color-mix(in srgb, var(--sr-ink) 40%, transparent);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--sr-muted);
+  block-size: 52px;
+  margin-block-end: 22px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #13213a;
   text-align: center;
 }
 
@@ -393,15 +453,14 @@ export default function SeasonRibbon({
   place-items: center;
   block-size: 34px;
   margin-inline: 3px;
-  border-radius: 11px;
+  border-radius: 4px;
   transition:
     color 0.3s ease,
     background-color 0.3s ease;
 }
 
 .monthOn {
-  color: color-mix(in srgb, var(--sr-ac) 62%, #000);
-  background-color: color-mix(in srgb, var(--sr-ac) 16%, transparent);
+  color: #fff;
 }
 
 .monthInit {
@@ -410,28 +469,21 @@ export default function SeasonRibbon({
 
 .pin {
   position: absolute;
-  inset-block-start: 6px;
+  inset-block-start: 9px;
   inset-inline-start: calc(var(--sr-now) / 12 * 100% + 3px);
   inline-size: calc(100% / 12 - 6px);
   block-size: 34px;
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  border-radius: 11px;
-  background: var(--sr-ink);
-  color: var(--sr-linen);
+  color: #fff;
   font-weight: 700;
-  box-shadow: 0 6px 10px -4px rgba(8, 24, 14, 0.5);
   transform-origin: 50% 100%;
 }
 
-.pin::after {
-  content: '';
-  position: absolute;
-  inset-block-end: -7px;
-  inset-inline-start: calc(50% - 5px);
-  border-inline: 5px solid transparent;
-  border-block-start: 7px solid var(--sr-ink);
+/* the ruler's own label for this month hides under the marker */
+.monthHide {
+  color: transparent;
 }
 
 /* rows ----------------------------------------------------------------- */
@@ -445,13 +497,47 @@ export default function SeasonRibbon({
 }
 
 .row {
-  border-block-end: 1px solid var(--sr-hair);
+  position: relative;
+  border-block-end: 1px solid rgba(29, 36, 48, 0.1);
   opacity: 1;
   transition: opacity 0.35s ease;
 }
 
+.row:nth-child(5n + 1) {
+  --sr-c: #c2557a;
+}
+
+.row:nth-child(5n + 2) {
+  --sr-c: #8ea563;
+}
+
+.row:nth-child(5n + 3) {
+  --sr-c: #e2b13c;
+}
+
+.row:nth-child(5n + 4) {
+  --sr-c: #ee7444;
+}
+
+.row:nth-child(5n + 5) {
+  --sr-c: #5f7a3c;
+}
+
 .row:last-child {
-  border-block-end: 1px solid color-mix(in srgb, var(--sr-ink) 28%, transparent);
+  border-block-end: 0;
+}
+
+.measure {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: 1px;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .rowDim {
@@ -464,7 +550,7 @@ export default function SeasonRibbon({
   box-sizing: border-box;
   inline-size: 100%;
   margin: 0;
-  padding-block: 16px 20px;
+  padding-block: 18px 22px;
   padding-inline: 0;
   border: 0;
   background: none;
@@ -476,47 +562,56 @@ export default function SeasonRibbon({
 }
 
 .hit:focus-visible {
-  outline: 2px solid var(--sr-ink);
+  outline: 2px solid #26302b;
   outline-offset: -2px;
-  border-radius: 14px;
+  border-radius: 10px;
 }
 
 .label {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 14px;
-  row-gap: 4px;
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: 6px;
   inline-size: fit-content;
   max-inline-size: var(--sr-lw);
   margin-inline-start: var(--sr-lx);
   margin-block-end: 12px;
-  padding-inline: 2px;
+  padding-inline: 1px;
 }
 
 .labelEnd {
-  justify-content: flex-end;
+  align-items: flex-end;
   text-align: end;
   margin-inline-start: auto;
   margin-inline-end: var(--sr-rx);
 }
 
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 14px;
+  row-gap: 4px;
+  min-inline-size: 0;
+}
+
 .name {
-  font-size: clamp(24px, 4.2cqi, 46px);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-size: clamp(20px, 3cqi, 30px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   overflow-wrap: break-word;
   min-inline-size: 0;
 }
 
 .range {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.01em;
-  color: color-mix(in srgb, var(--sr-c) 68%, #000);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--sr-c) 58%, #1a1a1a);
   transition: color 0.3s ease;
 }
 
@@ -525,22 +620,32 @@ export default function SeasonRibbon({
   align-items: center;
   gap: 7px;
   padding-block: 3px;
-  padding-inline: 10px 11px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--sr-c) 14%, transparent);
-  color: color-mix(in srgb, var(--sr-c) 62%, #000);
-  font-size: 13px;
+  padding-inline: 8px 9px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--sr-c) 16%, #f6eddc);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sr-c) 40%, transparent);
+  color: color-mix(in srgb, var(--sr-c) 50%, #1a1a1a);
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.25;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.08em;
 }
 
 .badge::before {
   content: '';
-  inline-size: 7px;
-  block-size: 7px;
+  inline-size: 6px;
+  block-size: 6px;
   border-radius: 50%;
   background: var(--sr-c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sr-c) 20%, transparent);
+  animation: live 1.6s ease-in-out 3;
+}
+
+@keyframes live {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--sr-c) 0%, transparent);
+  }
 }
 
 /* the ribbon ----------------------------------------------------------- */
@@ -556,27 +661,33 @@ export default function SeasonRibbon({
   inset-block: 0;
   inset-inline-start: calc(var(--sr-a) / 12 * 100%);
   inline-size: calc(var(--sr-w) / 12 * 100%);
-  filter: drop-shadow(0 6px 7px color-mix(in srgb, var(--sr-c) 30%, transparent));
-  transition:
-    transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1),
-    filter 0.3s ease;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .rowOn .seg {
   transform: translateY(-3px);
-  filter: drop-shadow(0 12px 10px color-mix(in srgb, var(--sr-c) 36%, transparent));
 }
 
 .band {
   position: absolute;
   inset: 0;
   border-radius: var(--sr-rad);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 44%, rgba(0, 0, 0, 0.12) 100%),
-    var(--sr-c);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+  background: var(--sr-c);
+}
+
+/* month divisions inside each bar */
+.band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(100% / var(--sr-w) - 1px),
+    rgba(255, 255, 255, 0.5) calc(100% / var(--sr-w) - 1px),
+    rgba(255, 255, 255, 0.5) calc(100% / var(--sr-w))
+  );
 }
 
 .flatStart .band {
@@ -589,28 +700,6 @@ export default function SeasonRibbon({
   border-end-end-radius: 0;
 }
 
-/* month seams pressed into the ribbon */
-.band::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0 1px, transparent 1px);
-  background-size: calc(100% / var(--sr-w)) 100%;
-}
-
-/* sewn hems */
-.band::before {
-  content: '';
-  position: absolute;
-  inset-block: 8px;
-  inset-inline: 12px;
-  z-index: 1;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.62) 0 5px, transparent 5px 10px) left top / 10px 2px repeat-x,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.62) 0 5px, transparent 5px 10px) left bottom / 10px 2px repeat-x;
-}
-
 .track {
   position: absolute;
   inset: 0;
@@ -618,36 +707,9 @@ export default function SeasonRibbon({
 }
 
 .curl {
-  position: absolute;
-  inset-block: -1px;
-  inset-inline-end: 0;
-  inline-size: 26px;
-  border-radius: 13px;
-  opacity: 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--sr-c) 52%, #000) 0%,
-    color-mix(in srgb, var(--sr-c) 70%, #fff) 34%,
-    var(--sr-c) 58%,
-    color-mix(in srgb, var(--sr-c) 62%, #000) 100%
-  );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  display: none;
 }
 
-.dot {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: calc((var(--sr-now) + 0.5) / 12 * 100%);
-  inline-size: 18px;
-  block-size: 18px;
-  margin-block-start: -9px;
-  margin-inline-start: -9px;
-  box-sizing: border-box;
-  border: 4px solid var(--sr-ink);
-  border-radius: 50%;
-  background: var(--sr-linen);
-  box-shadow: 0 3px 6px rgba(8, 24, 14, 0.35);
-}
 
 /* motion --------------------------------------------------------------- */
 
@@ -664,14 +726,12 @@ export default function SeasonRibbon({
 }
 
 .hidden .label,
-.hidden .dot,
 .hidden .pin,
 .hidden .badge {
   opacity: 0;
 }
 
-.hidden .colNow::before,
-.hidden .colNow::after {
+.hidden .colNow::before {
   transform: scaleY(0);
 }
 
@@ -710,15 +770,7 @@ export default function SeasonRibbon({
   animation-delay: calc(var(--sr-pin) + 420ms);
 }
 
-.play .colNow::after {
-  animation: washDown 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--sr-pin) + 480ms);
-}
 
-.play .dot {
-  animation: dotPop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-  animation-delay: calc(var(--sr-pin) + 620ms + var(--sr-i) * 70ms);
-}
 
 .play .badge {
   animation: labelIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -781,23 +833,14 @@ export default function SeasonRibbon({
 @keyframes pinDrop {
   0% {
     opacity: 0;
-    transform: translateY(-64px) scale(1, 1);
+    transform: translateY(-24px);
   }
   30% {
     opacity: 1;
   }
-  52% {
-    transform: translateY(0) scale(1.1, 0.84);
-  }
-  72% {
-    transform: translateY(-9px) scale(0.97, 1.05);
-  }
-  88% {
-    transform: translateY(0) scale(1.02, 0.97);
-  }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1, 1);
+    transform: translateY(0);
   }
 }
 
@@ -810,17 +853,6 @@ export default function SeasonRibbon({
   }
 }
 
-@keyframes dotPop {
-  from {
-    opacity: 0;
-    transform: scale(0);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .seg,
   .col,
@@ -829,40 +861,47 @@ export default function SeasonRibbon({
   .range {
     transition-duration: 0.01ms;
   }
+
+  .badge::before {
+    animation: none;
+  }
 }
 
 /* narrow containers: rows stack, compact month initials ---------------- */
 
 @container (max-width: 640px) {
   .sheet {
-    --sr-h: 40px;
-    --sr-rad: 14px;
-    padding-block: 16px 10px;
+    --sr-h: 22px;
+    --sr-rad: 3px;
+    padding-block: 0 12px;
     padding-inline: 14px;
   }
 
-  .ruler {
-    block-size: 40px;
-    font-size: 14px;
+  .sky {
+    block-size: 44px;
   }
+
+    .ruler {
+    block-size: 44px;
+    margin-block-end: 18px;
+    font-size: 13px;
+  }
+
 
   .month {
     block-size: 30px;
     margin-inline: 2px;
-    border-radius: 9px;
+    border-radius: 4px;
   }
 
   .pin {
-    inset-block-start: 5px;
+    inset-block-start: 7px;
     inset-inline-start: calc(var(--sr-now) / 12 * 100% + 2px);
     inline-size: calc(100% / 12 - 4px);
     block-size: 30px;
-    border-radius: 9px;
+    border-radius: 4px;
   }
 
-  .colNow::after {
-    inset-block-start: 40px;
-  }
 
   .monthFull {
     display: none;
@@ -880,35 +919,18 @@ export default function SeasonRibbon({
   .labelEnd {
     margin-inline: 0;
     max-inline-size: 100%;
-    justify-content: flex-start;
+    align-items: flex-start;
     text-align: start;
     margin-block-end: 10px;
   }
 
   .name {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .range {
     font-size: 14px;
   }
 
-  .band::before {
-    inset-block: 6px;
-    inset-inline: 8px;
-  }
-
-  .curl {
-    inline-size: 18px;
-    border-radius: 9px;
-  }
-
-  .dot {
-    inline-size: 16px;
-    block-size: 16px;
-    margin-block-start: -8px;
-    margin-inline-start: -8px;
-    border-width: 3px;
-  }
 }
 ```

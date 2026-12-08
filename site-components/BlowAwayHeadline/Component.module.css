@@ -1,0 +1,546 @@
+.root {
+  --dust: #ece7dc;
+  --accent: #c9f24a;
+  container-type: inline-size;
+  inline-size: 100%;
+  font-family: 'Bricolage Grotesque', sans-serif;
+}
+
+.frame {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: clamp(12px, 2.4cqi, 28px);
+  box-sizing: border-box;
+  min-block-size: clamp(440px, 54cqi, 720px);
+  padding: clamp(16px, 2.6cqi, 36px);
+  overflow: hidden;
+  background-color: #0c0d0f;
+  touch-action: pan-y;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.stage {
+  position: relative;
+  min-inline-size: 0;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+}
+
+/* The real headline: read by assistive tech and by the dust, which copies its font and colour. */
+.heading {
+  margin: 0;
+  color: var(--dust);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.controls {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-inline-size: 0;
+}
+
+.hold {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-inline-size: 100%;
+  min-block-size: 48px;
+  padding: 12px 20px 12px 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background-color: var(--accent);
+  color: #0c0d0f;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: start;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hold:active {
+  transform: scale(0.975);
+}
+
+.hold:focus-visible {
+  outline: 2px solid var(--dust);
+  outline-offset: 3px;
+}
+
+.meter {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(12, 13, 15, 0.2);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.icon {
+  position: relative;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.holdLabel {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.mic {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-inline-size: 100%;
+  min-block-size: 48px;
+  padding: 12px 16px;
+  border: 1px solid rgba(236, 231, 220, 0.3);
+  border-radius: 6px;
+  background-color: rgba(12, 13, 15, 0.72);
+  color: var(--dust);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.mic:hover {
+  border-color: rgba(236, 231, 220, 0.62);
+}
+
+.mic:focus-visible {
+  outline: 2px solid var(--dust);
+  outline-offset: 3px;
+}
+
+.dot {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.dotOn {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  animation: listen 1.6s ease-in-out infinite;
+}
+
+.micLabel {
+  min-inline-size: 0;
+}
+
+.note {
+  flex: 1 1 200px;
+  max-inline-size: 44ch;
+  margin: 0;
+  color: rgba(236, 231, 220, 0.78);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.note:empty {
+  display: none;
+}
+
+.count {
+  margin: 0;
+  margin-inline-start: auto;
+  padding-inline: 4px;
+  color: rgba(236, 231, 220, 0.78);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+@keyframes listen {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.6);
+  }
+}
+
+@container (min-width: 720px) {
+  .hold {
+    min-block-size: 52px;
+    padding: 14px 24px 14px 18px;
+    font-size: 17px;
+  }
+
+  .mic {
+    min-block-size: 52px;
+    padding: 14px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold {
+    transition: none;
+  }
+
+  .hold:active {
+    transform: none;
+  }
+
+  .dotOn {
+    animation: none;
+  }
+
+  .mic {
+    transition: none;
+  }
+}
+
+/* ---- Presets. Each one restyles the same parts; the canvas reads its colours and type from them. ---- */
+
+/* Switch: square and round cells on black. The button goes from round to square as you blow. */
+.rootSwitch {
+  --dust: #f4f1ff;
+  --accent: #b9a4ff;
+}
+
+.frameSwitch {
+  background-color: #0b0b0d;
+}
+
+.headingSwitch {
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+.holdSwitch {
+  border-radius: calc((1 - var(--s, 0)) * 28px);
+  background-color: #f4f1ff;
+  font-weight: 800;
+}
+
+.meterSwitch {
+  background-color: #b9a4ff;
+}
+
+/* Halftone: dot size draws the letters over a dot field. */
+.rootHalftone {
+  --dust: #ffffff;
+  --accent: #ffffff;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.frameHalftone {
+  background-color: #0b8a34;
+}
+
+.headingHalftone {
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.holdHalftone {
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #06511f;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.meterHalftone {
+  background-color: rgba(6, 81, 31, 0.22);
+}
+
+.micHalftone {
+  border-color: rgba(255, 255, 255, 0.55);
+  background-color: #0b8a34;
+  font-weight: 900;
+}
+
+.noteHalftone {
+  color: #ffffff;
+}
+
+.countHalftone {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background-color: #0b8a34;
+  color: #ffffff;
+  font-weight: 900;
+}
+
+/* Dingbats: symbol cells on lime, controls on top. */
+.rootDingbats {
+  --dust: #111111;
+  --accent: #111111;
+  font-family: 'Oswald', sans-serif;
+}
+
+.frameDingbats {
+  grid-template-rows: auto 1fr;
+  background-color: #d9f602;
+}
+
+.headingDingbats {
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.controlsDingbats {
+  order: -1;
+}
+
+.holdDingbats {
+  border-radius: 0;
+  background-color: #111111;
+  color: #d9f602;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.meterDingbats {
+  background-color: rgba(217, 246, 2, 0.28);
+}
+
+.micDingbats {
+  border-color: rgba(17, 17, 17, 0.5);
+  border-radius: 0;
+  background-color: transparent;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.noteDingbats {
+  color: #111111;
+}
+
+.countDingbats {
+  color: #111111;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* Typed: every cell is a character of the message. */
+.rootTyped {
+  --dust: #f2f2f2;
+  --accent: #ff5fdc;
+  font-family: 'Tektur', sans-serif;
+}
+
+.frameTyped {
+  background-color: #25252a;
+}
+
+.headingTyped {
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+}
+
+.holdTyped {
+  border: 1.5px dashed rgba(242, 242, 242, 0.6);
+  border-radius: 0;
+  background-color: #25252a;
+  color: #f2f2f2;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The meter colour is also the colour of the green stray characters. */
+.meterTyped {
+  inset-block-start: auto;
+  block-size: 5px;
+  background-color: #5dff7a;
+  color: #5dff7a;
+}
+
+.micTyped {
+  border-radius: 0;
+  background-color: #25252a;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+}
+
+.noteTyped {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+}
+
+.countTyped {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+}
+
+/* Scanline: raster rows on bone. */
+.rootScanline {
+  --dust: #111111;
+  --accent: #111111;
+  font-family: 'Syne', sans-serif;
+}
+
+.frameScanline {
+  background-color: #eceae4;
+}
+
+.headingScanline {
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.holdScanline {
+  padding-inline: 14px;
+  border-radius: 0;
+  background-color: #eceae4;
+  background-image: repeating-linear-gradient(#111111 0 3px, transparent 3px 7px);
+  color: #111111;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.meterScanline {
+  background-color: #111111;
+}
+
+.iconScanline {
+  display: none;
+}
+
+.holdLabelScanline {
+  padding: 5px 9px;
+  background-color: #eceae4;
+}
+
+.micScanline {
+  border-color: rgba(17, 17, 17, 0.45);
+  border-radius: 0;
+  background-color: transparent;
+  font-weight: 800;
+}
+
+.noteScanline {
+  color: #111111;
+}
+
+.countScanline {
+  color: #111111;
+  font-weight: 800;
+}
+
+/* Knockout: a plate of coloured cells with the letters left empty, controls on top. */
+.rootKnockout {
+  --dust: #ff8fd6;
+  --accent: #f0431f;
+  font-family: 'Kanit', sans-serif;
+}
+
+.frameKnockout {
+  grid-template-rows: auto 1fr;
+  background-color: #f4ecdc;
+}
+
+.headingKnockout {
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.05em;
+}
+
+/* The controls stay in a fine grotesk so the heavy Kanit is kept for the cut-out lettering. */
+.controlsKnockout {
+  order: -1;
+  font-family: 'Bricolage Grotesque', sans-serif;
+}
+
+.holdKnockout {
+  border: 1px solid #2a0f24;
+  border-radius: 999px;
+  background-color: #f4ecdc;
+  color: #2a0f24;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.holdKnockout:focus-visible {
+  outline-color: #2a0f24;
+}
+
+.meterKnockout {
+  background-color: rgba(42, 15, 36, 0.18);
+}
+
+.micKnockout {
+  border-color: rgba(42, 15, 36, 0.32);
+  border-radius: 999px;
+  background-color: transparent;
+  color: #2a0f24;
+  font-weight: 500;
+}
+
+.micKnockout:focus-visible {
+  outline-color: #2a0f24;
+}
+
+.noteKnockout {
+  color: #2a0f24;
+}
+
+.countKnockout {
+  color: #2a0f24;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}

@@ -1,3 +1,7 @@
+import '@fontsource/archivo/400.css';
+import '@fontsource/archivo/700.css';
+import '@fontsource/archivo/800.css';
+import '@fontsource/ibm-plex-mono/400.css';
 import { useMemo } from 'react';
 import IndexTabTeamCard from './Component';
 import type { IndexTabTeamCardProps } from './Component';
@@ -69,7 +73,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #e7e9e2 0%, #dfe2da 100%)',
 };
 
 export default function Preview() {

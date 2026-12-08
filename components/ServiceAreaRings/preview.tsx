@@ -1,3 +1,7 @@
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/500.css';
+import '@fontsource/instrument-sans/600.css';
+import '@fontsource/instrument-sans/700.css';
 import { useMemo } from 'react';
 import ServiceAreaRings from './Component';
 import type { ServiceAreaNeighbourhood, ServiceAreaRing } from './Component';
@@ -40,7 +44,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: '#eef3f1',
 };
 
 export default function Preview() {

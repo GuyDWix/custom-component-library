@@ -1,3 +1,7 @@
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/400-italic.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/inter/700-italic.css';
 import { useMemo } from 'react';
 import CardStack from './Component';
 import type { CardStackCard, CardSurface } from './Component';
@@ -17,7 +21,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #e9eef4 0%, #f4f3ef 100%)',
 };
 
 export default function Preview() {

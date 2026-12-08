@@ -33,10 +33,7 @@
     "render": "skipped",
     "craft": "skipped"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Print shop: ribbed plastic sheen, vivid process-cyan and magenta photos, clean white mat, glossy glare line",
-  "notes": "Edge-on strips at the flip front open thin gaps to the mat on purpose; render and craft checks were skipped this run per builder instructions, so it ships unverified visually"
+  "art_direction": "Iridescent product print: paper #f5f4f1, ink #151515, muted #6b6a66; the accent is the spectral sheen itself (hue shifts per strip by turn angle, soft-light blend plus a specular band); Jost 300 oversized 01/02 numeral, Hanken Grotesk caption; strips visible only mid-turn"
 }

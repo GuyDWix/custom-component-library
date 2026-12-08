@@ -7,95 +7,435 @@ export interface GoalJarFillProps {
   goal?: number;
   label?: string;
   currencySymbol?: string;
-  liquidColor?: string;
   reachedText?: string;
+  buttonText?: string;
+  buttonLink?: string;
   className?: string;
 }
 
-type Rgb = [number, number, number];
-interface Bubble {
-  x: number;
-  y: number;
-  r: number;
-  vy: number;
-  wob: number;
-  ph: number;
-}
+const COLUMNS = 28;
+const SPRING = 0.04;
+const DAMP = 0.03;
+const SPREAD = 0.25;
+const MAX_DISP = 6;
+const BASELINE = 14;
+const SURFACE_H = 24;
+/* A full jar keeps a sliver of headroom so the surface (and its splash) stays visible. */
+const FULL_LEVEL = 0.95;
+/* Fill spring: slightly under-damped so the level overshoots once and settles. */
+const FILL_K = 18;
+const FILL_C = 5.2;
+/* A short beat before the level starts to rise. */
+const ENTRY_DELAY = 200;
+/* Ripples: how many rings can overlap and how long each one lives. */
+const MAX_RIPPLES = 8;
+const RIPPLE_LIFE = 5000;
+const RIPPLE_GAP_MS = 80;
+const RIPPLE_GAP_PX = 14;
+const HELP = 'Hover, tap or press Enter to send ripples through the liquid.';
 
-const COLUMNS = 44;
-const WAVE_K = 0.028;
-const WAVE_DAMP = 0.035;
-const SPREAD = 0.2;
-const TILT_K = 70;
-const TILT_DAMP = 6.5;
-const FILL_MS = 1700;
-const BASE = 0.1;
-const TOP = 0.9;
-const SURFACE_DEPTH = 0.03;
-const MAX_BUBBLES = 42;
+type Ripple = { x: number; y: number; t: number };
+type Frame = { now: number; level: number; ys: Float32Array; ys2: Float32Array; ripples: Ripple[]; percent: number };
+type Renderer = { draw: (f: Frame) => boolean; destroy: () => void };
 
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3.2);
 const money = (symbol: string, n: number) => {
   const digits = Math.round(Math.max(0, n)).toLocaleString('en-US');
   return symbol.length > 1 ? `${symbol} ${digits}` : `${symbol}${digits}`;
 };
-const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as Rgb;
-const rgba = (c: Rgb, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const level = (ratio: number) => clamp(ratio) * FULL_LEVEL;
 
-const JAR_HELP = 'Hover, tap or press Enter to swirl the liquid.';
+const surfaceYs = (disp: Float32Array, now: number, phase: number, idle: number) => {
+  const ys = new Float32Array(COLUMNS);
+  for (let i = 0; i < COLUMNS; i++) {
+    const swell = Math.sin(now / 900 + i * 0.45 + phase) + Math.sin(now / 1500 - i * 0.8 + phase * 1.7) * 0.5;
+    ys[i] = BASELINE - disp[i] - swell * idle;
+  }
+  return ys;
+};
+const colX = (i: number) => ((i / (COLUMNS - 1)) * 100).toFixed(2);
+const linePath = (ys: Float32Array) => ys.reduce((d, y, i) => `${d}${i ? 'L' : 'M'}${colX(i)},${y.toFixed(2)}`, '');
+const fillPath = (ys: Float32Array) => `${linePath(ys).replace('M', `M0,${SURFACE_H}L`)}L100,${SURFACE_H}Z`;
+const clipPolygon = (ys: Float32Array) => {
+  const pts = Array.from(ys, (y, i) => `${colX(i)}% calc((1 - var(--gj-fill)) * 100% + ${(y - SURFACE_H).toFixed(2)}px)`);
+  return `polygon(${pts.join(',')},100% 100%,0% 100%)`;
+};
+
+/* ---------- WebGL water: hand-written, no libraries ---------- */
+
+const VERT = `attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}`;
+const FRAG = (precision: string) => `
+precision ${precision} float;
+#define N ${COLUMNS}
+#define R ${MAX_RIPPLES}
+uniform vec2 u_res;
+uniform float u_level;
+uniform float u_h[N];
+uniform float u_h2[N];
+uniform float u_time;
+uniform sampler2D u_text;
+uniform vec2 u_rp[R];
+uniform float u_ra[R];
+uniform vec3 u_bg;
+uniform vec3 u_liq;
+uniform vec3 u_ink;
+uniform vec3 u_ghost;
+varying vec2 v;
+
+float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);
+}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+/* Water height field: crossing swells folded by a slow warp, like a lit pool surface. */
+float hf(vec2 q,float tt){
+  vec2 w=vec2(sin(q.y*1.3+tt*.9),sin(q.x*1.1-tt*.7))*.9;
+  vec2 qw=q+w;
+  float h=sin(qw.x*1.7+tt)*.45;
+  h+=sin(dot(qw,vec2(.8,1.6))*1.4-tt*1.2)*.35;
+  h+=sin(dot(qw,vec2(-1.3,.9))*2.3+tt*1.5)*.2;
+  h+=sin(dot(q,vec2(2.6,-1.1))*2.9-tt*1.9+sin(q.y*2.)*1.2)*.12;
+  return h;
+}
+float bspline(float d){
+  d=abs(d);
+  if(d<1.)return(4.-6.*d*d+3.*d*d*d)/6.;
+  if(d<2.){float t=2.-d;return t*t*t/6.;}
+  return 0.;
+}
+
+void main(){
+  vec2 p=v*u_res;
+  float m=min(u_res.x,u_res.y);
+
+  /* Surface: smooth B-spline through the spring columns. */
+  float t=clamp(p.x/u_res.x,0.,1.)*float(N-1);
+  float s1=0.,s2=0.,ws=0.;
+  for(int i=0;i<N;i++){float w=bspline(t-float(i));s1+=w*u_h[i];s2+=w*u_h2[i];ws+=w;}
+  float y1=u_level-s1/ws;
+  float y2=u_level-s2/ws-3.;
+
+  /* Ripples: expanding rings that bend what is under them and catch light on their crests. */
+  vec2 off=vec2(0.);vec2 rs=vec2(0.);float hi=0.,sh=0.;
+  float k=6.2831/(m*.075);
+  for(int i=0;i<R;i++){
+    float age=u_ra[i];
+    if(age>=0.){
+      vec2 d=p-u_rp[i];float dist=length(d);
+      float behind=age*m*.5-dist;
+      float arrived=smoothstep(-2.,10.,behind);
+      float trail=exp(-max(behind,0.)/(m*.1));
+      float fade=exp(-age*1.25);
+      float w=(sin(behind*k)+.25*sin(behind*k*1.68+.75))*arrived*trail*fade;
+      vec2 dir=d/(dist+.001);
+      off+=dir*w*m*.014;
+      rs+=dir*cos(behind*k)*arrived*trail*fade*1.4;
+      hi+=max(w,0.)*.17;sh+=max(-w,0.)*.13;
+    }
+  }
+
+  float inside=smoothstep(y1-.9,y1+.9,p.y);
+  float back=smoothstep(y2-.9,y2+.9,p.y)*(1.-inside);
+
+  /* Numeral: a quiet ghost in the air, bright white once the liquid reaches it. */
+  vec2 pw=p+off*.7;
+  float wob=sin(p.y*.045+u_time*1.6)*1.1+sin(p.x*.03-u_time*1.1)*.7;
+  float tIn=texture2D(u_text,(pw+vec2(wob,0.))/u_res).a;
+  float tAir=texture2D(u_text,(p+off*.35)/u_res).a;
+
+  vec3 bg=u_bg+u_liq*.10*exp(-dot((p-vec2(u_res.x*.5,-m*.1))/m,(p-vec2(u_res.x*.5,-m*.1))/m)*2.2);
+  vec3 col=mix(bg,u_ghost,tAir);
+  /* A cool rim of light rises off the surface into the dark air. */
+  col+=u_liq*exp(-max(y1-p.y,0.)/(m*.07))*.22*(1.-inside);
+
+  /* Water: a rippled, glossy surface lit from above. Slopes facing the light glow
+     cyan-blue, bright streaks run along the ridges and tiny warm glints sparkle. */
+  float depth=clamp((p.y-y1)/u_res.y,0.,1.);
+  float tt=u_time*.35;
+  vec2 q=pw/m*3.4;
+  float eps=.01;
+  float h0=hf(q,tt);
+  vec2 g=vec2(hf(q+vec2(eps,0.),tt)-h0,hf(q+vec2(0.,eps),tt)-h0)/eps;
+  g=g*.42+rs;
+  g.y-=exp(-max(p.y-y1,0.)/(m*.03))*1.2;
+  vec3 nrm=normalize(vec3(-g,1.));
+  vec3 r=reflect(vec3(0.,0.,-1.),nrm);
+  vec3 deepC=u_liq*vec3(.05,.09,.2)+u_bg*.4;
+  vec3 midC=u_liq*vec3(.25,.42,.62);
+  vec3 lightC=mix(u_liq,vec3(.55,.86,1.),.55);
+  float lit=dot(nrm,normalize(vec3(-.35,-.55,.76)));
+  vec3 metal=mix(deepC,midC,smoothstep(.62,.97,lit));
+  float streak=smoothstep(.9,.985,dot(r,normalize(vec3(-.2,-.45,.87))));
+  metal=mix(metal,lightC,streak*.85);
+  float fres=pow(1.-nrm.z,1.6);
+  metal+=lightC*fres*.35;
+  float spark=pow(max(dot(r,normalize(vec3(.3,-.35,.89))),0.),900.);
+  float twinkle=.6+.4*sin(u_time*3.+hash(floor(p/6.))*6.28);
+  metal+=vec3(1.,.9,.78)*spark*twinkle*1.6;
+  metal*=mix(1.,.55,smoothstep(0.,.9,depth));
+
+  /* A soft dark halo keeps the white numeral readable over bright chrome. */
+  float halo=0.;
+  float hr=m*.022;
+  for(int i=0;i<8;i++){
+    float a=float(i)*.7854;
+    halo+=texture2D(u_text,(pw+vec2(cos(a),sin(a))*hr)/u_res).a;
+  }
+  halo/=8.;
+  metal*=1.-.55*max(halo,tIn);
+  vec3 liq=mix(metal,u_ink,tIn);
+
+  col=mix(col,mix(u_bg,u_liq,.4),back*.5);
+  col=mix(col,liq,inside);
+
+  /* Meniscus: a thin bright line along the waterline. */
+  float line=exp(-pow((p.y-y1)/1.2,2.));
+  col+=mix(vec3(.75,.92,1.),u_liq,.3)*line*.7;
+
+  float strength=mix(.35,.25,inside);
+  col+=vec3(hi)*strength;
+  col-=vec3(sh)*strength;
+  /* Film grain over everything, like the reference photography. */
+  col+=(hash(p+fract(u_time*7.)*517.)-.5)*.018;
+  gl_FragColor=vec4(clamp(col,0.,1.),1.);
+}`;
+
+const parseColor = (css: string, fallback: [number, number, number]): [number, number, number] => {
+  const nums = css.match(/-?[\d.]+/g)?.map(Number);
+  if (!nums || nums.length < 3) return fallback;
+  if (css.startsWith('color(')) return [nums[0], nums[1], nums[2]];
+  return [nums[0] / 255, nums[1] / 255, nums[2] / 255];
+};
+
+function createRenderer(
+  canvas: HTMLCanvasElement,
+  well: HTMLElement,
+  colors: { bg: HTMLElement; liq: HTMLElement; ink: HTMLElement; ghost: HTMLElement },
+  numeralEl: HTMLElement,
+  signEl: HTMLElement,
+  onLost: () => void,
+): Renderer | null {
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, premultipliedAlpha: false });
+  if (!gl) return null;
+  const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+  const compile = (type: number, src: string) => {
+    const s = gl.createShader(type);
+    if (!s) return null;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+  };
+  const vs = compile(gl.VERTEX_SHADER, VERT);
+  const fs = compile(gl.FRAGMENT_SHADER, FRAG(hp && hp.precision > 0 ? 'highp' : 'mediump'));
+  const prog = gl.createProgram();
+  if (!vs || !fs || !prog) return null;
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+  const aLoc = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(aLoc);
+  gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+
+  const tex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+  const u = (name: string) => gl.getUniformLocation(prog, name);
+  const loc = {
+    res: u('u_res'), level: u('u_level'), h: u('u_h'), h2: u('u_h2'), time: u('u_time'), text: u('u_text'),
+    rp: u('u_rp'), ra: u('u_ra'), bg: u('u_bg'), liq: u('u_liq'), ink: u('u_ink'), ghost: u('u_ghost'),
+  };
+  gl.uniform1i(loc.text, 0);
+
+  /* Colours come from the real CSS properties, so Studio's colour panels still drive the water. */
+  const readColors = () => {
+    gl.uniform3fv(loc.bg, parseColor(getComputedStyle(colors.bg).backgroundColor, [0.02, 0.03, 0.09]));
+    gl.uniform3fv(loc.liq, parseColor(getComputedStyle(colors.liq).backgroundColor, [0.12, 0.55, 1]));
+    gl.uniform3fv(loc.ink, parseColor(getComputedStyle(colors.ink).color, [0.96, 0.97, 1]));
+    gl.uniform3fv(loc.ghost, parseColor(getComputedStyle(colors.ghost).color, [0.44, 0.59, 0.81]));
+  };
+  readColors();
+
+  const textCanvas = document.createElement('canvas');
+  const ctx = textCanvas.getContext('2d');
+  let w = 1;
+  let h = 1;
+  let dpr = 1;
+  let textKey = '';
+  let fontsTick = 0;
+  const resize = () => {
+    const r = well.getBoundingClientRect();
+    w = Math.max(1, r.width);
+    h = Math.max(1, r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    textKey = '';
+    readColors();
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(well);
+  resize();
+  const onFonts = () => {
+    fontsTick++;
+    textKey = '';
+  };
+  document.fonts?.ready.then(onFonts);
+  document.fonts?.addEventListener('loadingdone', onFonts);
+
+  /* The numeral is drawn once per value into a 2D canvas and handed to the shader as a mask. */
+  const drawText = (percent: number) => {
+    if (!ctx) return;
+    const cs = getComputedStyle(numeralEl);
+    const family = cs.fontFamily;
+    const weight = cs.fontWeight;
+    const signWeight = getComputedStyle(signEl).fontWeight;
+    const digits = String(percent);
+    const W = Math.round(w * dpr);
+    const H = Math.round(h * dpr);
+    textCanvas.width = W;
+    textCanvas.height = H;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'alphabetic';
+    const measure = (sz: number) => {
+      ctx.font = `${weight} ${sz}px ${family}`;
+      ctx.letterSpacing = `${-0.045 * sz}px`;
+      const d = ctx.measureText(digits);
+      ctx.letterSpacing = '0px';
+      ctx.font = `${signWeight} ${sz * 0.72}px ${family}`;
+      return { d, s: ctx.measureText('%') };
+    };
+    /* Start from the height-bound size, then shrink until digits + sign fit 86% of the width. */
+    let size = H * 0.74;
+    let { d: md, s: ms } = measure(size);
+    const fitW = W * 0.86;
+    if (md.width + ms.width + size * 0.05 > fitW) {
+      size *= fitW / (md.width + ms.width + size * 0.05);
+      ({ d: md, s: ms } = measure(size));
+    }
+    const gap = size * 0.02;
+    const x0 = (W - (md.width + gap + ms.width)) / 2;
+    const cap = md.actualBoundingBoxAscent || size * 0.72;
+    const base = (H + cap) / 2;
+    ctx.font = `${weight} ${size}px ${family}`;
+    ctx.letterSpacing = `${-0.045 * size}px`;
+    ctx.fillText(digits, x0, base);
+    ctx.letterSpacing = '0px';
+    ctx.font = `${signWeight} ${size * 0.72}px ${family}`;
+    ctx.fillText('%', x0 + md.width + gap, base);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, textCanvas);
+  };
+
+  const hArr = new Float32Array(COLUMNS);
+  const h2Arr = new Float32Array(COLUMNS);
+  const rp = new Float32Array(MAX_RIPPLES * 2);
+  const ra = new Float32Array(MAX_RIPPLES);
+  let lost = false;
+  const onContextLost = (e: Event) => {
+    e.preventDefault();
+    lost = true;
+    onLost();
+  };
+  canvas.addEventListener('webglcontextlost', onContextLost);
+
+  return {
+    draw: (f) => {
+      if (lost) return false;
+      const key = `${f.percent}|${w}x${h}|${fontsTick}`;
+      if (key !== textKey) {
+        textKey = key;
+        drawText(f.percent);
+      }
+      for (let i = 0; i < COLUMNS; i++) {
+        hArr[i] = BASELINE - f.ys[i];
+        h2Arr[i] = BASELINE - f.ys2[i];
+      }
+      ra.fill(-1);
+      f.ripples.slice(-MAX_RIPPLES).forEach((r, i) => {
+        rp[i * 2] = r.x;
+        rp[i * 2 + 1] = r.y;
+        ra[i] = (f.now - r.t) / 1000;
+      });
+      gl.uniform2f(loc.res, w, h);
+      gl.uniform1f(loc.level, h * (1 - f.level));
+      gl.uniform1fv(loc.h, hArr);
+      gl.uniform1fv(loc.h2, h2Arr);
+      gl.uniform1f(loc.time, f.now / 1000);
+      gl.uniform2fv(loc.rp, rp);
+      gl.uniform1fv(loc.ra, ra);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      return true;
+    },
+    destroy: () => {
+      ro.disconnect();
+      document.fonts?.removeEventListener('loadingdone', onFonts);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      gl.deleteTexture(tex);
+      gl.deleteBuffer(buf);
+      gl.deleteProgram(prog);
+    },
+  };
+}
 
 export default function GoalJarFill({
   amount = 12480,
   goal = 20000,
   label = 'Orchard replanting fund',
   currencySymbol = '$',
-  liquidColor = '#c9780f',
   reachedText = 'Goal reached',
+  buttonText = 'Donate now',
+  buttonLink = '#',
   className,
 }: GoalJarFillProps) {
   const uid = useId();
-  const labelId = `${uid}-label`;
   const ratio = goal > 0 ? Math.max(0, amount) / goal : 0;
   const percent = Math.round(ratio * 100);
+  const reached = ratio >= 1;
   const amountText = money(currencySymbol, amount);
   const goalText = money(currencySymbol, goal);
+  const summary = `${label}: ${amountText} of ${goalText}, ${percent}%${reached ? `. ${reachedText}` : ''}`;
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const glassRef = useRef<HTMLDivElement>(null);
+  const wellRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const causticRef = useRef<HTMLCanvasElement>(null);
-  const amountRef = useRef<HTMLSpanElement>(null);
-  const percentRef = useRef<HTMLSpanElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
   const numeralRef = useRef<HTMLSpanElement>(null);
-  const numeralInRef = useRef<HTMLSpanElement>(null);
-  const wake = useRef<() => void>(() => {});
-  const bubblesRef = useRef<Bubble[]>([]);
-  const poppedRef = useRef(false);
-  const sim = useRef({
-    h: new Float32Array(COLUMNS),
-    v: new Float32Array(COLUMNS),
-    tilt: 0,
-    tiltV: 0,
-    fill: 0,
-    from: 0,
-    to: clamp(ratio, 0, 1.04),
-    start: -1,
-    lastX: -1,
-    lastT: 0,
-  });
-  const [reduced, setReduced] = useState(false);
+  const signRef = useRef<HTMLSpanElement>(null);
+  const frontRef = useRef<SVGPathElement>(null);
+  const backRef = useRef<SVGPathElement>(null);
+  const edgeRef = useRef<SVGPathElement>(null);
+  const creamRef = useRef<HTMLDivElement>(null);
+  const glRef = useRef<Renderer | null>(null);
+  const ripples = useRef<Ripple[]>([]);
+  const lastEmit = useRef({ t: 0, x: Number.NaN, y: Number.NaN });
+  const prevRatio = useRef(ratio);
+  const target = useRef({ ratio, amount });
+  target.current = { ratio, amount };
+  const wave = useRef({ h: new Float32Array(COLUMNS), v: new Float32Array(COLUMNS), lastX: -1 });
+  /* Fill state lives across in-view toggles so the entrance plays once. */
+  const fill = useRef({ cur: 0, vel: 0, amt: 0, amtVel: 0, up: true, played: false, startAt: 0, full: false });
+  const shownRef = useRef(0);
   const [inView, setInView] = useState(false);
-  const [popped, setPopped] = useState(false);
-
-  const live = useRef({ amount, ratio, symbol: currencySymbol, amountText, percent });
-  live.current = { amount, ratio, symbol: currencySymbol, amountText, percent };
-
-  const syncPopped = (v: boolean) => {
-    if (poppedRef.current === v) return;
-    poppedRef.current = v;
-    setPopped(v);
-  };
+  const [reduced, setReduced] = useState(false);
+  const [glReady, setGlReady] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const [full, setFull] = useState(false);
+  const [shown, setShown] = useState({ percent: 0, amount: 0 });
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -113,510 +453,303 @@ export default function GoalJarFill({
     return () => io.disconnect();
   }, []);
 
+  /* WebGL water. Reduced motion, or no WebGL, keeps the CSS/SVG version underneath. */
   useEffect(() => {
-    const s = sim.current;
-    s.from = s.fill;
-    s.to = clamp(ratio, 0, 1.04);
-    s.start = -1;
-    if (s.to < 1) syncPopped(false);
-    wake.current();
-  }, [ratio]);
+    const canvas = canvasRef.current;
+    const well = wellRef.current;
+    const body = bodyRef.current;
+    const ghost = ghostRef.current;
+    const cream = creamRef.current;
+    const numeral = numeralRef.current;
+    const sign = signRef.current;
+    if (reduced || !canvas || !well || !body || !ghost || !cream || !numeral || !sign) return;
+    let renderer: Renderer | null = null;
+    try {
+      renderer = createRenderer(canvas, well, { bg: well, liq: body, ink: cream, ghost }, numeral, sign, () => {
+        glRef.current = null;
+        setGlReady(false);
+      });
+    } catch {
+      renderer = null;
+    }
+    glRef.current = renderer;
+    return () => {
+      renderer?.destroy();
+      glRef.current = null;
+      setGlReady(false);
+    };
+  }, [reduced]);
 
   useEffect(() => {
     const root = rootRef.current;
-    const glass = glassRef.current;
-    const canvas = canvasRef.current;
-    const caustic = causticRef.current;
-    if (!root || !glass || !canvas || !caustic) return;
-    const ctx = canvas.getContext('2d');
-    const cctx = caustic.getContext('2d');
-    if (!ctx || !cctx) return;
-
-    let w = 0;
-    let hgt = 0;
-    let cw = 0;
-    let ch = 0;
+    const well = wellRef.current;
+    const front = frontRef.current;
+    const back = backRef.current;
+    const edge = edgeRef.current;
+    const cream = creamRef.current;
+    if (!root || !well || !front || !back || !edge || !cream) return;
+    const { h, v } = wave.current;
+    const f = fill.current;
+    let last = performance.now();
     let raf = 0;
-    let running = false;
-    let last = 0;
-    let time = 0;
-    let flare = 0;
-    let idleTimer = 0;
-    let liquid: Rgb = [201, 120, 15];
-    const s = sim.current;
-    const bubbles = bubblesRef.current;
+    let glShown = false;
 
-    const readColor = () => {
-      const probe = document.createElement('canvas').getContext('2d');
-      if (!probe) return;
-      probe.fillStyle = getComputedStyle(root).getPropertyValue('--gj-liquid').trim() || '#c9780f';
-      probe.fillRect(0, 0, 1, 1);
-      const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
-      liquid = [r, g, b];
+    const addRipple = (x: number, y: number, now: number) => {
+      ripples.current.push({ x, y, t: now });
+      if (ripples.current.length > MAX_RIPPLES) ripples.current.shift();
     };
 
-    const spawnBubble = (x0?: number, y0 = 0.05, rMul = 1, vyMul = 1) => {
-      if (bubbles.length >= MAX_BUBBLES) return;
-      bubbles.push({
-        x: x0 ?? 0.18 + Math.random() * 0.64,
-        y: y0,
-        r: Math.max(0.7, (0.8 + Math.random() * 1.5) * (w / 280) * rMul),
-        vy: 0.22 + Math.random() * 0.3 * vyMul,
-        wob: 4 + Math.random() * 4,
-        ph: Math.random() * Math.PI * 2,
-      });
-    };
-
-    const drawCaustic = (fill: number, energy: number) => {
-      if (!cw || !ch) return;
-      cctx.clearRect(0, 0, cw, ch);
-      const a = 0.04 + clamp(fill) * 0.34 + flare * 0.5 + Math.min(0.14, energy * 0.5);
-      const cx = cw * 0.56;
-      const cy = ch * 0.42;
-      const pool = cctx.createRadialGradient(cx, cy, 0, cx, cy, cw * 0.32);
-      pool.addColorStop(0, `rgba(255, 206, 120, ${a * 0.85})`);
-      pool.addColorStop(1, 'rgba(255, 206, 120, 0)');
-      cctx.fillStyle = pool;
-      cctx.fillRect(0, 0, cw, ch);
-      cctx.lineCap = 'round';
-      for (let k = 0; k < 3; k++) {
-        cctx.beginPath();
-        const yy = ch * (0.34 + k * 0.16);
-        for (let px = cw * 0.24; px <= cw * 0.8; px += 6) {
-          const y =
-            yy +
-            Math.sin(px * 0.02 + time * (0.5 + k * 0.22) + k * 2.1) * ch * 0.07 +
-            Math.sin(px * 0.05 - time * 0.7 + k) * ch * 0.02;
-          if (px === cw * 0.24) cctx.moveTo(px, y);
-          else cctx.lineTo(px, y);
+    const draw = (now: number) => {
+      const lvl = level(f.cur);
+      const idle = reduced ? 0.9 : 1.6 * Math.min(1, lvl * 4);
+      const ys = surfaceYs(h, now, 0, idle);
+      const ys2 = surfaceYs(h, now, 2.2, idle * 1.35);
+      root.style.setProperty('--gj-fill', lvl.toFixed(4));
+      ripples.current = ripples.current.filter((r) => now - r.t < RIPPLE_LIFE);
+      const gl = glRef.current;
+      if (gl && gl.draw({ now, level: lvl, ys, ys2, ripples: ripples.current, percent: shownRef.current })) {
+        if (!glShown) {
+          glShown = true;
+          setGlReady(true);
         }
-        cctx.strokeStyle = `rgba(255, 218, 140, ${a * (0.55 - k * 0.13)})`;
-        cctx.lineWidth = 5 + k * 3;
-        cctx.stroke();
-      }
-    };
-
-    const writeText = () => {
-      const l = live.current;
-      const shown = l.ratio > 0 ? clamp(s.fill / Math.max(0.0001, clamp(l.ratio, 0, 1.04)), 0, 1) : 1;
-      const done = shown > 0.999;
-      if (amountRef.current) amountRef.current.textContent = done ? l.amountText : money(l.symbol, l.amount * shown);
-      const pct = done ? l.percent : Math.round(l.percent * shown);
-      if (percentRef.current) percentRef.current.textContent = `${pct}%`;
-      if (numeralRef.current) numeralRef.current.textContent = String(pct);
-      if (numeralInRef.current) numeralInRef.current.textContent = String(pct);
-      root.style.setProperty('--gj-fill', clamp(s.fill, 0, 1).toFixed(4));
-    };
-
-    const draw = () => {
-      if (!w || !hgt) return;
-      ctx.clearRect(0, 0, w, hgt);
-      const fill = clamp(s.fill, 0, 1.04);
-      if (fill <= 0.001) return;
-      const level = hgt * (1 - BASE - fill * (TOP - BASE));
-      const depth = Math.max(5, hgt * SURFACE_DEPTH);
-      const amp = hgt * 0.0026;
-      const xs = (i: number) => (i / (COLUMNS - 1)) * w;
-      const meniscus = (i: number) => {
-        const e = Math.min(i, COLUMNS - 1 - i) / 3;
-        return e < 1 ? (1 - e) * (1 - e) * depth * 0.8 : 0;
-      };
-      const front = (i: number) => level + s.h[i] * amp + s.tilt * (xs(i) - w / 2) * 0.16 - meniscus(i);
-      const back = (i: number) => level - depth + s.h[COLUMNS - 1 - i] * amp * 0.7 - s.tilt * (xs(i) - w / 2) * 0.12;
-
-      const light = mix(liquid, [255, 236, 190], 0.5);
-      const deep = mix(liquid, [40, 14, 0], 0.5);
-
-      const trace = (fn: (i: number) => number, reverse = false) => {
-        for (let k = 0; k < COLUMNS; k++) {
-          const i = reverse ? COLUMNS - 1 - k : k;
-          ctx.lineTo(xs(i), fn(i));
-        }
-      };
-
-      // surface band (back wall of the liquid ellipse)
-      ctx.beginPath();
-      ctx.moveTo(0, back(0));
-      trace(back);
-      trace(front, true);
-      ctx.closePath();
-      const top = ctx.createLinearGradient(0, level - depth, 0, level);
-      top.addColorStop(0, rgba(mix(light, [255, 255, 255], 0.2), 0.75));
-      top.addColorStop(1, rgba(mix(liquid, light, 0.6), 0.95));
-      ctx.fillStyle = top;
-      ctx.fill();
-
-      // liquid body
-      ctx.beginPath();
-      ctx.moveTo(0, front(0));
-      trace(front);
-      ctx.lineTo(w, hgt);
-      ctx.lineTo(0, hgt);
-      ctx.closePath();
-      const body = ctx.createLinearGradient(0, level, 0, hgt);
-      body.addColorStop(0, rgba(mix(liquid, light, 0.35), 0.96));
-      body.addColorStop(0.45, rgba(liquid, 0.97));
-      body.addColorStop(1, rgba(deep, 0.98));
-      ctx.fillStyle = body;
-      ctx.fill();
-
-      // interior light: side shading + warm glow near the base
-      ctx.save();
-      ctx.clip();
-      const side = ctx.createLinearGradient(0, 0, w, 0);
-      side.addColorStop(0, 'rgba(30,10,0,0.32)');
-      side.addColorStop(0.22, 'rgba(30,10,0,0)');
-      side.addColorStop(0.7, 'rgba(30,10,0,0)');
-      side.addColorStop(1, 'rgba(30,10,0,0.38)');
-      ctx.fillStyle = side;
-      ctx.fillRect(0, 0, w, hgt);
-      const glow = ctx.createRadialGradient(w * 0.42, hgt * 0.86, 0, w * 0.42, hgt * 0.86, w * 0.55);
-      glow.addColorStop(0, rgba(mix(light, [255, 245, 220], 0.3), 0.42));
-      glow.addColorStop(1, rgba(light, 0));
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, hgt);
-
-      // rising bubbles, each with a bright rim and a specular dot
-      if (bubbles.length) {
-        for (let bi = bubbles.length - 1; bi >= 0; bi--) {
-          const b = bubbles[bi];
-          const col = Math.min(COLUMNS - 1, Math.max(0, Math.round(b.x * (COLUMNS - 1))));
-          const sy = front(col);
-          const bx = b.x * w + Math.sin(time * b.wob + b.ph) * w * 0.012;
-          const by = sy + (1 - b.y) * (hgt - 6 - sy);
-          ctx.beginPath();
-          ctx.arc(bx, by, b.r, 0, Math.PI * 2);
-          ctx.fillStyle = rgba(mix(liquid, [255, 250, 235], 0.3), 0.14);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(255,247,225,0.85)';
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(bx - b.r * 0.32, by - b.r * 0.36, Math.max(0.4, b.r * 0.26), 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,255,255,0.95)';
-          ctx.fill();
-        }
-      }
-
-      // refraction glints where the liquid climbs the inner walls
-      ctx.fillStyle = 'rgba(255,246,224,0.5)';
-      ctx.fillRect(w * 0.035, level - 3, 2, 9);
-      ctx.fillRect(w * 0.965 - 2, level - 3, 2, 9);
-      ctx.restore();
-
-      // back rim of the surface catches light
-      ctx.beginPath();
-      ctx.moveTo(0, back(0));
-      trace(back);
-      ctx.strokeStyle = rgba(mix(light, [255, 255, 255], 0.25), 0.5);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // front meniscus line
-      ctx.beginPath();
-      ctx.moveTo(0, front(0));
-      trace(front);
-      ctx.strokeStyle = 'rgba(255,248,230,0.75)';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    };
-
-    const resize = () => {
-      const r = glass.getBoundingClientRect();
-      const cr = caustic.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (r.width && r.height) {
-        w = r.width;
-        hgt = r.height;
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(hgt * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      if (cr.width && cr.height) {
-        cw = cr.width;
-        ch = cr.height;
-        caustic.width = Math.round(cw * dpr);
-        caustic.height = Math.round(ch * dpr);
-        cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      draw();
-      drawCaustic(clamp(s.fill), 0);
-    };
-
-    const step = (dt: number) => {
-      const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
-      const h = dt / steps;
-      const f = h * 60;
-      for (let n = 0; n < steps; n++) {
-        for (let i = 0; i < COLUMNS; i++) {
-          s.v[i] += (-WAVE_K * s.h[i] - WAVE_DAMP * s.v[i]) * f;
-          s.h[i] += s.v[i] * f;
-        }
-        for (let pass = 0; pass < 2; pass++) {
-          for (let i = 0; i < COLUMNS; i++) {
-            if (i > 0) s.v[i - 1] += SPREAD * (s.h[i] - s.h[i - 1]) * f;
-            if (i < COLUMNS - 1) s.v[i + 1] += SPREAD * (s.h[i] - s.h[i + 1]) * f;
-          }
-        }
-        s.tiltV += (-TILT_K * s.tilt - TILT_DAMP * s.tiltV) * h;
-        s.tilt += s.tiltV * h;
-      }
-      for (let bi = bubbles.length - 1; bi >= 0; bi--) {
-        bubbles[bi].y += bubbles[bi].vy * dt;
-        if (bubbles[bi].y >= 1) bubbles.splice(bi, 1);
-      }
-      flare *= Math.exp(-1.6 * dt);
-    };
-
-    const calm = () => {
-      if (s.start >= 0 || bubbles.length > 0) return false;
-      if (Math.abs(s.tilt) > 0.004 || Math.abs(s.tiltV) > 0.01) return false;
-      for (let i = 0; i < COLUMNS; i++) if (Math.abs(s.h[i]) > 0.05 || Math.abs(s.v[i]) > 0.02) return false;
-      return true;
-    };
-
-    const scheduleIdle = () => {
-      if (idleTimer || reduced || !inView) return;
-      idleTimer = window.setTimeout(() => {
-        idleTimer = 0;
-        spawnBubble();
-        s.v[Math.floor(COLUMNS * (0.3 + Math.random() * 0.4))] += -0.35;
-        start();
-      }, 2600 + Math.random() * 2800);
-    };
-
-    const loop = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 1 / 30);
-      last = now;
-      time += dt;
-      if (s.fill !== s.to || s.start >= 0) {
-        if (s.start < 0) s.start = now;
-        const t = clamp((now - s.start) / FILL_MS);
-        s.fill = s.from + (s.to - s.from) * easeOut(t);
-        if (Math.random() < 0.3) spawnBubble();
-        if (Math.random() < 0.3) s.v[Math.floor(COLUMNS * (0.35 + Math.random() * 0.3))] += (1 - t) * 2.2;
-        if (t >= 1) {
-          s.fill = s.to;
-          s.start = -1;
-          s.tiltV += 0.25;
-          if (s.to >= 1) {
-            if (!poppedRef.current) {
-              syncPopped(true);
-              for (let i = 0; i < 22; i++) spawnBubble(0.25 + Math.random() * 0.5, 0.6 + Math.random() * 0.32, 0.8, 2);
-              s.v[Math.floor(COLUMNS * 0.5)] += -3.2;
-              s.tiltV += 0.5;
-              flare = 1;
-            }
-          } else {
-            syncPopped(false);
-          }
-        }
-      }
-      step(dt);
-      draw();
-      const energy = s.h.reduce((a, x) => a + Math.abs(x), 0) / COLUMNS;
-      drawCaustic(clamp(s.fill), energy);
-      writeText();
-      if (calm()) {
-        running = false;
-        s.h.fill(0);
-        s.v.fill(0);
-        draw();
-        drawCaustic(clamp(s.fill), 0);
-        writeText();
-        scheduleIdle();
         return;
       }
-      raf = requestAnimationFrame(loop);
+      front.setAttribute('d', fillPath(ys));
+      edge.setAttribute('d', linePath(ys));
+      back.setAttribute('d', fillPath(ys2));
+      cream.style.clipPath = clipPolygon(ys);
     };
 
-    const start = () => {
-      if (running || reduced || !inView) return;
-      running = true;
-      last = performance.now();
-      raf = requestAnimationFrame(loop);
+    const publish = () => {
+      const t = target.current;
+      const r = f.up ? Math.min(f.cur, t.ratio) : Math.max(f.cur, t.ratio);
+      const a = f.up ? Math.min(f.amt, t.amount) : Math.max(f.amt, t.amount);
+      const next = { percent: Math.round(Math.max(0, r) * 100), amount: Math.round(Math.max(0, a)) };
+      shownRef.current = next.percent;
+      setShown((s) => (s.percent === next.percent && s.amount === next.amount ? s : next));
     };
 
-    const renderStatic = () => {
-      s.fill = s.to;
-      s.start = -1;
-      s.h.fill(0);
-      s.v.fill(0);
-      s.tilt = 0;
-      s.tiltV = 0;
-      if (s.to >= 1 && !poppedRef.current) {
-        for (let i = 0; i < 10; i++) bubbles.push({
-          x: 0.2 + Math.random() * 0.6,
-          y: 0.2 + Math.random() * 0.65,
-          r: Math.max(0.7, (0.8 + Math.random() * 1.4) * (w / 280)),
-          vy: 0.3,
-          wob: 5,
-          ph: Math.random() * Math.PI * 2,
-        });
-      } else if (s.to < 1) {
-        bubbles.length = 0;
-      }
-      syncPopped(s.to >= 1);
-      draw();
-      drawCaustic(clamp(s.fill), 0);
-      writeText();
-    };
-
-    readColor();
     if (reduced) {
-      renderStatic();
+      const t = target.current;
+      Object.assign(f, { cur: t.ratio, vel: 0, amt: t.amount, amtVel: 0, played: true, full: t.ratio >= 1 });
+      setEntered(true);
+      setFull(t.ratio >= 1);
+      h.fill(0);
+      v.fill(0);
+      publish();
+      draw(0);
+      return;
     }
-    wake.current = () => {
-      readColor();
-      if (reduced) {
-        renderStatic();
-      } else {
-        start();
+    if (!inView) {
+      draw(last);
+      return;
+    }
+
+    if (!f.played) {
+      f.played = true;
+      f.startAt = last + ENTRY_DELAY;
+      setEntered(true);
+      /* A gentle slosh as the liquid starts to rise. */
+      v.forEach((_, n) => (v[n] += Math.sin((n / (COLUMNS - 1)) * Math.PI * 2) * 2.2));
+    }
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const t = target.current;
+
+      if (now >= f.startAt) {
+        f.vel += (FILL_K * (t.ratio - f.cur) - FILL_C * f.vel) * dt;
+        f.cur += f.vel * dt;
+        f.amtVel += (FILL_K * (t.amount - f.amt) - FILL_C * f.amtVel) * dt;
+        f.amt += f.amtVel * dt;
+        if (Math.abs(t.ratio - f.cur) < 0.0005 && Math.abs(f.vel) < 0.001) {
+          f.cur = t.ratio;
+          f.vel = 0;
+        }
+        const amtTol = Math.max(0.5, Math.abs(t.amount) * 0.0005);
+        if (Math.abs(t.amount - f.amt) < amtTol && Math.abs(f.amtVel) < amtTol) {
+          f.amt = t.amount;
+          f.amtVel = 0;
+        }
       }
+
+      /* The level reaches the brim, the surface splashes and the badge springs in. */
+      const isFull = t.ratio >= 1 && f.cur >= 0.999;
+      if (isFull !== f.full) {
+        f.full = isFull;
+        setFull(isFull);
+        if (isFull) {
+          v.forEach((_, n) => (v[n] += Math.sin((n / (COLUMNS - 1)) * Math.PI * 3) * 3.5));
+          addRipple(well.clientWidth * 0.5, well.clientHeight * 0.45, now);
+        }
+      }
+
+      publish();
+      const step = dt * 60;
+      for (let n = 0; n < COLUMNS; n++) {
+        const left = h[Math.max(0, n - 1)];
+        const right = h[Math.min(COLUMNS - 1, n + 1)];
+        v[n] += (-SPRING * h[n] - DAMP * v[n] + SPREAD * (left + right - 2 * h[n])) * step;
+      }
+      for (let n = 0; n < COLUMNS; n++) h[n] = clamp(h[n] + v[n] * step, -MAX_DISP, MAX_DISP);
+      draw(now);
+      raf = requestAnimationFrame(tick);
     };
 
-    const ro = new ResizeObserver(resize);
-    ro.observe(glass);
-    ro.observe(caustic);
-    resize();
-    writeText();
-    start();
-    return () => {
-      ro.disconnect();
-      cancelAnimationFrame(raf);
-      window.clearTimeout(idleTimer);
-      running = false;
-      wake.current = () => {};
-    };
-  }, [reduced, inView]);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, reduced]);
 
   useEffect(() => {
-    wake.current();
-  }, [liquidColor]);
+    const change = ratio - prevRatio.current;
+    prevRatio.current = ratio;
+    const f = fill.current;
+    f.up = ratio >= f.cur;
+    if (reduced || !change) return;
+    const kick = clamp(Math.abs(change) * 14, 1, 4);
+    wave.current.v.forEach((_, n) => (wave.current.v[n] += Math.sin((n / (COLUMNS - 1)) * Math.PI * 2) * kick));
+  }, [ratio, reduced]);
 
-  const disturb = (x: number, force: number) => {
-    const s = sim.current;
-    const i = Math.round(clamp(x) * (COLUMNS - 1));
+  const nudge = (index: number, impulse: number) => {
+    const { v } = wave.current;
     for (let d = -2; d <= 2; d++) {
-      const j = i + d;
-      if (j >= 0 && j < COLUMNS) s.v[j] += force * (1 - Math.abs(d) * 0.3);
+      const n = index + d;
+      if (n >= 0 && n < COLUMNS) v[n] += impulse * (1 - Math.abs(d) * 0.3);
     }
-    wake.current();
   };
-
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduced || e.pointerType !== 'mouse') return;
+  const emitRipple = (e: PointerEvent<HTMLDivElement>, force: boolean) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const s = sim.current;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
     const now = performance.now();
-    if (s.lastX >= 0 && now - s.lastT < 120) {
-      const vx = clamp((x - s.lastX) / Math.max(0.008, (now - s.lastT) / 1000), -6, 6);
-      s.tiltV += vx * 0.09;
-      disturb(x, -Math.abs(vx) * 0.5);
-    }
-    s.lastX = x;
-    s.lastT = now;
+    const l = lastEmit.current;
+    const moved = Number.isNaN(l.x) ? Infinity : Math.hypot(x - l.x, y - l.y);
+    if (!force && (now - l.t < RIPPLE_GAP_MS || moved < RIPPLE_GAP_PX)) return;
+    lastEmit.current = { t: now, x, y };
+    ripples.current.push({ x, y, t: now });
+    if (ripples.current.length > MAX_RIPPLES) ripples.current.shift();
   };
-
-  const onPointerLeave = () => {
-    sim.current.lastX = -1;
-  };
-
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduced || e.pointerType === 'mouse') return;
+  const columnAt = (e: PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    disturb((e.clientX - rect.left) / rect.width, -7);
+    return Math.round(clamp((e.clientX - rect.left) / rect.width) * (COLUMNS - 1));
   };
-
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (reduced) return;
+    const w = wave.current;
+    if (w.lastX >= 0) nudge(columnAt(e), -Math.min(3, Math.abs(e.clientX - w.lastX) * 0.1));
+    w.lastX = e.clientX;
+    if (e.pointerType !== 'touch' || e.buttons) emitRipple(e, false);
+  };
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (reduced) return;
+    nudge(columnAt(e), -5);
+    emitRipple(e, true);
+  };
+  const onPointerLeave = () => {
+    wave.current.lastX = -1;
+    lastEmit.current = { t: 0, x: Number.NaN, y: Number.NaN };
+  };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (reduced || (e.key !== 'Enter' && e.key !== ' ')) return;
-    e.preventDefault();
-    sim.current.tiltV += 0.9;
-    disturb(0.3, -5);
+    if (e.key !== 'Enter' || reduced) return;
+    wave.current.v.forEach((_, n) => (wave.current.v[n] += Math.sin(n * 0.5) * 4));
+    const well = wellRef.current;
+    if (well) ripples.current.push({ x: well.clientWidth / 2, y: well.clientHeight / 2, t: performance.now() });
   };
 
-  // the giant numeral scales with the jar, and shrinks as the digit count grows so it always fits
-  const digits = String(Math.max(0, percent)).length;
-  const numeralK = Math.min(1, 1.45 / (0.6 * digits + 0.4));
-  const rootStyle = {
-    '--gj-liquid': liquidColor,
-    '--gj-fill': clamp(ratio, 0, 1).toFixed(4),
-    '--gj-nk': numeralK.toFixed(3),
-  } as CSSProperties;
-  const amountStyle = { '--gj-chars': Math.max(6, amountText.length) } as CSSProperties;
+  /* Button: the glass highlight follows the pointer and the pill tilts slightly toward it. */
+  const onCtaMove = (e: PointerEvent<HTMLAnchorElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = clamp((e.clientX - r.left) / r.width);
+    const y = clamp((e.clientY - r.top) / r.height);
+    el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    if (reduced) return;
+    el.style.setProperty('--rx', `${((0.5 - y) * 10).toFixed(2)}deg`);
+    el.style.setProperty('--ry', `${((x - 0.5) * 8).toFixed(2)}deg`);
+  };
+  const onCtaLeave = (e: PointerEvent<HTMLAnchorElement>) => {
+    const el = e.currentTarget;
+    ['--mx', '--my', '--rx', '--ry'].forEach((k) => el.style.removeProperty(k));
+  };
+
+  const shownPercent = reduced ? percent : shown.percent;
+  const shownAmount = reduced ? amountText : money(currencySymbol, shown.amount);
+  const rootStyle = { '--gj-len': String(shownPercent).length } as CSSProperties;
+  const rise = entered ? styles.riseOn : styles.riseWait;
+  const domHidden = glReady ? styles.hidden : '';
 
   return (
     <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle}>
-      <div className={styles.stage}>
-        <span className={styles.lightGlow} aria-hidden="true" />
-        <span className={styles.halo} aria-hidden="true" />
-        <div className={styles.shelf} aria-hidden="true" />
-        <canvas ref={causticRef} className={styles.caustics} aria-hidden="true" />
-
-        <div
-          className={styles.jar}
-          role="progressbar"
-          tabIndex={0}
-          aria-labelledby={label ? labelId : undefined}
-          aria-valuemin={0}
-          aria-valuemax={goal}
-          aria-valuenow={Math.min(amount, goal)}
-          aria-valuetext={`${amountText} of ${goalText}, ${percent}%`}
-          aria-description={JAR_HELP}
-          onPointerMove={onPointerMove}
-          onPointerLeave={onPointerLeave}
-          onPointerDown={onPointerDown}
-          onKeyDown={onKeyDown}
-        >
-          <span className={styles.shadow} aria-hidden="true" />
-          <span className={styles.numeral} aria-hidden="true">
-            <span ref={numeralRef}>{percent}</span>
-            <span className={styles.pct}>%</span>
+      <div
+        ref={wellRef}
+        className={styles.well}
+        role="img"
+        tabIndex={0}
+        aria-label={summary}
+        aria-describedby={`${uid}-help`}
+        onPointerMove={onPointerMove}
+        onPointerDown={onPointerDown}
+        onPointerLeave={onPointerLeave}
+        onKeyDown={onKeyDown}
+      >
+        <span id={`${uid}-help`} className={styles.srOnly}>
+          {HELP}
+        </span>
+        <div ref={ghostRef} className={`${styles.layer} ${domHidden}`} aria-hidden="true">
+          <span ref={numeralRef} className={styles.numeral}>
+            {shownPercent}
+            <span ref={signRef} className={styles.sign}>%</span>
           </span>
-          <span
-            className={[styles.corkShadow, popped ? styles.corkShadowOpen : ''].filter(Boolean).join(' ')}
-            aria-hidden="true"
-          />
-          <div
-            className={[styles.cork, popped ? styles.corkPopped : ''].filter(Boolean).join(' ')}
-            aria-hidden="true"
-          >
-            <span className={styles.corkSkin} aria-hidden="true" />
-          </div>
-          <span className={styles.lip} aria-hidden="true" />
-          <span className={styles.neck} aria-hidden="true" />
-          <div ref={glassRef} className={styles.glass}>
-            <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
-            <span className={styles.liquidLayer} aria-hidden="true">
-              <span className={`${styles.numeral} ${styles.numeralIn}`}>
-                <span ref={numeralInRef}>{percent}</span>
-                <span className={styles.pct}>%</span>
-              </span>
-            </span>
-            <span className={styles.ticks} aria-hidden="true" />
-            <div className={styles.paper}>
-              {label && <p id={labelId} className={styles.name}>{label}</p>}
-              {label && <span className={styles.rule} aria-hidden="true" />}
-              <span ref={amountRef} className={styles.amount} style={amountStyle}>
-                {amountText}
-              </span>
-              <span className={styles.rule} aria-hidden="true" />
-              <span className={styles.goalLine}>
-                <span ref={percentRef}>{percent}%</span> of {goalText}
-              </span>
-              <span className={styles.paperShade} aria-hidden="true" />
-            </div>
-            <span className={styles.base} aria-hidden="true" />
-            <span className={styles.highlight} aria-hidden="true" />
-            <span className={styles.highlightThin} aria-hidden="true" />
-            <span className={styles.lens} aria-hidden="true" />
-            <span className={styles.grainGlass} aria-hidden="true" />
-          </div>
         </div>
-
-        {popped && reachedText && <span className={styles.pill}>{reachedText}</span>}
-        <span className={styles.grain} aria-hidden="true" />
+        <div className={`${styles.liquid} ${domHidden}`} aria-hidden="true">
+          <svg className={styles.surface} viewBox={`0 0 100 ${SURFACE_H}`} preserveAspectRatio="none">
+            <path ref={backRef} className={styles.surfaceBack} />
+            <path ref={frontRef} className={styles.surfaceFront} />
+            <path ref={edgeRef} className={styles.surfaceEdge} />
+          </svg>
+          <div ref={bodyRef} className={styles.body} />
+        </div>
+        <div ref={creamRef} className={`${styles.layer} ${styles.layerIn} ${domHidden}`} aria-hidden="true">
+          <span className={styles.numeral}>
+            {shownPercent}
+            <span className={styles.sign}>%</span>
+          </span>
+        </div>
+        <canvas ref={canvasRef} className={glReady ? styles.canvasOn : styles.canvas} aria-hidden="true" />
+        {reached && full && (
+          <span className={styles.reached} aria-hidden="true">
+            <svg className={styles.check} viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.5 8.5l3 3 6-7" />
+            </svg>
+            {reachedText}
+          </span>
+        )}
+      </div>
+      <div className={styles.foot}>
+        <div className={styles.info} aria-hidden="true">
+          <p className={`${styles.label} ${rise}`} style={{ '--i': 0 } as CSSProperties}>
+            {label}
+          </p>
+          <p className={`${styles.figures} ${rise}`} style={{ '--i': 1 } as CSSProperties}>
+            <span className={styles.amount}>{shownAmount}</span>
+            <span className={styles.goal}>of {goalText}</span>
+          </p>
+        </div>
+        {buttonText && (
+          <div className={`${styles.ctaWrap} ${rise}`} style={{ '--i': 2 } as CSSProperties}>
+            <a className={styles.cta} href={buttonLink || '#'} onPointerMove={onCtaMove} onPointerLeave={onCtaLeave}>
+              <span className={styles.ctaGlass} aria-hidden="true" />
+              <span className={styles.ctaLabel}>
+                {buttonText}
+                <svg className={styles.ctaIcon} viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M4.5 11.5l7-7M6 4.5h5.5V10" />
+                </svg>
+              </span>
+            </a>
+          </div>
+        )}
       </div>
     </div>
   );

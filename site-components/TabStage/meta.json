@@ -1,0 +1,60 @@
+{
+  "job": "A full-stage navigation menu that stands open on the page, with each destination previewed as a photograph",
+  "name": "TabStage",
+  "tier": "showpiece",
+  "notes": "2026-11-26: rebuilt from the owner's reference. Dropped for the contract: the five colour props (colours now sit on real CSS properties, with only --accent on the root), the hero eyebrow (banned by the art-direction law), the Inter Tight font option (not in the Wix catalog), the Google Fonts <link> injection, the getScrollContainer() call and the screen-height mode. The four parallel comma-separated lists became one links array of flat objects, and the picsum.photos defaults became six curl-verified Unsplash URLs with a painted gradient behind each. Three bugs found and fixed while verifying: the entrance animations were gated with animation-play-state, so a paused component rendered its title and menu button invisible (they are now deferred by swapping the animation in, never frozen at their start); every responsive token sat on the element that was also the query container, where a container query cannot reach it, so the whole 760px breakpoint was dead (the tokens moved one level down onto .sheet); and the nav, preview and footer overlapped each other in the worst case (they now sit in a flex column, so overlap is structurally impossible). Inactive links were also raised from 0.34 to 0.46 opacity and the numbers taken out of that fade, which moved them from 2.9:1 and 1.9:1 to 4.4:1 and 7.5:1.\n2026-11-29: the owner asked for the menu to stand open, with no cover screen and no menu button. Removed the hero cover (heroTitle, heroText, heroImage, heroImageAlt, heroScrim), the hamburger button (menuLabel, closeLabel) and the opening reveal (revealStyle, openSpeed), and with them the open/close state, the circle clip-path grown from the button's measured centre, the focus trap, Escape-to-close and the dialog role: the menu is now a plain <nav aria-label=\"Site menu\"> that is always in the tab order, and the logo is a <span>, since it had no settable address. openSpeed became revealSpeed and now paces the entrance. The link, preview, caption and footer beats were transitions between a closed and an open token set; with no closed state they are now deferred animations like the rest, so the resting state is the finished one (measured: every piece at opacity 1, no transform, no clip with the entrance withheld). Two further bugs fixed: a link with an empty image left the previous link's photograph on screen under the new caption and counter (an image-less link now gets its own layer carrying the frame's ground, which wipes up over the one before it); and the space between two words in a link label measured 0.4px, because each glyph sits in its own inline-block and an inline-block collapses its leading and trailing whitespace, so multi-word labels read as \"Sectionnumber2\" (the glyph box now sets white-space: pre, measured back at 3.56px at 20px type). Renamed from MenuOverlay / \"Menu Overlay\" to TabStage / \"Tab Stage\" at the owner's request, since nothing overlays anything any more; the exported types went with it (TabStageProps, TabStageLink, TabStageSocialLink). The piece is still a navigation menu whose links lead away, not a set of tabbed panels. Known weaknesses: the image preview column is dropped under 860px of container width, so on a phone the links carry the menu alone; with more than about 12 links the type shrinks toward its 20px floor; and this piece shares Instrument Serif and a dark ground with CoverFlow, so the two should not sit next to each other in the gallery.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pass (3)",
+    "render": "pass (default and worst=1 at 1200 and at 375 of container width, hover and keyboard-focus roll, preview cross-fade and counter, a link with no image, nav/footer overlap measured, resting state measured with the entrance withheld)"
+  },
+  "mobile": "at 375 of container width the padding drops to 20px, the header shortens to 72px, the preview column is dropped and the nav takes the full width, the links size from the container's width rather than its height, the footer stacks its two groups, and a long link label wraps at its hyphens; the letter roll fires on focus, since a phone has no hover",
+  "motion": "one entrance, four beats that overlap. The links rise out of their line masks on a stagger, the preview photograph wipes up into its frame while its image settles from 1.28, the caption and counter lift under it, and the footer lifts last; the logo lifts alongside the first link. Hovering or focusing a link rolls each letter on a 22ms per-character delay into an italic face in the accent colour, and a new preview layer wipes up over the one beneath it. The entrance waits for an IntersectionObserver and is deferred rather than paused: every piece rests in its finished position and the animation is swapped in when the component is reached, so a component that has not been scrolled to is never left blank. Reduced motion: no animation is ever swapped in, so every piece is simply already in place, and the preview swaps without a wipe",
+  "scores": {
+    "reach": 3,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 3
+  },
+  "status": "built",
+  "category": "controls",
+  "provenance": "rebuilt from the owner's React reference against the kit contract",
+  "site_types": [
+    "portfolio",
+    "architecture",
+    "agency",
+    "photography"
+  ],
+  "craft_score": 3,
+  "display_name": "Tab Stage",
+  "art_direction": "Quiet Nordic architecture practice. A near-black stage, a single cut of daylight across raw concrete in the photography, and a bone accent (#D6C7AE) that only appears on the italic roll, the active link number and the focus ring. Instrument Serif at display size against Inter chrome; flat hairlines everywhere the visitor operates, with the material and light carried entirely by the photographs",
+  "owner_settings": [
+    "Logo",
+    "Links: label, address, caption and image for each",
+    "Social links: label and address for each",
+    "Contact email",
+    "Address",
+    "Reveal speed",
+    "Link stagger",
+    "Letter roll",
+    "Image preview",
+    "Link numbers",
+    "Height",
+    "Display font",
+    "Link weight",
+    "Link size"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "hovers or keyboard-focuses a link to roll its letters into italics and cross-fade the preview photograph beside them; Tab walks the links, the contact address and the social links in order, and clicking a link follows it",
+  "selectable_parts": [
+    "Logo",
+    "Menu links",
+    "Link numbers",
+    "Preview image",
+    "Preview caption",
+    "Preview counter",
+    "Contact email",
+    "Address",
+    "Social links"
+  ]
+}

@@ -8,7 +8,6 @@
   "owner_settings": [
     "Cards (quote, person name, role, photo)",
     "Auto-advance seconds",
-    "Accent color",
     "Card surface style (glass | paper | solid)",
     "Small heading",
     "Hint text"
@@ -28,7 +27,6 @@
     "craft": "pending"
   },
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
   "art_direction": "Alpine morning: pale sky-to-porcelain stage with soft cloud light, frosted ice-glass cards with crisp top highlight and cool shadows, ink-navy type, one cobalt accent, subtle grain"
 }

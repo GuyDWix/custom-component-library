@@ -9,8 +9,7 @@
   "owner_settings": [
     "Rings (distance label, time, fee)",
     "Neighbourhoods per ring",
-    "Centre label",
-    "Accent color"
+    "Centre label"
   ],
   "site_types": [
     "restaurant",
@@ -31,10 +30,7 @@
     "render": "deferred-to-QA",
     "craft": "deferred-to-QA"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Harbour chart: pale sea-foam paper, fine navy contour lines, signal-orange centre pin, cartographic hairlines with soft grain",
-  "notes": "2026-11-24: broken-fix pass. Neighbourhood labels now size by their own text (max-content, word wraps only) and are placed from MEASURED boxes (hidden twin layer, re-measured on fonts/text change): the text body must sit inside one ring band, clear of compass, card, frame and other labels; a label that cannot fit falls back to a dot (name on hover/focus). Fixed letter-by-letter stacking at the right edge (labels and ring pills were shrink-to-fit against the room left of their anchor). Centre label capped to 2 lines left of the compass. Checked headless at 1280 / 375 / worst 1280 / worst 375; dense worst-375 dots can still touch on the tiniest rings."
+  "art_direction": "Harbour chart: pale sea-foam paper, fine navy contour lines, signal-orange centre pin, cartographic hairlines with soft grain"
 }

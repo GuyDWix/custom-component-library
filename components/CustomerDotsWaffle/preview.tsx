@@ -1,3 +1,8 @@
+import '@fontsource/dm-sans/300.css';
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/600.css';
+import '@fontsource/dm-sans/700.css';
 import { useMemo } from 'react';
 import CustomerDotsWaffle from './Component';
 import type { CustomerDotsWaffleProps } from './Component';
@@ -8,7 +13,6 @@ const worst: CustomerDotsWaffleProps = {
     'of the people who walked into our flagship location during the extended renovation period, the seasonal pop-up weeks and the three weekend-long open days booked a follow-up consultation with a different practitioner within the first calendar year.',
   highlightLabel: 'Booked a follow-up consultation with a different practitioner',
   otherLabel: 'Visited once, enjoyed it, and have not scheduled anything else yet',
-  highlightColor: '#e0301f',
 };
 
 const stage = {
@@ -17,7 +21,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #dde4e0 0%, #cfd8d3 100%)',
 };
 
 export default function Preview() {

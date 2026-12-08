@@ -1,3 +1,6 @@
+import '@fontsource/archivo/400.css';
+import '@fontsource/archivo/500.css';
+import '@fontsource/archivo/700.css';
 import { useMemo } from 'react';
 import ExpandInPlaceCard from './Component';
 import type { ExpandInPlaceCardProps } from './Component';
@@ -20,7 +23,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #10161d 0%, #18222c 100%)',
 };
 
 export default function Preview() {

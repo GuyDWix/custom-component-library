@@ -1,0 +1,103 @@
+.root {
+  --text-color: #8b2cf5;
+  position: relative;
+  container-type: inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 66cqi;
+  display: grid;
+  place-items: center;
+  /* the 3D sides, trail and glow may spill past the frame instead of being cut */
+  overflow: visible;
+  padding-block: 10cqi;
+  padding-inline: 4cqi;
+  background: transparent;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.glow {
+  --gx: 50%;
+  --gy: 50%;
+  --glow-size: 48cqi;
+  position: absolute;
+  inset-block: -30%;
+  inset-inline: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  /* fade out before the frame edges, so the glow never shows a hard cut */
+  mask-image: radial-gradient(farthest-side, #000 55%, transparent);
+  -webkit-mask-image: radial-gradient(farthest-side, #000 55%, transparent);
+  background: radial-gradient(
+    circle var(--glow-size, 48cqi) at var(--gx) var(--gy),
+    color-mix(in oklab, var(--text-color) 55%, transparent),
+    color-mix(in oklab, var(--text-color) 22%, transparent) 40%,
+    transparent 75%
+  );
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.word {
+  position: relative;
+  will-change: transform;
+  pointer-events: none;
+  font-family: 'Wix Madefor Display', 'Inter', sans-serif;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-align: center;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
+.tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  white-space: inherit;
+  color: transparent;
+  -webkit-text-stroke-width: 0.012em;
+  -webkit-text-stroke-color: var(--text-color);
+  text-transform: inherit;
+  will-change: transform;
+}
+
+.face {
+  position: relative;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--text-color);
+  overflow-wrap: normal;
+}
+
+.face::selection {
+  background: color-mix(in oklab, var(--text-color) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .layer {
+    will-change: auto;
+  }
+}

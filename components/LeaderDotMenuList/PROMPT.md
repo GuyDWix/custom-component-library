@@ -1,10 +1,12 @@
-Create a custom element called "Leader Dot Menu List". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Leader Dot Menu List". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: items (name, price, description), currency symbol, heading, small line above the heading, text color, accent color, paper color. Add other settings if they help.
+The site owner must be able to change: big title, name in the oval badge, note on the left (e.g. open days), note on the right (e.g. hours), dishes (name, price, description), currency symbol, footer details (address, phone, website). Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: big title, oval name badge, side notes, dish names, leader dots, prices, dish descriptions, footer details.
 
 ```tsx
 import { useEffect, useId, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent } from 'react';
+import type { KeyboardEvent } from 'react';
 import styles from './Component.module.css';
 
 export interface LeaderDotMenuItem {
@@ -13,33 +15,45 @@ export interface LeaderDotMenuItem {
   description?: string;
 }
 
+export interface LeaderDotMenuFooterItem {
+  text: string;
+}
+
 export interface LeaderDotMenuListProps {
-  eyebrow?: string;
   heading?: string;
+  badge?: string;
+  leftNote?: string;
+  rightNote?: string;
   items?: LeaderDotMenuItem[];
   currencySymbol?: string;
-  textColor?: string;
-  accentColor?: string;
-  paperColor?: string;
+  footerItems?: LeaderDotMenuFooterItem[];
   className?: string;
 }
 
 export const defaultItems: LeaderDotMenuItem[] = [
-  { name: 'Soupe à l’oignon', price: '14', description: 'Slow-caramelised onion broth, toasted country bread, a lid of melted Gruyère.' },
-  { name: 'Moules marinières', price: '24', description: 'Rope-grown mussels in white wine, garlic and parsley, with grilled sourdough for the juices.' },
-  { name: 'Steak frites', price: '32', description: 'Hanger steak cooked to your liking, shallot butter, hand-cut fries and peppery watercress.' },
-  { name: 'Confit de canard', price: '29', description: 'Crisp duck leg on Puy lentils with roasted plums and a thyme jus.' },
-  { name: 'Tarte Tatin', price: '12', description: 'Upside-down caramelised apples on butter pastry, served warm with crème fraîche.' },
+  { name: 'Smoked mackerel toast', price: '11', description: 'Whipped horseradish, pickled cucumber and dill on rye.' },
+  { name: 'Tuna crudo', price: '15', description: 'Blood orange, chili oil, toasted sesame and sea salt.' },
+  { name: 'Fried calamari', price: '13', description: 'Light semolina crust, charred lemon and garlic yogurt.' },
+  { name: 'Scallop skewers', price: '17', description: 'Grilled over charcoal with brown butter and capers.' },
+  { name: 'Shrimp tacos', price: '12', description: 'Corn tortillas, mango salsa, lime crema and cilantro.' },
+  { name: 'Seaweed fries', price: '7', description: 'Hand-cut potatoes, nori salt and spicy mayo.' },
 ];
 
+export const defaultFooterItems: LeaderDotMenuFooterItem[] = [
+  { text: '8 Wharf Street, Monterey' },
+  { text: '(831) 555-0147' },
+  { text: 'harbortable.com' },
+];
+
+
 export default function LeaderDotMenuList({
-  eyebrow = 'Served from six',
-  heading = 'Le Dîner',
+  heading = 'Menu',
+  badge = 'Harbor Table',
+  leftNote = 'Open every day',
+  rightNote = 'Noon - 10 pm',
   items = defaultItems,
   currencySymbol = '$',
-  textColor = '#1f2a44',
-  accentColor = '#a8392b',
-  paperColor = '#f6efdf',
+  footerItems = defaultFooterItems,
   className,
 }: LeaderDotMenuListProps) {
   const [open, setOpen] = useState<number | null>(0);
@@ -69,89 +83,108 @@ export default function LeaderDotMenuList({
     buttons.current[next]?.focus();
   };
 
-  const rootStyle = {
-    '--ldm-ink': textColor,
-    '--ldm-accent': accentColor,
-    '--ldm-paper': paperColor,
-  } as CSSProperties;
-
   const formatPrice = (price?: string) => (price ? `${currencySymbol}${price}` : '');
+  // Scale the big title so short words fill the width and long ones still fit.
+  const long = heading.length > 10;
+  const fit = Math.min(27, 112 / Math.max(heading.length, 1));
+  const footer = footerItems.filter((f) => f.text);
 
   return (
-    <div className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle}>
-      <span className={styles.grain} aria-hidden="true" />
-      <span className={styles.vignette} aria-hidden="true" />
-
+    <div className={[styles.root, className].filter(Boolean).join(' ')}>
       <div className={styles.sheet}>
-        {(eyebrow || heading) && (
-          <header className={styles.header}>
-            {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
-            {heading && <h2 className={styles.heading}>{heading}</h2>}
-            <span className={styles.fleuron} aria-hidden="true" />
-          </header>
-        )}
+        <header className={styles.header}>
+          {heading && (
+            <h2
+              className={[styles.heading, long ? styles.headingLong : ''].filter(Boolean).join(' ')}
+              style={long ? undefined : { fontSize: `clamp(34px, ${fit}cqi, 230px)` }}
+            >
+              {heading}
+            </h2>
+          )}
+          {(leftNote || badge || rightNote) && (
+            <div className={[styles.infoRow, long ? styles.infoRowLoose : ''].filter(Boolean).join(' ')}>
+              <p className={styles.note}>{leftNote}</p>
+              {badge ? <p className={styles.badge}>{badge}</p> : <span />}
+              <p className={styles.noteEnd}>{rightNote}</p>
+            </div>
+          )}
+        </header>
 
-        <ul className={styles.list}>
-          {items.map((item, i) => {
-            const isOpen = reduced || open === i;
-            const nameId = `${uid}-n${i}`;
-            const panelId = `${uid}-p${i}`;
-            const price = formatPrice(item.price);
-            const hasDescription = Boolean(item.description);
-            const line = (
-              <>
-                <span id={nameId} className={styles.name}>
-                  {item.name}
-                </span>
-                <span className={styles.leader} aria-hidden="true">
-                  <span className={styles.leaderFill} />
-                </span>
-                {price && <span className={styles.price}>{price}</span>}
-              </>
-            );
+        <section className={styles.section}>
+          <ul className={styles.list}>
+            {items.map((item, i) => {
+              const isOpen = reduced || open === i;
+              const nameId = `${uid}-n${i}`;
+              const panelId = `${uid}-p${i}`;
+              const price = formatPrice(item.price);
+              const hasDescription = Boolean(item.description);
+              const line = (
+                <>
+                  <span id={nameId} className={styles.name}>
+                    {item.name}
+                  </span>
+                  <span className={styles.leader} aria-hidden="true">
+                    <span className={styles.leaderFill} />
+                  </span>
+                  {price && <span className={styles.price}>{price}</span>}
+                </>
+              );
 
-            return (
-              <li
-                key={i}
-                className={[styles.item, isOpen && !reduced ? styles.itemOpen : ''].filter(Boolean).join(' ')}
-              >
-                {hasDescription && !reduced ? (
-                  <button
-                    ref={(el) => {
-                      buttons.current[i] = el;
-                    }}
-                    type="button"
-                    className={styles.row}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    aria-description="Shows the description. Arrow keys move between dishes."
-                    onClick={() => setOpen(isOpen ? null : i)}
-                    onKeyDown={(e) => onKeyDown(e, i)}
-                  >
-                    {line}
-                  </button>
-                ) : (
-                  <div className={styles.rowStatic}>{line}</div>
-                )}
+              return (
+                <li
+                  key={i}
+                  className={[styles.item, isOpen && !reduced ? styles.itemOpen : ''].filter(Boolean).join(' ')}
+                >
+                  {hasDescription && !reduced ? (
+                    <button
+                      ref={(el) => {
+                        buttons.current[i] = el;
+                      }}
+                      type="button"
+                      className={styles.row}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      aria-description="Shows the description. Arrow keys move between dishes."
+                      onClick={() => setOpen(isOpen ? null : i)}
+                      onKeyDown={(e) => onKeyDown(e, i)}
+                    >
+                      {line}
+                    </button>
+                  ) : (
+                    <div className={styles.rowStatic}>{line}</div>
+                  )}
 
-                {hasDescription && (
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={nameId}
-                    className={[styles.panel, isOpen ? styles.panelOpen : ''].filter(Boolean).join(' ')}
-                    aria-hidden={!isOpen}
-                  >
-                    <div className={styles.panelInner}>
-                      <p className={styles.description}>{item.description}</p>
+                  {hasDescription && (
+                    <div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={nameId}
+                      className={[styles.panel, isOpen ? styles.panelOpen : ''].filter(Boolean).join(' ')}
+                      aria-hidden={!isOpen}
+                    >
+                      <div className={styles.panelInner}>
+                        <p className={styles.description}>{item.description}</p>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
+
+      {footer.length > 0 && (
+        <footer className={styles.footer}>
+          <ul className={styles.footerList}>
+            {footer.map((f, i) => (
+              <li key={i} className={styles.footerItem}>
+                {f.text}
+              </li>
+            ))}
+          </ul>
+        </footer>
+      )}
     </div>
   );
 }
@@ -159,115 +192,147 @@ export default function LeaderDotMenuList({
 
 ```css
 .root {
-  --ldm-ink: #1f2a44;
-  --ldm-accent: #a8392b;
-  --ldm-paper: #f6efdf;
-  --ldm-muted: color-mix(in srgb, var(--ldm-ink) 76%, var(--ldm-paper));
-  --ldm-dot: color-mix(in srgb, var(--ldm-ink) 42%, var(--ldm-paper));
-  --ldm-font-serif: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --ldm-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.15  0 0 0 .8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --main: #1b4fa6;
 
   position: relative;
-  isolation: isolate;
   overflow: clip;
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  padding-block: 40px;
-  padding-inline: 20px;
-  border-radius: 4px;
-  background:
-    radial-gradient(90% 60% at 22% 0%, color-mix(in srgb, #fff 55%, transparent) 0%, transparent 70%),
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--ldm-ink) 2.5%, transparent) 0 1px, transparent 1px 5px),
-    var(--ldm-paper);
-  color: var(--ldm-ink);
-  font-family: var(--ldm-font-serif);
+  background: #ebebe8;
+  color: var(--main);
+  font-family: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
-    0 1px 2px color-mix(in srgb, var(--ldm-ink) 14%, transparent),
-    0 28px 56px -30px color-mix(in srgb, var(--ldm-ink) 45%, transparent);
+    0 1px 2px color-mix(in srgb, #0d1f40 10%, transparent),
+    0 24px 48px -28px color-mix(in srgb, #0d1f40 35%, transparent);
 }
 
-.grain,
-.vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.grain {
-  z-index: 2;
-  background-image: var(--ldm-noise);
-  opacity: 0.2;
-  mix-blend-mode: multiply;
-}
-
-.vignette {
-  z-index: -1;
-  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, color-mix(in srgb, #8a6a3a 14%, transparent) 100%);
+.root ::selection {
+  background: var(--main);
+  color: #ebebe8;
 }
 
 .sheet {
-  position: relative;
-  max-inline-size: 640px;
-  margin-inline: auto;
-  padding-block: 28px 18px;
-  border-block: 3px double color-mix(in srgb, var(--ldm-ink) 62%, transparent);
+  padding-block: 22px 26px;
+  padding-inline: 20px;
 }
+
+/* ---------- header: giant title + oval name badge ---------- */
 
 .header {
   display: grid;
   justify-items: center;
-  gap: 6px;
-  margin-block-end: 22px;
-  text-align: center;
-}
-
-.eyebrow {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.24em;
-  color: var(--ldm-accent);
-  overflow-wrap: anywhere;
 }
 
 .heading {
   margin: 0;
-  font-size: clamp(36px, 9cqi, 54px);
-  font-weight: 500;
-  font-style: italic;
-  line-height: 1;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+  max-inline-size: 100%;
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
+  hyphens: auto;
+  animation: ldmRise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.fleuron {
+.headingLong {
+  font-size: clamp(26px, 7.5cqi, 60px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@keyframes ldmRise {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.infoRow {
   position: relative;
-  display: block;
-  inline-size: 132px;
-  block-size: 9px;
-  margin-block-start: 8px;
-  background:
-    linear-gradient(90deg, transparent, var(--ldm-dot) 70%, transparent 70%) left center / 50% 1px no-repeat,
-    linear-gradient(270deg, transparent, var(--ldm-dot) 70%, transparent 70%) right center / 50% 1px no-repeat;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'badge badge'
+    'left right';
+  align-items: center;
+  gap: 14px 16px;
+  inline-size: 100%;
+  margin-block-start: -18px;
 }
 
-.fleuron::before {
-  content: '';
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: 7px;
-  block-size: 7px;
-  background: var(--ldm-accent);
-  transform: translate(-50%, -50%) rotate(45deg);
+.infoRowLoose {
+  margin-block-start: 18px;
+}
+
+.note {
+  grid-area: left;
+}
+
+.noteEnd {
+  grid-area: right;
+}
+
+.note,
+.noteEnd {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  align-self: end;
+}
+
+.noteEnd {
+  text-align: end;
+}
+
+.badge {
+  grid-area: badge;
+  justify-self: center;
+  max-inline-size: 13em;
+  margin: 0;
+  padding-block: 12px;
+  padding-inline: 22px;
+  border: 2px solid var(--main);
+  border-radius: 50%;
+  background: #ebebe8;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  animation: ldmPop 800ms cubic-bezier(0.34, 1.4, 0.64, 1) 250ms both;
+}
+
+@keyframes ldmPop {
+  from {
+    transform: scale(0.85) rotate(-6deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ---------- section ---------- */
+
+.section {
+  padding-block-start: 30px;
 }
 
 .list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -275,35 +340,14 @@ export default function LeaderDotMenuList({
 
 .item {
   --ldm-lit: 0;
-  --ldm-open: 0;
 
   position: relative;
 }
 
-.item::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset-block: 2px;
-  inset-inline: -14px;
-  border-radius: 10px;
-  background:
-    radial-gradient(80% 120% at 0% 0%, color-mix(in srgb, #fff 60%, transparent), transparent 70%),
-    color-mix(in srgb, var(--ldm-accent) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ldm-accent) 12%, transparent);
-  opacity: var(--ldm-open);
-  transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
 .item:hover,
-.item:focus-within {
-  --ldm-lit: 1;
-}
-
+.item:focus-within,
 .itemOpen {
   --ldm-lit: 1;
-  --ldm-open: 1;
 }
 
 .row,
@@ -313,8 +357,8 @@ export default function LeaderDotMenuList({
   align-items: baseline;
   align-items: last baseline;
   inline-size: 100%;
-  min-block-size: 48px;
-  padding-block: 12px 8px;
+  min-block-size: 44px;
+  padding-block: 8px 4px;
   padding-inline: 0;
   margin: 0;
   border: 0;
@@ -326,55 +370,54 @@ export default function LeaderDotMenuList({
 
 .row {
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 2px;
   -webkit-tap-highlight-color: transparent;
 }
 
 .row:focus-visible {
-  outline: 2px solid var(--ldm-accent);
+  outline: 2px solid var(--main);
   outline-offset: 4px;
 }
 
 .name {
   flex: 0 1 auto;
   min-inline-size: 0;
-  font-size: 18.5px;
-  font-weight: 600;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
+  font-size: 17px;
+  font-weight: calc(400 + var(--ldm-lit) * 200);
+  line-height: 1.3;
+  hyphens: auto;
   overflow-wrap: anywhere;
+  transition: font-weight 300ms ease;
 }
 
 .leader {
   position: relative;
-  flex: 1 1 24px;
-  min-inline-size: 24px;
+  flex: 1 1 20px;
+  min-inline-size: 20px;
   block-size: 4px;
-  margin-inline: 8px;
-  background: radial-gradient(circle, var(--ldm-dot) 1px, transparent 1.4px) right bottom / 8px 4px repeat-x;
+  margin-inline: 10px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--main) 35%, #ebebe8) 1px, transparent 1.4px) right center / 7px 4px repeat-x;
 }
 
 .leaderFill {
   position: absolute;
-  inset: -1px 0;
-  background: radial-gradient(circle, var(--ldm-accent) 1.6px, transparent 2px) right center / 8px 6px repeat-x;
+  inset-block: 1.5px;
+  inset-inline: 0;
+  background: var(--main);
   clip-path: inset(0 calc((1 - var(--ldm-lit)) * 100%) 0 0);
-  transition: clip-path 680ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition: clip-path 620ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .price {
   flex: none;
   max-inline-size: 45%;
-  font-size: 18.5px;
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: calc(400 + var(--ldm-lit) * 200);
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
+  line-height: 1.3;
   text-align: end;
   overflow-wrap: anywhere;
-  color: color-mix(in srgb, var(--ldm-accent) calc(var(--ldm-lit) * 100%), var(--ldm-ink));
-  transition: color 420ms cubic-bezier(0.22, 1, 0.36, 1) 160ms;
+  transition: font-weight 300ms ease 120ms;
 }
 
 .panel {
@@ -382,7 +425,7 @@ export default function LeaderDotMenuList({
 
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .panelOpen {
@@ -397,50 +440,126 @@ export default function LeaderDotMenuList({
 }
 
 .description {
-  max-inline-size: 48ch;
+  max-inline-size: 52ch;
   margin: 0;
-  padding-block: 0 16px;
-  font-size: 18px;
-  font-style: italic;
-  line-height: 1.45;
-  color: var(--ldm-muted);
+  padding-block: 0 10px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--main) 85%, #0d1f40);
   overflow-wrap: anywhere;
   opacity: var(--ldm-reveal);
-  transform: translateY(calc((1 - var(--ldm-reveal)) * -6px));
+  transform: translateY(calc((1 - var(--ldm-reveal)) * -5px));
   transition:
-    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1) 90ms,
-    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 340ms cubic-bezier(0.22, 1, 0.36, 1) 90ms,
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@container (min-width: 440px) {
-  .name,
-  .price {
-    font-size: 21px;
-    letter-spacing: 0.05em;
-  }
+/* ---------- footer: small print ---------- */
 
-  .leader {
-    margin-inline: 10px;
-  }
+.footer {
+  padding-block: 0 24px;
+  padding-inline: 20px;
+  text-align: center;
 }
 
-@container (min-width: 720px) {
+.footerList {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footerItem {
+  min-inline-size: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- wider containers ---------- */
+
+@container (min-width: 560px) {
+  .sheet,
+  .footer {
+    padding-inline: 44px;
+  }
+
   .sheet {
-    padding-block: 40px 26px;
+    padding-block: 36px 30px;
   }
 
-  .header {
-    margin-block-end: 30px;
+  .footer {
+    padding-block-end: 36px;
+  }
+
+  .footerList {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    align-items: start;
+    gap: 24px;
+  }
+
+  .footerItem:first-child {
+    text-align: start;
+  }
+
+  .footerItem:last-child {
+    text-align: end;
+  }
+
+  .footerItem:only-child {
+    text-align: center;
+  }
+
+  .infoRow {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'left badge right';
+    margin-block-start: -22px;
+  }
+
+  .infoRowLoose {
+    margin-block-start: 22px;
+  }
+
+  .note,
+  .noteEnd {
+    font-size: 14px;
+  }
+
+  .badge {
+    padding-block: 16px;
+    padding-inline: 34px;
+    font-size: 17px;
+  }
+
+  .section {
+    padding-block-start: 40px;
   }
 
   .name,
   .price {
-    font-size: 23px;
+    font-size: 20px;
+  }
+
+  .description {
+    font-size: 15px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item::before,
+  .heading,
+  .badge {
+    animation: none;
+  }
+
+  .name,
   .leaderFill,
   .price,
   .panel,

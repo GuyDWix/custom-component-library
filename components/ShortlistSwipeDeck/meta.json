@@ -4,19 +4,20 @@
   "display_name": "Shortlist Swipe Deck",
   "category": "controls",
   "tier": "showpiece",
-  "job": "Let visitors swipe through the owner's items (products, venues, portfolio pieces) keeping or skipping each, ending in a shortlist tray with a single enquire link",
+  "job": "Let visitors swipe through the owner's items (products, venues, portfolio pieces), keeping or skipping each, ending in a shortlist with a single enquire link",
   "visitor_action": "swipe or drag cards right to keep and left to skip; keep and skip buttons and arrow keys work too; open the tray to review",
   "owner_settings": [
-    "Items (photo, title, note)",
+    "Items (photo, photo description, title, brand, tag, description)",
+    "Heading",
     "Keep label",
     "Skip label",
-    "Enquire link",
+    "Remove label",
+    "Shortlist title",
+    "Empty-shortlist text",
     "Enquire button label",
-    "Small heading",
-    "Shortlist title and empty-shortlist text",
-    "End-of-deck title and restart label",
-    "Accent color",
-    "Card color"
+    "Enquire link",
+    "End-of-deck title",
+    "Restart label"
   ],
   "site_types": [
     "store",
@@ -26,22 +27,42 @@
     "services"
   ],
   "mobile": "native swipe, buttons below for thumb reach, collapsible shortlist tray",
-  "motion": "card follows finger with tilt, flies off with spring, next card scales up (reduced-motion: buttons only, card fades out)",
+  "motion": "Card follows the finger with tilt, flies off with spring physics, next card moves up (reduced-motion: buttons only, card fades out)",
   "scores": {
+    "reach": 3,
     "concept": 3,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "pass (no fix; 375 shot shows unloaded photos, a harness artifact seen on other image components too)",
-    "craft": "pass (3)"
+    "craft": "pass (3)",
+    "render": "pass (no fix; 375 shot shows unloaded photos, a harness artifact seen on other image components too)"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Clay and cobalt: warm clay-pink cards on soft off-white, flat cobalt action buttons, soft low shadows (card gloss dropped per contemporary-polish rule)",
-  "notes": "The swipe physics (the hero) only shows in motion; stills read as a calm card stack. On wide containers the tray floats beside the deck with generous empty space."
+  "art_direction": "Flat editorial cards: huge light sans title with a small number, square photo, brand and tag row, justified three-line description. Dark brown stage, off-white, chambray and chartreuse cards, oxblood actions.",
+  "notes": "2026-12-06: redesigned to flat editorial cards; colours moved to CSS classes per card; backdrop and background-image props removed; added brand, tag and photo-description fields.",
+  "selectable_parts": [
+    "Background",
+    "Heading",
+    "Item counter",
+    "Card (colour of each of the three stacked cards)",
+    "Card title",
+    "Card number",
+    "Card photo",
+    "Brand",
+    "Tag",
+    "Description",
+    "Keep stamp",
+    "Skip stamp",
+    "Skip button",
+    "Keep button",
+    "Shortlist title",
+    "Shortlist count",
+    "Shortlist rows",
+    "Enquire button",
+    "End-of-deck title",
+    "Restart button"
+  ]
 }

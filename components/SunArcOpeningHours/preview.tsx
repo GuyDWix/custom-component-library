@@ -1,3 +1,7 @@
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import { useMemo } from 'react';
 import SunArcOpeningHours from './Component';
 import type { SunArcOpeningHoursProps } from './Component';
@@ -14,7 +18,6 @@ const worst: SunArcOpeningHoursProps = {
     { day: 'Sunday', label: 'Sunday', opens: '09:00', closes: '18:00' },
   ],
   clock: '24h',
-  skyTint: '#b3a2f2',
   timeZone: 'Pacific/Auckland',
   openNowLabel: 'We are open right now',
   closesAtLabel: 'and we close at',
@@ -28,7 +31,7 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #eef0fb 0%, #e4e6f6 100%)',
+  background: '#efeeec',
 };
 
 export default function Preview() {

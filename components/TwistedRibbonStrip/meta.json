@@ -31,9 +31,6 @@
     "render": "skipped (render and craft gates skipped per Guy, 2026-11-23)",
     "craft": "skipped (render and craft gates skipped per Guy, 2026-11-23)"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
-  "studio2_tested": false,
-  "notes": "Untested in a browser this run (gates skipped); the JS twist math and 375 behavior are the likeliest weak points. 2026-11-23"
+  "studio2_tested": false
 }

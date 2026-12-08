@@ -1,6 +1,6 @@
-Create a custom element called "Developing Polaroid Row". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Developing Polaroid Row". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: photos (image, caption), print tilt, develop speed, border tone. Add other settings if they help.
+The site owner must be able to change: photos (image, caption), print tilt, develop speed. Add other settings if they help.
 
 ```tsx
 import { useEffect, useRef, useState } from 'react';
@@ -17,18 +17,15 @@ export interface DevelopingPolaroidRowProps {
   photos?: DevelopingPolaroidPhoto[];
   tilt?: number;
   developSeconds?: number;
-  borderTone?: string;
   className?: string;
 }
 
-const photo = (id: string) => `https://images.unsplash.com/${id}?w=640&h=640&fit=crop&auto=format&q=80`;
-
 export const defaultPhotos: DevelopingPolaroidPhoto[] = [
-  { image: photo('photo-1529156069898-49953e39b3ac'), caption: 'the whole gang, finally', alt: 'Friends laughing together outdoors' },
-  { image: photo('photo-1414235077428-338989a2e8c0'), caption: 'table 4, best seat', alt: 'Candlelit restaurant table set for dinner' },
-  { image: photo('photo-1530103862676-de8c9debad1d'), caption: 'cake o’clock', alt: 'Birthday cake with lit candles' },
-  { image: photo('photo-1507525428034-b723cf961d3e'), caption: 'last swim of summer', alt: 'Turquoise sea meeting a sandy beach' },
-  { image: photo('photo-1470229722913-7c0e2dbbafd3'), caption: 'front row!!', alt: 'Crowd at an outdoor concert under stage lights' },
+  { image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=640&h=640&fit=crop&auto=format&q=80', caption: 'the whole gang, finally', alt: 'Friends laughing together outdoors' },
+  { image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=640&h=640&fit=crop&auto=format&q=80', caption: 'table 4, best seat', alt: 'Candlelit restaurant table set for dinner' },
+  { image: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=640&h=640&fit=crop&auto=format&q=80', caption: 'cake o’clock', alt: 'Birthday cake with lit candles' },
+  { image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=640&h=640&fit=crop&auto=format&q=80', caption: 'last swim of summer', alt: 'Turquoise sea meeting a sandy beach' },
+  { image: 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=640&h=640&fit=crop&auto=format&q=80', caption: 'front row!!', alt: 'Crowd at an outdoor concert under stage lights' },
 ];
 
 // A worktable seen from above-beside. Print 0 is the hero (front and centre); the rest are
@@ -72,7 +69,6 @@ export default function DevelopingPolaroidRow({
   photos = defaultPhotos,
   tilt = 5,
   developSeconds = 3.2,
-  borderTone = '#f8f9fb',
   className,
 }: DevelopingPolaroidRowProps) {
   const [reduced, setReduced] = useState(false);
@@ -194,7 +190,6 @@ export default function DevelopingPolaroidRow({
   };
 
   const rootStyle = {
-    '--dp-border': borderTone,
     '--dp-develop': `${clamp(developSeconds, 0.5, 20)}s`,
   } as CSSProperties;
 
@@ -284,9 +279,6 @@ export default function DevelopingPolaroidRow({
                       <span className={styles.blank} aria-hidden="true" />
                     )}
                     <span className={styles.milk} aria-hidden="true" />
-                    <span className={styles.blotA} aria-hidden="true" />
-                    <span className={styles.blotB} aria-hidden="true" />
-                    <span className={styles.blotC} aria-hidden="true" />
                     <span className={styles.rim} aria-hidden="true" />
                     <span className={styles.flash} aria-hidden="true" />
                     <span className={styles.glass} aria-hidden="true" />
@@ -308,32 +300,11 @@ export default function DevelopingPolaroidRow({
 ```css
 /* Studio flash — instant prints developing on a cool seamless sweep */
 
-@font-face {
-  font-family: 'Caveat';
-  src: url('./fonts/caveat.woff2') format('woff2');
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 .root {
-  --dp-border: #f8f9fb;
-  --dp-table: #b8c0cb;
-  --dp-table-deep: #9ea8b5;
-  --dp-pool: #e9eef3;
-  --dp-ink: #25418f;
-  --dp-focus: #25418f;
-  --dp-edge: #c3c9d2;
-  --dp-emulsion: #16211f;
-  --dp-shadow: 34, 42, 56;
-  --dp-teal: 70, 112, 104;
-  --dp-milk-hi: #e9f0eb;
-  --dp-milk: #d6e5df;
-  --dp-milk-lo: #c3d7cf;
+  --accent: #25418f;
   --dp-develop: 3.2s;
-  --dp-font-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+  --dp-font-hand: 'Caveat', cursive;
   --dp-font-ui: 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --dp-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.53  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 
   position: relative;
   isolation: isolate;
@@ -342,18 +313,22 @@ export default function DevelopingPolaroidRow({
   box-sizing: border-box;
   inline-size: 100%;
   border-radius: 28px;
-  color: var(--dp-ink);
+  color: #25418f;
   font-family: var(--dp-font-ui);
-  /* The tabletop: one strobe pool over the hero, a window-edge shadow in the corner, a falloff to the frame. */
-  background:
-    radial-gradient(150% 130% at 50% 50%, rgba(0, 0, 0, 0) 52%, rgba(36, 46, 62, 0.34) 100%),
-    linear-gradient(128deg, rgba(34, 44, 60, 0.3) 0%, rgba(34, 44, 60, 0.1) 14%, rgba(34, 44, 60, 0) 30%),
-    radial-gradient(54% 70% at 46% 42%, var(--dp-pool) 0%, rgba(233, 238, 243, 0.7) 34%, rgba(233, 238, 243, 0) 76%),
-    linear-gradient(176deg, var(--dp-table) 0%, var(--dp-table-deep) 100%);
+  background: linear-gradient(180deg, #dde1e7 0%, #c9ced6 100%);
+}
+
+.root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background: radial-gradient(70% 80% at 50% 44%, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 80%);
 }
 
 .root ::selection {
-  background-color: rgba(37, 65, 143, 0.22);
+  background-color: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .grain {
@@ -361,8 +336,8 @@ export default function DevelopingPolaroidRow({
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background-image: var(--dp-noise);
-  opacity: 0.16;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.53  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.07;
   mix-blend-mode: multiply;
 }
 
@@ -376,9 +351,9 @@ export default function DevelopingPolaroidRow({
     linear-gradient(
       104deg,
       rgba(255, 255, 255, 0) 24%,
-      rgba(255, 255, 255, 0.2) 38%,
-      rgba(255, 255, 255, 0.42) 46%,
-      rgba(255, 255, 255, 0.12) 56%,
+      rgba(255, 255, 255, 0.1) 38%,
+      rgba(255, 255, 255, 0.2) 46%,
+      rgba(255, 255, 255, 0.06) 56%,
       rgba(255, 255, 255, 0) 68%
     );
   mix-blend-mode: soft-light;
@@ -439,7 +414,7 @@ export default function DevelopingPolaroidRow({
   border: 0;
   border-radius: 3px;
   background: transparent;
-  color: var(--dp-ink);
+  color: #25418f;
   font: inherit;
   text-align: center;
   cursor: pointer;
@@ -449,17 +424,16 @@ export default function DevelopingPolaroidRow({
     rotate(calc((var(--dp-rot, 0deg) + var(--dp-ent, 0deg)) * var(--dp-flat)))
     scale(var(--dp-scale));
   box-shadow:
-    1px 2px 0 var(--dp-edge),
-    0 3px 4px -2px rgba(var(--dp-shadow), 0.28),
-    0 16px 22px -12px rgba(var(--dp-shadow), 0.35),
-    0 38px 48px -26px rgba(var(--dp-shadow), 0.38);
+    0 0 0 0.5px rgba(70, 80, 96, 0.28),
+    0 1px 2px rgba(34, 42, 56, 0.14),
+    0 6px 12px -6px rgba(34, 42, 56, 0.14);
   transition:
     transform 620ms cubic-bezier(0.3, 1.36, 0.42, 1),
     box-shadow 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .print:focus-visible {
-  outline: 2px solid var(--dp-focus);
+  outline: 2px solid var(--accent);
   outline-offset: 6px;
 }
 
@@ -474,10 +448,9 @@ export default function DevelopingPolaroidRow({
     --dp-flat: 0;
     --dp-scale: 1.055;
     box-shadow:
-      0 2px 0 var(--dp-edge),
-      0 5px 8px -3px rgba(var(--dp-shadow), 0.26),
-      0 24px 34px -16px rgba(var(--dp-shadow), 0.38),
-      0 54px 64px -30px rgba(var(--dp-shadow), 0.44);
+          0 0 0 0.5px rgba(70, 80, 96, 0.28),
+      0 2px 4px rgba(34, 42, 56, 0.12),
+      0 12px 20px -10px rgba(34, 42, 56, 0.2);
   }
 
   .print:hover .glass {
@@ -495,10 +468,9 @@ export default function DevelopingPolaroidRow({
   --dp-flat: 0;
   --dp-scale: 1.055;
   box-shadow:
-    0 2px 0 var(--dp-edge),
-    0 5px 8px -3px rgba(var(--dp-shadow), 0.26),
-    0 24px 34px -16px rgba(var(--dp-shadow), 0.38),
-    0 54px 64px -30px rgba(var(--dp-shadow), 0.44);
+        0 0 0 0.5px rgba(70, 80, 96, 0.28),
+    0 2px 4px rgba(34, 42, 56, 0.12),
+    0 12px 20px -10px rgba(34, 42, 56, 0.2);
 }
 
 .print:focus-visible .body {
@@ -510,10 +482,9 @@ export default function DevelopingPolaroidRow({
   --dp-flat: 0;
   --dp-scale: 1.12;
   box-shadow:
-    0 2px 0 var(--dp-edge),
-    0 6px 10px -4px rgba(var(--dp-shadow), 0.24),
-    0 28px 40px -18px rgba(var(--dp-shadow), 0.4),
-    0 64px 76px -34px rgba(var(--dp-shadow), 0.48);
+    0 0 0 0.5px rgba(70, 80, 96, 0.28),
+    0 3px 6px rgba(34, 42, 56, 0.14),
+    0 16px 26px -12px rgba(34, 42, 56, 0.24);
 }
 
 .body {
@@ -523,14 +494,10 @@ export default function DevelopingPolaroidRow({
   inline-size: 100%;
   padding: 4.6% 6% 0;
   border-radius: 3px;
-  background:
+  background-color: #f8f9fb;
+  background-image:
     radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.9) 0%, transparent 55%),
-    linear-gradient(
-      155deg,
-      color-mix(in srgb, var(--dp-border) 55%, #fff) 0%,
-      var(--dp-border) 42%,
-      color-mix(in srgb, var(--dp-border) 86%, #97a0ab) 100%
-    );
+    linear-gradient(155deg, rgba(255, 255, 255, 0.45) 0%, transparent 42%, rgba(151, 160, 171, 0.14) 100%);
   transform-origin: 50% 82%;
 }
 
@@ -539,8 +506,8 @@ export default function DevelopingPolaroidRow({
   display: block;
   aspect-ratio: 1;
   overflow: hidden;
-  background: var(--dp-emulsion);
-  box-shadow: 0 1.5px 0 rgba(255, 255, 255, 0.55);
+  background: #e6eae7;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .photo,
@@ -565,13 +532,10 @@ export default function DevelopingPolaroidRow({
 
 .blank {
   background:
-    radial-gradient(70% 55% at 32% 28%, #39484a 0%, #222f2e 55%, var(--dp-emulsion) 100%);
+    linear-gradient(180deg, #5b6664 0%, #3a4442 100%);
 }
 
 .milk,
-.blotA,
-.blotB,
-.blotC,
 .rim,
 .flash,
 .glass {
@@ -581,59 +545,22 @@ export default function DevelopingPolaroidRow({
 
 .milk {
   inset: 0;
-  background: linear-gradient(178deg, var(--dp-milk-hi) 0%, var(--dp-milk) 58%, var(--dp-milk-lo) 100%);
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.53  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>") 0 0 / 120px 120px,
+    linear-gradient(178deg, #eef1ee 0%, #e6eae7 60%, #dde3df 100%);
+  background-blend-mode: multiply, normal;
   opacity: 1;
   transition: opacity 420ms ease-in;
 }
 
-.blotA,
-.blotB,
-.blotC {
-  border-radius: 50%;
-  filter: blur(10px);
-  background: radial-gradient(closest-side, rgba(var(--dp-teal), 0.85), rgba(var(--dp-teal), 0.34) 55%, transparent 74%);
-  opacity: 0.9;
-  transition:
-    opacity 420ms ease-in,
-    transform 420ms ease-in;
-}
-
-.blotA {
-  inline-size: 120%;
-  block-size: 95%;
-  inset-block-start: -22%;
-  inset-inline-start: -18%;
-}
-
-.blotB {
-  inline-size: 105%;
-  block-size: 110%;
-  inset-block-end: -30%;
-  inset-inline-end: -20%;
-}
-
-.blotC {
-  inline-size: 90%;
-  block-size: 70%;
-  inset-block-end: -10%;
-  inset-inline-start: 8%;
-}
-
 .rim {
   inset: 0;
-  background: radial-gradient(
-    115% 130% at 50% 46%,
-    transparent 62%,
-    color-mix(in srgb, var(--dp-milk) 85%, #fff) 82%,
-    rgba(var(--dp-teal), 0.5) 96%,
-    transparent 100%
-  );
-  box-shadow: inset 0 0 0 1px rgba(var(--dp-teal), 0.4);
+  box-shadow: inset 0 0 0 1px rgba(120, 134, 130, 0.22);
 }
 
 .flash {
   inset: 0;
-  background: radial-gradient(65% 55% at 50% 42%, rgba(255, 255, 255, 0.85), transparent 70%);
+  background: radial-gradient(65% 55% at 50% 42%, rgba(255, 255, 255, 0.5), transparent 70%);
   mix-blend-mode: screen;
   opacity: 0;
 }
@@ -650,8 +577,8 @@ export default function DevelopingPolaroidRow({
   );
   background-size: 200% 200%;
   box-shadow:
-    inset 0 2px 6px rgba(13, 20, 27, 0.38),
-    inset 0 0 0 1px rgba(13, 20, 27, 0.2);
+    inset 0 1px 3px rgba(13, 20, 27, 0.16),
+    inset 0 0 0 1px rgba(13, 20, 27, 0.1);
   transition: background-position 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -675,7 +602,7 @@ export default function DevelopingPolaroidRow({
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: 0.005em;
-  color: var(--dp-ink);
+  color: #25418f;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -686,18 +613,6 @@ export default function DevelopingPolaroidRow({
 
 .developed .milk {
   animation: dpMilk calc(var(--dp-develop) / var(--dp-rate)) cubic-bezier(0.3, 0.1, 0.3, 1) calc(var(--dp-delay) + 90ms) both;
-}
-
-.developed .blotA {
-  animation: dpBlotA calc(var(--dp-develop) * 1.05 / var(--dp-rate)) cubic-bezier(0.3, 0.1, 0.3, 1) calc(var(--dp-delay) + 90ms) both;
-}
-
-.developed .blotB {
-  animation: dpBlotB calc(var(--dp-develop) * 1.05 / var(--dp-rate)) cubic-bezier(0.3, 0.1, 0.3, 1) calc(var(--dp-delay) + 140ms) both;
-}
-
-.developed .blotC {
-  animation: dpBlotC calc(var(--dp-develop) * 1.05 / var(--dp-rate)) cubic-bezier(0.3, 0.1, 0.3, 1) calc(var(--dp-delay) + 60ms) both;
 }
 
 .developed .rim {
@@ -739,9 +654,6 @@ export default function DevelopingPolaroidRow({
 }
 
 .still .milk,
-.still .blotA,
-.still .blotB,
-.still .blotC,
 .still .rim {
   opacity: 0;
   animation: none;
@@ -805,77 +717,16 @@ export default function DevelopingPolaroidRow({
 
 @keyframes dpMilk {
   0% {
-    opacity: 0.97;
-  }
-  28% {
-    opacity: 0.92;
-  }
-  72% {
-    opacity: 0.3;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes dpBlotA {
-  0% {
-    opacity: 0.9;
-    transform: scale(0.6);
-  }
-  35% {
-    opacity: 0.85;
-    transform: scale(0.78);
-  }
-  62% {
-    opacity: 0.5;
-    transform: scale(0.95);
-  }
-  92% {
-    opacity: 0;
-    transform: scale(1.2);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.2);
-  }
-}
-
-@keyframes dpBlotB {
-  0% {
-    opacity: 0.9;
-    transform: scale(0.55);
+    opacity: 1;
   }
   30% {
-    opacity: 0.85;
-    transform: scale(0.75);
+    opacity: 0.94;
   }
-  66% {
-    opacity: 0.4;
-    transform: scale(1);
+  72% {
+    opacity: 0.28;
   }
   100% {
     opacity: 0;
-    transform: scale(1.25);
-  }
-}
-
-@keyframes dpBlotC {
-  0% {
-    opacity: 0.85;
-    transform: scale(0.7);
-  }
-  45% {
-    opacity: 0.6;
-    transform: scale(0.9);
-  }
-  78% {
-    opacity: 0.18;
-    transform: scale(1.1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.15);
   }
 }
 

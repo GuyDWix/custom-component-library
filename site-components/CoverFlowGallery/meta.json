@@ -1,0 +1,285 @@
+{
+  "type": "Gallery.CoverFlow",
+  "description": "A refined, museum-lit cover flow: the centre image hangs flat and large while its neighbours turn away in depth over a soft floor reflection. Drag with momentum that snaps to each work, use the wheel or arrow keys; the title swaps through a vertical mask, and clicking the centre opens it full-bleed with a smooth scale-up",
+  "editorElement": {
+    "data": {
+      "angle": {
+        "group": "Layout",
+        "options": [
+          "45",
+          "55",
+          "62",
+          "70",
+          "78"
+        ],
+        "dataType": "select",
+        "displayName": "Side Angle (deg)",
+        "defaultValue": "62"
+      },
+      "depth": {
+        "group": "Layout",
+        "options": [
+          "shallow",
+          "medium",
+          "deep"
+        ],
+        "dataType": "select",
+        "displayName": "Depth",
+        "defaultValue": "medium"
+      },
+      "wheel": {
+        "group": "Interaction",
+        "dataType": "booleanValue",
+        "displayName": "Wheel Navigation",
+        "defaultValue": "true"
+      },
+      "aspect": {
+        "group": "Images",
+        "options": [
+          "portrait",
+          "square",
+          "landscape"
+        ],
+        "dataType": "select",
+        "displayName": "Frame Aspect",
+        "defaultValue": "portrait"
+      },
+      "height": {
+        "group": "Layout",
+        "options": [
+          "auto",
+          "560",
+          "680",
+          "800"
+        ],
+        "dataType": "select",
+        "displayName": "Height",
+        "defaultValue": "auto"
+      },
+      "images": {
+        "group": "Images",
+        "dataType": "text",
+        "displayName": "Image URLs (comma separated)",
+        "defaultValue": "https://picsum.photos/id/1033/1200/1500,https://picsum.photos/id/1031/1200/1500,https://picsum.photos/id/1048/1200/1500,https://picsum.photos/id/1076/1200/1500,https://picsum.photos/id/1068/1200/1500,https://picsum.photos/id/1055/1200/1500,https://picsum.photos/id/1049/1200/1500,https://picsum.photos/id/1081/1200/1500,https://picsum.photos/id/1064/1200/1500"
+      },
+      "radius": {
+        "group": "Layout",
+        "options": [
+          "0",
+          "2",
+          "6",
+          "12"
+        ],
+        "dataType": "select",
+        "displayName": "Corner Radius (px)",
+        "defaultValue": "2"
+      },
+      "titles": {
+        "group": "Content",
+        "dataType": "text",
+        "displayName": "Titles (comma separated)",
+        "defaultValue": "Atrium,Vertical Study,Ascent,Folded Plane,Blue Interior,Low Tide,Morning Rock,Signal,Cloud Sea"
+      },
+      "eyebrow": {
+        "group": "Content",
+        "dataType": "text",
+        "displayName": "Eyebrow",
+        "defaultValue": "Gallery 3 — Light & Structure"
+      },
+      "navHint": {
+        "group": "Content",
+        "dataType": "text",
+        "displayName": "Screen Reader Hint",
+        "defaultValue": "Use the arrow keys to browse and Enter to open."
+      },
+      "spacing": {
+        "group": "Layout",
+        "options": [
+          "tight",
+          "normal",
+          "loose"
+        ],
+        "dataType": "select",
+        "displayName": "Side Spacing",
+        "defaultValue": "normal"
+      },
+      "captions": {
+        "group": "Content",
+        "dataType": "text",
+        "displayName": "Captions (separate with |)",
+        "defaultValue": "Mara Lind — Archival pigment print, 2023|Jonas Ebert — Silver gelatin, 2019|Ines Calvo — C-type print, 2021|Ren Aoki — Pigment on cotton rag, 2022|Lea Moreau — Chromogenic print, 2020|Tomas Hale — Platinum print, 2018|Ada Okafor — Archival pigment print, 2024|Kit Larsen — Silver gelatin, 2017|Nora Weiss — Carbon print, 2022"
+      },
+      "cardSize": {
+        "group": "Layout",
+        "options": [
+          "small",
+          "medium",
+          "large"
+        ],
+        "dataType": "select",
+        "displayName": "Card Size",
+        "defaultValue": "medium"
+      },
+      "fullView": {
+        "group": "Interaction",
+        "dataType": "booleanValue",
+        "displayName": "Open Full-Bleed On Click",
+        "defaultValue": "true"
+      },
+      "snapFeel": {
+        "group": "Animation",
+        "options": [
+          "soft",
+          "balanced",
+          "snappy"
+        ],
+        "dataType": "select",
+        "displayName": "Snap Feel",
+        "defaultValue": "balanced"
+      },
+      "emptyText": {
+        "group": "Content",
+        "dataType": "text",
+        "displayName": "Empty State Text",
+        "defaultValue": "Add image URLs to begin"
+      },
+      "spotlight": {
+        "group": "Layout",
+        "dataType": "booleanValue",
+        "displayName": "Museum Spotlight",
+        "defaultValue": "true"
+      },
+      "textColor": {
+        "group": "Colors",
+        "dataType": "color",
+        "displayName": "Text",
+        "defaultValue": "#FAFAF9"
+      },
+      "titleFont": {
+        "group": "Typography",
+        "options": [
+          "Site theme",
+          "Playfair Display",
+          "Cormorant Garamond",
+          "Marcellus",
+          "DM Sans"
+        ],
+        "dataType": "select",
+        "displayName": "Title Font",
+        "defaultValue": "Playfair Display"
+      },
+      "titleSize": {
+        "group": "Typography",
+        "options": [
+          "32",
+          "38",
+          "44",
+          "52",
+          "60"
+        ],
+        "dataType": "select",
+        "displayName": "Title Size (px)",
+        "defaultValue": "44"
+      },
+      "closeLabel": {
+        "group": "Content",
+        "dataType": "text",
+        "displayName": "Close Button Label",
+        "defaultValue": "Close"
+      },
+      "floorColor": {
+        "group": "Colors",
+        "dataType": "color",
+        "displayName": "Floor",
+        "defaultValue": "#151413"
+      },
+      "lightColor": {
+        "group": "Colors",
+        "dataType": "color",
+        "displayName": "Spotlight",
+        "defaultValue": "#FFF6E8"
+      },
+      "mutedColor": {
+        "group": "Colors",
+        "dataType": "color",
+        "displayName": "Muted Text",
+        "defaultValue": "#A8A29E"
+      },
+      "reflection": {
+        "group": "Images",
+        "dataType": "booleanValue",
+        "displayName": "Floor Reflection",
+        "defaultValue": "true"
+      },
+      "startIndex": {
+        "group": "Interaction",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "dataType": "select",
+        "displayName": "Start At",
+        "defaultValue": "5"
+      },
+      "accentColor": {
+        "group": "Colors",
+        "dataType": "color",
+        "displayName": "Accent (focus)",
+        "defaultValue": "#FAFAF9"
+      },
+      "titleWeight": {
+        "group": "Typography",
+        "options": [
+          "300",
+          "400",
+          "500"
+        ],
+        "dataType": "select",
+        "displayName": "Title Weight",
+        "defaultValue": "400"
+      },
+      "imageTreatment": {
+        "group": "Images",
+        "options": [
+          "none",
+          "muted",
+          "grayscale"
+        ],
+        "dataType": "select",
+        "displayName": "Image Treatment",
+        "defaultValue": "none"
+      },
+      "backgroundColor": {
+        "group": "Colors",
+        "dataType": "color",
+        "displayName": "Wall",
+        "defaultValue": "#0D0D0E"
+      },
+      "reflectionStrength": {
+        "group": "Images",
+        "options": [
+          "0.12",
+          "0.22",
+          "0.32"
+        ],
+        "dataType": "select",
+        "displayName": "Reflection Strength",
+        "defaultValue": "0.22"
+      }
+    },
+    "layout": {
+      "resizeDirection": "horizontal",
+      "contentResizeDirection": "vertical"
+    },
+    "selector": ".cover-flow",
+    "archetype": "container",
+    "displayName": "Cover Flow"
+  }
+}

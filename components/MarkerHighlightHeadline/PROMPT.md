@@ -1,28 +1,22 @@
-Create a custom element called "Marker Highlight Headline". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Marker Highlight Headline". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: headline text, words to mark, mark style (highlight, underline, circle), marker color, small label above the headline. Add other settings if they help.
+The site owner must be able to change: headline text (wrap words in *asterisks* to mark them), mark style (highlight, underline, circle), small label above the headline, marker color (Accent). Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: label, headline, marked words, marker stroke.
 
 ```tsx
-import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import styles from './Component.module.css';
 
 export type MarkStyle = 'highlight' | 'underline' | 'circle';
 
-export interface MarkedWord {
-  phrase: string;
-}
-
 export interface MarkerHighlightHeadlineProps {
   headline?: string;
-  markedWords?: MarkedWord[];
   markStyle?: MarkStyle;
-  markerColor?: string;
   kicker?: string;
   className?: string;
 }
-
-export const defaultMarkedWords: MarkedWord[] = [{ phrase: 'honest' }, { phrase: 'quietly unforgettable' }];
 
 type Segment = { text: string; mark: number };
 type Stroke = { d: string; width: number; delay: number; duration: number; pass: number };
@@ -32,33 +26,13 @@ const START = 0.15;
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-function split(headline: string, words: MarkedWord[]): Segment[] {
-  const lower = headline.toLowerCase();
-  const ranges: { start: number; end: number }[] = [];
-  for (const { phrase } of words) {
-    const p = phrase.trim().toLowerCase();
-    if (!p) continue;
-    let from = 0;
-    while (from <= lower.length) {
-      const start = lower.indexOf(p, from);
-      if (start < 0) break;
-      const end = start + p.length;
-      if (!ranges.some((r) => start < r.end && end > r.start)) {
-        ranges.push({ start, end });
-        break;
-      }
-      from = start + 1;
-    }
-  }
-  ranges.sort((a, b) => a.start - b.start);
+function split(headline: string): Segment[] {
   const out: Segment[] = [];
-  let cursor = 0;
-  ranges.forEach((r, i) => {
-    if (r.start > cursor) out.push({ text: headline.slice(cursor, r.start), mark: -1 });
-    out.push({ text: headline.slice(r.start, r.end), mark: i });
-    cursor = r.end;
+  let mark = 0;
+  headline.split(/\*([^*]+)\*/).forEach((text, i) => {
+    if (!text) return;
+    out.push(i % 2 ? { text, mark: mark++ } : { text, mark: -1 });
   });
-  if (cursor < headline.length) out.push({ text: headline.slice(cursor), mark: -1 });
   return out;
 }
 
@@ -123,10 +97,8 @@ function circlePath(x: number, y: number, w: number, h: number, rnd: () => numbe
 }
 
 export default function MarkerHighlightHeadline({
-  headline = 'Good work is honest, useful and quietly unforgettable.',
-  markedWords = defaultMarkedWords,
+  headline = 'Good work is *honest*, useful and *quietly unforgettable*.',
   markStyle = 'highlight',
-  markerColor = '#c9f23a',
   kicker = 'Studio notes · No. 12',
   className,
 }: MarkerHighlightHeadlineProps) {
@@ -138,7 +110,7 @@ export default function MarkerHighlightHeadline({
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [drawn, setDrawn] = useState(false);
 
-  const segments = useMemo(() => split(headline, markedWords), [headline, markedWords]);
+  const segments = useMemo(() => split(headline), [headline]);
 
   const measure = useCallback(() => {
     const stage = stageRef.current;
@@ -205,12 +177,12 @@ export default function MarkerHighlightHeadline({
     return () => io.disconnect();
   }, [drawn]);
 
-  const rootStyle = { '--mh-marker': markerColor } as CSSProperties;
   const strokeClass = markStyle === 'highlight' ? styles.brush : styles.pen;
 
   return (
-    <div className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle}>
-      <span className={styles.grain} aria-hidden="true" />
+    <div
+      className={[styles.root, className].filter(Boolean).join(' ')}
+    >
       <div className={styles.inner}>
         {kicker && <p className={styles.kicker}>{kicker}</p>}
         <div ref={stageRef} className={styles.stage}>
@@ -257,7 +229,9 @@ export default function MarkerHighlightHeadline({
           <h2 className={styles.headline}>
             {segments.map((seg, i) =>
               seg.mark < 0 ? (
-                <Fragment key={i}>{seg.text}</Fragment>
+                <span key={i} className={styles.text}>
+                  {seg.text}
+                </span>
               ) : (
                 <mark
                   key={i}
@@ -280,15 +254,10 @@ export default function MarkerHighlightHeadline({
 
 ```css
 .root {
-  --mh-marker: #c9f23a;
-  --mh-paper: #f7f2e6;
-  --mh-paper-edge: #eee6d2;
-  --mh-ink: #16140f;
-  --mh-muted: rgba(22, 20, 15, 0.56);
-  --mh-rule: rgba(22, 20, 15, 0.16);
-  --mh-font-display: 'Fraunces', 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --mh-font-ui: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
-  --mh-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --accent: #cf9bf7;
+  --mh-font-display: 'Onest', 'Inter', system-ui, sans-serif;
+  --mh-font-ui: 'Onest', 'Inter', system-ui, sans-serif;
+  --mh-font-accent: 'Caveat', 'Patrick Hand', cursive;
 
   position: relative;
   isolation: isolate;
@@ -296,50 +265,29 @@ export default function MarkerHighlightHeadline({
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  padding-block: clamp(40px, 9cqi, 96px);
-  padding-inline: clamp(20px, 7cqi, 88px);
-  border-radius: 20px;
-  background:
-    radial-gradient(90% 70% at 18% 0%, #fffdf6 0%, transparent 65%),
-    linear-gradient(180deg, var(--mh-paper) 0%, var(--mh-paper-edge) 100%);
-  color: var(--mh-ink);
-}
-
-.grain {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: var(--mh-noise);
-  opacity: 0.35;
-  mix-blend-mode: multiply;
+  padding-block: clamp(8px, 2cqi, 24px);
+  padding-inline: clamp(8px, 2cqi, 24px);
+  background: transparent;
+  color: inherit;
+  text-align: center;
 }
 
 .inner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(18px, 3cqi, 30px);
   max-inline-size: min(100%, 980px);
+  margin-inline: auto;
 }
 
 .kicker {
-  display: flex;
-  align-items: center;
-  gap: 14px;
   margin: 0;
   font-family: var(--mh-font-ui);
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--mh-muted);
+  font-size: clamp(15px, 1.9cqi, 20px);
+  font-weight: 400;
+  line-height: 1.4;
+  color: inherit;
   overflow-wrap: anywhere;
-}
-
-.kicker::before {
-  content: '';
-  flex: none;
-  inline-size: 28px;
-  block-size: 1px;
-  background: var(--mh-ink);
 }
 
 .stage {
@@ -359,7 +307,7 @@ export default function MarkerHighlightHeadline({
 .brush,
 .pen {
   fill: none;
-  stroke: var(--mh-marker);
+  stroke: var(--accent);
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
@@ -375,7 +323,7 @@ export default function MarkerHighlightHeadline({
 }
 
 .pen {
-  stroke: color-mix(in srgb, var(--mh-marker) 82%, var(--mh-ink));
+  stroke: color-mix(in srgb, var(--accent) 82%, currentColor);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -389,23 +337,33 @@ export default function MarkerHighlightHeadline({
 .headline {
   position: relative;
   z-index: 1;
+  display: block;
   margin: 0;
   font-family: var(--mh-font-display);
   font-size: clamp(34px, 7.4cqi, 92px);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   text-wrap: balance;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   hyphens: manual;
-  color: var(--mh-ink);
-  font-variation-settings: 'opsz' 96;
+  color: inherit;
+}
+
+.text {
+  display: inline;
 }
 
 .mark {
+  display: inline;
   background: none;
   color: inherit;
-  font-style: italic;
+  font-family: var(--mh-font-accent);
+  font-size: 1.18em;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  font-style: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,26 @@
+{
+  "job": "A button with two eyes whose pupils follow the pointer around the page",
+  "name": "EyesClickToCopyButton",
+  "tier": "everyday",
+  "notes": "2026-12-01: rebuilt from the \"Framer Buttons\" page of the Compfactory button site.",
+  "mobile": "keeps its size at 375; in a frame narrower than 200px it stretches to full width and a long label wraps between words",
+  "motion": "the pupils follow the pointer while the button is on screen (reduced-motion: still)",
+  "status": "built",
+  "category": "controls",
+  "site_types": [],
+  "display_name": "Eyes Click To Copy Button",
+  "art_direction": "Wix Madefor Display; colours, shape and effect copied from the Compfactory button site",
+  "owner_settings": [
+    "Label",
+    "Link",
+    "Open in a new tab"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "clicks or taps the button; Tab reaches it and Enter activates it",
+  "selectable_parts": [
+    "Button",
+    "Label",
+    "Eyes",
+    "Pupils"
+  ]
+}

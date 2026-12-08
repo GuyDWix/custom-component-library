@@ -12,8 +12,7 @@
     "Base servings",
     "Ingredients (name, amount and unit)",
     "Method note",
-    "Section labels (servings, ingredients, method)",
-    "Accent, panel and background colors"
+    "Section labels (servings, ingredients, method)"
   ],
   "site_types": [
     "restaurant",
@@ -34,10 +33,7 @@
     "render": "pass (fixes: ingredient row placement, hero position in worst case, numeral clipping)",
     "craft": "advisory 3, pending orchestrator review"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Basil: dark ground, full-bleed food photo with a huge white servings numeral as the hero, a deep basil-green panel with white type and a tabular ingredient grid, tomato accent on the dial needle and factor chip, sans throughout",
-  "notes": "2026-11-23: redesigned (batch A) to Basil (dark, photo + giant odometer numeral + drag dial + basil panel); props renamed: eyebrow -> subtitle (rendered below the title), rimColor/enamelColor -> panelColor/backgroundColor. Weakness: bright photos need the scrim; worst case without a photo leaves the hero side as a plain dark field. 2026-11-23: review fixes: servings numeral now bleeds bottom-left over the photo (~400px wide, clipped off the card's left edge; two-column wide layout removed for a full-bleed stage), nested panel replaced with a flush panel (no margin/radius/border ring), dial label clipping fixed (mask fade narrowed from 22% to 24px per side). 2026-11-23: self-hosted Inter Tight (latin 700/800 woff2 in fonts/, @font-face in the module, font-display swap); UI face 'Inter' still system-fallback."
+  "art_direction": "Basil: dark ground, full-bleed food photo with a huge white servings numeral as the hero, a deep basil-green panel with white type and a tabular ingredient grid, tomato accent on the dial needle and factor chip, sans throughout"
 }

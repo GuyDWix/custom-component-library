@@ -5,26 +5,34 @@
   "category": "ambient",
   "tier": "showpiece",
   "job": "Paint a slow watercolour wash behind content that blooms in from the edges as the block enters view, pigment pooling at the borders",
-  "visitor_action": "scroll in; pointing at the paper rewets it and the pigment blooms again",
+  "visitor_action": "scroll in; moving the pointer or a finger over the paper drops blooming blots of paint",
   "owner_settings": [
     "Headline, paragraph, button label and link",
-    "Colours (2)",
     "Wash intensity",
-    "Edge style (soft | torn)"
+    "Edge style (soft | torn)",
+    "Pointer paint strength (0 turns the hover painting off)"
   ],
-  "site_types": ["restaurant", "services", "blog", "events", "store"],
-  "mobile": "sim resolution scales to the block; touch rewets the paper with a fingertip; motion stops when the wash dries or the block leaves the screen",
-  "motion": "clear water sweeps the field in strokes, indigo and sap-green pigment diffuses wet-on-wet for ~6s while cauliflower blooms erupt and pigment granulates into the paper, then the wash dries completely (rims darken, sheen fades, all motion stops); text rises in a blurred stagger; pointing at the paper rewets it (reduced-motion: the finished dry wash renders instantly, text shown at once)",
-  "scores": { "concept": 3, "usefulness": 1, "uniqueness": 3, "reach": 3 },
+  "site_types": [
+    "restaurant",
+    "services",
+    "blog",
+    "events",
+    "store"
+  ],
+  "mobile": "sim resolution scales to the block; tapping or dragging a finger rewets the paper and it blooms; the slow ambient drift pauses when the block leaves the screen",
+  "motion": "huge pale washes go down at the corners, then large, medium, small and tiny puddles stack over and around them, then brush-flick splatters spray out, over ~7s while cauliflower blooms erupt and pigment granulates into the paper, then the wash settles but stays gently alive: the edges drift and breathe slowly, and every few seconds a little water lands and blooms (a dozen at most); all motion pauses off screen; the paint keeps an uneven oval clear around the text and always reaches the block edges, even with long text; text rises in a blurred stagger; moving the pointer (or a finger) drops paint as it travels: every so often a blot blooms out into an organic puddle of varied size, some crisp-edged and some soft, layering over the paint already there (reduced-motion: the finished dry wash renders instantly, text shown at once, no pointer effect)",
+  "scores": {
+    "reach": 3,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 1
+  },
   "checks": {
     "tsc": "pass",
-    "render": "pending: builder sandbox blocked all browser spawns (Chrome SIGABRT under seatbelt) so shot.sh could not run; sim+shader verified via a node port rendering the wash offline (indigo/sap-green diffusion, blooms, granulation confirmed); DOM layer verified by tsc, Vite transform and layout arithmetic — orchestrator review must re-run shot.sh",
-    "craft": "self-score 3 (advisory, offline evidence only)"
+    "craft": "reviewed live with the owner over several rounds",
+    "render": "pass: checked in the kit preview (default, ?worst=1 long text, phone width, pointer/touch painting); no console errors"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Wet-on-wet: simulated pigment diffusion with cauliflower blooms and granulation on cold-press paper; indigo and sap green, natural-white sheet, light mode",
-  "notes": "WebGL-only wash (static CSS-gradient fallback if WebGL is missing); engine is a cellular fluid sim + Beer-Lambert shader, not a video. 2026-11-23: redesigned (batch B) to wet-on-wet indigo/sap green with self-hosted Bricolage Grotesque + Hanken Sans; removed the eyebrow setting per contract §10."
+  "art_direction": "Cheerful layered watercolour: organic puddles in coral pink, tangerine, sunny yellow and fresh green, from huge pale washes spilling off the corners down to tiny dots, stacked so overlaps glow warmer; even see-through fill with crisp edges and a thin darker line; brush-flick splatters of dots and short streaks; plenty of white paper; cold-press paper, light mode"
 }

@@ -1,0 +1,52 @@
+{
+  "id": "new",
+  "job": "Explain a process as a loose spread of numbered step cards; the step a visitor picks comes forward and the others square up on both sides of it, like sorting a hand of cards",
+  "name": "StepCardFan",
+  "tier": "showpiece",
+  "notes": "2026-11-29: first build. No concept card, so scores are 0 (not judged). Default trigger is hover (click, tap and keyboard always work too), on request instead of the usual safer click default. 2026-11-29: new nine-colour muted palette and warm grey ground; body text no longer faded, so every card passes 4.5:1. 2026-11-29: cards made flat (removed the top light, bottom shade and edge highlight; quieter shadow); cards already on screen at load are dealt right away. 2026-11-29: card layout is now number and title at the top, open space that stretches with the card, then a plain line with the text under it at the bottom. 2026-11-29: first five colours changed to forest green, brick, vermilion, pink, mustard (teal moved last); line sits closer to the text. 2026-11-29: added a card length setting (short, medium, long). 2026-11-29: font changed to Manrope. 2026-11-29: minimum text size 14px (card paragraph fixed at 14px); default step texts rewritten to two lines each (measured at 1280 and 375); cards taller (medium 1.3x width, short 1x, long 1.65x); wider cards on phones. 2026-11-29: added drag to reorder (pointer and touch, sideways drags only so vertical swipes still scroll the page) with Shift+arrow keys as the keyboard equivalent; cards keep their own number when moved. 2026-11-29: hover no longer re-arranges the spread into a tidy fan; neighbours keep the composition and only shift slightly.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "not scored",
+    "render": "pass (final check 2026-11-29: 1280 and 375, default and ?worst=1; no text under 14px, no sideways scroll, nothing cut off; hover, drag and keyboard tested at 1280)"
+  },
+  "mobile": "cards get wider and overlap more; tapping a card brings it forward and the others slide to the sides",
+  "motion": "on scroll into view the steps are dealt out of a squared deck one after another and land with a small overshoot; on hover, click or focus the picked step lifts, straightens and grows in place while the others keep the same loose spread and only lean a little out of the way, the nearest most, with a stagger (reduced-motion: the spread and the arrangement change without travel); a dragged card follows the pointer, grows slightly and tilts with the sideways speed, the others slide aside live to make room, and on release it eases into its new place and stays forward",
+  "scores": {
+    "reach": 0,
+    "concept": 0,
+    "uniqueness": 0,
+    "usefulness": 0
+  },
+  "status": "built",
+  "category": "cards",
+  "provenance": "original, built from a description of a card spread that rearranges around the picked card",
+  "site_types": [
+    "services",
+    "business",
+    "store",
+    "events"
+  ],
+  "display_name": "Step Card Fan",
+  "art_direction": "Warm studio grey: light warm-neutral ground, dark ink heading, all type in Manrope, flat solid-colour cards in a warm earth order (forest green, brick, vermilion, rose pink, mustard; cobalt, lavender, warm grey and teal only from step 6 on) with dark or white text picked per colour for contrast, large tight numerals, only a quiet low shadow",
+  "owner_settings": [
+    "Heading (leave empty to hide)",
+    "Steps (title, text)",
+    "Steps to show",
+    "What brings a card forward (hover or click)",
+    "Messiness of the spread",
+    "Animation speed",
+    "Card length (short, medium or long)",
+    "Let visitors drag and reorder the cards (on or off)",
+    "Name read by screen readers",
+    "Word read by screen readers before each step number"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "hover or click a step to bring it forward (tap on touch); drag a card sideways to pick it up and drop it in a new place; keyboard: Tab or the arrow keys move between steps and the focused step comes forward, Shift with an arrow key moves the card, Enter keeps it forward, Escape puts the cards back",
+  "selectable_parts": [
+    "Heading",
+    "Step cards",
+    "Step numbers",
+    "Step titles",
+    "Step texts"
+  ]
+}

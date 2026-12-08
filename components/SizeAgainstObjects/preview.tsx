@@ -1,3 +1,8 @@
+import '@fontsource/inter/300.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import { useMemo } from 'react';
 import SizeAgainstObjects from './Component';
 import type { SizeAgainstObjectsProps } from './Component';
@@ -24,7 +29,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: '#dde2e8',
 };
 
 export default function Preview() {

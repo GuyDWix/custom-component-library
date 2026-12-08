@@ -9,8 +9,7 @@
   "owner_settings": [
     "Photos (image, caption)",
     "Drum radius",
-    "Spin speed",
-    "Background tone"
+    "Spin speed"
   ],
   "site_types": [
     "portfolio",
@@ -31,10 +30,7 @@
     "render": "pass (prior build); redesign not re-shot (shots disabled 2026-11-23)",
     "craft": "pass (3, prior build); redesign pending visual review"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Planetarium: near-black dome with faint star field and projector halo, photos as glowing lightbox panels on a true-perspective cylinder, black-glass floor with reflections and warm light pools, depth-of-field falloff by angle",
-  "notes": "2026-11-23: redesigned (batch B) to Planetarium - dark dome, lit panels on a true-perspective cylinder, black-glass floor reflection, depth-of-field by angle, inertia drag. Self-hosted Wix Madefor Display (fonts/). Per-panel CSS blur on side photos costs GPU on low-end phones; shots/scoring skipped (shot.sh disabled 2026-11-23), so the dark restyle is tsc-verified but not visually re-verified."
+  "art_direction": "Planetarium: near-black dome with faint star field and projector halo, photos as glowing lightbox panels on a true-perspective cylinder, black-glass floor with reflections and warm light pools, depth-of-field falloff by angle"
 }

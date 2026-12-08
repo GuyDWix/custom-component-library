@@ -1,0 +1,34 @@
+{
+  "job": "A huge black headline made of fine ink grain that sprays apart wherever the visitor's cursor passes, then pulls back into crisp letters",
+  "name": "GrainScatterTitle",
+  "tier": "showpiece",
+  "notes": "2026-11-29: built from a reference image of a vertical word dissolving into spray-paint grain. The title's colour and font come from the heading's own text style, so changing them in the editor recolours the grain. 2026-11-30: grains no longer twitch one by one (that read as bugs); they drift together on a smooth current and turn lime as they spread. Recoloured to stone grey, ink and lime from a reference. 2026-11-30: grain now matches the letter colour; lime green moved to the background. 2026-11-30: brush size became a number setting, Effect size, with a smaller default. 2026-11-30: smaller default effect size (0.2) and a subtler scatter (shorter spread, gentler cursor push). 2026-11-30: subtler again: grains stay close to the letters, barely pushed by the cursor, and loose grains are the finest dot the screen can draw. 2026-11-30: loose grains are now tiny soft round dots, and each leaves extra dots part-way back to its letter for a fuller spray. 2026-11-30: a little less volume (only about half the grains leave an extra dot). 2026-11-30: went back to the finest single dots with no extra dots (round dots tried and dropped). 2026-11-30: reformation rebuilt: grains now return one by one at staggered times instead of the whole cloud shrinking at once (that read as a fading glow). 2026-11-30: slower rebuild (about 1.5 seconds at medium). 2026-11-30: added Scatter speed, Rebuild speed (replaces the slow/medium/fast recovery choice) and Grain size settings.",
+  "mobile": "the word always fills the width; at 375 long text wraps at spaces and hyphens into a few lines; a tap or sideways drag scatters the grain and scrolling the title off the top dissolves it",
+  "motion": "three beats: on first view the title condenses left to right from a loose cloud of grain into crisp letters; under the cursor the grains spray outward (most move a little, a few fly far, so the core stays dense and the edge goes soft), are carried in the cursor's direction and drift together on a slow smoke-like current; when the cursor leaves, the grains hold for a moment and then fly home one by one at staggered times (far-flung ones last), so the letter visibly rebuilds itself grain by grain. Reduced motion: a still, gently sprayed title with no entrance and no scattering",
+  "status": "built",
+  "category": "text",
+  "site_types": [
+    "portfolio",
+    "agency",
+    "events",
+    "brand story",
+    "landing page"
+  ],
+  "display_name": "Grain Scatter Title",
+  "art_direction": "lime green page (#7dff6b) with near-black ink (#111111) for both the letters and the grain; heavy uppercase Inter with tight tracking",
+  "owner_settings": [
+    "Text",
+    "What scatters the letters (cursor and scrolling away, or cursor only)",
+    "Spread (how far the grains fly apart)",
+    "Effect size (how wide an area around the cursor scatters)",
+    "Scatter speed (how quickly the grains fly apart)",
+    "Rebuild speed (how quickly the letters pull back together)",
+    "Grain size (how big each loose grain is)"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "moves the cursor over the title to scatter the letters around it, with the grain carried along the direction of movement; on touch screens a tap or sideways drag scatters it, and scrolling the title away dissolves it. Nothing to click, so keyboard and screen-reader users get the same readable heading",
+  "selectable_parts": [
+    "Title",
+    "Background"
+  ]
+}

@@ -1,16 +1,18 @@
-Create a custom element called "Bento Shuffle Gallery". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Bento Shuffle Gallery". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: photos (image, caption), shuffle speed, corner roundness, gap. Add other settings if they help.
+The site owner must be able to change: photos (image, caption, description, meta), shuffle speed, corner roundness, gap. Add other settings if they help.
 
 ```tsx
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import styles from './Component.module.css';
 
 export interface BentoPhoto {
   image: string;
   caption?: string;
   alt?: string;
+  description?: string;
+  meta?: string[];
 }
 
 export interface BentoShuffleGalleryProps {
@@ -24,15 +26,13 @@ export interface BentoShuffleGalleryProps {
   className?: string;
 }
 
-const img = (id: string) => `https://images.unsplash.com/photo-${id}?q=80&w=1200&h=900&fit=crop&auto=format`;
-
 export const defaultPhotos: BentoPhoto[] = [
-  { image: img('1565958011703-44f9829ba187'), caption: 'Pistachio tart, spring menu' },
-  { image: img('1565299624946-b28f40a0ae38'), caption: 'Wood-fired flatbread' },
-  { image: img('1546069901-ba9599a7e63c'), caption: 'Roast squash grain bowl' },
-  { image: img('1473093295043-cdd812d0e601'), caption: 'Hand-cut tagliatelle' },
-  { image: img('1504674900247-0877df9cc836'), caption: 'The pass, Friday service' },
-  { image: img('1414235077428-338989a2e8c0'), caption: 'Long table, Saturday supper' },
+  { image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'Pistachio tart, spring menu', description: 'Crisp shell, pistachio cream and seasonal fruit.', meta: ['Dessert', 'Serves 8', '25 min'] },
+  { image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'Wood-fired flatbread', description: 'Blistered crust with charred greens and soft cheese.', meta: ['Starter', 'To share', '12 min'] },
+  { image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'Roast squash grain bowl', description: 'Warm grains, roast squash and a toasted seed crunch.', meta: ['Main', 'Vegan', '30 min'] },
+  { image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'Hand-cut tagliatelle', description: 'Fresh egg pasta folded through a slow-braised ragu.', meta: ['Main', 'Serves 2', '40 min'] },
+  { image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'The pass, Friday service', description: 'Plates leave the pass hot, in order, one table at a time.', meta: ['Behind the scenes', '7 pm', '12 cooks'] },
+  { image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'Long table, Saturday supper', description: 'One long table, family-style plates and no rush.', meta: ['Event', 'Saturdays', '24 seats'] },
 ];
 
 /* ---------- deterministic bento packing (exact fill, no gaps) ---------- */
@@ -174,9 +174,6 @@ const SCALE_C = 15;
 const LIFT = 1.075;
 const WINDUP_MS = 130;
 const NARROW_MIN = 520;
-const HOVER_COOLDOWN = 450;
-/** px the pointer must travel after a trade before hovering can start another */
-const MOVE_INTENT = 24;
 const RING = 2 * Math.PI * 17;
 const EDGE = 12;
 /** the first frame is a trade caught mid-air; it completes this long after load (or on the first touch) */
@@ -225,7 +222,6 @@ export default function BentoShuffleGallery({
   const [assign, setAssign] = useState<number[]>(() => openingAssign(photos.length, photos.length > 1 && shuffleSeconds > 0));
   const [reduced, setReduced] = useState(false);
   const [playOn, setPlayOn] = useState(true);
-  const [hovered, setHovered] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
   const [inView, setInView] = useState(true);
 
@@ -245,14 +241,6 @@ export default function BentoShuffleGallery({
   const hold = useRef(false);
   const raf = useRef(0);
   const elapsed = useRef(0);
-  const lastHover = useRef(0);
-  /** hover intent: the tile the pointer rests on, promoted as soon as the cooldown allows (never dropped) */
-  const hoverTarget = useRef<number | null>(null);
-  const hoverTimer = useRef(0);
-  /** a deliberate pointer move since the last trade: layout shifting under a still (or jittering) cursor must not start a trade */
-  const pointerMoved = useRef(true);
-  const pointerAt = useRef({ x: 0, y: 0 });
-  const anchorAt = useRef({ x: 0, y: 0 });
 
   reducedRef.current = reduced;
   autoRef.current = autoOn;
@@ -445,6 +433,11 @@ export default function BentoShuffleGallery({
     boxes.current = nextBoxes;
     bounds.current = { w: width, h: height };
     stage.style.height = `${Math.round(height)}px`;
+    const f = nextBoxes[0];
+    stage.style.setProperty('--bs-fx', `${f.x.toFixed(1)}px`);
+    stage.style.setProperty('--bs-fy', `${f.y.toFixed(1)}px`);
+    stage.style.setProperty('--bs-fw', `${f.w.toFixed(1)}px`);
+    stage.style.setProperty('--bs-fh', `${f.h.toFixed(1)}px`);
     if (!started.current) {
       hold.current = autoRef.current && count > 1 && !prefersReduced();
       if (hold.current) elapsed.current = Math.max(0, Math.max(shuffleSeconds, 2) * 1000 - HOLD_MS);
@@ -607,15 +600,9 @@ export default function BentoShuffleGallery({
     return () => mq.removeEventListener('change', sync);
   }, [settle]);
 
-  useEffect(
-    () => () => {
-      cancelAnimationFrame(raf.current);
-      window.clearTimeout(hoverTimer.current);
-    },
-    [],
-  );
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
-  const playing = autoOn && playOn && !reduced && inView && !hovered && !focusWithin;
+  const playing = autoOn && playOn && !reduced && inView && !focusWithin;
 
   useEffect(() => {
     if (!playing) return;
@@ -637,50 +624,9 @@ export default function BentoShuffleGallery({
     return () => cancelAnimationFrame(id);
   }, [playing, shuffleSeconds, advance]);
 
-  const scheduleHover = (photo: number) => {
-    window.clearTimeout(hoverTimer.current);
-    const wait = Math.max(0, HOVER_COOLDOWN - (performance.now() - lastHover.current));
-    const go = () => {
-      if (hoverTarget.current !== photo) return;
-      hoverTarget.current = null;
-      lastHover.current = performance.now();
-      pointerMoved.current = false;
-      anchorAt.current = { ...pointerAt.current };
-      promote(photo);
-    };
-    // a trade in flight is re-planned from where the tiles are, so a second hover queues instead of being dropped
-    if (wait === 0) go();
-    else hoverTimer.current = window.setTimeout(go, wait);
-  };
-
-  const onTileEnter = (e: PointerEvent<HTMLButtonElement>, photo: number) => {
-    if (e.pointerType !== 'mouse' || reducedRef.current) return;
-    hoverTarget.current = photo;
-    // layout shifting under a still cursor is not intent: wait for the pointer to actually move
-    if (pointerMoved.current) scheduleHover(photo);
-  };
-
-  const onTileLeave = (photo: number) => {
-    if (hoverTarget.current !== photo) return;
-    hoverTarget.current = null;
-    window.clearTimeout(hoverTimer.current);
-  };
-
-  const onRootMove = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    pointerAt.current = { x: e.clientX, y: e.clientY };
-    if (pointerMoved.current) return;
-    if (Math.hypot(e.clientX - anchorAt.current.x, e.clientY - anchorAt.current.y) < MOVE_INTENT) return;
-    pointerMoved.current = true;
-    if (hoverTarget.current !== null) scheduleHover(hoverTarget.current);
-  };
+  const hasDetail = (p?: BentoPhoto) => !!p && (!!p.description || !!p.meta?.length);
 
   const onTileActivate = (photo: number) => {
-    lastHover.current = performance.now();
-    hoverTarget.current = null;
-    pointerMoved.current = false;
-    anchorAt.current = { ...pointerAt.current };
-    window.clearTimeout(hoverTimer.current);
     promote(photo);
   };
 
@@ -719,22 +665,18 @@ export default function BentoShuffleGallery({
       style={rootStyle}
       aria-label={ariaLabel}
       data-live={inView && !reduced ? 'on' : 'off'}
-      onFocus={() => setFocusWithin(true)}
+      onFocus={(e) => setFocusWithin(e.target.matches(':focus-visible'))}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false);
       }}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onPointerMove={onRootMove}
     >
       <div className={styles.inner}>
-        <div className={styles.table}>
           <div className={styles.deck}>
             <div
               ref={stageRef}
               className={styles.stage}
               tabIndex={0}
-              aria-description="Use the arrow keys to choose the featured photo; Enter makes the focused photo the feature."
+              aria-description="Use the arrow keys to choose the featured photo; Enter on a photo makes it the feature."
               onKeyDown={onKeyDown}
             >
               {photos.map((photo, p) => {
@@ -742,6 +684,7 @@ export default function BentoShuffleGallery({
                 const isFeature = slot === 0;
                 const initial = photo.caption?.trim().charAt(0).toUpperCase() || '·';
                 const label = photo.caption || photo.alt;
+                const detail = isFeature && hasDetail(photo);
                 return (
                   <button
                     key={p}
@@ -751,8 +694,7 @@ export default function BentoShuffleGallery({
                     }}
                     className={styles.tile}
                     aria-label={`${photo.caption || photo.alt || 'Photo'}${isFeature ? ' — featured' : ''}`}
-                    onPointerEnter={(e) => onTileEnter(e, p)}
-                    onPointerLeave={() => onTileLeave(p)}
+                    data-detail={detail ? '1' : undefined}
                     onClick={() => onTileActivate(p)}
                   >
                     {photo.image ? (
@@ -771,6 +713,19 @@ export default function BentoShuffleGallery({
                   </button>
                 );
               })}
+              {hasDetail(featured) && (
+                <div key={assign[0]} className={styles.panel}>
+                  <h3 className={styles.panelTitle}>{featuredName}</h3>
+                  {featured.description && <p className={styles.panelText}>{featured.description}</p>}
+                  {!!featured.meta?.length && (
+                    <ul className={styles.panelMeta}>
+                      {featured.meta.slice(0, 3).map((m, i) => (
+                        <li key={i}>{m}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             </div>
 
             <span className={styles.srOnly} role="status" aria-live={playing ? 'off' : 'polite'}>
@@ -799,7 +754,6 @@ export default function BentoShuffleGallery({
               </button>
             )}
           </div>
-        </div>
       </div>
     </section>
   );
@@ -807,44 +761,26 @@ export default function BentoShuffleGallery({
 ```
 
 ```css
-@font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('./fonts/bricolage-grotesque-latin-var.woff2') format('woff2');
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 .root {
   --bs-radius: 22px;
   --bs-gap: 14px;
-  --bs-bone: #f2ecdf;
-  --bs-card: #fbf6ea;
-  --bs-ink: #2a221c;
-  --bs-ink-soft: rgba(42, 34, 28, 0.62);
-  --bs-peach: #ffd8bc;
-  --bs-pistachio: #d5e6bd;
-  --bs-shadow: 52, 58, 40;
-  --bs-table-hi: #e9ebdd;
-  --bs-table-lo: #cdd2bd;
-  --bs-edge-hi: #fffef8;
-  --bs-edge-lo: #cbc4af;
-  --bs-font-ui: 'Bricolage Grotesque', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --bs-font-ui:
+    "Bricolage Grotesque", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  padding-block: 14px;
-  padding-inline: 12px;
-  color: var(--bs-ink);
+  padding-block: 0;
+  padding-inline: 0;
+  color: #232634;
   font-family: var(--bs-font-ui);
 }
 
 .root::selection {
-  background: var(--bs-peach);
-  color: var(--bs-ink);
+  background: #4a55c9;
+  color: #e7eaf0;
 }
 
 .inner {
@@ -853,45 +789,27 @@ export default function BentoShuffleGallery({
   margin-inline: auto;
 }
 
-/* the surface the prints lie on: honed pistachio plaster, window light pooling from the upper left */
-.table {
-  position: relative;
-  box-sizing: border-box;
-  padding: clamp(16px, 3.4cqi, 40px);
-  border-radius: calc(var(--bs-radius) + 14px);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),
-    radial-gradient(120% 90% at 18% 6%, rgba(255, 255, 250, 0.7) 0%, rgba(255, 255, 250, 0) 58%),
-    linear-gradient(158deg, var(--bs-table-hi) 0%, var(--bs-table-lo) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
-    inset 0 -40px 70px -50px rgba(52, 62, 36, 0.35),
-    0 1px 2px rgba(var(--bs-shadow), 0.18),
-    0 28px 50px -34px rgba(var(--bs-shadow), 0.45);
-}
-
 .deck {
   position: relative;
 }
 
 .stage {
   position: relative;
-  border-radius: var(--bs-radius);
   outline: none;
   touch-action: pan-y;
   transition: height 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .stage:focus-visible {
-  outline: 2px solid var(--bs-ink);
+  outline: 2px solid #4a55c9;
   outline-offset: 8px;
+  border-radius: var(--bs-radius);
 }
 
-/* a matte print: paper stock edge, a contact shadow, and a soft travel shadow that grows with lift */
+/* soft-UI: tiles are raised from the surface by a paired light/dark shadow; a tile in flight lifts further */
 .tile {
-  --bs-sx: 3;
-  --bs-sy: 6;
+  --bs-sx: 0;
+  --bs-sy: 0;
   --bs-lf: 0;
 
   position: absolute;
@@ -903,36 +821,19 @@ export default function BentoShuffleGallery({
   border: 0;
   overflow: clip;
   border-radius: var(--bs-radius);
-  background: var(--bs-peach);
+  background: #d9dde6;
   cursor: pointer;
   transform-origin: 50% 50%;
   -webkit-tap-highlight-color: transparent;
   will-change: transform;
   box-shadow:
-    0 1px 0 0 var(--bs-edge-hi),
-    0.4px 2.2px 0 0 var(--bs-edge-lo),
-    calc(var(--bs-sx) * 0.3px) calc(var(--bs-sy) * 0.3px + 2px) 3px -1px rgba(var(--bs-shadow), 0.34),
-    calc(var(--bs-sx) * 1px) calc(var(--bs-sy) * 1px) calc(10px + var(--bs-lf) * 30px) calc(-5px - var(--bs-lf) * 8px) rgba(var(--bs-shadow), calc(0.26 + var(--bs-lf) * 0.3));
-}
-
-/* print face: paper tooth, a faint raking sheen and a pressed edge, above the photo and below the caption */
-.tile::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .14 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 36%, rgba(40, 30, 20, 0) 64%, rgba(40, 30, 20, 0.11) 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 0 rgba(30, 22, 14, 0.18);
+    -6px -6px 14px rgba(255, 255, 255, 0.95),
+    7px 8px 16px rgba(139, 148, 170, 0.5),
+    0 calc(var(--bs-lf) * 20px) calc(var(--bs-lf) * 34px) calc(var(--bs-lf) * -10px) rgba(35, 38, 52, calc(var(--bs-lf) * 0.3));
 }
 
 .tile:focus-visible {
-  outline: 2px solid var(--bs-ink);
+  outline: 2px solid #4a55c9;
   outline-offset: 3px;
 }
 
@@ -942,7 +843,6 @@ export default function BentoShuffleGallery({
   block-size: 100%;
   object-fit: cover;
   pointer-events: none;
-  filter: saturate(0.94) contrast(0.98);
 }
 
 .missing {
@@ -950,54 +850,51 @@ export default function BentoShuffleGallery({
   place-items: center;
   inline-size: 100%;
   block-size: 100%;
-  background: linear-gradient(160deg, #f6e8d2 0%, #eddfc4 100%);
-  color: rgba(42, 34, 28, 0.4);
+  background: #d9dde6;
+  color: #565b6e;
   font-size: 32px;
   font-weight: 600;
   user-select: none;
 }
 
-/* the feature tile carries one big, legible caption; it scales with the tile it sits on (so mid-trade it never overflows) and the pill grows taller rather than clipping */
+/* one small chip; sized to its tile so it stays proportionate mid-trade */
 .chipFeature {
   position: absolute;
   z-index: 1;
-  inset-block-end: 0.85em;
-  inset-inline-start: 0.85em;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
   box-sizing: border-box;
-  max-inline-size: calc(100% - 1.7em);
-  max-block-size: calc(100% - 1.7em);
-  padding: 0.5em 0.95em 0.55em;
-  border-radius: 1.15em;
-  background: var(--bs-card);
-  color: var(--bs-ink);
-  font-size: clamp(12px, 5.4cqi, 26px);
-  font-weight: 600;
-  letter-spacing: -0.012em;
-  line-height: 1.2;
-  text-align: start;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-  box-shadow:
-    inset 0 0 0 1px rgba(42, 34, 28, 0.07),
-    0 6px 16px -8px rgba(var(--bs-shadow), 0.4);
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  max-inline-size: calc(100% - 24px);
+  padding: 0.5em 0.95em;
+  border-radius: 999px;
+  background: rgba(22, 24, 34, 0.68);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: clamp(12px, 2.6cqi, 15px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
   overflow: hidden;
+  overflow-wrap: anywhere;
   animation: chipIn 520ms cubic-bezier(0.22, 1, 0.36, 1) 300ms backwards;
 }
 
 .chipDot {
   display: inline-block;
-  inline-size: 0.46em;
-  block-size: 0.46em;
+  inline-size: 0.5em;
+  block-size: 0.5em;
   margin-inline-end: 0.55em;
   border-radius: 50%;
-  background: #e8825a;
+  background: #b8c0ff;
   vertical-align: 0.08em;
 }
 
-/* other tiles stay clean; their caption appears for keyboard users (hover/tap makes them the feature) */
+/* other tiles stay clean; their caption shows for keyboard users */
 .chipQuiet {
   position: absolute;
   z-index: 1;
@@ -1007,9 +904,12 @@ export default function BentoShuffleGallery({
   max-inline-size: calc(100% - 20px);
   padding: 5px 12px;
   border-radius: 999px;
-  background: var(--bs-pistachio);
-  color: var(--bs-ink);
-  font-size: 14px;
+  background: rgba(22, 24, 34, 0.68);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.25;
   white-space: nowrap;
@@ -1019,8 +919,81 @@ export default function BentoShuffleGallery({
   pointer-events: none;
 }
 
-.tile:focus-visible .chipQuiet {
+.tile:focus-visible .chipQuiet,
+.tile:hover .chipQuiet {
   opacity: 1;
+  transition: opacity 200ms ease;
+}
+
+/* hover is a quiet affordance only: the photo eases in, nothing moves or reflows */
+.photo {
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tile:hover .photo {
+  transform: scale(1.04);
+}
+
+.tile[data-detail="1"] .chipFeature {
+  opacity: 0;
+}
+
+/* glass detail panel over the foot of the featured tile */
+.panel {
+  position: absolute;
+  z-index: 5;
+  inset-inline-start: calc(var(--bs-fx, 0px) + 12px);
+  inset-block-start: calc(var(--bs-fy, 0px) + var(--bs-fh, 0px) - 12px);
+  inline-size: calc(var(--bs-fw, 0px) - 24px);
+  max-block-size: calc(var(--bs-fh, 0px) - 24px);
+  box-sizing: border-box;
+  overflow: auto;
+  transform: translateY(-100%);
+  padding: 16px 18px 16px 18px;
+  border-radius: max(calc(var(--bs-radius) - 6px), 6px);
+  background: rgba(22, 24, 34, 0.74);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 30px -12px rgba(22, 24, 34, 0.5);
+  color: #ffffff;
+  animation: panelIn 520ms cubic-bezier(0.22, 1, 0.36, 1) 300ms backwards;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: clamp(15px, 2.4cqi, 20px);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.panelText {
+  margin: 6px 0 0;
+  max-inline-size: 52ch;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.9);
+  overflow-wrap: anywhere;
+}
+
+.panelMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panelMeta li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .pause {
@@ -1030,29 +1003,30 @@ export default function BentoShuffleGallery({
   z-index: 6;
   display: grid;
   place-items: center;
-  inline-size: 42px;
-  block-size: 42px;
+  inline-size: 40px;
+  block-size: 40px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(42, 34, 28, 0.14);
-  background: color-mix(in srgb, var(--bs-card) 88%, transparent);
-  color: var(--bs-ink);
+  border: 0;
+  background: #e7eaf0;
+  color: #232634;
   cursor: pointer;
-  box-shadow: 0 2px 8px -3px rgba(var(--bs-shadow), 0.32);
-  transition: background-color 200ms ease, border-color 200ms ease, transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: -3px -3px 8px rgba(255, 255, 255, 0.95), 4px 4px 10px rgba(139, 148, 170, 0.5);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
 }
 
 .pause:hover {
-  background: var(--bs-card);
-  border-color: rgba(42, 34, 28, 0.28);
+  transform: scale(1.06);
 }
 
-.pause:active {
-  transform: scale(0.92);
+.pause:active,
+.pause[aria-pressed="true"] {
+  transform: scale(0.96);
+  box-shadow: inset -2px -2px 5px rgba(255, 255, 255, 0.95), inset 3px 3px 7px rgba(139, 148, 170, 0.5);
 }
 
 .pause:focus-visible {
-  outline: 2px solid var(--bs-ink);
+  outline: 2px solid #4a55c9;
   outline-offset: 3px;
 }
 
@@ -1071,11 +1045,11 @@ export default function BentoShuffleGallery({
 }
 
 .ringTrack {
-  stroke: rgba(42, 34, 28, 0.12);
+  stroke: rgba(35, 38, 52, 0.14);
 }
 
 .ringFill {
-  stroke: var(--bs-ink-soft);
+  stroke: #4a55c9;
   stroke-linecap: round;
 }
 
@@ -1100,6 +1074,17 @@ export default function BentoShuffleGallery({
   }
 }
 
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 @keyframes chipIn {
   from {
     opacity: 0;
@@ -1118,8 +1103,17 @@ export default function BentoShuffleGallery({
     transition: none;
   }
 
-  .chipFeature {
+  .chipFeature,
+  .panel {
     animation: none;
+  }
+
+  .photo {
+    transition: none;
+  }
+
+  .tile:hover .photo {
+    transform: none;
   }
 }
 ```

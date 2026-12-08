@@ -11,9 +11,9 @@ export interface PackageSliderStop {
 
 export interface PackageSliderCardProps {
   stops?: PackageSliderStop[];
-  accentColor?: string;
   currencySymbol?: string;
   priceNote?: string;
+  digitSize?: 'S' | 'M' | 'L';
   className?: string;
 }
 
@@ -48,9 +48,7 @@ export const defaultStops: PackageSliderStop[] = [
 
 const STIFFNESS = 320;
 const DAMPING = 24;
-const PRICE_MS = 520;
 const STAGGER_MS = 70;
-const TAPE_MARKS = 12;
 
 const splitItems = (raw: string) =>
   raw
@@ -66,13 +64,36 @@ const toNumber = (price: string) => {
 const formatPrice = (value: number, decimals: number) =>
   value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
-const pad = (n: number) => String(n).padStart(2, '0');
+const FACES = Array.from({ length: 10 }, (_, d) => d);
+
+function OdometerColumn({ index, char }: { index: number; char: string | undefined }) {
+  const last = useRef(0);
+  const isDigit = char !== undefined && /\d/.test(char);
+  if (isDigit) last.current = Number(char);
+  const kind = char === undefined ? 'off' : isDigit ? 'digit' : 'sep';
+  return (
+    <span
+      className={styles.col}
+      data-kind={kind}
+      style={{ '--v': last.current, '--col': index } as CSSProperties}
+    >
+      <span className={styles.drum}>
+        {FACES.map((d) => (
+          <span key={d} className={styles.face} style={{ '--i': d } as CSSProperties}>
+            {d}
+          </span>
+        ))}
+      </span>
+      <span className={styles.sep}>{kind === 'sep' ? char : ','}</span>
+    </span>
+  );
+}
 
 export default function PackageSliderCard({
   stops = defaultStops,
-  accentColor = '#6e1f2f',
   currencySymbol = '$',
   priceNote = 'per garment',
+  digitSize = 'L',
   className,
 }: PackageSliderCardProps) {
   const count = stops.length;
@@ -87,12 +108,12 @@ export default function PackageSliderCard({
   const stopPos = useCallback((i: number) => (i + 0.5) / Math.max(1, count), [count]);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const tapeRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
   const inView = useRef(true);
   const spring = useRef({ pos: stopPos(startIndex), vel: 0, goal: stopPos(startIndex), drag: false, raf: 0 });
 
   const paint = useCallback(() => {
-    tapeRef.current?.style.setProperty('--pos', spring.current.pos.toFixed(4));
+    innerRef.current?.style.setProperty('--pos', spring.current.pos.toFixed(4));
   }, []);
 
   const run = useCallback(() => {
@@ -171,27 +192,14 @@ export default function PackageSliderCard({
 
   const target = toNumber(stop?.price ?? '');
   const decimals = target !== null && !Number.isInteger(target) ? 2 : 0;
-  const [shown, setShown] = useState<number | null>(target);
-  const shownRef = useRef(shown);
-  shownRef.current = shown;
-
-  useEffect(() => {
-    const from = shownRef.current;
-    if (target === null || from === null || reduced || from === target) {
-      setShown(target);
-      return;
-    }
-    const start = performance.now();
-    let id = 0;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / PRICE_MS);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setShown(from + (target - from) * eased);
-      if (t < 1) id = requestAnimationFrame(tick);
-    };
-    id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(id);
-  }, [target, reduced]);
+  const maxCols = useMemo(
+    () =>
+      stops.reduce((m, st) => {
+        const n = toNumber(st.price);
+        return n === null ? m : Math.max(m, formatPrice(n, Number.isInteger(n) ? 0 : 2).length);
+      }, 1),
+    [stops],
+  );
 
   const allItems = useMemo(() => {
     const seen = new Set<string>();
@@ -279,23 +287,18 @@ export default function PackageSliderCard({
 
   if (!stop) return null;
 
-  const priceText =
-    target === null ? stop.price : formatPrice(shown ?? target, decimals);
-  const rootStyle = { '--ps-accent': accentColor } as CSSProperties;
-  const tapeStyle = { '--pos': stopPos(active) } as CSSProperties;
-  const valueText = `${stop.name}, ${target === null ? stop.price : `${currencySymbol}${formatPrice(target, decimals)}`}`;
+  const priceText = target === null ? stop.price : formatPrice(target, decimals);
+  const fitLength = target === null ? stop.price.length : priceText.length;
+  const posStyle = { '--pos': stopPos(active) } as CSSProperties;
+  const valueText = `${stop.name}, ${target === null ? stop.price : `${currencySymbol}${priceText}`}`;
 
   return (
-    <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle}>
-      <span className={styles.light} aria-hidden="true" />
-      <span className={styles.grain} aria-hidden="true" />
-
-      <div className={styles.inner}>
+    <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')}>
+      <div ref={innerRef} className={styles.inner} style={posStyle}>
+        <span className={styles.glow} aria-hidden="true" />
         <div className={styles.measure}>
           <div
-            ref={tapeRef}
             className={styles.tape}
-            style={tapeStyle}
             data-dragging={dragging || undefined}
             role="slider"
             tabIndex={0}
@@ -311,19 +314,8 @@ export default function PackageSliderCard({
             onPointerCancel={onPointerEnd}
             onKeyDown={onKeyDown}
           >
-            <span className={styles.tapeFace} aria-hidden="true" />
-            <span className={styles.wash} aria-hidden="true" />
-            <span className={styles.ticks} aria-hidden="true" />
-            {Array.from({ length: TAPE_MARKS - 1 }, (_, k) => (
-              <span
-                key={k}
-                className={styles.numeral}
-                style={{ insetInlineStart: `${((k + 1) / TAPE_MARKS) * 100}%` }}
-                aria-hidden="true"
-              >
-                {k + 1}
-              </span>
-            ))}
+            <span className={styles.track} aria-hidden="true" />
+            <span className={styles.fill} aria-hidden="true" />
             {stops.map((_, i) => (
               <span
                 key={i}
@@ -333,10 +325,7 @@ export default function PackageSliderCard({
                 aria-hidden="true"
               />
             ))}
-            <span className={styles.thumb} aria-hidden="true">
-              <span className={styles.needle} />
-              <span className={styles.knob} />
-            </span>
+            <span className={styles.thumb} aria-hidden="true" />
           </div>
 
           <div className={styles.labels} style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
@@ -357,13 +346,37 @@ export default function PackageSliderCard({
         </div>
 
         <article id={`${uid}-card`} className={styles.card}>
-          <div className={styles.cardInner}>
-            <span className={styles.cardGrain} aria-hidden="true" />
-
-            <div className={styles.head}>
-              <span className={styles.index} aria-hidden="true">
-                {pad(active + 1)} / {pad(count)}
+          <p
+            className={styles.priceRow}
+            data-size={digitSize}
+            style={{ '--len': fitLength, '--cur': currencySymbol.trim().length } as CSSProperties}
+          >
+            <span className={styles.lockup}>
+              {target !== null && (
+                <span className={styles.currency} aria-hidden="true">
+                  {currencySymbol.trim()}
+                </span>
+              )}
+              {target === null ? (
+                <span className={styles.price}>{priceText}</span>
+              ) : (
+                <span className={styles.odometer} aria-hidden="true">
+                  {Array.from({ length: maxCols }, (_, k) => maxCols - 1 - k).map((j) => (
+                    <OdometerColumn key={j} index={j} char={priceText[priceText.length - 1 - j]} />
+                  ))}
+                </span>
+              )}
+            </span>
+            {target !== null && <span className={styles.srOnly}>{`${currencySymbol}${priceText}`}</span>}
+            {target !== null && priceNote && (
+              <span className={styles.noteWrap}>
+                <span className={styles.priceNote}>{priceNote}</span>
               </span>
+            )}
+          </p>
+
+          <div className={styles.cols}>
+            <div className={styles.head}>
               <h3 key={stop.name} className={styles.name}>
                 {stop.name}
               </h3>
@@ -373,14 +386,6 @@ export default function PackageSliderCard({
                 </p>
               )}
             </div>
-
-            <p className={styles.priceRow}>
-              {target !== null && <span className={styles.currency}>{currencySymbol}</span>}
-              <span className={styles.price}>{priceText}</span>
-              {target !== null && priceNote && <span className={styles.priceNote}>{priceNote}</span>}
-            </p>
-
-            <span className={styles.stitch} aria-hidden="true" />
 
             {allItems.length > 0 && (
               <ul className={styles.items}>
@@ -395,12 +400,12 @@ export default function PackageSliderCard({
                       data-on={on || undefined}
                       style={{ '--d': `${delay}ms` } as CSSProperties}
                     >
+                      <span className={styles.itemText}>{item}</span>
                       <span className={styles.mark} aria-hidden="true">
-                        <svg className={styles.check} viewBox="0 0 16 16">
-                          <path d="M4 8.4l2.6 2.6L12 5.4" />
+                        <svg className={styles.check} viewBox="0 0 12 12">
+                          <path d="M2.5 6.4 5 8.9l4.5-5.3" pathLength={1} />
                         </svg>
                       </span>
-                      <span className={styles.itemText}>{item}</span>
                       <span className={styles.srOnly}>{on ? ', included' : ', not included'}</span>
                     </li>
                   );

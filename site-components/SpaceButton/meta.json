@@ -1,0 +1,27 @@
+{
+  "job": "A call-to-action button with a living, grainy glow inside it that draws the visitor's eye to the one action that matters",
+  "name": "ShaderButton",
+  "tier": "everyday",
+  "notes": "2026-12-04: rebuilt from the starter card into a WebGL shader button",
+  "mobile": "keeps its pill shape; long labels wrap onto more lines inside the pill at 375",
+  "motion": "layered lights ride one slow wave that rolls through the pill, with grain in their soft edges and a very fine moving grain over everything; on hover the wave grows taller and the light eases towards the pointer, and the arrow nudges down (reduced-motion: a still glow frame, no movement)",
+  "status": "backlog",
+  "category": "controls",
+  "site_types": [],
+  "display_name": "Shader Button",
+  "art_direction": "near-black pill with a soft violet glow and fine grain; flat white label",
+  "owner_settings": [
+    "Label",
+    "Link",
+    "Open in new tab",
+    "Speed",
+    "Glow strength"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "clicks or taps the button to follow its link; the glow follows the pointer on hover; Tab focuses it and Enter activates it",
+  "selectable_parts": [
+    "Button",
+    "Label",
+    "Arrow"
+  ]
+}

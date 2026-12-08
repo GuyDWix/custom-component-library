@@ -1,0 +1,231 @@
+{
+  "job": "Visitors browse a set of photos as a lit cover flow, with the centre work large and flat, its neighbours turned away in depth, and can open any work full screen.",
+  "name": "CoverFlow",
+  "tier": "showpiece",
+  "type": "Gallery.CoverFlow",
+  "notes": "2026-12-06: removed the small top heading, swapped Playfair Display (not in the Wix font list) for Cormorant Garamond, replaced placeholder photos with Unsplash photos and a painted backup for photos that fail to load, let long titles and captions wrap, kept blank captions on their own photo, added the worst case to the preview. Colours moved out of the settings into the styles: the wall shows in the editor's Background panel, each text part has its own colour, and the focus ring and spotlight are the two shared colours (Accent, Spotlight). Title and caption fonts, sizes and colours are written into the styles (no font settings), so the editor's Typography panel shows and changes them. Floor is a real colour with a masked fade; each progress dot is the line itself, so its Background colour sets the dot colour. Counter, captions, full-screen number and caption, and close button each carry their own font (DM Sans), size and spacing, so the Typography panel can read them. Photos, titles and captions are one list of gallery items, so the editor can offer a Manage Items panel. Photo frame background is a real colour (shows when a photo is missing); corners come from the Corners panel, not a setting; the separate empty style is gone, a photo-less gallery shows one placeholder card titled with the no photo message. Floor reflection removed from the selectable parts: its colour is hidden behind the mirrored photo, and Settings already control it.",
+  "checks": {
+    "tsc": "pass",
+    "render": "pass at 1280, 375 and worst case"
+  },
+  "mobile": "Touch drag with momentum that snaps to each work; at phone width the cards grow to about 60% of the width, the title scales down, and long titles and captions wrap and lift so they never touch the dots.",
+  "motion": "Cards ride a spring (soft, balanced or snappy) as they rotate and recede; the title and caption swap through a vertical mask with a slight delay between them; opening a work scales it up from its card to full bleed while the rest of the stage sinks and dims, then the title, caption and close button arrive in sequence. Reduced motion: cards jump straight to place and nothing animates.",
+  "status": "built",
+  "category": "media",
+  "provenance": "original, built from a concept description",
+  "site_types": [
+    "portfolio",
+    "photography",
+    "gallery",
+    "architecture",
+    "events"
+  ],
+  "description": "A refined, museum-lit cover flow: the centre image hangs flat and large while its neighbours turn away in depth over a soft floor reflection. Drag with momentum that snaps to each work, use the wheel or arrow keys; the title swaps through a vertical mask, and clicking the centre opens it full-bleed with a smooth scale-up",
+  "display_name": "Cover Flow Gallery",
+  "art_direction": "Dark museum wall with a soft warm-white spotlight and floor reflection on the photos only; flat, quiet text and hairline dots; Cormorant Garamond titles with DM Sans for the counter, captions and close button.",
+  "editorElement": {
+    "data": {
+      "angle": {
+        "group": "Layout",
+        "options": [
+          "45",
+          "55",
+          "62",
+          "70",
+          "78"
+        ],
+        "dataType": "select",
+        "displayName": "Side Angle (deg)",
+        "defaultValue": "62"
+      },
+      "depth": {
+        "group": "Layout",
+        "options": [
+          "shallow",
+          "medium",
+          "deep"
+        ],
+        "dataType": "select",
+        "displayName": "Depth",
+        "defaultValue": "medium"
+      },
+      "wheel": {
+        "group": "Interaction",
+        "dataType": "booleanValue",
+        "displayName": "Wheel Navigation",
+        "defaultValue": "true"
+      },
+      "aspect": {
+        "group": "Images",
+        "options": [
+          "portrait",
+          "square",
+          "landscape"
+        ],
+        "dataType": "select",
+        "displayName": "Frame Aspect",
+        "defaultValue": "portrait"
+      },
+      "height": {
+        "group": "Layout",
+        "options": [
+          "auto",
+          "560",
+          "680",
+          "800"
+        ],
+        "dataType": "select",
+        "displayName": "Height",
+        "defaultValue": "auto"
+      },
+      "navHint": {
+        "group": "Content",
+        "dataType": "text",
+        "displayName": "Screen Reader Hint",
+        "defaultValue": "Use the arrow keys to browse and Enter to open."
+      },
+      "spacing": {
+        "group": "Layout",
+        "options": [
+          "tight",
+          "normal",
+          "loose"
+        ],
+        "dataType": "select",
+        "displayName": "Side Spacing",
+        "defaultValue": "normal"
+      },
+      "cardSize": {
+        "group": "Layout",
+        "options": [
+          "small",
+          "medium",
+          "large"
+        ],
+        "dataType": "select",
+        "displayName": "Card Size",
+        "defaultValue": "medium"
+      },
+      "fullView": {
+        "group": "Interaction",
+        "dataType": "booleanValue",
+        "displayName": "Open Full-Bleed On Click",
+        "defaultValue": "true"
+      },
+      "snapFeel": {
+        "group": "Animation",
+        "options": [
+          "soft",
+          "balanced",
+          "snappy"
+        ],
+        "dataType": "select",
+        "displayName": "Snap Feel",
+        "defaultValue": "balanced"
+      },
+      "emptyText": {
+        "group": "Content",
+        "dataType": "text",
+        "displayName": "No Photo Message",
+        "defaultValue": "Add photos to begin"
+      },
+      "spotlight": {
+        "group": "Layout",
+        "dataType": "booleanValue",
+        "displayName": "Museum Spotlight",
+        "defaultValue": "true"
+      },
+      "closeLabel": {
+        "group": "Content",
+        "dataType": "text",
+        "displayName": "Close Button Label",
+        "defaultValue": "Close"
+      },
+      "reflection": {
+        "group": "Images",
+        "dataType": "booleanValue",
+        "displayName": "Floor Reflection",
+        "defaultValue": "true"
+      },
+      "startIndex": {
+        "group": "Interaction",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "dataType": "select",
+        "displayName": "Start At",
+        "defaultValue": "5"
+      },
+      "imageTreatment": {
+        "group": "Images",
+        "options": [
+          "none",
+          "muted",
+          "grayscale"
+        ],
+        "dataType": "select",
+        "displayName": "Image Treatment",
+        "defaultValue": "none"
+      },
+      "reflectionStrength": {
+        "group": "Images",
+        "options": [
+          "0.12",
+          "0.22",
+          "0.32"
+        ],
+        "dataType": "select",
+        "displayName": "Reflection Strength",
+        "defaultValue": "0.22"
+      }
+    },
+    "layout": {
+      "resizeDirection": "horizontal",
+      "contentResizeDirection": "vertical"
+    },
+    "selector": ".cover-flow",
+    "archetype": "container",
+    "displayName": "Cover Flow"
+  },
+  "owner_settings": [
+    "Gallery items (a photo, title and caption for each)",
+    "Image Treatment",
+    "Frame Aspect",
+    "Floor Reflection",
+    "Reflection Strength",
+    "Start At",
+    "Wheel Navigation",
+    "Open Full-Bleed On Click",
+    "Snap Feel",
+    "Card Size",
+    "Side Angle (deg)",
+    "Depth",
+    "Side Spacing",
+    "Height",
+    "Museum Spotlight",
+    "Screen Reader Hint",
+    "No photo message",
+    "Close Button Label"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Drag or swipe with momentum, scroll the wheel, or click a side photo to bring it to the centre; click the centre photo to open it full screen. Keyboard: arrow keys browse, Home and End jump, Enter opens, Escape closes. The dots under the title also jump to a work.",
+  "selectable_parts": [
+    "Photo frames",
+    "Floor",
+    "Title",
+    "Caption",
+    "Counter",
+    "Progress dots",
+    "Full-screen title",
+    "Full-screen caption",
+    "Close button"
+  ]
+}

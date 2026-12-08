@@ -14,7 +14,6 @@ export interface RollingPriceOption {
 export interface RollingPriceToggleProps {
   options?: RollingPriceOption[];
   currency?: string;
-  highlightColor?: string;
   className?: string;
 }
 
@@ -24,42 +23,21 @@ export const defaultOptions: RollingPriceOption[] = [
     price: 14,
     period: 'per month',
     saving: '',
-    features: [
-      'Everyday current account',
-      'Round-up savings pot',
-      'Free cash withdrawals',
-      'Card payments abroad',
-      'Monthly statements',
-    ].join('\n'),
+    features: 'Everyday current account\nRound-up savings pot\nFree cash withdrawals\nCard payments abroad\nMonthly statements',
   },
   {
     label: 'Quarterly',
     price: 39,
     period: 'per quarter',
     saving: 'Save $3 a quarter',
-    features: [
-      'Everyday current account',
-      'Round-up savings pot',
-      'Card payments abroad',
-      'Free cash withdrawals',
-      'Monthly statements',
-      'Spending insights',
-    ].join('\n'),
+    features: 'Everyday current account\nRound-up savings pot\nCard payments abroad\nFree cash withdrawals\nMonthly statements\nSpending insights',
   },
   {
     label: 'Yearly',
     price: 140,
     period: 'per year',
     saving: 'Save $28 a year',
-    features: [
-      'Boosted savings rate',
-      'Card payments abroad',
-      'Round-up savings pot',
-      'Everyday current account',
-      'Free cash withdrawals',
-      'Priority phone support',
-      'Spending insights',
-    ].join('\n'),
+    features: 'Boosted savings rate\nCard payments abroad\nRound-up savings pot\nEveryday current account\nFree cash withdrawals\nPriority phone support\nSpending insights',
   },
 ];
 
@@ -72,6 +50,7 @@ interface Rect {
 interface Ghost extends Rect {
   key: string;
   text: string;
+  num: string;
 }
 interface Pending {
   rects: Map<string, Rect>;
@@ -105,6 +84,8 @@ const cleanPrice = (v: number) => (Number.isFinite(v) ? Math.round(Math.abs(v) *
 const formatPrice = (v: number, decimals: number) =>
   cleanPrice(v).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const HELP = 'Use the left and right arrow keys to switch between options. The price and included features update.';
@@ -112,7 +93,6 @@ const HELP = 'Use the left and right arrow keys to switch between options. The p
 export default function RollingPriceToggle({
   options = defaultOptions,
   currency = '$',
-  highlightColor = '#e2b13c',
   className,
 }: RollingPriceToggleProps) {
   const opts = options.length > 0 ? options : defaultOptions;
@@ -177,9 +157,9 @@ export default function RollingPriceToggle({
       });
       const nextKeys = new Set(lists[next].map((i) => i.key));
       const gone: Ghost[] = [];
-      lists[idx].forEach((i) => {
+      lists[idx].forEach((i, n) => {
         const rect = rects.get(i.key);
-        if (rect && !nextKeys.has(i.key)) gone.push({ key: i.key, text: i.text, ...rect });
+        if (rect && !nextKeys.has(i.key)) gone.push({ key: i.key, text: i.text, num: pad(n + 1), ...rect });
       });
       pending.current = { rects, height: ul.offsetHeight };
       setGhosts(gone);
@@ -268,8 +248,8 @@ export default function RollingPriceToggle({
   };
 
   const rootStyle = {
-    '--rp-gold': highlightColor,
     '--rp-n': widthUnits,
+    '--rp-c': currency.trim().length * 0.66,
     '--rp-opts': opts.length,
     '--rp-i': idx,
     '--rp-rows': Math.ceil(maxFeatures / 2),
@@ -309,22 +289,44 @@ export default function RollingPriceToggle({
             ))}
           </div>
         </div>
+        <span className={styles.counter} aria-hidden="true">
+          {pad(idx + 1)} <span className={styles.counterOf}>/ {pad(opts.length)}</span>
+        </span>
       </div>
 
       <section className={styles.card} aria-labelledby={labelId}>
-        <span className={styles.sheen} aria-hidden="true" />
-        <span className={styles.grain} aria-hidden="true" />
-        <span className={styles.rosette} aria-hidden="true">
-          <span className={styles.ringsA} />
-          <span className={styles.fan} />
-          <span className={styles.turn}>
-            <span className={styles.ringsB} />
-          </span>
-        </span>
-
         <div className={styles.hero}>
-          <span className={styles.rule} aria-hidden="true" />
-          <div className={styles.price} aria-hidden="true">
+          {/* Phones only: invisible stand-in for the notch, so the price always starts below it. */}
+          <span className={styles.savingSpacer} aria-hidden="true">
+            {opts.map((o, oi) =>
+              o.saving ? (
+                <span key={`gap-${oi}`} className={`${styles.savingText} ${styles.savingSizer}`}>
+                  {o.saving}
+                </span>
+              ) : null,
+            )}
+          </span>
+          <div className={styles.priceWrap}>
+          {/* Invisible copies of every option's price block: the tallest sets a fixed panel height. */}
+          {opts.map((o, oi) => (
+            <div key={`size-${oi}`} className={`${styles.priceBlock} ${styles.sizer}`} aria-hidden="true">
+              <div className={styles.price}>
+              <span className={styles.currency}>{currency}</span>
+              <span className={styles.digits}>
+                {texts[oi].split('').map((ch, ci) => (
+                  <span key={ci} className={`${styles.slot} ${/[0-9]/.test(ch) ? styles.slotDigit : styles.slotPunc}`}>
+                    <span className={styles.digit}>{ch}</span>
+                  </span>
+                ))}
+              </span>
+              <span className={styles.side}>
+                <span className={styles.period}>{o.period}</span>
+              </span>
+              </div>
+            </div>
+          ))}
+          <div className={styles.priceBlock} aria-hidden="true">
+          <div className={styles.price}>
             <span className={styles.currency}>{currency}</span>
             <span className={styles.digits}>
               {slots.map((s) => {
@@ -358,25 +360,49 @@ export default function RollingPriceToggle({
               })}
             </span>
             <span className={styles.side}>
-              {current.saving ? (
-                <span key={`s${idx}`} className={styles.saving}>
-                  {current.saving}
-                </span>
-              ) : (
-                <span className={styles.savingGap} />
-              )}
               <span key={`p${idx}`} className={styles.period}>
                 {current.period}
               </span>
             </span>
+          </div>
+          </div>
           </div>
           <p id={labelId} className={styles.sr} aria-live="polite">
             {`${current.label}: ${currency}${priceText} ${current.period}.${current.saving ? ` ${current.saving}.` : ''}`}
           </p>
         </div>
 
+        {/* The notch cut into the price panel's top-right corner. It sits above the panel, not inside it, so its edge stays clean. */}
+        <span className={styles.saving} aria-hidden="true">
+          {/* Invisible copies of every option's saving text: the longest sets one fixed notch size, so it never changes. */}
+          {opts.map((o, oi) =>
+            o.saving ? (
+              <span key={`size-${oi}`} className={`${styles.savingText} ${styles.savingSizer}`}>
+                {o.saving}
+              </span>
+            ) : null,
+          )}
+          {current.saving ? (
+            <span key={`s${idx}`} className={`${styles.savingText} ${styles.savingLive}`}>
+              {current.saving}
+            </span>
+          ) : null}
+        </span>
+
+        <div className={styles.ledgerWrap}>
+        {/* Invisible copies of every option's list: the tallest one sets a fixed height, so the card never changes size. */}
+        {lists.map((l, li) => (
+          <ul key={`size-${li}`} className={`${styles.ledger} ${styles.sizer}`} aria-hidden="true">
+            {l.map((f, i) => (
+              <li key={f.key} className={styles.item}>
+                <span className={styles.tick}>{pad(i + 1)}</span>
+                <span className={styles.text}>{f.text}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
         <ul ref={listRef} id={listId} className={styles.ledger} aria-label={`Included with ${current.label}`}>
-          {feats.map((f) => (
+          {feats.map((f, i) => (
             <li
               key={f.key}
               ref={(el) => {
@@ -386,9 +412,7 @@ export default function RollingPriceToggle({
               className={styles.item}
             >
               <span className={styles.tick} aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
-                  <path d="M3.4 8.4l3 3 6.2-6.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                {pad(i + 1)}
               </span>
               <span className={styles.text}>{f.text}</span>
             </li>
@@ -400,15 +424,12 @@ export default function RollingPriceToggle({
               aria-hidden="true"
               style={{ insetBlockStart: g.y, insetInlineStart: g.x, inlineSize: g.w, blockSize: g.h }}
             >
-              <span className={styles.tick}>
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
-                  <path d="M3.4 8.4l3 3 6.2-6.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
+              <span className={styles.tick}>{g.num}</span>
               <span className={styles.text}>{g.text}</span>
             </li>
           ))}
         </ul>
+        </div>
       </section>
     </div>
   );

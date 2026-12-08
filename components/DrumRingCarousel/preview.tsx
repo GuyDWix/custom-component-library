@@ -1,3 +1,5 @@
+import '@fontsource/wix-madefor-display/400.css';
+import '@fontsource/wix-madefor-display/500.css';
 import { useMemo } from 'react';
 import DrumRingCarousel, { defaultPhotos } from './Component';
 import type { DrumPhoto } from './Component';
@@ -21,7 +23,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #0c111d 0%, #05070d 100%)',
 };
 
 export default function Preview() {

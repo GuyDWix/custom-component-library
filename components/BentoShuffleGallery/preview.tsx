@@ -1,3 +1,7 @@
+import '@fontsource/bricolage-grotesque/400.css';
+import '@fontsource/bricolage-grotesque/500.css';
+import '@fontsource/bricolage-grotesque/600.css';
+import '@fontsource/bricolage-grotesque/700.css';
 import { useMemo } from 'react';
 import BentoShuffleGallery from './Component';
 import type { BentoPhoto } from './Component';
@@ -6,6 +10,8 @@ const worstPhotos: BentoPhoto[] = [
   {
     image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?q=80&w=1200&h=900&fit=crop&auto=format',
     caption: 'The absolutely enormous sharing platter we only serve at the harvest supper club on the last Friday of every month',
+    description: 'An unreasonably long description that keeps going to prove the glass panel wraps, scrolls and never pushes outside its tile, even with Supercalifragilisticexpialidocious-style unbroken words.',
+    meta: ['A very long meta item that must wrap cleanly', 'Serves 12 hungry guests', 'Last Friday monthly, 7 pm'],
   },
   { image: '', caption: 'A photo that is missing its image' },
   {
@@ -34,8 +40,7 @@ const stage = {
   boxSizing: 'border-box' as const,
   display: 'grid',
   placeItems: 'center',
-  padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #f6f2e8 0%, #eee7d8 100%)',
+  padding: 'clamp(24px, 5vw, 64px)',
 };
 
 export default function Preview() {

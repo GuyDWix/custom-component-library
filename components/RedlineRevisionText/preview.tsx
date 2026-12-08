@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import RedlineRevisionText from './Component';
 import type { RedlineSegment } from './Component';
 
@@ -25,12 +25,22 @@ const stage = {
   gridTemplateColumns: 'minmax(0, 1fr)',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'radial-gradient(120% 90% at 50% 0%, #e7e8e6 0%, #d5d6d3 100%)',
 };
 
 export default function Preview() {
   const params = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
   const worst = params.get('worst') === '1';
+
+  // Showcase only: load the same Wix catalog faces the component names (codegen loads them itself).
+  useEffect(() => {
+    const id = 'rrt-fonts';
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Mansalva&display=swap';
+    document.head.appendChild(link);
+  }, []);
 
   return (
     <div style={stage}>
@@ -39,7 +49,6 @@ export default function Preview() {
           {...(worst
             ? {
                 segments: worstSegments,
-                label: 'Galley proof · Corporate capabilities statement, revised draft four for client sign-off',
                 note: 'Much better — but please trim this before it goes to the printer on Thursday morning. R.',
               }
             : {})}

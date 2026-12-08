@@ -1,0 +1,44 @@
+{
+  "id": "c0xx",
+  "name": "ScanStrip",
+  "display_name": "Scan Strip",
+  "category": "galleries",
+  "tier": "showpiece",
+  "job": "A draggable auto-scrolling product strip where a beam at the centre turns each photo into its spec sheet as it passes",
+  "visitor_action": "watch, drag or flick the strip, swipe sideways on a trackpad to nudge it (vertical scroll stays with the page), arrow keys to step",
+  "owner_settings": [
+    "Cards (photo, alt text, spec title, spec lines)",
+    "Particle density",
+    "Scroll speed",
+    "Scroll direction"
+  ],
+  "site_types": [
+    "store",
+    "portfolio",
+    "business"
+  ],
+  "mobile": "drag to scroll with momentum, vertical page scroll preserved",
+  "motion": "constant drift, drag sets velocity with 0.95 friction decay, per-frame clip-path split at the beam; crisp white laser beam on canvas at steady strength with a faint machine hum; barely visible particle dust off the beam; straight glowing outline on the scanned side, white-hot at the beam and cooling to grey away from it; spec text brightens near the beam (paused offscreen and when paused; reduced-motion: static CSS beam, no particles or drift, spec sheet shows on hover or focus)",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "checks": {
+    "tsc": "pass",
+    "craft": "pass (2)",
+    "render": "pass"
+  },
+  "status": "built",
+  "studio2_tested": false,
+  "art_direction": "Survey sheet: graphite stage, grid-ruled paper twin with ink hairlines and mono spec rows, one white beam",
+  "selectable_parts": [
+    "Photo",
+    "Photo number tag",
+    "Spec sheet",
+    "Product title",
+    "Spec lines",
+    "Pause button"
+  ]
+}

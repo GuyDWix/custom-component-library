@@ -1,0 +1,38 @@
+{
+  "job": "A big poster headline with a purple ticket; when triggered (hover by default, or click, scroll, coming into view, page load) the letters and the ticket break loose, fall to the bottom of the stage and pile up",
+  "name": "BreakTheLimits",
+  "tier": "showpiece",
+  "notes": "2026-11-29: reworked from a pill tag pile to round balls, then to a falling-letters poster with a ticket. Colors live in the CSS: .stage, .type, .ticket. Preview loads Syne and IBM Plex Mono from Google Fonts. 2026-11-29: dropOnScroll replaced by trigger prop (default hover).",
+  "mobile": "the stage fills the screen and the letters scale to the width; scrolling over the stage works with touch",
+  "motion": "real physics: gravity, bounce, collisions; letters stay upright; once triggered, pieces are released one by one (with the scroll trigger they follow scroll progress and the rest fall when scrolling pauses); reduced-motion keeps the headline and ticket still",
+  "status": "backlog",
+  "category": "text",
+  "site_types": [
+    "portfolio",
+    "agency",
+    "landing"
+  ],
+  "display_name": "Break The Limits",
+  "art_direction": "cream stage, huge black Syne headline, periwinkle ticket tilted 15 degrees with IBM Plex Mono text",
+  "owner_settings": [
+    "Headline text",
+    "Letter size",
+    "Bounciness",
+    "Drop trigger (hover, click, scroll, in view, on load)",
+    "Scroll length (scroll trigger only)",
+    "Drop speed",
+    "Ticket tilt",
+    "Ticket size",
+    "Ticket title",
+    "Ticket rows (label and value)"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "hovers the stage (default; on touch, the first tap) to make everything fall; other triggers: click, scroll, coming into view, page load; can drag and throw the fallen letters or the ticket, and tap the stage to bump the pile",
+  "selectable_parts": [
+    "Stage",
+    "Headline letters",
+    "Ticket",
+    "Ticket title",
+    "Ticket rows"
+  ]
+}

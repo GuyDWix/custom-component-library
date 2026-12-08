@@ -1,3 +1,7 @@
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/700.css';
+import '@fontsource/dm-sans/900.css';
 import { useMemo } from 'react';
 import LayeredDepthCard from './Component';
 import type { LayeredDepthCardProps } from './Component';
@@ -16,7 +20,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #17153f 0%, #0c0a2a 100%)',
 };
 
 export default function Preview() {

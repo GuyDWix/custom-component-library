@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import styles from './Component.module.css';
+import powderShoeImg from './images/powder-shoe.jpg';
+import onyxShoeImg from './images/onyx-shoe.png';
 
 export interface LenticularSwitchProps {
   imageA?: string;
@@ -8,6 +10,7 @@ export interface LenticularSwitchProps {
   imageB?: string;
   imageBAlt?: string;
   stripWidth?: number;
+  /** Tint of the strips while they flip: a CSS colour or gradient (e.g. `#ff7a00`, `linear-gradient(90deg, gold, hotpink)`). Gradients span the whole print. Empty = default multicolour sheen. */
   hint?: boolean;
   className?: string;
 }
@@ -23,6 +26,18 @@ const KEY_STEP = 0.07;
 const KEY_HOLD_MS = 1600;
 const SWAY_SPEED = 0.48;
 const SWAY_EASE_MS = 2600;
+const HUE_BASE = 200;
+
+const useImageRatio = (src: string) => {
+  const [ratio, setRatio] = useState(1.6);
+  useEffect(() => {
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => img.naturalHeight && setRatio(img.naturalWidth / img.naturalHeight);
+    img.src = src;
+  }, [src]);
+  return ratio;
+};
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const clamp01 = (v: number) => clamp(v, 0, 1);
@@ -33,16 +48,14 @@ const HELP_ANIMATED =
   'Move across the print, or drag on touch, to flip between the two photos. Arrow keys flip step by step; Home and End jump to a photo; Escape lets it drift again.';
 const HELP_REDUCED = 'Press Enter, Space or the arrow keys to switch between the two photos.';
 
-const defaultImageA =
-  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&h=750&fit=crop&auto=format';
-const defaultImageB =
-  'https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=80&w=1200&h=750&fit=crop&auto=format';
+const defaultImageA = powderShoeImg;
+const defaultImageB = onyxShoeImg;
 
 export default function LenticularSwitch({
   imageA = defaultImageA,
-  imageAAlt = 'Turquoise sea rolling onto a white sand beach',
+  imageAAlt = 'Knit sneaker in cobalt blue resting on a pale step',
   imageB = defaultImageB,
-  imageBAlt = 'Pink cosmos flowers leaning into the late afternoon light',
+  imageBAlt = 'Pair of black knit sneakers with white soles on a plinth',
   stripWidth = 26,
   hint = true,
   className,
@@ -56,6 +69,8 @@ export default function LenticularSwitch({
   const [showB, setShowB] = useState(false);
   const [stripCount, setStripCount] = useState(() => clamp(Math.round(720 / sw), MIN_STRIPS, MAX_STRIPS));
 
+  const ratioA = useImageRatio(imageA);
+  const ratioB = useImageRatio(imageB);
   const rootRef = useRef<HTMLDivElement>(null);
   const openingRef = useRef<HTMLDivElement>(null);
   const stripEls = useRef<(HTMLDivElement | null)[]>([]);
@@ -108,7 +123,8 @@ export default function LenticularSwitch({
   useEffect(() => {
     if (reduced || !inView) return;
     const opening = openingRef.current;
-    if (!opening) return;
+    const root = rootRef.current;
+    if (!opening || !root) return;
     const m = motion.current;
     if (m.p.length !== stripCount) {
       m.p = new Float32Array(stripCount);
@@ -149,12 +165,15 @@ export default function LenticularSwitch({
           m.p[i] += m.v[i] * h;
         }
       }
-      opening.style.setProperty('--ls-rot', `${((m.gt - 0.5) * 10).toFixed(2)}deg`);
       opening.style.setProperty('--ls-gx', m.gt.toFixed(3));
+      root.style.setProperty('--ls-gx', m.gt.toFixed(3));
       const els = stripEls.current;
       for (let i = 0; i < n; i++) {
         const el = els[i];
-        if (el) el.style.transform = `rotateY(${(m.p[i] * 180).toFixed(2)}deg)`;
+        if (!el) continue;
+        el.style.transform = `rotateY(${(m.p[i] * 180).toFixed(2)}deg)`;
+        el.style.setProperty('--s', Math.sin(Math.PI * m.p[i]).toFixed(3));
+        el.style.setProperty('--h', (HUE_BASE + m.p[i] * 260 + i * 11).toFixed(1));
       }
       id = requestAnimationFrame(loop);
     };
@@ -232,62 +251,67 @@ export default function LenticularSwitch({
   const rootStyle = {
     '--ls-img-a': imageA ? `url("${imageA}")` : 'none',
     '--ls-img-b': imageB ? `url("${imageB}")` : 'none',
+    '--ls-ar-a': ratioA,
+    '--ls-ar-b': ratioB,
   } as CSSProperties;
   const openingStyle = { '--ls-n': stripCount } as CSSProperties;
   const ariaLabel = `Lenticular print switching between ${imageAAlt} and ${imageBAlt}`;
 
+  const reducedStyle = reduced ? ({ '--ls-gx': showB ? 1 : 0 } as CSSProperties) : undefined;
+
   return (
-    <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle}>
-      <span className={styles.halo} aria-hidden="true" />
-      <div className={styles.mat}>
-        <span className={styles.registration} aria-hidden="true">
-          <span className={styles.chipC} />
-          <span className={styles.chipM} />
-          <span className={styles.chipY} />
-          <span className={styles.chipK} />
+    <figure
+      ref={rootRef}
+      className={[styles.root, className].filter(Boolean).join(' ')}
+      style={{ ...rootStyle, ...reducedStyle }}
+    >
+      <div
+        ref={openingRef}
+        className={styles.opening}
+        style={openingStyle}
+        role="img"
+        aria-label={ariaLabel}
+        aria-description={reduced ? HELP_REDUCED : HELP_ANIMATED}
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onBlur={release}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onPointerLeave={onPointerEnd}
+      >
+        {reduced ? (
+          <>
+            <span className={styles.flatA} aria-hidden="true" />
+            <span className={styles.flatB} aria-hidden="true" style={{ opacity: showB ? 1 : 0 }} />
+          </>
+        ) : (
+          <div className={styles.strips} aria-hidden="true">
+            {Array.from({ length: stripCount }, (_, i) => (
+              <div
+                key={i}
+                className={styles.strip}
+                style={{ '--i': i } as CSSProperties}
+                ref={(el) => {
+                  stripEls.current[i] = el;
+                }}
+              >
+                <span className={styles.faceA} />
+                <span className={styles.faceB} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <figcaption className={styles.caption}>
+        <span className={styles.numerals} aria-hidden="true">
+          <span className={styles.numA}>01</span>
+          <span className={styles.numB}>02</span>
         </span>
-        <div
-          ref={openingRef}
-          className={styles.opening}
-          style={openingStyle}
-          role="img"
-          aria-label={ariaLabel}
-          aria-description={reduced ? HELP_REDUCED : HELP_ANIMATED}
-          tabIndex={0}
-          onKeyDown={onKeyDown}
-          onBlur={release}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
-          onPointerLeave={onPointerEnd}
-        >
-          <span className={styles.backing} aria-hidden="true" />
-          {reduced ? (
-            <>
-              <span className={styles.flatA} aria-hidden="true" />
-              <span className={styles.flatB} aria-hidden="true" style={{ opacity: showB ? 1 : 0 }} />
-            </>
-          ) : (
-            <div className={styles.strips} aria-hidden="true">
-              {Array.from({ length: stripCount }, (_, i) => (
-                <div
-                  key={i}
-                  className={styles.strip}
-                  style={{ '--i': i } as CSSProperties}
-                  ref={(el) => {
-                    stripEls.current[i] = el;
-                  }}
-                >
-                  <span className={styles.faceA} />
-                  <span className={styles.faceB} />
-                </div>
-              ))}
-            </div>
-          )}
-          <span className={styles.ribs} aria-hidden="true" />
-          <span className={styles.glare} aria-hidden="true" />
-        </div>
+        <span className={styles.hintText} aria-hidden="true">
+          {reduced ? 'Tap to switch' : 'Move across to turn'}
+        </span>
         {hintOn && !reduced && (
           <button
             type="button"
@@ -305,8 +329,7 @@ export default function LenticularSwitch({
             </svg>
           </button>
         )}
-      </div>
-      <span className={styles.grain} aria-hidden="true" />
-    </div>
+      </figcaption>
+    </figure>
   );
 }

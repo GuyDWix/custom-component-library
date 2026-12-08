@@ -11,23 +11,19 @@ export interface InlineImagePillTextProps {
   sentence?: string;
   pills?: InlineImagePill[];
   pillHeight?: number;
-  textColor?: string;
-  backgroundColor?: string;
   label?: string;
   pillDescription?: string;
   className?: string;
 }
 
-const photo = (id: string) => `https://images.unsplash.com/photo-${id}?w=960&h=320&fit=crop&q=75`;
-
 export const defaultSentence =
   'Every plate starts with morning bread, garden tomatoes, a splash of olive oil and a table by the sea.';
 
 export const defaultPills: InlineImagePill[] = [
-  { position: 6, image: photo('1509440159596-0249088772ff') },
-  { position: 8, image: photo('1546094096-0df4bcaaa337') },
-  { position: 13, image: photo('1474979266404-7eaacbcd87c5') },
-  { position: 19, image: photo('1507525428034-b723cf961d3e') },
+  { position: 6, image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=960&h=320&fit=crop&q=75' },
+  { position: 8, image: 'https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=960&h=320&fit=crop&q=75' },
+  { position: 13, image: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=960&h=320&fit=crop&q=75' },
+  { position: 19, image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=960&h=320&fit=crop&q=75' },
 ];
 
 const COLLAPSED = 1.6;
@@ -67,8 +63,6 @@ export default function InlineImagePillText({
   sentence = defaultSentence,
   pills = defaultPills,
   pillHeight = 92,
-  textColor = '#1d1b2c',
-  backgroundColor = '#e7e4ec',
   label = 'From our kitchen',
   pillDescription = 'Hover, tap or press Enter to widen the photo. Escape closes it.',
   className,
@@ -230,8 +224,6 @@ export default function InlineImagePillText({
   };
 
   const rootStyle = {
-    '--ip-ink': textColor,
-    '--ip-paper': backgroundColor,
     '--ip-pill-h': `${clamp(pillHeight, 40, 110) / 100}em`,
   } as CSSProperties;
 

@@ -1,3 +1,7 @@
+import '@fontsource/space-grotesk/700.css';
+import '@fontsource/google-sans/400.css';
+import '@fontsource/google-sans/500.css';
+import '@fontsource/google-sans/600.css';
 import { useMemo } from 'react';
 import GoalJarFill from './Component';
 import type { GoalJarFillProps } from './Component';
@@ -16,7 +20,7 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #f0ebe2 0%, #e5ddcd 100%)',
+  background: 'radial-gradient(120% 80% at 50% 0%, #161c3a 0%, #05070f 70%)',
 };
 
 export default function Preview() {

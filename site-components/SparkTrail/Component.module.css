@@ -1,0 +1,64 @@
+.root {
+  --stardust: #e4f3ff;
+  container-type: inline-size;
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  min-block-size: 240px;
+  overflow: hidden;
+  background: transparent;
+  touch-action: pan-y;
+}
+
+/* Pointer hidden over the area, so the stardust becomes the pointer */
+.noCursor {
+  cursor: none;
+}
+
+/* The stardust: its colour is this text colour (each speck is born white and cools into it) */
+.stardust {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--stardust);
+  pointer-events: none;
+}
+
+/* Light-up: the dust adds its light to whatever is behind the area */
+.lightUp {
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+}
+
+/* Still version for reduced motion: one soft glow with a frozen trail of stardust */
+.still {
+  position: absolute;
+  inset: 0;
+  color: var(--stardust);
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 57% 44%, currentColor 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 63% 39%, currentColor 0 1px, transparent 2px),
+    radial-gradient(circle at 51% 37%, currentColor 0 1px, transparent 2px),
+    radial-gradient(circle at 66% 50%, currentColor 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 48% 52%, currentColor 0 1px, transparent 2px),
+    radial-gradient(circle at 60% 58%, currentColor 0 1px, transparent 2px),
+    radial-gradient(circle at 70% 43%, currentColor 0 1px, transparent 2px),
+    radial-gradient(circle at 44% 43%, currentColor 0 1px, transparent 2px);
+  opacity: 0.85;
+}
+
+.stillGlow {
+  position: absolute;
+  inset-block-start: 46%;
+  inset-inline-start: 57%;
+  inline-size: 30%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0 3%, currentColor 8%, transparent 62%);
+  opacity: 0.55;
+  filter: blur(6px);
+}

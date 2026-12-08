@@ -1,15 +1,13 @@
 {
   "id": "c092",
-  "name": "ConcertinaFAQ",
-  "display_name": "Concertina FAQ",
+  "name": "CollapsibleConcertina",
+  "display_name": "Collapsible Concertina",
   "category": "controls",
   "tier": "showpiece",
-  "job": "A question list built as concertina-folded paper where opening an answer unfolds its pleats in 3D and closes the others",
-  "visitor_action": "click/tap or Enter on a question; arrows move between questions",
+  "job": "A collapsible list folded like concertina paper: opening an item unfolds its content in soft 3D pleats while the others fold shut. Great for FAQs, and just as good for product details, services, policies or any list of titles with content tucked underneath",
+  "visitor_action": "click/tap or Enter/Space on an item title to open or close it; up/down arrows move between titles",
   "owner_settings": [
-    "Questions (question, answer)",
-    "Paper color",
-    "Accent color",
+    "Items (title, content)",
     "Allow multiple open"
   ],
   "site_types": [
@@ -19,23 +17,28 @@
     "restaurant",
     "events"
   ],
-  "mobile": "fewer pleats, answer fades in after the fold",
-  "motion": "pleats rotate open with spring and shadow shift, neighbours fold shut (reduced-motion: plain height change)",
+  "mobile": "2 pleats below 760px wide, 4 above (always an even number); the content fades in after the fold",
+  "motion": "opening an item unfolds its content in pleats that fold in pairs, each a V whose crease points out, so the top stays hinged to the title above and the foot stays level with the title below; they tilt open (at most 56 degrees) on a soft spring with an eased stagger and gentle shade shift, while any other open item folds shut; the brush arrow fades out and is repainted left to right pointing the new way (reduced-motion: plain height change, arrow swaps instantly)",
   "scores": {
+    "reach": 3,
     "concept": 3,
-    "usefulness": 2,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 2
   },
   "checks": {
     "tsc": "pass",
-    "render": "deferred-to-QA",
-    "craft": "deferred-to-QA"
+    "craft": "deferred-to-QA",
+    "render": "deferred-to-QA"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Stationery fold: warm kraft-brown paper, bright cream answer panels, deep teal question type, crisp pleat shading",
-  "notes": "Built blind (no screenshots by builder, QA sweep judges). Unverified: kraft fibre texture strength and 3D pleat depth at 1280; answer text sits left on a wide cream leaf. Self-hosted Bricolage Grotesque (latin subset, base64) adds ~35KB to the prompt."
+  "art_direction": "Quiet stationery in a soft, barely warm grey: even grey title bands on a deeper grey frame, near-white content sheet, warm near-black ink in Corben (regular weight), a hand-painted brush arrow in the ink colour, the same soft long shadow at the top and foot of each open item, as if the bands overlap it",
+  "notes": "2026-11-29: warm-grey palette, even bands, Corben, brush-stroke arrow, softer and longer shadows, gentler non-bouncing fold, removed hard line under open answers, rounded foot on the last closed band; normal font weights, square foot on open answers (only the last item rounds), arrow redrawn left to right instead of rotating; greys made less warm, the band now casts the soft shadow onto the open answer and the shadow under open answers is gone; a mirrored copy of the top shadow now shades the foot of open answers (not on the last item); pleats now always fold in outward-pointing pairs so the foot never swings out (fixed the 3-pleat mid-width case), closed a hairline seam between pleats; renamed from Concertina FAQ to Collapsible Concertina, descriptions made generic (FAQ is one use); owner settings renamed: Questions (question, answer) is now Items (title, content); code name renamed from ConcertinaFAQ to CollapsibleConcertina",
+  "selectable_parts": [
+    "Title bands",
+    "Title text",
+    "Arrow",
+    "Content sheet",
+    "Content text"
+  ]
 }

@@ -1,8 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { thumbQuery, useFrameFit } from './frameFit';
 
-const MAX_FIT_RATIO = 4;
-
-function useWidth<T extends HTMLElement>() {
+export function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -15,47 +14,44 @@ function useWidth<T extends HTMLElement>() {
   return [ref, width] as const;
 }
 
-function useContentHeight(minHeight: number, enabled: boolean) {
-  const [height, setHeight] = useState(minHeight);
-  const observer = useRef<ResizeObserver>();
-  const watch = (frame: HTMLIFrameElement) => {
-    observer.current?.disconnect();
-    const doc = frame.contentDocument;
-    if (!enabled || !doc) return;
-    const measure = () =>
-      setHeight(Math.min(Math.max(minHeight, doc.documentElement.scrollHeight), minHeight * MAX_FIT_RATIO));
-    observer.current = new ResizeObserver(measure);
-    observer.current.observe(doc.body);
-    measure();
-  };
-  useLayoutEffect(() => () => observer.current?.disconnect(), []);
-  return [height, watch] as const;
-}
-
 type Props = {
   src: string;
   title: string;
   width: number;
   height: number;
   maxScale?: number;
-  fitContent?: boolean;
   decorative?: boolean;
   onLoad?: () => void;
+  fit?: { scroll?: number };
+  grow?: boolean;
+  maxHeight?: number;
 };
 
-export default function ScaledFrame({ src, title, width, height, maxScale = Infinity, fitContent, decorative, onLoad }: Props) {
+export function useShownWhenFitted(loaded: boolean, fitted: boolean, onShown?: () => void) {
+  const shown = useRef(onShown);
+  shown.current = onShown;
+  useEffect(() => {
+    if (loaded && fitted) shown.current?.();
+  }, [loaded, fitted]);
+}
+
+export default function ScaledFrame({ src, title, width, height, maxScale = Infinity, decorative, onLoad, fit, grow, maxHeight }: Props) {
   const [ref, box] = useWidth<HTMLDivElement>();
-  const [frameHeight, watch] = useContentHeight(height, !!fitContent);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [loaded, setLoaded] = useState(false);
   const scale = box ? Math.min(box / width, maxScale) : 0;
+  const fitted = useFrameFit(frame, { fit: !!fit, grow: !!grow, width, height, base: scale, maxHeight });
+  useShownWhenFitted(loaded, fitted.ready, onLoad);
   return (
-    <div ref={ref} className="g-frame" style={{ height: frameHeight * scale }}>
+    <div ref={ref} className="g-frame" style={{ height: (fit ? height : fitted.frameHeight) * fitted.scale }}>
       {scale > 0 && (
         <iframe
-          src={src}
+          ref={frame}
+          src={fit ? `${src}&${thumbQuery(fit.scroll)}` : src}
           title={title}
-          onLoad={(e) => { watch(e.currentTarget); onLoad?.(); }}
+          onLoad={() => setLoaded(true)}
           className={decorative ? 'g-frame__iframe g-frame__iframe--inert' : 'g-frame__iframe'}
-          style={{ width, height: frameHeight, transform: `scale(${scale})` }}
+          style={fitted.style}
           {...(decorative && { tabIndex: -1, 'aria-hidden': true })}
         />
       )}

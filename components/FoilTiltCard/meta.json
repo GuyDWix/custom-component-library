@@ -12,7 +12,6 @@
     "Subtitle",
     "Small heading and card number",
     "Detail rows (label, value)",
-    "Foil color",
     "Tilt strength"
   ],
   "site_types": [
@@ -34,10 +33,7 @@
     "render": "pass",
     "craft": "pass (3, after 1 polish pass)"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Prism foil: pearl-white card stock, rainbow-spectrum foil gradient bleeding to lilac and mint, matte ink type, crisp specular glare",
-  "notes": "The foil reads soft and pastel in a still; the full rainbow and glare only show once the card is tilted. 2026-11-23: removed on-screen hint/replay per contract §2 rule"
+  "art_direction": "Prism foil: pearl-white card stock, rainbow-spectrum foil gradient bleeding to lilac and mint, matte ink type, crisp specular glare"
 }

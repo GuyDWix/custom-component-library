@@ -1,20 +1,19 @@
-Create a custom element called "Sundial Shadow Headline". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Sundial Shadow Headline". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: headline text, text color, shadow color, light direction (follows the pointer or sweeps automatically), show the sun disc. Add other settings if they help.
+The site owner must be able to change: headline text, light direction (follows the pointer or sweeps automatically), show the sun disc, sun size (percent of the default, 100 is the default), sun colour, shadow colour. Add other settings if they help.
 
 ```tsx
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import styles from './Component.module.css';
 
 export type SundialLightMode = 'pointer' | 'auto';
 
 export interface SundialShadowHeadlineProps {
   text?: string;
-  textColor?: string;
-  shadowColor?: string;
   lightMode?: SundialLightMode;
   showSun?: boolean;
+  sunSize?: number;
   className?: string;
 }
 
@@ -39,11 +38,11 @@ const POINTER_HOLD_MS = 4200;
 const KEY_HOLD_MS = 2600;
 const KEY_STEP = 0.06;
 const DPR_CAP = 2;
+const STRIPE_PERIOD = 5;
+const STRIPE_GAP = 2;
 
-const DEFAULT_TEXT = 'High Noon';
-const DEFAULT_TEXT_COLOR = '#c8491f';
-const DEFAULT_SHADOW_COLOR = '#5d2e42';
-const FALLBACK_FONT = "'Archivo Black', 'Arial Black', 'Helvetica Neue', system-ui, sans-serif";
+const DEFAULT_TEXT = 'Expression';
+const FALLBACK_FONT = "'Futura', 'Futura PT', 'Jost', 'Century Gothic', Arial, sans-serif";
 
 const HELP =
   'Move the pointer to swing the light. Arrow keys also steer it, and Escape returns it to rest.';
@@ -58,9 +57,9 @@ const SUN_MAX_Y = 0.5;
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 const setCtxFont = (ctx: CanvasRenderingContext2D, fs: number, family: string) => {
-  ctx.font = `900 ${fs}px ${family}`;
+  ctx.font = `600 ${fs}px ${family}`;
   const tunable = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
-  tunable.letterSpacing = `${(-0.032 * fs).toFixed(2)}px`;
+  tunable.letterSpacing = `${(0.03 * fs).toFixed(2)}px`;
 };
 
 const wrapText = (ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] => {
@@ -115,10 +114,9 @@ const balanceTwo = (ctx: CanvasRenderingContext2D, words: string[], maxW: number
 
 export default function SundialShadowHeadline({
   text = DEFAULT_TEXT,
-  textColor = DEFAULT_TEXT_COLOR,
-  shadowColor = DEFAULT_SHADOW_COLOR,
   lightMode = 'pointer',
   showSun = true,
+  sunSize = 100,
   className,
 }: SundialShadowHeadlineProps) {
   const [reduced, setReduced] = useState(false);
@@ -133,6 +131,7 @@ export default function SundialShadowHeadline({
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
   const sizeRef = useRef({ w: 0, h: 0, dpr: 1 });
   const spriteRef = useRef<Sprites | null>(null);
+  const stripeRef = useRef<CanvasPattern | null>(null);
   const sunRef = useRef<Sun>({ x: 0.84, y: 0.4, vx: 0, vy: 0 });
   const shadowRef = useRef<Vec>({ x: 0, y: 0, vx: 0, vy: 0 });
   const overrideRef = useRef<Override>({ x: 0.6, y: 0.24, until: 0 });
@@ -141,9 +140,9 @@ export default function SundialShadowHeadline({
   const idleStartRef = useRef(0);
   const pausedRef = useRef(false);
   const reducedRef = useRef(false);
-  const propsRef = useRef({ text, textColor, shadowColor, lightMode, showSun });
+  const propsRef = useRef({ text, lightMode, showSun });
 
-  propsRef.current = { text, textColor, shadowColor, lightMode, showSun };
+  propsRef.current = { text, lightMode, showSun };
   pausedRef.current = paused;
   reducedRef.current = reduced;
 
@@ -171,6 +170,15 @@ export default function SundialShadowHeadline({
         ctx.drawImage(spr.shadow, spr.x0 + dx * d, spr.y0 + dy * d, spr.w, spr.h);
       }
       ctx.drawImage(spr.shadow, spr.x0 + sv.x, spr.y0 + sv.y, spr.w, spr.h);
+      const stripes = stripeRef.current;
+      if (stripes) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = stripes;
+        ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        ctx.restore();
+      }
     }
     ctx.drawImage(spr.text, spr.x0, spr.y0, spr.w, spr.h);
   }, []);
@@ -192,7 +200,7 @@ export default function SundialShadowHeadline({
         vy /= d;
       }
       const elev = clamp((cy - sy) / Math.max(1, cy - h * 0.08), 0.12, 1);
-      const targetLen = h * (0.13 + 0.5 * (1 - elev));
+      const targetLen = h * (0.1 + 0.38 * (1 - elev));
       let ang = Math.atan2(vy, vx);
       const root = rootRef.current;
       if (root) {
@@ -227,26 +235,29 @@ export default function SundialShadowHeadline({
     const { w, h, dpr } = sizeRef.current;
     if (!root || w < 2 || h < 2) return;
     const p = propsRef.current;
-    const family =
-      getComputedStyle(root).getPropertyValue('--sd-font').trim() || FALLBACK_FONT;
+    const rootStyle = getComputedStyle(root);
+    const family = rootStyle.getPropertyValue('--sd-font').trim() || FALLBACK_FONT;
+    const shadowColor = rootStyle.getPropertyValue('--shadow').trim();
+    const textColor = canvasRef.current ? getComputedStyle(canvasRef.current).color : shadowColor;
     const scratch = document.createElement('canvas');
     const mctx = scratch.getContext('2d');
     if (!mctx) return;
 
-    const maxW = w * 0.86;
+    const maxW = w * 0.798;
     const lh = 1.07;
     const maxLines = 4;
-    const maxH = h * 0.42;
+    const maxH = h * 0.483;
     let lo = 14;
-    let hi = Math.max(15, Math.min(h * 0.3, w * 0.34));
+    let hi = Math.max(15, Math.min(h * 0.378, w * 0.389));
     let fs = 14;
     let lines: string[] = [];
     for (let i = 0; i < 18; i++) {
       const mid = (lo + hi) / 2;
       setCtxFont(mctx, mid, family);
-      const cand = wrapText(mctx, p.text, maxW);
+      const cand = wrapText(mctx, p.text.toUpperCase(), maxW);
       const fits =
         cand.length > 0 &&
+        p.text.split(/\s+/).every((wd) => !wd || mctx.measureText(wd.toUpperCase()).width <= maxW) &&
         cand.length <= maxLines &&
         cand.every((l) => mctx.measureText(l).width <= maxW) &&
         cand.length * mid * lh <= maxH;
@@ -261,7 +272,7 @@ export default function SundialShadowHeadline({
     }
     if (lines.length === 0) {
       setCtxFont(mctx, fs, family);
-      lines = wrapText(mctx, p.text, maxW).slice(0, maxLines);
+      lines = wrapText(mctx, p.text.toUpperCase(), maxW).slice(0, maxLines);
     }
     if (lines.length === 2) {
       setCtxFont(mctx, fs, family);
@@ -294,12 +305,10 @@ export default function SundialShadowHeadline({
       return cvs;
     };
 
-    const horizonY = h * 0.68;
-    const lastBaseline = fs * 0.82 + (lines.length - 1) * fs * lh;
-    const y0 = horizonY - h * 0.05 - lastBaseline;
+    const y0 = (h - spriteH) / 2;
     const x0 = (w - spriteW) / 2;
 
-    spriteRef.current = { shadow: make(p.shadowColor), text: make(p.textColor), w: spriteW, h: spriteH, x0, y0 };
+    spriteRef.current = { shadow: make(shadowColor), text: make(textColor), w: spriteW, h: spriteH, x0, y0 };
     if (reducedRef.current) drawStatic();
     else drawFrame();
   }, [drawFrame, drawStatic]);
@@ -319,6 +328,15 @@ export default function SundialShadowHeadline({
     if (ctx) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctxRef.current = ctx;
+      const tile = document.createElement('canvas');
+      tile.width = Math.max(2, Math.round(STRIPE_PERIOD * dpr));
+      tile.height = 1;
+      const tctx = tile.getContext('2d');
+      if (tctx) {
+        tctx.fillStyle = '#000';
+        tctx.fillRect(tile.width - Math.round(STRIPE_GAP * dpr), 0, Math.round(STRIPE_GAP * dpr), 1);
+        stripeRef.current = ctx.createPattern(tile, 'repeat');
+      }
     }
     rebuild();
   }, [rebuild]);
@@ -408,6 +426,10 @@ export default function SundialShadowHeadline({
     ro.observe(root);
     measure();
     const fonts = document.fonts;
+    const fontFamily = getComputedStyle(root).getPropertyValue('--sd-font').trim() || FALLBACK_FONT;
+    fonts?.load?.(`600 40px ${fontFamily}`).then(() => {
+      if (!disposed) rebuild();
+    }).catch(() => {});
     if (fonts?.ready) {
       fonts.ready.then(() => {
         if (!disposed) rebuild();
@@ -421,7 +443,7 @@ export default function SundialShadowHeadline({
 
   useEffect(() => {
     rebuild();
-  }, [text, textColor, shadowColor, rebuild]);
+  }, [text, rebuild]);
 
   useEffect(() => {
     if (!reduced) return;
@@ -518,6 +540,7 @@ export default function SundialShadowHeadline({
     }
   };
 
+
   return (
     <div
       ref={rootRef}
@@ -530,18 +553,15 @@ export default function SundialShadowHeadline({
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
     >
-      <div ref={sunPosRef} className={styles.sun} aria-hidden="true">
-        <span className={styles.sunGlow} />
-        {showSun && (
-          <>
-            <span className={styles.sunRing} />
-            <span className={styles.sunDisc} />
-          </>
-        )}
+      <div
+        ref={sunPosRef}
+        className={styles.sun}
+        style={{ '--sd-sun-scale': clamp(sunSize, 20, 300) / 100 } as CSSProperties}
+        aria-hidden="true"
+      >
+        {showSun && <span className={styles.sunDisc} />}
       </div>
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
-      <span className={styles.ticks} aria-hidden="true" />
-      <span className={styles.grain} aria-hidden="true" />
       <h2 id={titleId} className={styles.srOnly}>
         {text}
       </h2>
@@ -572,15 +592,9 @@ export default function SundialShadowHeadline({
 
 ```css
 .root {
-  --sd-sky: #f7e9cb;
-  --sd-ground: #ecc978;
-  --sd-horizon: #d9ad5e;
-  --sd-sun: #f0a13a;
-  --sd-sun-ring: #cf4f24;
-  --sd-tick: #c49149;
-  --sd-ink: #5d2e42;
-  --sd-sun-size: clamp(34px, 9cqw, 74px);
-  --sd-font: 'Archivo Black', 'Arial Black', 'Helvetica Neue', system-ui, sans-serif;
+  --shadow: #7dff6b;
+  --sun: #7dff6b;
+  --sd-font: 'Futura', 'Futura PT', 'Jost', 'Century Gothic', Arial, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -590,34 +604,27 @@ export default function SundialShadowHeadline({
   inline-size: 100%;
   aspect-ratio: 16 / 9.4;
   min-block-size: 340px;
-  background:
-    linear-gradient(
-      180deg,
-      var(--sd-sky) 0%,
-      var(--sd-sky) calc(68% - 1px),
-      var(--sd-horizon) calc(68% - 1px),
-      var(--sd-horizon) 68%,
-      var(--sd-ground) 68%,
-      var(--sd-ground) 100%
-    );
+  background: #cdd0c8;
   font-family: var(--sd-font);
+  font-weight: 600;
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
   outline: none;
 }
 
 .root::selection {
-  background: var(--sd-ink);
-  color: var(--sd-sky);
+  background: var(--shadow);
+  color: #cdd0c8;
 }
 
 .root:focus-visible {
-  outline: 2px solid var(--sd-ink);
+  outline: 2px solid #1a1a1a;
   outline-offset: 3px;
 }
 
 .canvas {
   position: absolute;
+  color: #111111;
   inset: 0;
   z-index: 2;
   inline-size: 100%;
@@ -627,6 +634,7 @@ export default function SundialShadowHeadline({
 }
 
 .sun {
+  --sd-sun-size: calc(clamp(36px, 9.5cqw, 80px) * var(--sd-sun-scale, 1));
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
@@ -637,17 +645,6 @@ export default function SundialShadowHeadline({
   will-change: transform;
 }
 
-.sunGlow {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: 64cqw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 244, 214, 0.6), rgba(255, 244, 214, 0) 70%);
-  transform: translate(-50%, -50%);
-}
-
 .sunDisc {
   position: absolute;
   inset-block-start: 50%;
@@ -655,42 +652,8 @@ export default function SundialShadowHeadline({
   inline-size: var(--sd-sun-size);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--sd-sun);
+  background: repeating-linear-gradient(90deg, var(--sun) 0 3px, transparent 3px 5px);
   transform: translate(-50%, -50%);
-}
-
-.sunRing {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: calc(var(--sd-sun-size) + 14px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--sd-sun-ring) 55%, transparent);
-  transform: translate(calc(-50% - 7px), calc(-50% + 6px));
-}
-
-.ticks {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline: 0;
-  z-index: 1;
-  block-size: 15px;
-  pointer-events: none;
-  opacity: 0.5;
-  background: repeating-linear-gradient(90deg, var(--sd-tick) 0 2px, transparent 2px 4cqw);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.grain {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  opacity: 0.06;
-  mix-blend-mode: multiply;
 }
 
 .pauseButton {
@@ -703,10 +666,10 @@ export default function SundialShadowHeadline({
   inline-size: 36px;
   aspect-ratio: 1;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--sd-ink) 30%, transparent);
+  border: 1px solid color-mix(in srgb, #1a1a1a 30%, transparent);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--sd-sky) 55%, transparent);
-  color: color-mix(in srgb, var(--sd-ink) 85%, transparent);
+  background: color-mix(in srgb, #f2eee7 55%, transparent);
+  color: color-mix(in srgb, #1a1a1a 85%, transparent);
   cursor: pointer;
   transition:
     background-color 180ms ease,
@@ -714,12 +677,12 @@ export default function SundialShadowHeadline({
 }
 
 .pauseButton:hover {
-  background: color-mix(in srgb, var(--sd-sky) 88%, transparent);
-  border-color: color-mix(in srgb, var(--sd-ink) 50%, transparent);
+  background: color-mix(in srgb, #f2eee7 88%, transparent);
+  border-color: color-mix(in srgb, #1a1a1a 50%, transparent);
 }
 
 .pauseButton:focus-visible {
-  outline: 2px solid var(--sd-ink);
+  outline: 2px solid #1a1a1a;
   outline-offset: 2px;
 }
 

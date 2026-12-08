@@ -1,0 +1,59 @@
+{
+  "id": "c0swr",
+  "job": "A headline word is cut through its capitals and pulled apart as the visitor scrolls, opening a letterbox band with a photograph inside it.",
+  "name": "SplitWordReveal",
+  "tier": "showpiece",
+  "notes": "One block, one job: it is not a pinned page section. Its height comes from its own container width and the scrub reads the block's position against the scrolling area reported by the intersection observer, so nothing reads the viewport and there are no viewport units. The scroll trigger is position-based, so a block already on screen at load has a non-zero target; it eases open to that target from closed rather than appearing part-way through, and from then on follows the scroll both ways. On a page too short to scroll at all it rests part-open, which is the one case where the view trigger is the better setting. 2026-11-29: rebuilt from the reference - colours moved off props onto CSS, eyebrow and index label dropped, fonts changed to Archivo + JetBrains Mono (Wix catalog), the placeholder image replaced with a verified Unsplash URL behind a CSS fallback, four caption props folded into two arrays of flat objects. 2026-11-29 later: the owner asked for a component rather than a section, so the multi-screen track and the sticky pin were removed; the scrub now runs on the block's own travel up the screen and reverses on the way back up, with play-once-on-view kept as a setting. The mount no longer snaps progress to the scroll position, so a block on screen at load eases open from closed. 2026-11-29 later still: the owner asked for the cut to rest closed and open on hover, so hover is now the default trigger; it tweens the same curve over Speed, reverses on pointer leave, and the block takes focus so the keyboard gets the same reveal with a visible ring. A device that cannot hover falls back to the play-once-on-view driver. Fixed at the same time: the footnote row sits outside the scene, so the two custom properties it reads (--margin, --entered) were resolving to their fallbacks - it sat 28px off the cut line at 1200 wide and its entrance never ran. 2026-11-29 later again: hover answered far too slowly because it reused the scrubbed timing, so the reveal now runs on its own clock (HOVER_MS, 380ms at medium) and eases out in both directions instead of easing in and out; the dead period before anything moved went from about 130ms to about 50ms. At the same time the touch fallback stopped being play-once-on-view: with no pointer the cut now opens when the block reaches the viewport and closes when it leaves, driven by the intersection observer rather than by scroll position, repeatable both ways, with a 0.25/0.02 ratio hysteresis and a half-screen rule for blocks taller than the screen. 2026-11-29 last: the viewport reveal fired far too early to be seen - at a quarter of the block showing it played while the block was still a sliver hugging the bottom edge of the screen. The open threshold is now 0.7 of the block (or three fifths of the screen filled, for a block taller than the screen) and the close threshold 0.15. Measured at 375 in an 812 screen: closed at 50, 60 and 68 percent showing, open at 75 percent, where the block's top sits at y=497 with the whole block in the lower two fifths of the screen; it closes again on the way back out. The viewport path also went back to the Speed clock, since unlike hover it is watched rather than answered. 2026-11-29 final: pointer and keyboard focus were sharing one boolean, so whichever ended last won - moving the pointer off a block that still held focus closed it, and tabbing away closed one the pointer was still over. They are now two flags combined with OR. Verified all nine states with the reveal driven inside one frame-pumped pass: closed with neither; open on either alone; open with both; open when the pointer leaves while focus remains; open when focus leaves while the pointer remains; closed only once both are gone. 2026-11-29, softening pass: the cubic ease-out answered quickly but read as a snap - it covered half the travel in the first 120ms. The reveal now runs on a sine ease-out, which leaves rest at about half that speed and lands far more gradually, and the hover clock went from 380ms to 560ms at medium. Opening still begins about 40ms after the pointer arrives, so none of the responsiveness won earlier was given back; closing now begins about 100ms after it leaves, against about 50ms before. 2026-11-29, second softening pass: the owner asked for softer still, so the hover clock went from 560ms to 820ms at medium on the same sine ease-out. Because sine leaves rest steeply enough, the opening still begins about 50ms after the pointer arrives, against 41ms before, so length cost almost no responsiveness there. Closing is the one trade: it now begins about 140ms after the pointer leaves, back around the figure the owner objected to in the first place. Splitting the two clocks, so closing runs at about three quarters of the opening span, is the fix if that ever reads as sticky. 2026-11-29: review fixes (Guy): the closed word no longer shows a dark strip through the cut (the photo band stays hidden until the cut opens); the centre line is a single crisp pixel and every cut and band edge lands on a whole pixel, so no dark line forms along the open band. Studio: the headline word, its halves, the band word and the captions carry their font-size inline in px on purpose; Wix Studio auto-scales every span and styleable part on mobile through class rules, which shrank the word to a sliver. Keep these sizes inline when building.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pending owner review",
+    "render": "pass"
+  },
+  "mobile": "Below 760px the gutters close, the band runs the full frame width and the captions move inside the band onto a soft top-and-bottom scrim so they stay legible over any photograph. Type scales with the container, the word always fits on one line, and the block's own height is derived from its container width, so there is no sideways scroll at 375. A device with no hover never waits for a pointer and takes no tab stop: the cut opens once about seven tenths of the block is in the viewport, which puts it well clear of the bottom edge so the reveal can actually be watched, and closes again once it has mostly scrolled away. The reveal keeps the longer Speed clock there rather than the quick one hover uses.",
+  "motion": "Four beats: the cut hairline draws across in the accent and the two halves settle in from above and below; the halves separate with a back-out overshoot and fall back into the letterbox; the photograph scales 1.2 to 1 inside the widening band so it appears to settle rather than grow; the captions ride the two moving cut edges the whole way. The block rests closed. Opening and closing both run on a sine ease-out on a clock of their own, so the halves leave rest gently but without delay and land softly rather than snapping. Measured at 1200 wide: motion begins about 50ms after the pointer arrives and about 140ms after it leaves, the overshoot peaks at 328 around 380ms and the cut settles at 319 by about 510ms; closing flicks outward to 327 first and is shut by about 760ms. It can be set to scrub on scroll, which runs both ways, or to play once on coming into view. Reduced motion holds the settled frame, with the band fully open and the photograph at rest.",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "text",
+  "provenance": "rebuilt to the kit contract from a pasted Wix custom-element reference (Scrub.SplitWordReveal)",
+  "site_types": [
+    "portfolio",
+    "architecture",
+    "editorial",
+    "studio"
+  ],
+  "craft_score": 3,
+  "display_name": "Split Word Reveal",
+  "art_direction": "Warm paper ground with near-black grotesk capitals and one vermilion accent on the cut line; the only material moment is the photograph inside the band, everything else is flat.",
+  "owner_settings": [
+    "Word",
+    "Revealed inside",
+    "Second word",
+    "Image",
+    "Image alt text",
+    "Image treatment",
+    "Top captions",
+    "Bottom captions",
+    "Footnote",
+    "Open gap size",
+    "Band width",
+    "Settle overshoot",
+    "Show cut line",
+    "Trigger",
+    "Speed",
+    "Glide"
+  ],
+  "visitor_action": "Points at the block and the cut opens at once, revealing the photograph inside the band; moving away closes it again. Keyboard focus opens and closes it identically, and the two hold it open independently, so taking the pointer away does not shut a block the keyboard is still on, nor the other way round. The word is read once as plain text by a screen reader. On a touch screen, which cannot hover, the cut opens as the block arrives in the viewport and closes once it has scrolled away. It can be set to scrub on scroll instead, or to play once on coming into view.",
+  "selectable_parts": [
+    "Headline word",
+    "Image band",
+    "Revealed word",
+    "Cut line",
+    "Edge captions",
+    "Footnote"
+  ]
+}

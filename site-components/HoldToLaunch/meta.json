@@ -1,0 +1,61 @@
+{
+  "id": "g06",
+  "job": "A call-to-action that has to be charged: the visitor holds the disc while a sunburst of rays grows out of it, and letting go at full charge launches it.",
+  "name": "HoldToLaunch",
+  "tier": "showpiece",
+  "notes": "2026-12-03: redesigned to the Sunburst direction, picked from six design directions. The liquid, tick ring and the dark letters under the liquid are gone; the charge now shows as rays growing out of the disc. Fonts moved from Sora to Manrope (Wix catalog). Known weakness: at rest only the first short segment of each ray shows, so the still is quieter than mid-charge. Not verified: real device vibration, real touch hold on a phone, and the linkUrl navigation. 2026-11-29: built. 2026-11-29: touch-ups (visible button label, headline fit, long-word shrink). 2026-12-06: typography made sleeker after review (\"typography is not good enough\"): Anton and Oswald replaced by Manrope 200/500/600/700, headline in sentence case with balanced wrapping, light tabular numerals with a raised %, tracked small caps for the label and disc.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "self-assessed 3, no independent review",
+    "render": "pass (looked at 1280 and 375 wide, worst case, disabled, mid-charge, mid-launch, launched, reset)"
+  },
+  "mobile": "Below 720px of container width the frame turns portrait: the headline fills the top, the disc sits at the centre at about a third of the width, and the big number and the message stack at the bottom. The hold works with a finger; vertical scrolling that starts on the disc still scrolls the page and simply cancels the hold. Vibration pulses get denser with the charge on devices that support it and only after a real touch.",
+  "motion": "Charging: 48 rays grow out of the disc one after another with the charge, cut into segments by three rings of the ground colour; the rings and the disc wobble and tremble harder as it fills, the disc presses in to about 0.94 and the number counts up in fixed-width digits. Early release: the rays shrink back and the rings rock on a damped spring while it drains. Launch: 140ms squash, then the disc accelerates straight up and out of the frame with a stretch while the rays fire outward and regrow from the centre, two shockwave rings expand from the socket, a burst of short streaks sprays downward with drag and gravity, a soft glow in the accent flashes, then a tick draws itself in the empty socket and the launched message and the reset button settle in. Reset: the disc drops back in from above on a spring and the rings rock on landing. Everything sleeps when settled and when off-screen. Reduced motion: no tremble, wobble, squash, glow or streaks; the rays follow the charge directly, the disc fades out and the confirmed state appears.",
+  "scores": {
+    "reach": 3,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 3
+  },
+  "status": "built",
+  "category": "controls",
+  "provenance": "original, built from a concept description; redesigned 2026-12-03 to the Sunburst direction",
+  "site_types": [
+    "launch page",
+    "store",
+    "waitlist",
+    "event",
+    "saas"
+  ],
+  "craft_score": 3,
+  "display_name": "Hold To Launch",
+  "art_direction": "Mid-century poster: dark chocolate ground, bone type set in Manrope: a medium sentence-case headline with tight tracking, extra-light numerals for the charge and small widely tracked caps for the button and message lines, one magenta. The sunburst of rays is the only material; every piece of type sits on a plate of the ground so the rays stop behind it. Rings and streaks are flat shapes, with one restrained glow at launch.",
+  "owner_settings": [
+    "Headline",
+    "Label",
+    "Button text",
+    "Charging label",
+    "Ready label",
+    "Launched label",
+    "Again label",
+    "Disabled label",
+    "Unit",
+    "Hold seconds",
+    "Vibrate",
+    "Link url",
+    "Disabled"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Presses and holds the disc with a mouse or a finger, or focuses it and holds Space or Enter. The charge rises on an eased ramp; letting go early drains it with a wobble, letting go at 100 launches it. Moving focus away or scrolling the page with the finger cancels the hold. After the launch a quiet text button resets it. A screen reader hears the label as the button name and three sparing announcements: charging, ready, launched.",
+  "selectable_parts": [
+    "Background",
+    "Headline",
+    "Charge number",
+    "Message",
+    "Button disc",
+    "Button text",
+    "Status line",
+    "Launched message",
+    "Again button"
+  ]
+}

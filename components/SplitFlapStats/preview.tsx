@@ -1,3 +1,6 @@
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
 import { useMemo } from 'react';
 import SplitFlapStats from './Component';
 import type { SplitFlapStat } from './Component';
@@ -15,7 +18,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #e8e9ec 0%, #dcdde1 100%)',
 };
 
 export default function Preview() {

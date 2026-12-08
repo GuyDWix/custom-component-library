@@ -1,0 +1,53 @@
+{
+  "job": "A visitor scrolls and the top sheet of a wheat-pasted poster peels away from its corner, revealing the printed sheet underneath",
+  "name": "PosterPeel",
+  "tier": "showpiece",
+  "notes": "2026-11-26: rebuilt from the owner's reference. Dropped for the contract: all six colour props, the banned eyebrow, the Google Fonts link injection (Inter Tight is not in the Wix catalog; Inter and JetBrains Mono are), the bare getScrollContainer() call, Math.random() for the filter ids and matchMedia during render. The four poster text props became one posters array. Colours now live on real CSS properties with one root variable (--accent). Honest weaknesses: there is no interactive control, so there is no focus ring to theme; the piece needs several screens of page scroll, so it is a section, not a card, and an owner who drops it into a short page will not see the whole peel; the default photo is the verified Unsplash concrete facade (photo-1486406146926-c627a92ad1ab); the owner looked at a Wix-media alternative on 2026-11-26 and chose to keep this one Verified 2026-11-26 in the browser, not from stills alone: the peel tracks the scrollbar frame by frame (percentage ticks 04 to 97 across the section), it still answers after the component scrolls out of view and back (the StrictMode cleanup resets the frame id rather than leaving it set), and a single-sheet stack no longer peels itself off the wall. Known craft weakness: the fold line is a mathematically straight half-plane, so the paper bows nowhere; real wheat paste curls. Also honest: the stack and the painted wall title read as two columns at 1280 until you notice the sheets overlap the paint. 2026-11-26 (owner): stripped everything from the wall but the poster — the painted wall title, the caption and the corner notes (counter, layer ticks, percentage, sheet list) are gone, and the `caption` and `showNotes` props with them. `title` stays as a prop but is now only the section's accessible name. The sheet is centred and larger (88% of stage height, up to 62% of width) so it owns the frame. Known trade-off the owner accepted: this is the 'centred object on a plain stage' the skill's misses list warns against, and the piece no longer states which layer you are on. 2026-12-08 (owner, in Studio): the grey printed tone behind the photo now shows only when there is no photo, so a corner radius on the photo shows clean paper instead of a grey square. The sheets now sit in their own layer in poster order (they were drawn last-first beside the stack shadow) and a fully peeled sheet stays in place hidden instead of being removed, so the editor lists one item per poster; the owner saw only Items 1-3 of 4.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pass (2) — the fold reads as real paper at 2x, but the fold line is dead straight and the piece is now a single object centred on a plain ground",
+    "render": "pass (1280 and 375, default and ?worst=1, scrubbed through the whole peel at both; no sideways scroll, nothing clipped, long hyphenated word breaks at its hyphens)"
+  },
+  "mobile": "at 375 the sheet takes 88% of the container width and stays centred on the wall; the small print on each sheet drops its middle item so the mono rows never collide. The peel is driven by ordinary page scroll, so a touch flick works with no gesture handling",
+  "motion": "three overlapping beats per sheet, all driven by one scroll-scrubbed value: the corner lifts on its own short pre-roll (an ease-out), then the fold line travels across the sheet on an ease-in-out, and the lifted flap fades and slides off along the fold direction at the end. The flap is the sheet mirrored in the fold line, so the paper back carries a faded ghost of its own print; a gradient runs along the fold (a bright crease, then a falling shade), a cast shadow falls from the fold onto the sheet below and shortens as the flap flattens, and the remaining sheet darkens just behind the fold. Flap, fold shadow and bend shade all derive from the same fold distance, so they move as one piece of paper and never cross. Reduced motion: the section collapses to one screen and holds a static frame with the top sheet caught mid-peel, fold shading and all",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "media",
+  "provenance": "rebuilt from the owner's React reference against the kit contract",
+  "site_types": [
+    "portfolio",
+    "events",
+    "music",
+    "gallery"
+  ],
+  "craft_score": 2,
+  "display_name": "Poster Peel",
+  "art_direction": "Street wall, not craft paper: cool concrete grey ground with a mottled plaster grain, bone-white uncoated sheets, near-black ink and a deep screen-print vermilion. Grotesk only (Inter for the printed type, JetBrains Mono for the small print); no serif, no kraft. The warm paper material is earned because the subject IS paper. Nothing sits on the wall but the sheet itself — no painted title, no corner notes — so the poster carries the whole frame",
+  "owner_settings": [
+    "Title (read by screen readers only)",
+    "Posters: the big word and the line on each sheet",
+    "Series line",
+    "Venue line",
+    "Printed details: label and value for each",
+    "Photo on the last sheet",
+    "Photo description",
+    "Scroll length in screens",
+    "Scrub glide",
+    "Paper and wall texture",
+    "Corner pre-lifted"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "scrolls the page; the peel is scrubbed to the scroll position, so scrolling back un-peels the sheet. No pointer or keyboard control is needed, and keyboard scrolling drives it exactly like the wheel",
+  "selectable_parts": [
+    "Poster word",
+    "Poster line",
+    "Poster small print",
+    "Printed details",
+    "Poster photo"
+  ]
+}

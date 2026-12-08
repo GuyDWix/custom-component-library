@@ -1,0 +1,52 @@
+{
+  "job": "A page opener: a giant two-line headline parts while a small photo grows to fill the screen, then a statement and button appear.",
+  "name": "ScrollExpandHero",
+  "tier": "showpiece",
+  "notes": "2026-11-29: first build used framer-motion; rewritten the same day as dependency-free React + CSS after owner feedback. craft_score left empty on purpose (self-scores are not trusted here).",
+  "checks": {
+    "tsc": "pass",
+    "craft": "self-review only, no independent QA",
+    "render": "pass (1280, 375, worst case, reduced motion captured headless)"
+  },
+  "mobile": "The starting tile is taller and wider on portrait screens; type scales with the container.",
+  "motion": "Intro: lines rise, tile opens. Scroll: clip-path grows to full bleed, photo eases out of a zoom, lines slide apart and fade, scrim and caption arrive. Reduced motion: a still layout, headline above the full photo.",
+  "scores": null,
+  "status": "built",
+  "category": "media",
+  "provenance": "original; look inspired by Framer Motion demos, 21st.dev and Awwwards, no library and no code copied",
+  "site_types": [
+    "travel",
+    "portfolio",
+    "brand",
+    "events"
+  ],
+  "craft_score": null,
+  "display_name": "Scroll Expand Hero",
+  "art_direction": "Cool grey ground, inverted-on-photo headline, night-sky photograph.",
+  "owner_settings": [
+    "Line one",
+    "Line two",
+    "Image",
+    "Image description",
+    "Video",
+    "Statement",
+    "Body",
+    "Button label",
+    "Button link",
+    "Corner note start",
+    "Corner note end",
+    "Scroll length"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Scroll. Nothing else is needed; the button is a normal link.",
+  "selectable_parts": [
+    "Background",
+    "Headline",
+    "Photo",
+    "Corner notes",
+    "Statement",
+    "Body text",
+    "Button",
+    "Progress line"
+  ]
+}

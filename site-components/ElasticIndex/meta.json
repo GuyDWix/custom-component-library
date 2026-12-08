@@ -1,0 +1,52 @@
+{
+  "id": "g09",
+  "job": "A tall editorial index of projects, collections or chapters whose rows stretch like elastic while the page scrolls and spring back when it stops.",
+  "name": "ElasticIndex",
+  "tier": "showpiece",
+  "notes": "Scores in 'scores' are placeholders, the card supplied none. Weakest point: the feel was checked with scripted smooth scrolling and instant-jump wheel scrolling in the preview pane (window and a nested scroll container), not with a real trackpad or a phone; the reduced-motion path was not exercised in a browser. On narrow layouts a stretch setting above 1 is mostly absorbed by the per-row cap that keeps titles off the meta text.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pass (2 to 3, self-scored)",
+    "render": "pass (1280, 375, worst case, mid-scroll frames)"
+  },
+  "mobile": "At 375 each row stacks: image band on top, number with year and meta, then the title. Touch scrolling and momentum drive the same springs; a tap gives the image and number the active state.",
+  "motion": "Scroll velocity is read per frame (never altered) and drives one damped spring per row: the title stretches on its trailing edge with a small skew, the row drifts so gaps open, and the thumbnail and meta lag on a heavier spring. Mass and delay vary by row and by distance from the viewport centre so a wave travels through the list; a hard stop adds a kick, giving 1 to 2 visible rebounds. The stretch is capped by the free space around each title. On hover or focus the image opens from a strip and slides into colour while the number flips to the accent. Paused off-screen; reduced motion gives a static list that keeps the hover image.",
+  "scores": {
+    "reach": 3,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 3
+  },
+  "status": "built",
+  "category": "text",
+  "provenance": "original, built from a concept description",
+  "site_types": [
+    "portfolio",
+    "studio",
+    "agency",
+    "restaurant",
+    "store",
+    "magazine"
+  ],
+  "craft_score": 2,
+  "display_name": "Elastic Index",
+  "art_direction": "Cool grey-white ground, near-black Anton titles at poster scale in one strong column, hairline rules, DM Sans for numbers and meta, a single cobalt accent that appears only on the hovered or focused row.",
+  "owner_settings": [
+    "Items",
+    "Stretch",
+    "Springiness",
+    "Show numbers",
+    "Label"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Scrolls the page (wheel, trackpad, touch or keyboard) and the rows stretch and ripple; hovers, taps or tabs to a row to slide its image in and flip its number; clicks or presses Enter to follow the row's link.",
+  "selectable_parts": [
+    "Row",
+    "Row number",
+    "Row title",
+    "Row image",
+    "Year",
+    "Meta text",
+    "Row divider"
+  ]
+}

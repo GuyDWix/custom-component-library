@@ -1,0 +1,134 @@
+.root {
+  --accent: #f6f3ea;
+  --field: #1c2cf0;
+  position: relative;
+  container-type: inline-size;
+  inline-size: 100%;
+  overflow: hidden;
+  padding-block: clamp(28px, 4cqi, 64px);
+  background: var(--field);
+  color: var(--accent);
+  font-family: 'Anton', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rootTilt {
+  padding-block: clamp(56px, 9cqi, 150px);
+}
+
+.reader {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12em;
+  font-size: clamp(4.25rem, 15.5cqi, 14rem);
+}
+
+.bandTilt {
+  inline-size: 112%;
+  margin-inline-start: -6%;
+  rotate: -4deg;
+}
+
+.track {
+  display: flex;
+  inline-size: max-content;
+  will-change: transform;
+}
+
+.copy {
+  display: flex;
+  flex: none;
+}
+
+.unit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.2em;
+  padding-inline-end: 0.2em;
+}
+
+.word {
+  color: var(--accent);
+  font-size: 1em;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 1.06;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wordOutline {
+  color: var(--field);
+  -webkit-text-stroke: 0.03em var(--accent);
+  paint-order: stroke fill;
+}
+
+.chip {
+  display: block;
+  flex: none;
+  inline-size: 1.18em;
+  block-size: 0.7em;
+  overflow: hidden;
+  border-radius: 999px;
+  background: linear-gradient(140deg, #8f99ff, #0f1aa8);
+}
+
+.chipImg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.star {
+  display: block;
+  flex: none;
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  margin-inline: 0.08em;
+  fill: var(--accent);
+  rotate: var(--spin, 0deg);
+}
+
+.pause {
+  position: absolute;
+  inset-block-end: 14px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--accent);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.pause:hover {
+  border-color: var(--accent);
+}
+
+.pause:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.pauseIcon {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: currentColor;
+}

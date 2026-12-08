@@ -1,29 +1,18 @@
 .root {
-  --hp-accent: #dc4b2f;
-  --hp-stage: #f1ece1;
-  --hp-frame: rgba(62, 48, 39, 0.14);
-  --hp-paper: #fbf6ec;
-  --hp-ink: #3e3027;
-  --hp-muted: #7d6a5b;
-  --hp-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hp-font: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --hp-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --hp-spring: cubic-bezier(0.24, 1.3, 0.32, 1);
-  --hp-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
   container-type: inline-size;
-  padding: 14px;
-  border-radius: 18px;
-  border: 1px solid var(--hp-frame);
-  background: var(--hp-stage);
-  color: var(--hp-ink);
+  color: #3e3027;
   font-family: var(--hp-font);
 }
 
 .root ::selection {
-  background: color-mix(in srgb, var(--hp-accent) 26%, transparent);
+  background: color-mix(in srgb, #dc4b2f 26%, transparent);
 }
 
 .frame {
@@ -37,6 +26,18 @@
   /* no clipping: notes may reach past the photo edge when a pin sits close to it */
 }
 
+.photoClip {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.photoDepth {
+  position: absolute;
+  inset: 0;
+}
+
 .photo {
   position: absolute;
   inset: 0;
@@ -45,6 +46,53 @@
   object-fit: cover;
   border-radius: 10px;
   filter: saturate(0.92) contrast(1.03);
+  transition:
+    transform 1s var(--hp-ease-out),
+    transform-origin 0.8s var(--hp-ease-out);
+}
+
+/* the rest of the photo softens and dims around the open pin; the pin's own spot stays clear and a touch brighter */
+.spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
+    rgba(255, 255, 255, 0.16) 0,
+    rgba(255, 255, 255, 0) 80px,
+    rgba(20, 15, 10, 0.22) 280px
+  );
+  -webkit-backdrop-filter: blur(0.75px);
+  backdrop-filter: blur(0.75px);
+  -webkit-mask-image: radial-gradient(
+    circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
+    transparent 70px,
+    #000 250px
+  );
+  mask-image: radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%), transparent 70px, #000 250px);
+  pointer-events: none;
+  animation: hp-spot-in 0.7s var(--hp-ease-out) both;
+}
+
+.spotlightLeaving {
+  animation: hp-spot-out 0.3s ease-in forwards;
+}
+
+@keyframes hp-spot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hp-spot-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 .photoEmpty {
@@ -52,17 +100,8 @@
   inset: 0;
   border-radius: 10px;
   background-color: #ece5d8;
-  background-image: radial-gradient(color-mix(in srgb, var(--hp-ink) 8%, transparent) 1px, transparent 1.4px);
+  background-image: radial-gradient(color-mix(in srgb, #3e3027 8%, transparent) 1px, transparent 1.4px);
   background-size: 16px 16px;
-}
-
-.keyline {
-  position: absolute;
-  inset: 10px;
-  z-index: 1;
-  border: 1px solid rgba(255, 253, 248, 0.55);
-  border-radius: 6px;
-  pointer-events: none;
 }
 
 .spot {
@@ -75,7 +114,7 @@
   margin-block-start: -22px;
   margin-inline-start: -22px;
   animation: hp-arrive 0.6s var(--hp-ease-out) backwards;
-  animation-delay: calc(180ms + var(--i) * 110ms);
+  animation-delay: calc(0.21s + var(--px) * 0.0107s);
 }
 
 @keyframes hp-arrive {
@@ -110,84 +149,113 @@
   pointer-events: none;
 }
 
+/* soft ripple behind the pin: one calm pulse, no glow */
 .halo::before {
   content: '';
   position: absolute;
-  inset: 15%;
+  inset: 18%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--hp-accent) 55%, transparent), transparent 72%);
-  animation: hp-breathe 3.4s ease-in-out infinite;
+  background: rgba(255, 255, 255, 0.4);
+  opacity: 0;
+  animation: hp-ripple 3s var(--hp-ease-out) infinite;
 }
 
+@keyframes hp-ripple {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+/* glass edge: a 1px gradient line, bright in some places and clear in others */
 .halo::after {
   content: '';
   position: absolute;
-  inset: 30%;
+  inset: 0;
+  margin: auto;
+  inline-size: 34px;
+  block-size: 34px;
+  box-sizing: border-box;
   border-radius: 50%;
-  border: 1.5px solid var(--hp-accent);
-  opacity: 0;
-  animation: hp-ring 3.4s var(--hp-ease-out) infinite;
+  padding: 1px;
+  background: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.14) 38%,
+    rgba(255, 255, 255, 0) 55%,
+    rgba(255, 255, 255, 0.36) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  transition: transform 0.4s var(--hp-spring);
 }
 
-@keyframes hp-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  50% {
-    transform: scale(1.22);
-    opacity: 0.9;
-  }
+.pin:hover .halo::after,
+.pinOpen .halo::after {
+  transform: scale(1.12);
 }
 
-@keyframes hp-ring {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.6;
-  }
-  70% {
-    opacity: 0;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
+/* the pin itself: a translucent white ring around a solid inner dot */
+.pin::before,
 .pin::after {
   content: '';
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: 16px;
-  block-size: 16px;
-  margin-block-start: -8px;
-  margin-inline-start: -8px;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--hp-accent) 45%, white), var(--hp-accent) 62%);
-  box-shadow:
-    0 0 0 2px rgba(255, 253, 248, 0.92),
-    0 2px 8px color-mix(in srgb, var(--hp-ink) 40%, transparent);
   transition:
-    transform 0.35s var(--hp-ease-out),
-    box-shadow 0.35s var(--hp-ease-out);
+    transform 0.4s var(--hp-spring),
+    background-color 0.25s var(--hp-ease-out),
+    border-color 0.25s var(--hp-ease-out);
+}
+
+.pin::before {
+  inline-size: 34px;
+  block-size: 34px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04));
+  -webkit-backdrop-filter: blur(7px) saturate(1.3);
+  backdrop-filter: blur(7px) saturate(1.3);
+  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.12);
+}
+
+.pin::after {
+  inline-size: 8px;
+  block-size: 8px;
+  background-color: #ffffff;
+}
+
+.pin:hover::before {
+  transform: scale(1.12);
 }
 
 .pin:hover::after {
+  transform: scale(1.2);
+}
+
+.pinOpen::before,
+.pinOpen:hover::before {
+  transform: scale(1.12);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.1));
+}
+
+.pinOpen::after,
+.pinOpen:hover::after {
   transform: scale(1.3);
 }
 
-.pinOpen::after {
-  transform: scale(1.4);
-  box-shadow:
-    0 0 0 2px rgba(255, 253, 248, 0.95),
-    0 0 0 6px color-mix(in srgb, var(--hp-accent) 32%, transparent),
-    0 3px 10px color-mix(in srgb, var(--hp-ink) 38%, transparent);
-}
-
 .pin:focus-visible {
-  outline: 2px solid var(--hp-accent);
+  outline: 2px solid #dc4b2f;
   outline-offset: 4px;
   border-radius: 50%;
 }
@@ -199,79 +267,356 @@
 }
 
 .anchorRight {
-  inset-inline-start: calc(var(--px) * 1% + 30px);
-  max-inline-size: min(300px, calc(100% - var(--px) * 1% - 44px));
+  inset-inline-start: calc(var(--px) * 1% + 46px);
+  max-inline-size: min(210px, calc(100% - var(--px) * 1% - 60px));
 }
 
 .anchorLeft {
-  inset-inline-end: calc(100% - var(--px) * 1% + 30px);
-  max-inline-size: min(300px, calc(var(--px) * 1% - 44px));
+  inset-inline-end: calc(100% - var(--px) * 1% + 46px);
+  max-inline-size: min(210px, calc(var(--px) * 1% - 60px));
 }
 
+/* the note is placed so a straight line from the pin always meets its side */
 .anchorMid {
   inset-block-start: calc(var(--py) * 1%);
   transform: translateY(-50%);
 }
 
 .anchorBelow {
-  inset-block-start: calc(var(--py) * 1% + 32px);
+  inset-block-start: calc(var(--py) * 1% - 24px);
 }
 
 .anchorAbove {
-  inset-block-start: calc(var(--py) * 1% - 32px);
+  inset-block-start: calc(var(--py) * 1% + 24px);
   transform: translateY(-100%);
 }
 
+/* used only when a side note would cover the corner card: opens below the pin, kept inside the photo */
+.anchorDown {
+  inline-size: min(200px, calc(100% - 24px));
+  inset-block-start: calc(var(--py) * 1% + 46px);
+  inset-inline-start: clamp(
+    max(12px, calc(var(--px) * 1% - 180px)),
+    calc(var(--px) * 1% - 100px),
+    min(calc(100% - 200px), calc(var(--px) * 1% - 20px))
+  );
+}
+
+/* opens above the pin, for pins that ask for it */
+.anchorUp {
+  inline-size: min(200px, calc(100% - 24px));
+  inset-block-end: calc(100% - var(--py) * 1% + 46px);
+  inset-inline-start: clamp(
+    max(12px, calc(var(--px) * 1% - 180px)),
+    calc(var(--px) * 1% - 100px),
+    min(calc(100% - 200px), calc(var(--px) * 1% - 20px))
+  );
+}
+
+/* line from the pin to the note (sits inside the pin's box) */
+.connector {
+  position: absolute;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.95);
+  filter: drop-shadow(0 0 1px rgba(20, 14, 10, 0.4));
+  pointer-events: none;
+  animation: hp-line-in 0.3s var(--hp-ease-out) both;
+}
+
+.connectorRight,
+.connectorLeft {
+  inset-block-start: calc(50% - 0.75px);
+  inline-size: 29px;
+  block-size: 1.5px;
+}
+
+.connectorRight {
+  inset-inline-start: calc(50% + 17px);
+  transform-origin: left center;
+}
+
+.connectorLeft {
+  inset-inline-end: calc(50% + 17px);
+  transform-origin: right center;
+}
+
+.connectorDown {
+  inset-inline-start: calc(50% - 0.75px);
+  inset-block-start: calc(50% + 17px);
+  inline-size: 1.5px;
+  block-size: 29px;
+  transform-origin: center top;
+  animation-name: hp-line-down;
+}
+
+.connectorUp {
+  inset-inline-start: calc(50% - 0.75px);
+  inset-block-end: calc(50% + 17px);
+  inline-size: 1.5px;
+  block-size: 29px;
+  transform-origin: center bottom;
+  animation-name: hp-line-down;
+}
+
+@keyframes hp-line-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hp-line-down {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* the opened note: a light frosted card over a blurred photo */
 .note {
   pointer-events: auto;
   position: relative;
   box-sizing: border-box;
-  padding: 13px 15px 12px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--hp-ink) 10%, transparent);
-  background: var(--hp-paper);
-  box-shadow:
-    0 16px 36px -14px color-mix(in srgb, var(--hp-ink) 42%, transparent),
-    0 4px 12px -6px color-mix(in srgb, var(--hp-ink) 24%, transparent);
-  animation: hp-note-in 0.34s var(--hp-spring) both;
+  padding: 12px 14px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.42);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  color: #2b211b;
+  animation: hp-note-in 0.6s cubic-bezier(0.32, 0.72, 0, 1) 0.1s backwards;
 }
 
+/* the note grows out of its pin: it starts as a small glass disc where the line ends, then opens up into the card */
 @keyframes hp-note-in {
   from {
+    clip-path: inset(var(--ct, 0px) var(--cr, 0px) var(--cb, 0px) var(--cl, 0px) round 14px);
+  }
+  to {
+    clip-path: inset(0px 0px 0px 0px round 14px);
+  }
+}
+
+@keyframes hp-note-out {
+  from {
+    clip-path: inset(0px 0px 0px 0px round 14px);
+  }
+  to {
+    clip-path: inset(var(--ct, 0px) var(--cr, 0px) var(--cb, 0px) var(--cl, 0px) round 14px);
+  }
+}
+
+@keyframes hp-body-in {
+  from {
     opacity: 0;
-    transform: scale(0.7);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0);
   }
 }
 
-.note::after {
+.noteLeaving {
+  animation: hp-note-out 0.3s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+.noteBody {
+  animation: hp-body-in 0.4s var(--hp-ease-out) 0.3s backwards;
+}
+
+.noteLeaving .noteBody {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.12s linear;
+}
+
+/* glass edge: 1px gradient line, bright in some places and clear in others */
+.note::after,
+.chip::after {
   content: '';
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
   border-radius: inherit;
-  background-image: var(--hp-noise);
-  opacity: 0.05;
-  mix-blend-mode: multiply;
+  padding: 1px;
+  background: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.3) 35%,
+    rgba(255, 255, 255, 0.05) 60%,
+    rgba(255, 255, 255, 0.85) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
   pointer-events: none;
 }
 
-.noteTitle {
-  margin: 0 0 3px;
-  font-size: 15px;
+/* small glass chip in the top-left corner: how many pins there are; it opens the list of items below it */
+.chipWrap {
+  position: absolute;
+  z-index: 6;
+  inset-block-start: 24px;
+  inset-inline-start: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.chip {
+  position: relative;
+  box-sizing: border-box;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  block-size: 28px;
+  padding: 2px 14px 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  color: #2b211b;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: hp-chip-in 0.7s var(--hp-ease-out) 0.3s backwards;
+}
+
+.chipNumber {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chipChevron {
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline-start: 2px;
+  transition: transform 0.3s var(--hp-ease-out);
+}
+
+.chipChevronOpen {
+  transform: rotate(180deg);
+}
+
+.chip:focus-visible,
+.chipItemButton:focus-visible {
+  outline: 2px solid #dc4b2f;
+  outline-offset: 2px;
+}
+
+.chipList {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  min-inline-size: 180px;
+  max-inline-size: min(280px, 70cqi);
+  max-block-size: 60cqi;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.42);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  color: #2b211b;
+  scrollbar-width: thin;
+  animation: hp-list-in 0.3s var(--hp-ease-out) backwards;
+}
+
+.chipItemButton {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
   line-height: 1.3;
-  font-weight: 650;
-  letter-spacing: -0.012em;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.2s var(--hp-ease-out);
+}
+
+.chipItemButton:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.chipItemNumber {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: rgba(43, 33, 27, 0.6);
+}
+
+.chipItemName {
+  min-inline-size: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@keyframes hp-list-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hp-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.noteHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block-end: 3px;
+}
+
+.noteTitle {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .noteText {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--hp-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(43, 33, 27, 0.78);
   font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
 }
@@ -280,13 +625,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 30px;
-  block-size: 30px;
-  margin-block-start: 10px;
-  border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--hp-ink) 14%, transparent);
-  background: color-mix(in srgb, var(--hp-stage) 45%, var(--hp-paper));
-  color: var(--hp-ink);
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+  margin-inline-start: auto;
+  margin-block-start: -1px;
+  border-radius: 50%;
+  border: 1px solid rgba(43, 33, 27, 0.16);
+  background: rgba(255, 255, 255, 0.5);
+  color: #2b211b;
   transition:
     background-color 0.25s var(--hp-ease-out),
     color 0.25s var(--hp-ease-out),
@@ -294,69 +641,104 @@
 }
 
 .noteLink:hover {
-  background: var(--hp-accent);
-  border-color: var(--hp-accent);
-  color: #fff;
+  background: #2b211b;
+  border-color: #2b211b;
+  color: #ffffff;
 }
 
 .noteLink:focus-visible {
-  outline: 2px solid var(--hp-accent);
+  outline: 2px solid #2b211b;
   outline-offset: 2px;
 }
 
 .noteLinkIcon {
   display: block;
-  inline-size: 12px;
-  block-size: 12px;
+  inline-size: 9px;
+  block-size: 9px;
 }
 
-.captionRow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 12px 2px 0;
+.waiting .spot,
+.waiting .chip {
+  animation: none;
+  opacity: 0;
 }
 
-.captionTick {
-  flex: none;
-  inline-size: 6px;
-  block-size: 6px;
-  border-radius: 2px;
-  background: var(--hp-accent);
+.still .photo {
+  transition: none;
 }
 
-.caption {
-  font-size: 14px;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
-  color: var(--hp-muted);
+
+.still .pin {
+  transform: none;
 }
 
 .still .spot,
+.still .chip,
+.still .chipList,
+.still .spotlight,
+.still .connector,
+.still .noteBody,
 .still .note {
   animation: none;
 }
 
 .still .halo::before {
   animation: none;
-  opacity: 0.6;
-}
-
-.still .halo::after {
-  animation: none;
   opacity: 0;
 }
 
 .paused .spot,
+.paused .chip,
+.paused .spotlight,
+.paused .connector,
 .paused .halo::before,
-.paused .halo::after,
+.paused .noteBody,
 .paused .note {
   animation-play-state: paused;
+}
+
+@keyframes hp-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hp-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
 @container (width < 34rem) {
   .photoArea {
     aspect-ratio: 4 / 3;
+  }
+
+  .chipWrap {
+    inset-block-start: 14px;
+    inset-inline-start: 14px;
+  }
+
+  .chip {
+    block-size: 26px;
+    padding: 2px 12px 0;
+  }
+
+  .spotlight {
+    background: radial-gradient(
+      circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
+      rgba(255, 255, 255, 0.16) 0,
+      rgba(255, 255, 255, 0) 56px,
+      rgba(20, 15, 10, 0.22) 190px
+    );
+    -webkit-mask-image: radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%), transparent 50px, #000 170px);
+    mask-image: radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%), transparent 50px, #000 170px);
   }
 
   .spot {
@@ -366,31 +748,55 @@
     margin-inline-start: -26px;
   }
 
+  .pin::before,
+  .halo::after {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+
   .pin::after {
-    inline-size: 20px;
-    block-size: 20px;
-    margin-block-start: -10px;
-    margin-inline-start: -10px;
+    inline-size: 10px;
+    block-size: 10px;
   }
 
   .anchorRight,
-  .anchorLeft {
+  .anchorLeft,
+  .anchorDown,
+  .anchorUp {
     inset-inline-start: 12px;
     inset-inline-end: 12px;
     max-inline-size: none;
+    inline-size: auto;
   }
 
   .anchorAbove,
   .anchorMid,
-  .anchorBelow {
+  .anchorBelow,
+  .anchorDown,
+  .anchorUp {
     inset-block-start: auto;
     inset-block-end: 12px;
     transform: none;
   }
 
+  .connector {
+    display: none;
+  }
+
+  /* on phones the note is a card at the bottom: it slides up instead of growing from the pin */
   .note {
-    max-block-size: 55cqi;
+    animation: hp-sheet-in 0.35s var(--hp-ease-out) backwards;
+  }
+
+  .noteLeaving {
+    animation: hp-sheet-out 0.22s ease-in forwards;
+  }
+
+  .noteBody {
+    max-block-size: 52cqi;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(43, 33, 27, 0.3) transparent;
   }
 }

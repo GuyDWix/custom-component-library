@@ -3,24 +3,20 @@ import FoldedPaperHeadline from './Component';
 import type { FoldedPaperHeadlineProps } from './Component';
 
 const worst: FoldedPaperHeadlineProps = {
-  headline: 'Alexandria Montgomery-Vanderhoeven Presents the Annual Origami & Craft Symposium 2026',
-  foldCount: 9,
+  items: Array.from({ length: 5 }, (_, i) => ({
+    tag: i === 0 ? 'Extraordinarily long category name' : 'Express',
+    title: i === 0 ? 'An extraordinarily long headline that keeps going and going well past any sensible length' : i === 1 ? 'Go.' : 'Make it bold.',
+  })),
 };
 
-// The component is a full-bleed band. The stage is the studio around it: the band sits centered with a little room above
-// and below, and its edges feather into the same dark ground so it reads as one lit scene, not a box on a void.
+// The component is just the strip; the stage only supplies a cream page behind it.
 const stage = {
   minHeight: '100vh',
+  padding: 'clamp(16px, 4vw, 56px)',
   boxSizing: 'border-box' as const,
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  alignContent: 'center',
-  background: 'radial-gradient(90% 70% at 50% 50%, #1b120c 0%, #0e0805 100%)',
-};
-
-const feather = {
-  WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%)',
-  maskImage: 'linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%)',
+  placeItems: 'center',
+  background: 'transparent',
 };
 
 export default function Preview() {
@@ -29,7 +25,7 @@ export default function Preview() {
 
   return (
     <div style={stage}>
-      <div style={feather}>
+      <div style={{ width: '100%', maxWidth: 1100 }}>
         <FoldedPaperHeadline {...(isWorst ? worst : {})} />
       </div>
     </div>

@@ -1,0 +1,61 @@
+{
+  "id": "g03",
+  "job": "An event pass or membership card that behaves like a physical security-printed card: tilting it shifts the foil strip, lights the guilloche seal and separates its printed layers in depth.",
+  "name": "HoloPassCard",
+  "tier": "showpiece",
+  "notes": "Scores are the builder's estimate (no judge scores were on the card). Known weak points: the small kinegram tile block at the end of the foil strip reads coarser than the guilloche seal; the microprint (ring around the seal, line in the strip) is deliberately about 4 to 5px as decorative security print, hidden from screen readers, so it is below the 12px text floor by design. The idle sweep runs continuously with no pause control; Idle motion can be switched off. Real device orientation on iOS and Android was not tested on hardware, only with simulated events. The preview accepts ?sensor=granted or ?sensor=denied to imitate a phone that asks for motion access.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "self-assessed 3, pending owner review",
+    "render": "pass (1280, 375, worst case, pointer, keyboard, simulated sensor granted and denied)"
+  },
+  "mobile": "The whole pass is sized in container units, so it is the same composition at 375 and at 1280 (the component caps itself at 26rem wide and keeps a 1rem gutter so the hanging rotation never touches the edge). Touch drag tilts it with vertical page scrolling left alone (touch-action: pan-y). Device tilt is calibrated to the angle the phone is held at when it is enabled. The Enable tilt button is rendered only on touch devices whose browser requires a tap for motion access; it becomes an outlined 'Tilt is on' toggle, or is replaced by the denied message.",
+  "motion": "Entrance: the pass swings in on its lanyard (underdamped pendulum), the foil sweeps across as the tilt settles, the seal engraves itself ring by ring, the strip wipes in and the type rises in a stagger. Interaction: tilt runs on a critically damped spring; the pendulum swing lags and overshoots it; the specular sheen, the strip's hue phase and specular band, the seal's two spectral gradients and its light mask, four parallax layers and the contact shadow all follow the same two smoothed values. Idle: a slow breathing sweep after 1.4s without input, stopped off-screen. Reduced motion: no entrance, no idle, no swing; direct tilt stays at 40 percent strength.",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "cards",
+  "provenance": "original, built from concept card g03",
+  "site_types": [
+    "events",
+    "membership",
+    "conference",
+    "club",
+    "portfolio"
+  ],
+  "craft_score": 3,
+  "display_name": "Holo Pass Card",
+  "art_direction": "Matte black lanyard pass with crisp white Space Grotesk and huge tabular numerals; the only colour is security foil: one diffraction strip and one large generated guilloche seal that bleeds off the edge. Material and light on the card only; the button is flat.",
+  "owner_settings": [
+    "Event name",
+    "Holder name",
+    "Role",
+    "Pass number",
+    "Date",
+    "Venue",
+    "Tilt strength",
+    "Idle motion",
+    "Enable tilt label",
+    "Tilt on label",
+    "Tilt denied label"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Moves the pointer over the pass to tilt it (it springs back on leave); on touch, drags it; with the keyboard, focuses the pass and uses the arrow keys (Escape levels it). On phones the pass follows the device's tilt: automatically where no permission is needed, or after tapping the Enable tilt button where the phone asks first. If the phone refuses, a short message says so and dragging still works.",
+  "selectable_parts": [
+    "Card plate",
+    "Event name",
+    "Date and venue line",
+    "Pass number",
+    "Foil strip",
+    "Hologram seal",
+    "Holder name",
+    "Role",
+    "Lanyard strap",
+    "Enable tilt button",
+    "Tilt denied message"
+  ]
+}

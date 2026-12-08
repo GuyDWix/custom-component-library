@@ -9,12 +9,7 @@ export interface RedlineSegment {
 
 export interface RedlineRevisionTextProps {
   segments?: RedlineSegment[];
-  label?: string;
   note?: string;
-  textColor?: string;
-  strikeColor?: string;
-  insertColor?: string;
-  paperColor?: string;
   className?: string;
 }
 
@@ -39,6 +34,7 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
 const isEdit = (s: RedlineSegment) => Boolean(s.replacement && s.replacement !== s.text);
 const typeScale = (chars: number) => Math.min(1, Math.max(0.5, Math.sqrt(70 / Math.max(chars, 1))));
 const sec = (n: number) => `${n.toFixed(2)}s`;
+const leadingPunct = (text: string) => /^[.,;:!?)\]»”’…]+/.exec(text)?.[0] ?? '';
 const cx = (...names: (string | false)[]) => names.filter(Boolean).join(' ');
 
 function buildCues(segments: RedlineSegment[]) {
@@ -57,12 +53,7 @@ function buildCues(segments: RedlineSegment[]) {
 
 export default function RedlineRevisionText({
   segments = defaultSegments,
-  label = 'Galley proof · Homepage, line 1',
   note = 'Sharper. Ship it. — R.',
-  textColor = '#26282d',
-  strikeColor = '#e23d1a',
-  insertColor = '#1e3fae',
-  paperColor = '#fcfbf6',
   className,
 }: RedlineRevisionTextProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -130,10 +121,6 @@ export default function RedlineRevisionText({
   const run = phase === 'run';
   const idle = phase === 'idle';
   const rootStyle = {
-    '--rrt-text': textColor,
-    '--rrt-strike': strikeColor,
-    '--rrt-insert': insertColor,
-    '--rrt-paper': paperColor,
     '--rrt-play': visible ? 'running' : 'paused',
     '--rrt-scale': typeScale(finalText.length).toFixed(3),
   } as CSSProperties;
@@ -146,42 +133,49 @@ export default function RedlineRevisionText({
       onPointerEnter={onPointerEnter}
       onAnimationEnd={onAnimationEnd}
     >
-      <div className={styles.underSheet} aria-hidden="true" />
       <div className={styles.sheet}>
         <div className={styles.grain} aria-hidden="true" />
-        <div className={styles.cropMarks} aria-hidden="true" />
-        <div className={styles.slug}>
-          {label && <span className={styles.label}>{label}</span>}
-        </div>
 
         <p className={styles.srOnly}>{finalText}</p>
         <p key={runId} className={styles.sentence} aria-hidden="true">
           {segments.map((s, i) => {
             const cue = cues[i];
-            if (!cue) return <span key={i}>{s.text}</span>;
+            const lead = cues[i - 1] ? leadingPunct(s.text) : '';
+            if (!cue) return <span key={i}>{s.text.slice(lead.length)}</span>;
+            const tail = cues[i + 1] ? '' : leadingPunct(segments[i + 1]?.text ?? '');
             const cueStyle = {
               '--strike-at': sec(cue.strikeAt),
-              '--caret-at': sec(cue.caretAt),
               '--write-at': sec(cue.writeAt),
               '--write-for': sec(cue.writeFor),
+              '--mark-at': sec(cue.writeAt + cue.writeFor - 0.05),
             } as CSSProperties;
             const last = i === lastEdit && !note;
+            const marked = i === lastEdit;
             return (
-              <span key={i} className={styles.edit} style={cueStyle}>
+              <span key={i} className={styles.glue}>
+              <span className={styles.edit} style={cueStyle}>
                 <span className={styles.old}>
-                  <span className={cx(styles.strike, idle && styles.strikeIdle, run && styles.strikeRun)}>{s.text}</span>
+                  {s.text && (
+                    <span className={cx(styles.strike, idle && styles.strikeIdle, run && styles.strikeRun)}>{s.text}</span>
+                  )}
                 </span>
                 <span className={styles.insertWrap}>
                   <span
-                    className={cx(styles.insert, idle && styles.insertIdle, run && styles.insertRun)}
+                    className={cx(
+                      styles.insert,
+                      idle && styles.insertIdle,
+                      run && styles.insertRun,
+                      marked && styles.mark,
+                      marked && idle && styles.markIdle,
+                      marked && run && styles.markRun,
+                    )}
                     data-last={last ? '1' : undefined}
                   >
                     {s.replacement}
                   </span>
                 </span>
-                <svg className={cx(styles.caret, idle && styles.caretIdle, run && styles.caretRun)} viewBox="0 0 24 14">
-                  <path d="M2.5 12.5 C 7 9, 10 5, 12 1.8 C 14 5, 17 9, 21.5 12.5" />
-                </svg>
+              </span>
+              {tail}
               </span>
             );
           })}

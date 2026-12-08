@@ -1,0 +1,396 @@
+/* Word Cylinder
+   Words: Archivo (Wix catalog). Counter: JetBrains Mono (Wix catalog).
+   Named here only - the faces are never loaded from this file. */
+
+.root {
+  --accent: #d9480f;
+
+  container-type: inline-size;
+  position: relative;
+  inline-size: 100%;
+  overflow: hidden;
+  background: #0b0b0c;
+  color: #f3f2ef;
+  -webkit-font-smoothing: antialiased;
+}
+
+.measure {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  block-size: 0;
+  inline-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.measureSpan {
+  position: absolute;
+  white-space: pre;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 100px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* A faint pool of light behind the word that faces the visitor. */
+.glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse var(--glow-w) 38% at var(--glow-x) var(--cy),
+    #1c1b1a 0%,
+    #0b0b0c 70%
+  );
+  pointer-events: none;
+}
+
+.line {
+  position: absolute;
+  inset-inline: var(--pad);
+  block-size: 1px;
+  background: #2e2c2a;
+  pointer-events: none;
+}
+
+/* ------------------------------ the reel ---------------------------- */
+
+.lens {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.reel {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  transform-style: preserve-3d;
+}
+
+.word {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  white-space: nowrap;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: #f3f2ef;
+  will-change: transform, opacity;
+}
+
+.mark {
+  color: var(--accent);
+}
+
+.fadeTop {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: var(--fade-top);
+  background: linear-gradient(to bottom, #0b0b0c 0%, #0b0b0c 30%, rgba(11, 11, 12, 0) 100%);
+  pointer-events: none;
+}
+
+.fadeBottom {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--fade-bottom);
+  background: linear-gradient(to top, #0b0b0c 0%, #0b0b0c 30%, rgba(11, 11, 12, 0) 100%);
+  pointer-events: none;
+}
+
+/* Covers the reel so the whole block can be clicked or dragged to turn it. */
+.turn {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.turnDragging {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grabbing;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.turn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+/* ----------------------------- the counter -------------------------- */
+
+.counter {
+  position: absolute;
+  inset-inline-start: var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.counterCompact {
+  position: absolute;
+  inset-inline-end: var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.counterDot {
+  display: inline-block;
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--accent);
+}
+
+.counterNow {
+  color: #f3f2ef;
+}
+
+.counterTotal {
+  color: #96918b;
+}
+
+/* ------------------------------ the text ---------------------------- */
+
+.text {
+  position: absolute;
+  display: grid;
+  pointer-events: none;
+}
+
+.captions {
+  grid-area: 1 / 1;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.captionItem {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0;
+}
+
+.caption {
+  margin: 0;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.002em;
+  color: #c8c4be;
+  overflow-wrap: break-word;
+}
+
+.ending {
+  grid-area: 1 / 1;
+}
+
+.subline {
+  margin: 0;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: #f3f2ef;
+  overflow-wrap: break-word;
+}
+
+.footnote {
+  margin: 14px 0 0;
+  font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #96918b;
+  overflow-wrap: break-word;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------- progress marks ------------------------ */
+
+.progress {
+  position: absolute;
+  inset-inline: var(--pad);
+  inset-block-end: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.progressCompact {
+  position: absolute;
+  inset-inline: var(--pad);
+  inset-block-end: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tick {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  block-size: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tickBar {
+  display: block;
+  inline-size: 100%;
+  block-size: 2px;
+  background: #2e2c2a;
+  transition: background-color 240ms ease;
+}
+
+.tickBarPast {
+  display: block;
+  inline-size: 100%;
+  block-size: 2px;
+  background: #65615c;
+  transition: background-color 240ms ease;
+}
+
+.tickBarActive {
+  display: block;
+  inline-size: 100%;
+  block-size: 2px;
+  background: var(--accent);
+  transition: background-color 240ms ease;
+}
+
+.pause {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  margin: 0;
+  margin-inline-start: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #96918b;
+  cursor: pointer;
+}
+
+.pause:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.iconPause {
+  display: block;
+  inline-size: 8px;
+  block-size: 10px;
+  background: linear-gradient(
+    to right,
+    currentColor 0,
+    currentColor 34%,
+    transparent 34%,
+    transparent 66%,
+    currentColor 66%,
+    currentColor 100%
+  );
+}
+
+.iconPlay {
+  display: block;
+  inline-size: 9px;
+  block-size: 10px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* ------------------------- wider frames only ------------------------ */
+
+@container (min-width: 760px) {
+  .subline {
+    font-size: 20px;
+  }
+}
+
+@media (hover: hover) {
+  .pause:hover {
+    color: #f3f2ef;
+  }
+}
+
+/* ------------------------- reduced motion --------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    will-change: auto;
+  }
+
+  .tickBar,
+  .tickBarPast,
+  .tickBarActive {
+    transition: none;
+  }
+}

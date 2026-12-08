@@ -4,13 +4,16 @@ import styles from './Component.module.css';
 
 export interface ShortlistItem {
   image?: string;
+  imageAlt?: string;
   title: string;
   note?: string;
+  brand?: string;
+  tag?: string;
 }
 
 export interface ShortlistSwipeDeckProps {
   items?: ShortlistItem[];
-  eyebrow?: string;
+  heading?: string;
   keepLabel?: string;
   skipLabel?: string;
   trayTitle?: string;
@@ -19,20 +22,17 @@ export interface ShortlistSwipeDeckProps {
   enquireLink?: string;
   doneTitle?: string;
   restartLabel?: string;
-  accentColor?: string;
-  cardColor?: string;
+  removeLabel?: string;
   className?: string;
 }
 
-const photo = (id: string) => `https://images.unsplash.com/photo-${id}?w=720&h=720&fit=crop&auto=format&q=80`;
-
 export const defaultItems: ShortlistItem[] = [
-  { image: photo('1555041469-a586c61ea9bc'), title: 'Fern Velvet Sofa', note: 'Deep green three-seater on solid oak legs. Made to order in six weeks.' },
-  { image: photo('1567538096630-e0c55bd6374c'), title: 'Pearl Boudoir Chair', note: 'Button-tufted cream upholstery on whitewashed turned legs.' },
-  { image: photo('1507473885765-e6ed057f782c'), title: 'Graphite Arc Lamp', note: 'Matte steel floor lamp with a tilting shade for reading corners.' },
-  { image: photo('1503602642458-232111445657'), title: 'Pale Ash Stool', note: 'Counter-height stool in limed ash. Sold singly or as a pair.' },
-  { image: photo('1540574163026-643ea20ade25'), title: 'Saddle Leather Sofa', note: 'Vegetable-tanned leather that softens and darkens with every year.' },
-  { image: photo('1493663284031-b7e3aefcae8e'), title: 'Dove Chesterfield', note: 'Deep-buttoned grey linen with a low, generous seat.' },
+  { image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=720&h=720&fit=crop&auto=format&q=80', title: 'Fern Velvet Sofa', brand: 'Fernwood Studio', tag: 'Sofa', note: 'Deep green three-seater on solid oak legs. Made to order in six weeks.' },
+  { image: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=720&h=720&fit=crop&auto=format&q=80', title: 'Pearl Boudoir Chair', brand: 'Maison Lune', tag: 'Chair', note: 'Button-tufted cream upholstery on whitewashed turned legs.' },
+  { image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=720&h=720&fit=crop&auto=format&q=80', title: 'Graphite Arc Lamp', brand: 'Northline Home', tag: 'Lighting', note: 'Matte steel floor lamp with a tilting shade for reading corners.' },
+  { image: 'https://images.unsplash.com/photo-1503602642458-232111445657?w=720&h=720&fit=crop&auto=format&q=80', title: 'Pale Ash Stool', brand: 'Oak & Ash', tag: 'Stool', note: 'Counter-height stool in limed ash. Sold singly or as a pair.' },
+  { image: 'https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=720&h=720&fit=crop&auto=format&q=80', title: 'Saddle Leather Sofa', brand: 'Saddle & Co', tag: 'Leather', note: 'Vegetable-tanned leather that softens and darkens with every year.' },
+  { image: 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=720&h=720&fit=crop&auto=format&q=80', title: 'Dove Chesterfield', brand: 'Dove House', tag: 'Sofa', note: 'Deep-buttoned grey linen with a low, generous seat.' },
 ];
 
 type Body = { x: number; y: number; r: number; s: number; vx: number; vy: number; vr: number; vs: number };
@@ -41,7 +41,8 @@ type Pose = Pick<Body, 'x' | 'y' | 'r' | 's'>;
 const STIFFNESS = 240;
 const DAMPING = 23;
 const STACK = 2;
-const SLOT_R = [0, -3.2, 2.6];
+const SLOT_R = [0, -4.5, 5];
+const SLOT_X = [0, -16, 18];
 const FLING_SHARE = 0.28;
 const CARD_HELP = 'Drag or swipe right to keep, left to skip. Right and left arrow keys do the same.';
 
@@ -56,6 +57,15 @@ function enquireHref(link: string, titles: string[]) {
   const list = titles.join(', ');
   const param = base.startsWith('mailto:') ? `body=${encodeURIComponent(`Shortlist: ${list}`)}` : `shortlist=${encodeURIComponent(list)}`;
   return `${base}${base.includes('?') ? '&' : '?'}${param}${hash === undefined ? '' : `#${hash}`}`;
+}
+
+function titleSize(title: string) {
+  const n = title.trim().length;
+  if (n <= 14) return 48;
+  if (n <= 24) return 40;
+  if (n <= 40) return 32;
+  if (n <= 64) return 26;
+  return 20;
 }
 
 function SkipIcon() {
@@ -76,7 +86,7 @@ function KeepIcon() {
 
 export default function ShortlistSwipeDeck({
   items = defaultItems,
-  eyebrow = 'The autumn edit',
+  heading = 'The autumn edit',
   keepLabel = 'Keep',
   skipLabel = 'Skip',
   trayTitle = 'Your shortlist',
@@ -85,15 +95,13 @@ export default function ShortlistSwipeDeck({
   enquireLink = 'mailto:studio@example.com',
   doneTitle = 'That is the whole collection',
   restartLabel = 'Start again',
-  accentColor = '#2343d0',
-  cardColor = '#efc5b6',
+  removeLabel = 'Remove',
   className,
 }: ShortlistSwipeDeckProps) {
   const count = items.length;
   const [cursor, setCursor] = useState(0);
   const [kept, setKept] = useState<number[]>([]);
   const [reduced, setReduced] = useState(false);
-  const [inView, setInView] = useState(true);
   const [trayOpen, setTrayOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [announcement, setAnnouncement] = useState('');
@@ -128,7 +136,7 @@ export default function ShortlistSwipeDeck({
       return { x: dx, y: dy * 0.35, r: clamp(dx * 0.06, -18, 18), s: 1.02 };
     }
     const k = Math.min(slot, STACK + 1);
-    return { x: 0, y: k * 15, r: SLOT_R[k] ?? 0, s: 1 - k * 0.055 };
+    return { x: SLOT_X[k] ?? 0, y: k * 8, r: SLOT_R[k] ?? 0, s: 1 - k * 0.03 };
   }, []);
 
   const paint = useCallback(() => {
@@ -145,6 +153,7 @@ export default function ShortlistSwipeDeck({
       const stamp = dir ?? (slot === 0 ? lean : 0);
       el.style.transform = `translate3d(${b.x.toFixed(2)}px, ${b.y.toFixed(2)}px, 0) rotate(${b.r.toFixed(2)}deg) scale(${b.s.toFixed(4)})`;
       el.style.zIndex = String(dir !== undefined ? 60 : 40 - slot);
+      el.style.pointerEvents = slot === 0 && dir === undefined ? 'auto' : 'none';
       el.style.opacity = dir !== undefined || (slot >= 0 && slot <= STACK && !gone.current.has(i)) ? '1' : '0';
       el.style.setProperty('--keep', Math.max(0, stamp).toFixed(3));
       el.style.setProperty('--skip', Math.max(0, -stamp).toFixed(3));
@@ -265,11 +274,8 @@ export default function ShortlistSwipeDeck({
       kick();
     });
     ro.observe(stage);
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.05 });
-    io.observe(root);
     return () => {
       ro.disconnect();
-      io.disconnect();
     };
   }, [kick]);
 
@@ -283,7 +289,13 @@ export default function ShortlistSwipeDeck({
     }
   }, [cursor, count, reduced, paint, kick, deal]);
 
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
+    },
+    [],
+  );
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     const front = cardEls.current[cursorRef.current];
@@ -327,19 +339,15 @@ export default function ShortlistSwipeDeck({
 
   const done = cursor >= count;
   const keptItems = kept.map((i) => items[i]).filter(Boolean);
-  const rootStyle = { '--sd-accent': accentColor, '--sd-clay': cardColor } as CSSProperties;
   const cls = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
 
   return (
-    <section ref={rootRef} className={cls(styles.root, className)} style={rootStyle} aria-label={eyebrow || trayTitle}>
-      <span className={cls(styles.glowClay, !inView && styles.still)} aria-hidden="true" />
-      <span className={cls(styles.glowCobalt, !inView && styles.still)} aria-hidden="true" />
-      <span className={styles.grain} aria-hidden="true" />
+    <section ref={rootRef} className={cls(styles.root, className)} aria-label={heading || trayTitle}>
 
       <div className={styles.layout}>
         <div className={styles.deckCol}>
           <div className={styles.top}>
-            {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
+            {heading && <span className={styles.eyebrow}>{heading}</span>}
             <span className={styles.counter} aria-hidden="true">
               {pad(Math.min(cursor + 1, count))} / {pad(count)}
             </span>
@@ -373,22 +381,38 @@ export default function ShortlistSwipeDeck({
                   ref={(el) => {
                     cardEls.current[i] = el;
                   }}
-                  className={styles.card}
+                  className={cls(styles.card, [styles.cardA, styles.cardB, styles.cardC][i % 3])}
                   tabIndex={front ? 0 : -1}
                   aria-hidden={!front}
                   aria-label={item.title}
                   aria-description={front ? CARD_HELP : undefined}
                 >
-                  <span className={styles.cardStock} aria-hidden="true" />
+                  <div className={styles.titleRow}>
+                    <h3 className={styles.title} style={{ ['--n' as string]: Math.max(item.title.length, 8) }}>
+                      {item.title}
+                    </h3>
+                    <span className={styles.index} aria-hidden="true">
+                      ({i + 1})
+                    </span>
+                  </div>
                   <div className={styles.photoWrap}>
                     {item.image ? (
-                      <img
-                        className={styles.photo}
-                        src={item.image}
-                        alt=""
-                        draggable={false}
-                        loading={i <= STACK ? 'eager' : 'lazy'}
-                      />
+                      <>
+                        <span className={styles.backTop} style={{ backgroundImage: `url("${item.image}")` }} aria-hidden="true" />
+                        <span className={styles.backBottom} style={{ backgroundImage: `url("${item.image}")` }} aria-hidden="true" />
+                        <img
+                          className={styles.photo}
+                          src={item.image}
+                          alt={item.imageAlt ?? item.title}
+                          draggable={false}
+                          onLoad={(e) => {
+                            const im = e.currentTarget;
+                            const ratio = im.naturalWidth / im.naturalHeight;
+                            im.dataset.fit = ratio > 1.35 ? 'wide' : ratio < 0.85 ? 'tall' : 'square';
+                          }}
+                          loading={i <= STACK ? 'eager' : 'lazy'}
+                        />
+                      </>
                     ) : (
                       <span className={styles.monogram} aria-hidden="true">
                         {item.title.trim().charAt(0).toUpperCase()}
@@ -402,10 +426,13 @@ export default function ShortlistSwipeDeck({
                       {skipLabel}
                     </span>
                   </div>
-                  <div className={styles.cardBody}>
-                    <h3 className={styles.title}>{item.title}</h3>
-                    {item.note && <p className={styles.note}>{item.note}</p>}
-                  </div>
+                  {(item.brand || item.tag) && (
+                    <div className={styles.meta}>
+                      <span>{item.brand}</span>
+                      <span>{item.tag}</span>
+                    </div>
+                  )}
+                  {item.note && <p className={styles.note}>{item.note}</p>}
                   <span className={styles.cardGrain} aria-hidden="true" />
                   <span className={styles.cardShade} aria-hidden="true" />
                   <span className={styles.cardEdge} aria-hidden="true" />
@@ -440,7 +467,6 @@ export default function ShortlistSwipeDeck({
                   {it.image ? <img className={styles.thumbImg} src={it.image} alt="" /> : it.title.charAt(0)}
                 </span>
               ))}
-              {keptItems.length === 0 && <span className={styles.thumbEmpty} />}
             </span>
             <span className={styles.trayTitle}>{trayTitle}</span>
             <span key={keptItems.length} className={styles.badge}>
@@ -452,40 +478,54 @@ export default function ShortlistSwipeDeck({
           </button>
 
           <div id={listId} className={cls(styles.trayBody, !trayOpen && styles.trayBodyClosed)}>
-            {keptItems.length === 0 ? (
-              <p className={styles.trayEmpty}>{emptyTrayText}</p>
-            ) : (
-              <ul className={styles.list}>
-                {kept.map((i) => {
-                  const it = items[i];
-                  if (!it) return null;
-                  return (
-                    <li key={i} className={styles.row}>
-                      <span className={styles.rowThumb} aria-hidden="true">
-                        {it.image ? <img className={styles.thumbImg} src={it.image} alt="" /> : it.title.charAt(0)}
-                      </span>
-                      <span className={styles.rowTitle}>{it.title}</span>
-                      <button
-                        type="button"
-                        className={styles.remove}
-                        onClick={() => setKept((k) => k.filter((x) => x !== i))}
-                        aria-label={`Remove ${it.title}`}
-                      >
-                        <SkipIcon />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            <div className={styles.railBox}>
+              {keptItems.length === 0 ? (
+                <>
+                  <p className={styles.trayEmpty}>{emptyTrayText}</p>
+                  <ul className={styles.slots} aria-hidden="true">
+                    {[0, 1, 2].map((n) => (
+                      <li key={n} className={styles.slot} />
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <ul className={styles.list}>
+                  {kept.map((i) => {
+                    const it = items[i];
+                    if (!it) return null;
+                    return (
+                      <li key={i} className={styles.row}>
+                        <span className={styles.rowThumb} aria-hidden="true">
+                          {it.image ? <img className={styles.thumbImg} src={it.image} alt="" /> : it.title.charAt(0)}
+                        </span>
+                        <span className={styles.rowTitle}>{it.title}</span>
+                        <button
+                          type="button"
+                          className={styles.remove}
+                          onClick={() => setKept((k) => k.filter((x) => x !== i))}
+                          aria-label={`${removeLabel} ${it.title}`}
+                        >
+                          <SkipIcon />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           </div>
 
-          <a className={styles.enquire} href={enquireHref(enquireLink, keptItems.map((it) => it.title))}>
-            <span className={styles.enquireLabel}>{enquireLabel}</span>
-            <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
+          {keptItems.length ? (
+            <a className={styles.enquire} href={enquireHref(enquireLink, keptItems.map((it) => it.title))}>
+              <span className={styles.enquireLabel}>{enquireLabel}</span>
+              <Arrow />
+            </a>
+          ) : (
+            <button type="button" className={styles.enquire} disabled>
+              <span className={styles.enquireLabel}>{enquireLabel}</span>
+              <Arrow />
+            </button>
+          )}
         </aside>
       </div>
 
@@ -493,5 +533,13 @@ export default function ShortlistSwipeDeck({
         {announcement}
       </p>
     </section>
+  );
+}
+
+function Arrow() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

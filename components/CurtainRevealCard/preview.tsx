@@ -1,3 +1,7 @@
+import '@fontsource/fraunces/400.css';
+import '@fontsource/fraunces/500.css';
+import '@fontsource/fraunces/600.css';
+import '@fontsource/fraunces/700.css';
 import { useMemo } from 'react';
 import CurtainRevealCard from './Component';
 import type { CurtainRevealCardDetail } from './Component';
@@ -17,7 +21,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #171114 0%, #221619 100%)',
 };
 
 export default function Preview() {

@@ -14,7 +14,6 @@ export interface DrawerPullCardProps {
   subtitle?: string;
   handleLabel?: string;
   rows?: DrawerPullCardRow[];
-  tone?: 'oak' | 'walnut' | 'steel';
   className?: string;
 }
 
@@ -40,7 +39,6 @@ export default function DrawerPullCard({
   subtitle = 'Neighborhood dining room · Fernwood',
   handleLabel = 'House hours',
   rows = defaultRows,
-  tone = 'oak',
   className,
 }: DrawerPullCardProps) {
   const [open, setOpen] = useState(false);
@@ -57,7 +55,6 @@ export default function DrawerPullCard({
   const interiorRef = useRef<HTMLDivElement>(null);
   const rowsRef = useRef<HTMLDivElement>(null);
   const frontRef = useRef<HTMLButtonElement>(null);
-  const glintRef = useRef<HTMLSpanElement>(null);
   const photoRef = useRef<HTMLImageElement>(null);
   const spring = useRef({ p: 0, v: 0 });
   const travelRef = useRef(190);
@@ -155,11 +152,6 @@ export default function DrawerPullCard({
     return () => cancelAnimationFrame(id);
   }, [reduced, inView, open, paint]);
 
-  useEffect(() => {
-    const glint = glintRef.current;
-    if (glint) glint.style.animationPlayState = inView && !reduced ? 'running' : 'paused';
-  }, [inView, reduced]);
-
   // A remote photo can be slow or fail: the painted scene underneath always shows.
   useEffect(() => {
     setImgStatus('loading');
@@ -183,42 +175,13 @@ export default function DrawerPullCard({
     <div
       ref={rootRef}
       className={[styles.root, className].filter(Boolean).join(' ')}
-      data-tone={tone}
       data-title={tier}
       onKeyDown={onKeyDown}
     >
-      <article className={styles.cabinet} aria-labelledby={titleId}>
-        <span className={styles.lamp} aria-hidden="true" />
-        <span className={styles.cornice} aria-hidden="true" />
-
-        <div className={styles.upper}>
-          <div className={`${styles.door} ${styles.doorTitle}`}>
-            <span className={`${styles.hinge} ${styles.hingeTop}`} aria-hidden="true" />
-            <span className={`${styles.hinge} ${styles.hingeBottom}`} aria-hidden="true" />
-            <span className={`${styles.knob} ${styles.knobSide}`} aria-hidden="true" />
-            <div className={styles.panel}>
-              <h3 id={titleId} className={styles.title}>
-                {title}
-              </h3>
-              {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
-            </div>
-          </div>
-
-          <div className={`${styles.door} ${styles.doorGlass}`}>
-            <span className={`${styles.hinge} ${styles.hingeTop} ${styles.hingeFar}`} aria-hidden="true" />
-            <span className={`${styles.hinge} ${styles.hingeBottom} ${styles.hingeFar}`} aria-hidden="true" />
-            <span className={`${styles.knob} ${styles.knobSideFar}`} aria-hidden="true" />
-            <div className={styles.window}>
-              <span className={styles.scene} aria-hidden="true">
-                <span className={styles.sceneLamps} />
-                <span className={styles.sceneWall} />
-                <span className={styles.sceneTable} />
-                <span className={`${styles.sceneGlass} ${styles.sceneGlassA}`} />
-                <span className={`${styles.sceneGlass} ${styles.sceneGlassB}`} />
-                <span className={styles.scenePlate} />
-                <span className={styles.sceneFood} />
-                <span className={styles.sceneCandle} />
-              </span>
+      <article className={styles.card} aria-labelledby={titleId}>
+        <div className={styles.top}>
+          <figure className={styles.figure}>
+            <div className={styles.figureInner}>
               {image && imgStatus !== 'failed' && (
                 <img
                   ref={photoRef}
@@ -232,77 +195,59 @@ export default function DrawerPullCard({
                   onError={() => setImgStatus('failed')}
                 />
               )}
-              <span className={styles.glare} aria-hidden="true" />
-              <span className={styles.glareEdge} aria-hidden="true" />
             </div>
+          </figure>
+          <div className={styles.info}>
+            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+            <h3 id={titleId} className={styles.title}>
+              {title}
+            </h3>
           </div>
         </div>
 
-        <div className={styles.band}>
-          <span className={styles.slot} aria-hidden="true" />
+        <button
+          ref={frontRef}
+          type="button"
+          className={styles.front}
+          aria-expanded={open}
+          aria-controls={drawerId}
+          aria-description={DRAWER_HELP}
+          onClick={onToggle}
+        >
+          <span className={styles.handleLabel}>{handleLabel}</span>
+          <span className={styles.state} aria-hidden="true">
+            <span className={styles.stateWord} data-open={open}>
+              {open ? 'Push' : 'Pull'}
+            </span>
+            <span className={styles.pull}>
+              <span className={styles.pullH} />
+              <span className={styles.pullV} />
+            </span>
+          </span>
+        </button>
 
-          <div ref={trayRef} id={drawerId} className={styles.tray}>
-            <div ref={interiorRef} className={styles.interior}>
-              <span className={styles.feltTexture} aria-hidden="true" />
-              <span className={`${styles.wall} ${styles.wallStart}`} aria-hidden="true" />
-              <span className={`${styles.wall} ${styles.wallEnd}`} aria-hidden="true" />
-              {rows.length > 0 && (
-                <div
-                  ref={rowsRef}
-                  className={styles.rowsScroll}
-                  tabIndex={scrollable ? 0 : undefined}
-                  role={scrollable ? 'region' : undefined}
-                  aria-label={scrollable ? `${handleLabel} (scrollable)` : undefined}
-                >
-                  <dl className={styles.rows}>
-                    {rows.map((row, i) => (
-                      <div key={i} className={styles.row} style={{ '--dp-i': String(i) } as CSSProperties}>
-                        <dt className={styles.rowLabel}>{row.label}</dt>
-                        <dd className={styles.rowValue}>{row.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              )}
-            </div>
+        <div ref={trayRef} id={drawerId} className={styles.tray}>
+          <div ref={interiorRef} className={styles.interior}>
+            {rows.length > 0 && (
+              <div
+                ref={rowsRef}
+                className={styles.rowsScroll}
+                tabIndex={scrollable ? 0 : undefined}
+                role={scrollable ? 'region' : undefined}
+                aria-label={scrollable ? `${handleLabel} (scrollable)` : undefined}
+              >
+                <dl className={styles.rows}>
+                  {rows.map((row, i) => (
+                    <div key={i} className={styles.row} style={{ '--dp-i': String(i) } as CSSProperties}>
+                      <dt className={styles.rowLabel}>{row.label}</dt>
+                      <dd className={styles.rowValue}>{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </div>
-
-          <button
-            ref={frontRef}
-            type="button"
-            className={styles.front}
-            aria-expanded={open}
-            aria-controls={drawerId}
-            aria-description={DRAWER_HELP}
-            onClick={onToggle}
-          >
-            <span className={styles.frontField} aria-hidden="true" />
-            <span className={styles.holder}>
-              <span className={styles.holderCard}>{handleLabel}</span>
-            </span>
-            <span className={styles.pull} aria-hidden="true">
-              <span className={styles.pullPost} />
-              <span className={`${styles.pullPost} ${styles.pullPostEnd}`} />
-              <span className={styles.pullBar}>
-                <span ref={glintRef} className={styles.glint} />
-              </span>
-            </span>
-          </button>
         </div>
-
-        <div className={styles.lower}>
-          <span className={`${styles.lowerDoor} ${styles.lowerDoorA}`} aria-hidden="true">
-            <span className={styles.lowerPanel} />
-            <span className={`${styles.knob} ${styles.knobLowerA}`} />
-          </span>
-          <span className={`${styles.lowerDoor} ${styles.lowerDoorB}`} aria-hidden="true">
-            <span className={styles.lowerPanel} />
-            <span className={`${styles.knob} ${styles.knobLowerB}`} />
-          </span>
-          <span className={styles.lowerShade} aria-hidden="true" />
-        </div>
-
-        <span className={styles.plinth} aria-hidden="true" />
       </article>
     </div>
   );

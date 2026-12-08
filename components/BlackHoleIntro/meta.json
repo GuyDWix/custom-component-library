@@ -1,0 +1,39 @@
+{
+  "id": "c051",
+  "name": "BlackHoleIntro",
+  "display_name": "Black Hole Intro",
+  "category": "heroes",
+  "tier": "showpiece",
+  "job": "A stretchable dark background overlay: a star cluster on many tilted orbits is swallowed by a black hole around the centre label; clicking spreads the stars across the whole box. Stars only; the owner places their own content over it",
+  "visitor_action": "hover or focus the centre to pull the stars into a ring; click, Enter or Space to open; Escape closes",
+  "owner_settings": [
+    "Centre label",
+    "Label font, size and colour",
+    "Star density",
+    "Star size",
+    "Black hole size",
+    "Content shown beneath (children)"
+  ],
+  "site_types": [
+    "portfolio",
+    "events",
+    "business",
+    "store"
+  ],
+  "mobile": "tap the centre to open; canvas scales to the container and DPR",
+  "motion": "stars on individually tilted, slowly wobbling orbits pass behind the hole; edge stars spiral inward; far stars soft, focus-plane stars sharp, huge out-of-focus stars drift in front; hover pulls the ring in, open flattens every orbit and spreads the stars; reduced motion: static frame",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "checks": {
+    "tsc": "pass",
+    "craft": "self-review only",
+    "render": "see notes"
+  },
+  "status": "built",
+  "studio2_tested": false,
+  "art_direction": "Event horizon: near-black ink, cool pale star trails, a single ember accent on the hot inner stars and the CTA, one medium-weight grotesk with tight tracking"
+}

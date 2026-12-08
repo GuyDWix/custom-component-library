@@ -1,14 +1,21 @@
+import '@fontsource/bricolage-grotesque/400.css';
+import '@fontsource/bricolage-grotesque/600.css';
+import '@fontsource/bricolage-grotesque/700.css';
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/500.css';
+import '@fontsource/instrument-sans/600.css';
+import '@fontsource/instrument-sans/700.css';
 import { useMemo } from 'react';
 import ClassWeekGrid from './Component';
 import type { ClassBlock, ClassType } from './Component';
 
 const worstTypes: ClassType[] = [
-  { name: 'Pilates', color: '#7e9b7c' },
-  { name: 'Yoga', color: '#c27a5c' },
-  { name: 'Strength', color: '#4b6b8c' },
-  { name: 'Postnatal recovery and pelvic-floor strength', color: '#a58aa8' },
-  { name: 'Breathwork', color: '#c9a24f' },
-  { name: 'Mobility', color: '#5f9a98' },
+  { name: 'Pilates', color: '#e3b94c' },
+  { name: 'Yoga', color: '#ea7f90' },
+  { name: 'Strength', color: '#4a8fdb' },
+  { name: 'Postnatal recovery and pelvic-floor strength', color: '#b06fd0' },
+  { name: 'Breathwork', color: '#e08a4a' },
+  { name: 'Mobility', color: '#2fa89a' },
 ];
 
 const longNames = [
@@ -47,7 +54,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(12px, 3vw, 48px)',
-  background: '#e8e3d7',
 };
 
 export default function Preview() {

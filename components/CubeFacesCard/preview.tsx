@@ -1,3 +1,6 @@
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/600.css';
+import '@fontsource/instrument-sans/700.css';
 import { useMemo } from 'react';
 import CubeFacesCard from './Component';
 import type { CubeFacesCardProps } from './Component';
@@ -45,7 +48,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(12px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #eef0f5 0%, #e3e6ee 100%)',
 };
 
 export default function Preview() {

@@ -9,8 +9,6 @@
   "owner_settings": [
     "Photos (image, caption, picked mark)",
     "Frame numbers on/off",
-    "Marker color",
-    "Table light tone",
     "Title",
     "Roll label"
   ],
@@ -33,10 +31,7 @@
     "render": "unverified (shots disabled 2026-11-23, Guy token saving; modules transform clean on dev server)",
     "craft": "unverified (no shots this pass; independent review pending)"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": true,
-  "art_direction": "Lightbox: near-black darkroom, a glowing milky light table that bleeds off the card edges, amber color-negative frames with luminous sprocket holes and mono edge data, china-marker red pick circles, a glass-and-metal loupe with lens distortion as the hero object; Space Grotesk display, tabular mono data",
-  "notes": "Loupe distortion uses a canvas-generated displacement map behind an SVG feDisplacementMap; if a browser cannot run feImage the lens degrades to plain 2.15x magnification. Large view is sized to the element, so it is small when the sheet is short (one strip); prev/next arrows are not mirrored for RTL. 2026-11-23: redesigned (batch B) to the Lightbox direction (dark mode): negatives on a glowing light table, pointer-following loupe, china-marker pick circle, print lifts through the loupe and develops negative-to-positive"
+  "art_direction": "Lightbox: near-black darkroom, a glowing milky light table that bleeds off the card edges, amber color-negative frames with luminous sprocket holes and mono edge data, china-marker red pick circles, a glass-and-metal loupe with lens distortion as the hero object; Space Grotesk display, tabular mono data"
 }

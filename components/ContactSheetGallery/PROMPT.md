@@ -1,9 +1,9 @@
-Create a custom element called "Contact Sheet Gallery". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Contact Sheet Gallery". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: photos (image, caption, picked mark), frame numbers on/off, marker color, table light tone, title, roll label. Add other settings if they help.
+The site owner must be able to change: photos (image, caption, picked mark), frame numbers on/off, title, roll label. Add other settings if they help.
 
 ```tsx
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import styles from './Component.module.css';
 
@@ -15,11 +15,8 @@ export interface ContactSheetPhoto {
 
 export interface ContactSheetGalleryProps {
   photos?: ContactSheetPhoto[];
-  title?: string;
   rollLabel?: string;
   showFrameNumbers?: boolean;
-  markerColor?: string;
-  paperTone?: string;
   ariaLabel?: string;
   photoLabel?: string;
   closeLabel?: string;
@@ -28,21 +25,19 @@ export interface ContactSheetGalleryProps {
   className?: string;
 }
 
-const wix = (file: string) => `https://static.wixstatic.com/media/${file}/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/${file}`;
-
 export const defaultPhotos: ContactSheetPhoto[] = [
-  { image: wix('c3c3c6aa686f49e7beb397da6634313d.jpg'), caption: 'Valley fog at first light' },
-  { image: wix('11062b_231247e6bf4f47129d00c42904595e3d~mv2.jpg'), caption: 'Breakfast before the drive' },
-  { image: wix('11062b_3682ebfcb08e4da5b3168b62819a1e68~mv2.jpg'), caption: 'The cove from above', picked: true },
-  { image: wix('4c34e844a76749b2b6c4ed85ec5f5c44.jpg'), caption: 'The house we rented' },
-  { image: wix('6173e004478846d4b24d399c1d4863bb.jpg'), caption: 'Morning stretch by the pool' },
-  { image: wix('11062b_0f39d6e37d0d4cd7b4aeeda30bc35f06~mv2.jpg'), caption: 'Second espresso, no regrets' },
-  { image: wix('11062b_4c5469a1a0f14ea8894500f94dec68e2~mv2.jpg'), caption: 'Lena against the white wall', picked: true },
-  { image: wix('285487815e3446a78cb72753b064615c.jpg'), caption: 'Lunch on the terrace' },
-  { image: wix('66bc23fff16c4862903104a6597141fd.jpg'), caption: 'Dinner at the harbour' },
-  { image: wix('3f1a1953c1c64d5fab4cb4d677b726ed.jpg'), caption: 'Last run of the trip' },
-  { image: wix('11062b_91fa0735368f425da0bd82073a8c3695~mv2.jpg'), caption: 'Mira, laughing at something off camera', picked: true },
-  { image: wix('73f64659826942c7bfd3e9deeeb6a8e7.jpg'), caption: 'Back into the city' },
+  { image: 'https://static.wixstatic.com/media/c3c3c6aa686f49e7beb397da6634313d.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/c3c3c6aa686f49e7beb397da6634313d.jpg', caption: 'Valley fog at first light' },
+  { image: 'https://static.wixstatic.com/media/11062b_231247e6bf4f47129d00c42904595e3d~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_231247e6bf4f47129d00c42904595e3d~mv2.jpg', caption: 'Breakfast before the drive' },
+  { image: 'https://static.wixstatic.com/media/11062b_3682ebfcb08e4da5b3168b62819a1e68~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_3682ebfcb08e4da5b3168b62819a1e68~mv2.jpg', caption: 'The cove from above', picked: true },
+  { image: 'https://static.wixstatic.com/media/4c34e844a76749b2b6c4ed85ec5f5c44.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/4c34e844a76749b2b6c4ed85ec5f5c44.jpg', caption: 'The house we rented' },
+  { image: 'https://static.wixstatic.com/media/6173e004478846d4b24d399c1d4863bb.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/6173e004478846d4b24d399c1d4863bb.jpg', caption: 'Morning stretch by the pool' },
+  { image: 'https://static.wixstatic.com/media/11062b_0f39d6e37d0d4cd7b4aeeda30bc35f06~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_0f39d6e37d0d4cd7b4aeeda30bc35f06~mv2.jpg', caption: 'Second espresso, no regrets' },
+  { image: 'https://static.wixstatic.com/media/11062b_4c5469a1a0f14ea8894500f94dec68e2~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_4c5469a1a0f14ea8894500f94dec68e2~mv2.jpg', caption: 'Lena against the white wall', picked: true },
+  { image: 'https://static.wixstatic.com/media/285487815e3446a78cb72753b064615c.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/285487815e3446a78cb72753b064615c.jpg', caption: 'Lunch on the terrace' },
+  { image: 'https://static.wixstatic.com/media/66bc23fff16c4862903104a6597141fd.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/66bc23fff16c4862903104a6597141fd.jpg', caption: 'Dinner at the harbour' },
+  { image: 'https://static.wixstatic.com/media/3f1a1953c1c64d5fab4cb4d677b726ed.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/3f1a1953c1c64d5fab4cb4d677b726ed.jpg', caption: 'Last run of the trip' },
+  { image: 'https://static.wixstatic.com/media/11062b_91fa0735368f425da0bd82073a8c3695~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_91fa0735368f425da0bd82073a8c3695~mv2.jpg', caption: 'Mira, laughing at something off camera', picked: true },
+  { image: 'https://static.wixstatic.com/media/73f64659826942c7bfd3e9deeeb6a8e7.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/73f64659826942c7bfd3e9deeeb6a8e7.jpg', caption: 'Back into the city' },
 ];
 
 type Phase = 'closed' | 'open' | 'closing';
@@ -58,27 +53,21 @@ const L_DAMP = 16;
 const CAPTION_H = 52;
 const OPEN_DELAY = 340;
 const SWIPE = 56;
-const ZOOM = 2.15;
-const BULGE = 0.42;
-const BULGE_SCALE = 30;
+const ZOOM = 1;
 const SHEET_HELP =
   'Move over the sheet to inspect frames with the loupe. Pick a frame to see it large. Arrow keys move between frames; Escape closes.';
 const TILT = [-0.5, 0.4, -0.3, 0.55, -0.42];
-const RING = 'M78 10C52 0 14 6 6 34C0 58 16 90 50 94C82 97 99 74 96 46C93 20 70 6 44 9C36 10 30 13 26 17';
+const RING = 'M50 3C77 3 97 23 97 50C97 77 77 97 50 97C23 97 3 77 3 50C3 23 23 3 50 3';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const pickedSet = (photos: ContactSheetPhoto[]) => new Set(photos.flatMap((p, i) => (p.picked ? [i] : [])));
 const rest = (): Motion => ({ x: 0, y: 0, s: 1, vx: 0, vy: 0, vs: 0 });
-const clampChan = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
 
 export default function ContactSheetGallery({
   photos = defaultPhotos,
-  title = 'A long weekend by the sea',
   rollLabel = 'Roll 07 · 400 · Proof',
   showFrameNumbers = true,
-  markerColor = '#E8502E',
-  paperTone = '#F2EBDD',
   ariaLabel = 'Contact sheet',
   photoLabel = 'Photo',
   closeLabel = 'Close',
@@ -95,7 +84,6 @@ export default function ContactSheetGallery({
   const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [swap, setSwap] = useState({ key: 0, dir: 0 });
-  const [bulge, setBulge] = useState<{ url: string; size: number } | null>(null);
 
   const rootRef = useRef<HTMLElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -119,7 +107,6 @@ export default function ContactSheetGallery({
   const restPt = useRef<Pt>({ x: 220, y: 140 });
   const loupeD = useRef(160);
   const lensD = useRef(140);
-  const bulgeD = useRef(0);
   const idle = useRef(true);
   const entered = useRef(false);
   const phaseRef = useRef(phase);
@@ -134,9 +121,6 @@ export default function ContactSheetGallery({
   const firstPicked = photos.findIndex((p) => p.picked);
   restIdx.current = firstPicked >= 0 ? firstPicked : 0;
 
-  const uid = useId().replace(/:/g, '');
-  const ringFilterId = `csg-wax-${uid}`;
-  const bulgeFilterId = `csg-lens-${uid}`;
 
   useEffect(() => {
     setMarked(pickedSet(photos));
@@ -154,7 +138,7 @@ export default function ContactSheetGallery({
     const dl = lensD.current;
     const cx = L.x;
     const cy = L.y;
-    cl.style.transform = `translate(${(dl / 2 - cx * ZOOM).toFixed(1)}px, ${(dl / 2 - cy * ZOOM).toFixed(1)}px, 0) scale(${ZOOM})`;
+    cl.style.transform = `translate3d(${(dl / 2 - cx * ZOOM).toFixed(1)}px, ${(dl / 2 - cy * ZOOM).toFixed(1)}px, 0) scale(${ZOOM})`;
   }, []);
 
   const computeBox = useCallback((i: number): Box | null => {
@@ -277,32 +261,6 @@ export default function ContactSheetGallery({
     raf.current = requestAnimationFrame((t) => step(t, start - 16));
   }, [step]);
 
-  const bulgeFor = useCallback((d: number) => {
-    const n = Math.max(64, Math.round(d));
-    const cv = document.createElement('canvas');
-    cv.width = n;
-    cv.height = n;
-    const ctx = cv.getContext('2d');
-    if (!ctx) return;
-    const img = ctx.createImageData(n, n);
-    const half = n / 2;
-    for (let py = 0; py < n; py++) {
-      for (let px = 0; px < n; px++) {
-        const x = (px + 0.5) / half - 1;
-        const y = (py + 0.5) / half - 1;
-        const r = Math.min(1, Math.hypot(x, y));
-        const u = (BULGE * (1 - r * r)) / (1 + BULGE * (1 - r * r));
-        const o = (py * n + px) * 4;
-        img.data[o] = clampChan(0.5 - (u * x * half) / BULGE_SCALE);
-        img.data[o + 1] = clampChan(0.5 - (u * y * half) / BULGE_SCALE);
-        img.data[o + 2] = 128;
-        img.data[o + 3] = 255;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-    setBulge({ url: cv.toDataURL(), size: n });
-  }, []);
-
   const measure = useCallback(() => {
     const table = tableRef.current;
     const lp = loupeRef.current;
@@ -321,12 +279,8 @@ export default function ContactSheetGallery({
         paintLoupe();
       }
     }
-    if (bulgeD.current !== lensD.current) {
-      bulgeD.current = lensD.current;
-      bulgeFor(lensD.current);
-    }
     kick();
-  }, [bulgeFor, paintLoupe, kick]);
+  }, [paintLoupe, kick]);
 
   const mark = (i: number) =>
     setMarked((prev) => {
@@ -574,7 +528,6 @@ export default function ContactSheetGallery({
   const gridCols = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };
   const isOpen = phase === 'open';
   const introRank = (i: number) => photos.slice(0, i).filter((p) => p.picked).length;
-  const rootStyle = { '--csg-paper': paperTone, '--csg-marker': markerColor } as CSSProperties;
   const on = (base: string, active: string, flag: boolean) => (flag ? `${base} ${active}` : base);
 
   const stripNode = (cells: number[], s: number, clone: boolean) => (
@@ -609,10 +562,7 @@ export default function ContactSheetGallery({
               focusable="false"
               style={{ '--delay': photo.picked ? `${300 + introRank(i) * 260}ms` : '0ms' } as CSSProperties}
             >
-              <g filter={`url(#${ringFilterId})`}>
-                <path className={on(styles.ringCore, styles.ringDrawn, drawn)} d={RING} pathLength={1} />
-                <path className={on(styles.ringWax, styles.ringDrawn, drawn)} d={RING} pathLength={1} />
-              </g>
+              <path className={on(styles.ringCore, styles.ringDrawn, drawn)} d={RING} pathLength={1} />
             </svg>
           );
           if (clone) {
@@ -659,26 +609,8 @@ export default function ContactSheetGallery({
   );
 
   return (
-    <section ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle} aria-label={ariaLabel}>
+    <section ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} aria-label={ariaLabel}>
       <span className={styles.grain} aria-hidden="true" />
-      <svg className={styles.defs} aria-hidden="true" focusable="false">
-        <filter id={ringFilterId} x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="1.8" />
-        </filter>
-        {bulge && (
-          <filter id={bulgeFilterId} x="-8%" y="-8%" width="116%" height="116%">
-            <feImage href={bulge.url} x="0" y="0" width={bulge.size} height={bulge.size} result="map" preserveAspectRatio="none" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale={BULGE_SCALE} xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        )}
-      </svg>
-
-      <header className={styles.header}>
-        {title && <h2 className={styles.title}>{title}</h2>}
-        {rollLabel && <p className={styles.roll}>{rollLabel}</p>}
-      </header>
-
       <div
         ref={tableRef}
         className={`${styles.panel} ${styles.table}`}
@@ -701,7 +633,7 @@ export default function ContactSheetGallery({
             <span className={styles.loupeHalo} />
             <span className={styles.loupeShadow} />
             <div className={styles.loupeBarrel}>
-              <div ref={lensRef} className={styles.lens} style={bulge ? { filter: `url(#${bulgeFilterId})` } : undefined}>
+              <div ref={lensRef} className={styles.lens}>
                 <div ref={cloneRef} className={`${styles.panel} ${styles.lensClone}`}>
                   <div className={styles.sheet}>{strips.map((cells, s) => stripNode(cells, s, true))}</div>
                 </div>
@@ -801,36 +733,11 @@ export default function ContactSheetGallery({
   initial-value: 1600px;
 }
 
-@font-face {
-  font-family: 'Space Grotesk';
-  src: url('./fonts/space-grotesk-500.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Space Grotesk';
-  src: url('./fonts/space-grotesk-700.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 .root {
-  --csg-room: #0d0b08;
-  --csg-paper: #f2ebdd;
-  --csg-marker: #e8502e;
-  --csg-ink: #f4eee0;
-  --csg-muted: rgba(244, 238, 224, 0.62);
-  --csg-amber: #e2a55c;
-  --csg-mask: #d88c3c;
-  --csg-film: #170d05;
+  --csg-negative: invert(0.92) sepia(0.2) saturate(0.85) hue-rotate(172deg) brightness(1.04) contrast(0.9);
   --csg-loupe: clamp(130px, 27cqi, 225px);
   --csg-font-display: 'Space Grotesk', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   --csg-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --csg-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.47  0 0 0 0 0.42  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  --csg-holes: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='7'><rect x='4' y='0.5' width='10' height='6' rx='1.6'/></svg>");
 
   position: relative;
   isolation: isolate;
@@ -838,10 +745,8 @@ export default function ContactSheetGallery({
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  background:
-    radial-gradient(100% 62% at 50% 100%, color-mix(in srgb, var(--csg-paper) 9%, var(--csg-room)) 0%, var(--csg-room) 72%),
-    var(--csg-room);
-  color: var(--csg-ink);
+  background: transparent;
+  color: #eeeeea;
   font-family: var(--csg-font-display);
   border-radius: 6px;
   box-shadow:
@@ -855,50 +760,9 @@ export default function ContactSheetGallery({
   inset: 0;
   pointer-events: none;
   z-index: 4;
-  background-image: var(--csg-noise);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.47  0 0 0 0 0.42  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   mix-blend-mode: overlay;
-  opacity: 0.32;
-}
-
-.defs {
-  position: absolute;
-  inline-size: 0;
-  block-size: 0;
-  overflow: hidden;
-}
-
-/* ---------- dark margin ---------- */
-
-.header {
-  position: relative;
-  z-index: 2;
-  padding-inline: clamp(18px, 4.5cqi, 56px);
-  padding-block: clamp(28px, 5.5cqi, 60px) clamp(18px, 3.4cqi, 30px);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--csg-font-display);
-  font-weight: 500;
-  font-size: clamp(34px, 7.4cqi, 82px);
-  line-height: 1;
-  letter-spacing: -0.035em;
-  max-inline-size: 17ch;
-  color: var(--csg-ink);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
-.roll {
-  margin: clamp(12px, 2cqi, 20px) 0 0;
-  font-family: var(--csg-font-mono);
-  font-size: 12px;
-  line-height: 1.5;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--csg-amber);
-  max-inline-size: 100%;
-  overflow-wrap: anywhere;
+  opacity: 0.07;
 }
 
 /* ---------- the glowing light table ---------- */
@@ -907,10 +771,10 @@ export default function ContactSheetGallery({
   position: relative;
   padding-block: clamp(22px, 4cqi, 42px) clamp(30px, 5.5cqi, 54px);
   background:
-    radial-gradient(135% 105% at 50% 0%,
-      color-mix(in srgb, var(--csg-paper) 58%, #fff) 0%,
-      var(--csg-paper) 44%,
-      color-mix(in srgb, var(--csg-paper) 74%, #66573d) 100%);
+    linear-gradient(180deg,
+      color-mix(in srgb, color-mix(in srgb, #f2ebdd 38%, #e9e9e6) 70%, #fff) 0%,
+      color-mix(in srgb, #f2ebdd 38%, #e9e9e6) 55%,
+      color-mix(in srgb, color-mix(in srgb, #f2ebdd 38%, #e9e9e6) 90%, #5d5d5a) 100%);
 }
 
 .table {
@@ -918,10 +782,8 @@ export default function ContactSheetGallery({
   touch-action: pan-y pinch-zoom;
   -webkit-tap-highlight-color: transparent;
   box-shadow:
-    0 -30px 90px -28px color-mix(in srgb, var(--csg-paper) 26%, transparent),
-    0 -10px 30px -16px color-mix(in srgb, var(--csg-paper) 22%, transparent),
-    inset 0 2px 8px rgba(66, 48, 22, 0.16),
-    inset 0 -1px 0 rgba(66, 48, 22, 0.1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 12px 24px -16px rgba(0, 0, 0, 0.18);
 }
 
 .bloom {
@@ -929,7 +791,7 @@ export default function ContactSheetGallery({
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: radial-gradient(75% 52% at 50% 0%, color-mix(in srgb, var(--csg-paper) 46%, #fff) 0%, transparent 72%);
+  background: radial-gradient(75% 52% at 50% 0%, color-mix(in srgb, #f2ebdd 30%, #fff) 0%, transparent 72%);
   mix-blend-mode: screen;
   animation: bloom 7.5s ease-in-out infinite alternate;
 }
@@ -940,10 +802,10 @@ export default function ContactSheetGallery({
 
 @keyframes bloom {
   from {
-    opacity: 0.2;
+    opacity: 0.08;
   }
   to {
-    opacity: 0.38;
+    opacity: 0.16;
   }
 }
 
@@ -959,24 +821,22 @@ export default function ContactSheetGallery({
 
 .strip {
   position: relative;
-  inline-size: 103%;
-  margin-inline: -1.5%;
+  inline-size: 102%;
+  margin-inline: -1%;
   padding-inline: 10px;
-  border-radius: 3px;
-  background:
-    linear-gradient(100deg, transparent 32%, rgba(255, 205, 130, 0.06) 47%, transparent 64%),
-    linear-gradient(180deg, rgba(56, 36, 16, 0.85) 0%, #211206 9%, var(--csg-film) 88%, rgba(48, 30, 13, 0.85) 100%);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #232427, #1b1c1f 40%, #151618);
   box-shadow:
-    0 1px 1px rgba(9, 5, 2, 0.5),
-    0 14px 28px -16px rgba(8, 5, 2, 0.65),
-    inset 0 1px 0 rgba(255, 196, 116, 0.12);
-  transform: rotate(var(--tilt, 0deg));
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 1px 1px rgba(20, 20, 22, 0.25),
+    0 12px 24px -16px rgba(20, 20, 22, 0.45);
+  transform: rotate(calc(var(--tilt, 0deg) * 0.5));
 }
 
 .bandTop,
 .bandBottom {
   position: relative;
-  block-size: 24px;
+  block-size: 20px;
 }
 
 .bandTop::before,
@@ -984,23 +844,19 @@ export default function ContactSheetGallery({
   content: '';
   position: absolute;
   inset-inline: 0;
-  block-size: 7px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--csg-paper) 52%, #fff),
-    color-mix(in srgb, var(--csg-paper) 80%, #c99c5e)
-  );
-  -webkit-mask: var(--csg-holes) repeat-x;
-  mask: var(--csg-holes) repeat-x;
-  filter: drop-shadow(0 0 3px rgba(255, 216, 152, 0.55));
+  block-size: 5px;
+  background: color-mix(in srgb, color-mix(in srgb, #f2ebdd 38%, #e9e9e6) 80%, #fff);
+  opacity: 0.8;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='5'><rect x='3' y='0.5' width='6' height='4' rx='1'/></svg>") repeat-x;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='5'><rect x='3' y='0.5' width='6' height='4' rx='1'/></svg>") repeat-x;
 }
 
 .bandTop::before {
-  inset-block-start: 3px;
+  inset-block-start: 2px;
 }
 
 .bandBottom::before {
-  inset-block-end: 3px;
+  inset-block-end: 2px;
 }
 
 .bandBottom {
@@ -1011,17 +867,16 @@ export default function ContactSheetGallery({
 .edgeLabel,
 .edgeNum {
   font-family: var(--csg-font-mono);
-  font-size: 12px;
+  font-size: 9px;
   line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #dfa15a;
+  letter-spacing: 0.1em;
+  color: rgba(217, 178, 122, 0.72);
   white-space: nowrap;
 }
 
 .edgeLabel {
   position: absolute;
-  inset-block-end: 2px;
+  inset-block-end: 3px;
   inset-inline-start: 10px;
   max-inline-size: calc(100% - 20px);
   overflow: hidden;
@@ -1032,15 +887,15 @@ export default function ContactSheetGallery({
   display: flex;
   justify-content: space-between;
   gap: 6px;
-  padding-block-start: 3px;
-  padding-inline: 4px;
+  padding-block-start: 2px;
+  padding-inline: 2px;
   overflow: hidden;
   font-variant-numeric: tabular-nums;
 }
 
 .frames {
   display: grid;
-  gap: 7px;
+  gap: 6px;
 }
 
 .frame {
@@ -1050,8 +905,8 @@ export default function ContactSheetGallery({
   padding: 0;
   border: 0;
   border-radius: 1px;
-  background: #0c0702;
-  box-shadow: 0 0 0 2px rgba(216, 140, 60, 0.4);
+  background: #0b0b0c;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
   cursor: zoom-in;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1061,13 +916,13 @@ export default function ContactSheetGallery({
   position: absolute;
   inset: 0;
   box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
-    inset 0 0 16px rgba(0, 0, 0, 0.35);
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 12px rgba(0, 0, 0, 0.22);
   pointer-events: none;
 }
 
 .frame:focus-visible {
-  outline: 2px solid var(--csg-amber);
+  outline: 2px solid #d9b27a;
   outline-offset: 3px;
 }
 
@@ -1076,44 +931,46 @@ export default function ContactSheetGallery({
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  filter: invert(1) sepia(0.42) saturate(1.9) hue-rotate(180deg) brightness(1.02) contrast(1.05);
+  filter: var(--csg-negative);
   transition: filter 280ms ease;
 }
 
+.lensClone .thumb {
+  filter: none;
+}
+
 .thumb:hover {
-  filter: invert(1) sepia(0.42) saturate(2) hue-rotate(180deg) brightness(1.16) contrast(1.05);
+  filter: var(--csg-negative) brightness(1.12);
 }
 
 .frame:focus-visible::after {
   box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
-    inset 0 0 16px rgba(0, 0, 0, 0.35),
-    inset 0 0 26px rgba(255, 210, 140, 0.28);
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 12px rgba(0, 0, 0, 0.22),
+    inset 0 0 22px rgba(255, 224, 170, 0.22);
 }
 
 .blank {
   display: block;
   aspect-ratio: 3 / 2;
-  background: radial-gradient(80% 70% at 50% 50%, #241708 0%, #0a0703 100%);
-  box-shadow: 0 0 0 2px rgba(216, 140, 60, 0.25);
+  background: #0e0e10;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
 .ring {
   position: absolute;
-  inset-block: -15%;
-  inset-inline: -8%;
-  inline-size: 116%;
-  block-size: 130%;
+  inset-block: -10%;
+  inset-inline: -5%;
+  inline-size: 110%;
+  block-size: 120%;
   overflow: visible;
   pointer-events: none;
   z-index: 2;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.3)) drop-shadow(0 0 2px rgba(232, 80, 46, 0.45));
 }
 
-.ringCore,
-.ringWax {
+.ringCore {
   fill: none;
-  stroke: var(--csg-marker);
+  stroke: #e8502e;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1 2;
@@ -1122,14 +979,8 @@ export default function ContactSheetGallery({
 }
 
 .ringCore {
-  stroke-width: 1.7;
+  stroke-width: 0.8;
   opacity: 0.95;
-}
-
-.ringWax {
-  stroke-width: 0.6;
-  opacity: 0.6;
-  transform: translate(0.5px, 0.9px);
 }
 
 .ringDrawn {
@@ -1168,13 +1019,7 @@ export default function ContactSheetGallery({
   position: absolute;
   inset: -3%;
   border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    transparent 76%,
-    color-mix(in srgb, var(--csg-paper) 26%, transparent) 85%,
-    transparent 97%
-  );
-  filter: blur(2px);
+  background: none;
 }
 
 .loupeShadow {
@@ -1191,20 +1036,19 @@ export default function ContactSheetGallery({
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(from 215deg, #45403a, #191511 22%, #3d3830 47%, #141110 68%, #2c2823 86%, #45403a);
+  background: linear-gradient(160deg, #3a3b3f, #17181a);
   box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.5),
-    0 6px 18px -6px rgba(255, 186, 106, 0.12),
-    inset 0 1px 1px rgba(255, 255, 255, 0.14),
-    inset 0 -2px 4px rgba(255, 196, 120, 0.18);
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 12px 26px -12px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
 .lens {
   position: absolute;
-  inset: 6.5%;
+  inset: 3.5%;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--csg-room);
+  background: #131417;
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.55),
     inset 0 0 16px rgba(0, 0, 0, 0.3);
@@ -1230,7 +1074,7 @@ export default function ContactSheetGallery({
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(58% 42% at 31% 15%, rgba(255, 249, 236, 0.5) 0%, rgba(255, 249, 236, 0.07) 48%, transparent 72%);
+  background: radial-gradient(58% 42% at 31% 15%, rgba(255, 249, 236, 0.26) 0%, rgba(255, 249, 236, 0.04) 48%, transparent 72%);
   mix-blend-mode: soft-light;
 }
 
@@ -1239,17 +1083,16 @@ export default function ContactSheetGallery({
   inset: 0;
   border-radius: 50%;
   box-shadow:
-    inset 0 0 0 2px rgba(140, 190, 255, 0.14),
-    inset 0 0 0 3.5px rgba(255, 150, 70, 0.12),
-    inset 0 0 12px rgba(18, 9, 3, 0.38);
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 10px rgba(10, 10, 12, 0.22);
 }
 
 .lensGrain {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background-image: var(--csg-noise);
-  opacity: 0.14;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.47  0 0 0 0 0.42  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.06;
   mix-blend-mode: overlay;
 }
 
@@ -1273,7 +1116,7 @@ export default function ContactSheetGallery({
   position: absolute;
   inset: 0;
   z-index: 9;
-  background: radial-gradient(72% 62% at 50% 44%, rgba(20, 12, 5, 0.72) 0%, rgba(7, 5, 3, 0.92) 100%);
+  background: radial-gradient(72% 62% at 50% 44%, rgba(24, 25, 28, 0.72) 0%, rgba(10, 10, 12, 0.92) 100%);
   opacity: 0;
   transition: opacity 380ms ease;
 }
@@ -1296,7 +1139,7 @@ export default function ContactSheetGallery({
   padding: var(--pad, 14px);
   padding-block-end: 0;
   border-radius: 2px;
-  background: linear-gradient(168deg, #fdfaf2 0%, #f6f0e2 58%, #ece4d2 100%);
+  background: linear-gradient(168deg, #fcfcfa 0%, #f4f3ef 58%, #eae9e4 100%);
   transform-origin: 0 0;
   will-change: transform;
   visibility: hidden;
@@ -1357,16 +1200,16 @@ export default function ContactSheetGallery({
 @keyframes developIn {
   0% {
     opacity: 0;
-    filter: invert(1) sepia(0.42) saturate(1.9) hue-rotate(180deg) brightness(1.05) contrast(1.02);
+    filter: var(--csg-negative);
     transform: translateX(calc(var(--dir, 0) * 4%)) scale(1.02);
   }
   28% {
     opacity: 1;
-    filter: invert(1) sepia(0.42) saturate(1.9) hue-rotate(180deg) brightness(1.2) contrast(0.9);
+    filter: var(--csg-negative) brightness(1.15);
     transform: none;
   }
   60% {
-    filter: invert(0.34) sepia(0.16) saturate(1.4) hue-rotate(158deg) brightness(1.12) contrast(1.02);
+    filter: invert(0.34) sepia(0.12) saturate(1.1) hue-rotate(158deg) brightness(1.08) contrast(1.02);
   }
   100% {
     opacity: 1;
@@ -1381,7 +1224,7 @@ export default function ContactSheetGallery({
   pointer-events: none;
   background:
     linear-gradient(122deg, rgba(255, 255, 255, 0.24) 0%, transparent 36%),
-    var(--csg-noise);
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.47  0 0 0 0 0.42  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   mix-blend-mode: soft-light;
   opacity: 0.7;
 }
@@ -1407,7 +1250,7 @@ export default function ContactSheetGallery({
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: #a04b12;
+  color: #8a4a22;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1416,7 +1259,7 @@ export default function ContactSheetGallery({
   font-size: 16px;
   line-height: 1.3;
   letter-spacing: -0.01em;
-  color: #2a2218;
+  color: #26272a;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1437,7 +1280,7 @@ export default function ContactSheetGallery({
   justify-content: center;
   gap: 18px;
   padding-block-start: 14px;
-  color: var(--csg-ink);
+  color: #eeeeea;
   opacity: 0;
   transition: opacity 260ms ease;
 }
@@ -1449,7 +1292,7 @@ export default function ContactSheetGallery({
   font-size: 13px;
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
-  color: var(--csg-muted);
+  color: rgba(238, 238, 234, 0.66);
 }
 
 .barButton,
@@ -1460,9 +1303,9 @@ export default function ContactSheetGallery({
   block-size: 48px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(244, 238, 224, 0.24);
-  background: rgba(18, 12, 6, 0.55);
-  color: var(--csg-ink);
+  border: 1px solid rgba(238, 238, 234, 0.24);
+  background: rgba(20, 21, 24, 0.55);
+  color: #eeeeea;
   cursor: pointer;
   transition:
     background-color 200ms ease,
@@ -1473,8 +1316,8 @@ export default function ContactSheetGallery({
 
 .barButton:hover,
 .close:hover {
-  background: rgba(30, 20, 10, 0.75);
-  border-color: rgba(244, 238, 224, 0.55);
+  background: rgba(32, 33, 37, 0.75);
+  border-color: rgba(238, 238, 234, 0.55);
 }
 
 .barButton:active,
@@ -1484,7 +1327,7 @@ export default function ContactSheetGallery({
 
 .barButton:focus-visible,
 .close:focus-visible {
-  outline: 2px solid var(--csg-amber);
+  outline: 2px solid #d9b27a;
   outline-offset: 3px;
 }
 
@@ -1515,11 +1358,7 @@ export default function ContactSheetGallery({
 
 @container (max-width: 559px) {
   .ringCore {
-    stroke-width: 2.6;
-  }
-
-  .ringWax {
-    stroke-width: 1;
+    stroke-width: 1.5;
   }
 
   .overlay {
@@ -1546,9 +1385,6 @@ export default function ContactSheetGallery({
 }
 
 @container (min-width: 900px) {
-  .header {
-    padding-block-end: clamp(22px, 4cqi, 36px);
-  }
 
   .frames {
     gap: 10px;
@@ -1568,7 +1404,6 @@ export default function ContactSheetGallery({
 
 @media (prefers-reduced-motion: reduce) {
   .ringCore,
-  .ringWax,
   .print,
   .caption,
   .backdrop,

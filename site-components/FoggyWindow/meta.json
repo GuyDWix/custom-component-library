@@ -1,0 +1,38 @@
+{
+  "job": "A rainy view seen through a steamed-up window that visitors can wipe clear with a finger, mouse or their webcam",
+  "name": "SteamyRainWindow",
+  "tier": "showpiece",
+  "notes": "2026-11-27: first build from the owner's Window demo video and screenshot. Camera features load the face and hand tracker from a public CDN only when the visitor presses the camera button. 2026-11-27: settings cut to the owner's list (background image or video, finger size, fog density, fog return speed, rain intensity); frame removed; camera (finger wiping and blowing) always available behind an icon button. 2026-11-29: recovered from the saved paste prompt after the kit was reused for another component. Known weakness: blowing and finger wiping not yet tested in Studio. 2026-12-02: moved to its own SteamyRainWindow-kit; added see-through glass (browser blur of the page behind, masked by wipes, streaks and drops). Known weakness: in see-through mode drops can't bend the page behind (no lens flip), only rim and highlight. 2026-12-04: one Background choice (none / image / video) replaces the separate see-through switch; with none the window is fully transparent (no border or shadow) and steams up the page behind it; a video background with no video set shows the image. 2026-12-04: added a corner radius setting; every layer (photo, video, see-through steam, drops) follows the rounded corners. 2026-12-04: default corner radius 4px; default photo was briefly a pink and orange desk flat-lay from Unsplash (the local Coming Soon picture was removed because it only worked on this computer); the painted stand-in scene is pink and orange to match. 2026-12-04: default photo was briefly a city street at dusk with warm streetlights (Unsplash), seen as if from a window; the painted stand-in is a dusky blue city with warm lights to match. 2026-12-04: default photo was briefly a tropical beach through leaning palms (Unsplash); the painted stand-in is blue sky, turquoise sea, sand and palm greens to match. 2026-12-04: default photo is now lush tropical jungle foliage right outside the glass with daylight breaking through (Unsplash), the view you'd see from a window; the painted stand-in is green again.",
+  "mobile": "the window keeps its 16:10 shape (at least 260px tall); wiping works with touch; drops scale down with the width",
+  "motion": "rain lands as tiny mist and bigger beads that sit still and grow until heavy enough, then slide down in small jerks with a wobble, swallowing the drops they hit, leaving a clear wet streak and a few beads behind; each drop is a tiny upside-down lens of the sharp scene with a highlight and shadow; wiped glass and streaks steam back with a soft uneven edge; a breath fogs the glass outward from the middle (reduced-motion: a still glass with settled drops, wiping still works)",
+  "status": "built",
+  "category": "ambient",
+  "site_types": [
+    "event",
+    "hotel",
+    "personal",
+    "portfolio",
+    "restaurant",
+    "spa",
+    "travel"
+  ],
+  "display_name": "Steamy Rain Window",
+  "art_direction": "the photo is the hero (default: lush tropical jungle leaves right outside the glass, daylight glowing through the steam): heavy soft blur behind a light grey-green steam veil, sharp and saturated where wiped; drops are glassy lenses; plain glass edge to edge with no frame; controls are two flat dark round icon buttons; see-through option: the page behind is blurred and lightly tinted by the glass, wipes, streaks and drops show it sharp, drops get a dark rim and bright highlight, a hairline edge and soft shadow mark the pane",
+  "owner_settings": [
+    "Background (none: see-through glass that steams up your page, image, or video)",
+    "Background image",
+    "Background video",
+    "Finger size",
+    "Fog density",
+    "Fog return speed",
+    "Rain intensity",
+    "Corner radius"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "drags across the glass to wipe the steam away and see the sharp scene behind it, which slowly steams back; presses the camera button to wipe with an index finger in front of the camera or blow with an O-shaped mouth to steam the glass from the middle outward; touch or mouse; Tab to the glass and use the arrow keys to wipe, Shift for bigger moves; a small button pauses the rain",
+  "selectable_parts": [
+    "Window glass",
+    "Pause button",
+    "Camera button"
+  ]
+}

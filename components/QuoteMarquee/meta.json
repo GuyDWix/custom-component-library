@@ -1,16 +1,20 @@
 {
   "name": "QuoteMarquee",
-  "display_name": "Quote Marquee",
+  "display_name": "Glass Quote Deck",
   "category": "social",
-  "tier": "everyday",
-  "job": "Compact drop-in slider of customer quote cards gliding endlessly in a row, sitting inside any section, so social proof feels abundant and alive",
-  "visitor_action": "hover/focus pauses and lifts a card; drag to scrub on touch; pause button for accessibility",
+  "tier": "showpiece",
+  "job": "Frosted glass testimonial cards in a looping row, one quote centred and larger at a time, over a soft blurred colour background, so social proof feels premium and alive",
+  "visitor_action": "drag or swipe the row, click a side card, use the previous/next buttons or the left/right arrow keys; moving the mouse over the front card tilts it slightly; focus pauses auto-play",
   "owner_settings": [
-    "Quotes (text, person name, role, photo, star rating)",
-    "Speed",
-    "Direction",
-    "Number of rows (1 by default, or 2)",
-    "Accent color"
+    "Quotes (text with **bold** words, person name, role, photo, star rating)",
+    "Seconds per quote",
+    "Auto-play",
+    "Background image",
+    "Heading",
+    "Section label (for screen readers)",
+    "Previous button label",
+    "Next button label",
+    "Rating label"
   ],
   "site_types": [
     "business",
@@ -19,15 +23,29 @@
     "course",
     "app"
   ],
-  "mobile": "one row, swipe to scrub",
-  "motion": "continuous seamless glide with soft edge fades and depth/tilt on the focused card (reduced-motion: static scrollable row)",
+  "mobile": "front card fills most of the width with side cards peeking behind it; swipe to turn",
+  "motion": "9 cards in an endless loop; every few seconds the row slides one card, easing out over about one second; the centre card is largest, side cards shrink, fade and sit behind it; a thin white rim glint and a light sheen sweep across the front card only while moving; the front card tilts a little towards the mouse; progress line fills while auto-playing (reduced motion: instant change, no tilt, no auto-play)",
   "scores": null,
   "checks": {
-    "build_tsc": "pass",
-    "render": "pending",
-    "craft": "pending"
+    "craft": "pending",
+    "render": "pass",
+    "build_tsc": "pass"
   },
   "status": "built",
-  "provenance": "original, built from a concept description",
-  "studio2_tested": false
+  "studio2_tested": false,
+  "notes": "2026-12-07: redesigned to loop deck of frosted glass cards with thin white light-catching rim, white text without shadows, person photo moved beside the name, heading moved lower with equal spacing; the photo background in the preview is not part of the component (set Background image)",
+  "art_direction": "clear frosted glass cards (blur, grain, soft inner depth) with a thin white rim that catches light, over a backlit pastel colour blur or a photo; all text white; Inter light quote in quotation marks with bold highlighted words, Inter uppercase name and role, small round person photo next to the name at bottom left, white star rating",
+  "selectable_parts": [
+    "Background image",
+    "Heading",
+    "Quote cards",
+    "Quote text",
+    "Bold quote words",
+    "Person photo",
+    "Person name",
+    "Person role",
+    "Star rating",
+    "Previous and next buttons",
+    "Counter and progress line"
+  ]
 }

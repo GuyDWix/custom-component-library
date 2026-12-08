@@ -4,14 +4,19 @@
   "display_name": "Story Reel",
   "category": "media",
   "tier": "everyday",
-  "job": "Auto-advance a short sequence of photos with captions in a stories-style reel with segmented progress and tap zones",
-  "visitor_action": "tap right/left to move; press-and-hold to pause; keys work",
+  "job": "Tell a short story in photos: a stories-style reel that plays one captioned photo after another, with a segmented progress bar, arrow buttons, a pause control and captions that open with Show more",
+  "visitor_action": "Watch it play on its own; hover over the photo to pause while looking, click or tap the photo (or the pause button) to pause and play; move with the arrow buttons or the left/right, Home and End keys; open a long caption with Show more and scroll it inside the photo. With repeat off, the reel stops on the last photo with every bar full and Play starts it again from the first.",
   "owner_settings": [
-    "Slides (image, caption)",
-    "Seconds per slide",
-    "Progress colour",
-    "Start playing automatically",
-    "Repeat from the start"
+    "Slides (photo, caption and alt text for each)",
+    "Seconds per slide (default 5, from 1.5 to 15)",
+    "Start playing automatically (default on)",
+    "Repeat from the start (default on)",
+    "Arrow buttons: hidden, on the photo, or in the bottom panel (default bottom panel)",
+    "Color mode: dark or light (default dark)",
+    "Show pause button (default on)",
+    "Show slide numbers (default on)",
+    "Show more text (default \"Show more\")",
+    "Show less text (default \"Show less\")"
   ],
   "site_types": [
     "events",
@@ -20,23 +25,31 @@
     "blog",
     "business"
   ],
-  "mobile": "portrait ratio fills width, tap zones are large",
-  "motion": "progress segments fill linearly, slides crossfade with slight scale (reduced-motion: no auto-advance, manual only)",
+  "mobile": "Portrait 4:5 photo fills the width; tap the photo to pause or play, use the arrow buttons to move; captions keep 3 lines with Show more, and an opened caption scrolls inside the photo; when the slide numbers, pause button and bottom arrows are all off, the bottom panel disappears and the photo gets even spacing all round",
+  "motion": "Progress segments fill steadily and hand over to the next photo without a flicker; photos crossfade with a slight settle in scale; each caption fades and rises in just after its photo; background glows drift slowly. The reel pauses on hover, when off-screen, when the browser tab is hidden and while a caption is open. Reduced motion: no auto-advance and no crossfade, visitors move with the arrows or keys.",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 2,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "skipped",
-    "craft": "skipped"
+    "craft": "skipped",
+    "render": "pass (checked in the kit preview: default, ?worst=1, 375 width, light mode)"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Newsroom dusk: charcoal frame, coral progress bar, off-white captions on soft gradient scrim",
-  "notes": "Render and craft gates skipped by binding builder directive (2026-11-23). Known weakness: every slide renders stacked in the DOM, so a long reel loads all its photos up front rather than one at a time. 2026-11-23: replaced 404 default images"
+  "art_direction": "Newsroom dusk: charcoal frame on a dark stage by default, or a white frame on a cool light-grey stage in light mode; one coral accent (#FF6F5E, editable as the Accent color in the design panel) on the progress bar, glow, focus ring and text selection; off-white captions on a soft dark scrim over the photo; quiet round outline buttons",
+  "notes": "2026-11-29: reworked from owner feedback. Captions clamp to 3 lines with an ellipsis and Show more (owner's request), opened captions scroll inside with soft fades and stop below on-photo arrows. Photo click and hover pause; tap-zone navigation was replaced by arrow buttons, so with arrows hidden visitors move only by keyboard or auto-play. New settings: arrow buttons, color mode, pause button, slide numbers. One Accent color (root variable, not a prop) drives every accent. Buttons set their own padding so site button styles cannot shift the icons.",
+  "selectable_parts": [
+    "Card frame",
+    "Progress bar",
+    "Photo",
+    "Caption",
+    "Show more link",
+    "Arrow buttons",
+    "Play/pause button",
+    "Slide numbers"
+  ]
 }

@@ -1,0 +1,165 @@
+.root {
+  container-type: inline-size;
+}
+
+.stage {
+  overflow: hidden;
+  inline-size: 100%;
+  block-size: 100svh;
+  min-block-size: 560px;
+  position: sticky;
+  inset-block-start: 0;
+  border-radius: 28px;
+  background: #fbf8f5;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+.stage[data-grabbing='true'] {
+  cursor: grabbing;
+}
+
+.type {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-block-start: 5%;
+  font-family: 'Syne', system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #0b0b0b;
+  pointer-events: none;
+}
+
+.word {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.letter {
+  display: inline-block;
+  text-align: center;
+  will-change: transform;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+
+.letter[data-physics='true'] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+/* The purple card. Its colour, corner radius and typeface are real CSS properties, so the editor's own panels change them. */
+.card {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 13%;
+  inset-block-start: 8%;
+  inline-size: calc(clamp(220px, 30cqi, 384px) * var(--scale, 1));
+  will-change: transform;
+  pointer-events: none;
+}
+
+.card[data-physics='true'] {
+  inset: 0 auto auto 0;
+}
+
+.cardFace {
+  box-sizing: border-box;
+  padding: clamp(10px, 1.4cqi, 18px) clamp(12px, 1.6cqi, 21px);
+  border-radius: 0;
+  background: #8088d2;
+  color: #0b0b0b;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  transform: rotate(var(--tilt, 15deg));
+}
+
+.cardTitle {
+  margin: 0 0 0.9em;
+  font-size: calc(clamp(12px, 1.2cqi, 14px) * var(--scale, 1));
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.cardRows {
+  display: grid;
+  gap: 0.3em;
+  margin: 0;
+  font-size: calc(12px * var(--scale, 1));
+}
+
+.cardRow {
+  display: grid;
+  grid-template-columns: 5.4em 1fr;
+  gap: 0.6em;
+}
+
+.cardLabel,
+.cardValue {
+  margin: 0;
+  line-height: 1.3;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+/* The optional reset button: a small round icon on the side. */
+.reset {
+  position: absolute;
+  z-index: 100000;
+  inset-block-start: clamp(14px, 2.4cqi, 28px);
+  inset-inline-end: clamp(14px, 2.4cqi, 28px);
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 1px solid #0b0b0b;
+  border-radius: 999px;
+  background: #fbf8f5;
+  color: #0b0b0b;
+  cursor: pointer;
+  animation: resetIn 320ms ease-out both;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.reset:hover {
+  background: #0b0b0b;
+  color: #fbf8f5;
+}
+
+.reset:focus-visible {
+  outline: 2px solid #8088d2;
+  outline-offset: 3px;
+}
+
+.resetIcon {
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+}
+
+@keyframes resetIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reset {
+    animation: none;
+  }
+
+  .letter {
+    will-change: auto;
+  }
+}

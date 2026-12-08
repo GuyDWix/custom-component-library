@@ -12,29 +12,24 @@ export interface ImageFilledBestsellersProps {
   products?: BestsellerProduct[];
   numberShown?: number;
   unitLabel?: string;
-  highlightColor?: string;
-  eyebrow?: string;
   heading?: string;
   rankLabel?: string;
   className?: string;
 }
 
-const shot = (id: string) => `https://images.unsplash.com/photo-${id}?w=1200&h=360&fit=crop&auto=format&q=70`;
-
 export const defaultProducts: BestsellerProduct[] = [
-  { name: 'Country sourdough', units: 1284, photo: shot('1509440159596-0249088772ff') },
-  { name: 'Butter croissant', units: 1032, photo: shot('1555507036-ab1f4038808a') },
-  { name: 'Flat white', units: 846, photo: shot('1495474472287-4d71bcdd2085') },
-  { name: 'Wood-fired margherita', units: 612, photo: shot('1565299624946-b28f40a0ae38') },
-  { name: 'Harvest grain bowl', units: 438, photo: shot('1512621776951-a57141f2eefd') },
-  { name: 'Buttermilk pancakes', units: 297, photo: shot('1567620905732-2d1ec7ab7445') },
+  { name: 'Signature classic', units: 1284, photo: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1200&h=360&fit=crop&auto=format&q=70' },
+  { name: 'Customer favourite', units: 1032, photo: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&h=360&fit=crop&auto=format&q=70' },
+  { name: 'Everyday essential', units: 846, photo: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&h=360&fit=crop&auto=format&q=70' },
+  { name: 'Seasonal special', units: 612, photo: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&h=360&fit=crop&auto=format&q=70' },
+  { name: 'Starter pick', units: 438, photo: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1200&h=360&fit=crop&auto=format&q=70' },
+  { name: 'Limited edition', units: 297, photo: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=1200&h=360&fit=crop&auto=format&q=70' },
 ];
 
 type Phase = 'static' | 'armed' | 'play';
 
 const MIN_FILL = 0.16;
 const LIST_HELP = 'Hover or tap a bar to see the details; arrow keys, Home and End move between bars.';
-const TILTS = [-4, 3, -2, 4, -3];
 const numberFormat = new Intl.NumberFormat('en-US');
 const compactFormat = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 const COMPACT_FROM = 100000;
@@ -46,8 +41,6 @@ export default function ImageFilledBestsellers({
   products = defaultProducts,
   numberShown = 5,
   unitLabel = 'sold',
-  highlightColor = '#c8361f',
-  eyebrow = 'This week at the stall',
   heading = 'Best sellers',
   rankLabel = 'No.',
   className,
@@ -91,7 +84,6 @@ export default function ImageFilledBestsellers({
   }, []);
 
   const current = Math.min(active, ranked.length - 1);
-  const chosen = ranked[current];
 
   const onKeyDown = (e: KeyboardEvent<HTMLOListElement>) => {
     const last = ranked.length - 1;
@@ -112,41 +104,19 @@ export default function ImageFilledBestsellers({
 
   const armed = phase === 'armed';
   const playing = phase === 'play';
-  const rootStyle = { '--ifb-highlight': highlightColor } as CSSProperties;
 
   return (
     <section
       ref={rootRef}
       className={cx(styles.root, !inView && styles.paused, className)}
-      style={rootStyle}
       aria-label={heading}
     >
-      <span className={styles.awning} aria-hidden="true" />
-      <span className={styles.light} aria-hidden="true" />
-      <span className={styles.grain} aria-hidden="true" />
-
       <div className={styles.inner}>
         <header className={styles.header}>
           <div className={styles.titles}>
-            {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
             <h2 className={styles.heading}>{heading}</h2>
           </div>
 
-          {chosen && (
-            <div className={styles.readout} aria-live="polite" aria-atomic="true">
-              <span className={styles.twine} aria-hidden="true" />
-              <div key={current} className={cx(styles.readoutCard, phase !== 'static' && styles.readoutSwing)}>
-                <span className={styles.readoutRank}>
-                  {rankLabel} {current + 1}
-                </span>
-                <span className={styles.readoutName}>{chosen.name}</span>
-                <span className={styles.readoutCount}>
-                  <span className={styles.readoutNumber}>{numberFormat.format(chosen.units)}</span>
-                  <span className={styles.readoutUnit}>{unitLabel}</span>
-                </span>
-              </div>
-            </div>
-          )}
         </header>
 
         <ol className={styles.list} aria-description={LIST_HELP} onKeyDown={onKeyDown}>
@@ -157,7 +127,6 @@ export default function ImageFilledBestsellers({
             const rowStyle = {
               '--fill': fill.toFixed(4),
               '--i': i,
-              '--tilt': `${TILTS[i % TILTS.length]}deg`,
             } as CSSProperties;
             const isActive = i === current;
             return (

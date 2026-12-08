@@ -1,0 +1,39 @@
+{
+  "job": "A full-screen poster moment: a giant headline sits above a photo, the photo turns into a picture made of text characters, and on scroll or click the characters crumble, fall and pile up at the bottom",
+  "name": "AsciiFallImage",
+  "tier": "showpiece",
+  "notes": "2026-11-29: built from a screen-recording reference (ASCII image that falls on scroll). The section is taller than the screen so the stage stays pinned while the characters fall; it needs a page where nothing above it clips overflow. 2026-11-29: removed the big corner label; characters under the cursor now only move aside, no flicker. 2026-11-29: background changed to brat green; text and characters switched to black so they stay readable. 2026-11-29: back to the blue background with white text and characters. 2026-11-29: added smooth scrolling: with a mouse wheel over the section the page glides instead of jumping, so the fall feels fluid; touch, keyboard and reduced motion keep normal scrolling. 2026-11-29: added scrolling as a trigger for breaking the image into letters (it breaks just after the section pins, then falls a moment later) and a ripple size setting for how far letters part around the cursor. 2026-11-29: replaced the scroll-to-reveal option with a fall trigger: hovering shows the letters, and the owner picks whether scrolling or a click makes them fall. 2026-11-29: removed the paragraph; the single title is now a giant two-line poster headline around the image, sized to fill the width, and the fallen letters pile up on its second line. 2026-11-29: the title is kept as one block again (no split), set giant and centred under the image, which overlaps its top edge. 2026-11-29: moved the title above the image.",
+  "mobile": "at 375 the centred title sits above the picture, which overlaps its last line slightly; a tap turns the photo into characters, and scrolling (or another tap, if the owner chose click) makes them fall",
+  "motion": "three beats: the photo fades as characters scramble in, rippling out from the pointer; just before letting go each character trembles, then falls with gravity and spin, lands with a small bounce and settles into a sand-like mound; characters near the pointer part around it without changing, by an amount the owner sets. Either scrubbed by scroll and fully reversible, or played in about two seconds on a click and lifted back on the next click. Reduced motion: an instant swap to the characters, no fall and no extra scrolling",
+  "status": "built",
+  "category": "media",
+  "site_types": [
+    "portfolio",
+    "agency",
+    "events",
+    "blog",
+    "brand story"
+  ],
+  "display_name": "ASCII Fall Image",
+  "art_direction": "bright blue (#2a6ae0) with white type, Wix Madefor Display; poster composition: one giant centred headline with the image centred below it, tucked just over the bottom of its last line; the character picture is the only textured element",
+  "owner_settings": [
+    "Image",
+    "Image description (alt text)",
+    "Image shape (circle or rectangle)",
+    "Title (set very large above the image)",
+    "Text the image is drawn with",
+    "What turns the image into letters (pointing at it or clicking it)",
+    "Ripple size: how far the letters move apart around the cursor (0 for none, up to 100)",
+    "What makes the letters fall (scrolling, a click on the image, or never)",
+    "Fall scroll length (when the letters fall on scroll)",
+    "Character size (fine, medium or bold)",
+    "Smooth scrolling (on or off)"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "points at the photo (or clicks or taps it, or presses Enter) to see it drawn in characters; then, depending on the owner's choice, either keeps scrolling to make the characters fall (scrolling back up rebuilds the picture) or clicks to drop them all into a pile and clicks again to lift them back",
+  "selectable_parts": [
+    "Title",
+    "Image",
+    "Background"
+  ]
+}

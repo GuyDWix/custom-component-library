@@ -1,4 +1,4 @@
-Create a custom element called "Layered Depth Card". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Layered Depth Card". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: background image, foreground image (cutout), title, caption, hanging label, layer depth. Add other settings if they help.
 
@@ -544,23 +544,8 @@ export default function LayeredDepthCard({
 ```
 
 ```css
-@font-face {
-  font-family: 'Gabarito';
-  src: url('./fonts/gabarito-latin-wght-normal.woff2') format('woff2');
-  font-weight: 400 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 .root {
-  --ld-ink: #15133f;
-  --ld-night: #0f0d33;
-  --ld-indigo: #26256f;
-  --ld-coral: #ff6f5a;
-  --ld-cream: #fff1e0;
-  --ld-cream-soft: #ffd9c2;
-  --ld-font: 'Gabarito', 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --ld-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --ld-font: 'DM Sans', 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -570,16 +555,23 @@ export default function LayeredDepthCard({
   inline-size: 100%;
   padding: 24px;
   border-radius: 36px;
-  background:
-    radial-gradient(70% 60% at 72% 104%, rgba(255, 111, 90, 0.2), transparent 70%),
-    var(--ld-night);
-  color: var(--ld-cream);
+  background: #0f0d33;
+  color: #fff1e0;
   font-family: var(--ld-font);
 }
 
+.root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(70% 60% at 72% 104%, rgba(255, 111, 90, 0.2), transparent 70%);
+}
+
 .root::selection {
-  background: var(--ld-coral);
-  color: var(--ld-ink);
+  background: #ff6f5a;
+  color: #15133f;
 }
 
 .defs {
@@ -611,8 +603,8 @@ export default function LayeredDepthCard({
   inline-size: 100%;
   aspect-ratio: 16 / 10;
   border-radius: 26px;
-  background: var(--ld-indigo);
-  color: var(--ld-cream);
+  background: #26256f;
+  color: #fff1e0;
   touch-action: pan-y;
   outline: none;
   transform: rotateX(calc(var(--ny) * var(--tilt) * -1deg)) rotateY(calc(var(--nx) * var(--tilt) * 1deg));
@@ -623,7 +615,7 @@ export default function LayeredDepthCard({
 }
 
 .card:focus-visible {
-  outline: 2px solid var(--ld-cream);
+  outline: 2px solid #fff1e0;
   outline-offset: 5px;
 }
 
@@ -811,7 +803,7 @@ export default function LayeredDepthCard({
   overflow: hidden;
   overflow-wrap: anywhere;
   text-wrap: balance;
-  color: var(--ld-cream);
+  color: #fff1e0;
   font-family: var(--ld-font);
   font-weight: 900;
   line-height: 0.92;
@@ -843,7 +835,7 @@ export default function LayeredDepthCard({
   box-sizing: border-box;
   inline-size: 56%;
   margin: 0;
-  color: var(--ld-cream-soft);
+  color: #ffd9c2;
   font-family: var(--ld-font);
   font-weight: 500;
   font-size: clamp(14px, 1.45cqi, 22px);
@@ -919,8 +911,8 @@ export default function LayeredDepthCard({
   max-inline-size: 17cqi;
   padding-block: 1.3em 0.7em;
   padding-inline: 1.1em;
-  background: var(--ld-cream);
-  color: var(--ld-ink);
+  background: #fff1e0;
+  color: #15133f;
   font-family: var(--ld-font);
   font-weight: 700;
   font-size: clamp(13px, 1.5cqi, 22px);
@@ -948,7 +940,7 @@ export default function LayeredDepthCard({
   block-size: 0.5em;
   margin-inline-start: -0.25em;
   border-radius: 50%;
-  background: var(--ld-night);
+  background: #0f0d33;
   box-shadow: 0 0 0 1.5px rgba(255, 190, 170, 0.5);
 }
 
@@ -997,7 +989,7 @@ export default function LayeredDepthCard({
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: var(--ld-noise);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 180px 180px;
   opacity: 0.5;
   mix-blend-mode: overlay;

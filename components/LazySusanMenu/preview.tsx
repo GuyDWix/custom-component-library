@@ -1,3 +1,4 @@
+import '@fontsource/gloock/400.css';
 import { useMemo } from 'react';
 import LazySusanMenu from './Component';
 import type { LazySusanItem } from './Component';
@@ -56,7 +57,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #0b1211 0%, #060a09 100%)',
 };
 
 export default function Preview() {

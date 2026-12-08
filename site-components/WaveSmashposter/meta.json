@@ -1,0 +1,57 @@
+{
+  "id": "c101",
+  "job": "Turn a coming-soon teaser into something the visitor closes with their own hand: a printed poster hangs on a dark wall, the laptop camera follows the hand, and the sheet pleats shut like a concertina as the hand comes nearer until it folds flat, falls, and leaves the launch message on the bare wall",
+  "name": "HandCrushPoster",
+  "tier": "showpiece",
+  "notes": "The hand is tracked in the browser alone: a small picture of the still room is kept and whatever stands in front of it is measured each frame, with movement counted too so a hand that matches the wall still reads. Pixels the hand covers are not learned back into the room picture, so a slow approach is not swallowed; a whole-frame change is treated as a light being switched, not a hand. The camera chip tints what it is following, so a visitor can see it working. The camera stops the moment the poster crushes and nothing leaves the page. It reads how much of the picture the hand covers, not a skeleton, so someone walking close behind can fold it a little: 'Hand sensitivity' is the dial, and the tap and Enter paths always work. 2026-11-29: built as a smash, reworked the same day to a hand-tracked concertina fold, then the tracking was made far more forgiving after it barely responded to a real hand.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "deferred-to-QA",
+    "render": "pass (1280, 375, worst case, fold stages, fall, uncovered state, camera live/blocked, and three simulated camera scenes: hand approaching, low-contrast hand with a person in frame, and an idle person with a light switched on)"
+  },
+  "mobile": "poster fills most of the frame at 375 and the camera chip sits on the wall above it; a tap on the poster folds and crushes it, so no gesture is needed when there is no camera",
+  "motion": "four beats: the sheet pleats into fourteen folds in step with the hand, each fold catching light or shade and the cast shadow narrowing with it; the fold snaps shut; the folded column tips and drops out of frame with a puff of dust; the unfaded patch of wall behind it brightens and the message rises (reduced-motion: no folding, the message simply takes the poster's place and the information is unchanged)",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 3
+  },
+  "status": "built",
+  "category": "ambient",
+  "provenance": "original, built from a plain-language brief: a coming-soon poster compressed by hand movement read from the laptop camera",
+  "site_types": [
+    "business",
+    "restaurant",
+    "store",
+    "portfolio",
+    "services"
+  ],
+  "craft_score": 3,
+  "display_name": "Hand Crush Poster",
+  "art_direction": "Pressroom at night: an ink-black wall under one soft lamp, a cinnabar screen-printed sheet with bone type and a halftone ink moon, the folds lit and shaded like real paper",
+  "owner_settings": [
+    "Poster headline",
+    "Poster name line",
+    "Poster date line",
+    "Reveal headline",
+    "Reveal text",
+    "Button label",
+    "Button link",
+    "Camera button label",
+    "Camera off message",
+    "Hand sensitivity",
+    "Crush with a hand"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "turn the camera on and raise a hand: the poster folds in step with how near the hand is, and holding it close for about half a second closes it; tapping the poster or pressing Enter folds and crushes it the same way",
+  "selectable_parts": [
+    "Poster headline",
+    "Poster name line",
+    "Poster date line",
+    "Reveal headline",
+    "Reveal text",
+    "Reveal button",
+    "Camera button"
+  ]
+}

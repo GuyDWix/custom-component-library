@@ -1,0 +1,143 @@
+.root {
+  --background: #2a6ae0;
+  --ink: #ffffff;
+  container-type: inline-size;
+  font-family: 'Wix Madefor Display', system-ui, sans-serif;
+}
+
+.track {
+  position: relative;
+}
+
+.stage {
+  position: sticky;
+  inset-block-start: 0;
+  overflow: hidden;
+  block-size: 100svh;
+  min-block-size: 480px;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 20px 16px;
+  background: var(--background);
+  color: var(--ink);
+}
+
+.stage ::selection {
+  background: var(--ink);
+  color: var(--background);
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  max-inline-size: 100%;
+  /* The image tucks just over the bottom of the title. */
+  margin: 0 0 -0.2em;
+  font-size: clamp(22px, min(18cqi, var(--fit)), 260px);
+  font-weight: 500;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-align: center;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  pointer-events: none;
+  user-select: none;
+}
+
+.frameCircle,
+.frameRect {
+  position: relative;
+  z-index: 2;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.frameCircle {
+  inline-size: min(76cqi, 46svh, 640px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.frameRect {
+  inline-size: min(62cqi, 38svh, 520px);
+  aspect-ratio: 4 / 5;
+  border-radius: 6px;
+}
+
+.frameCircle:focus-visible,
+.frameRect:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 8px;
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  will-change: opacity, transform;
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 96%;
+  max-block-size: 96%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 46%),
+    radial-gradient(circle at 50% 50%, #d4d8de 0, #9aa1ad 58%, #545b6a 100%);
+  box-shadow: inset -12px -18px 40px rgb(10 20 50 / 0.35);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.canvas {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+@container (min-width: 720px) {
+  .stage {
+    padding: clamp(20px, 2.4cqi, 40px) clamp(24px, 3cqi, 48px);
+  }
+
+  .title {
+    font-size: clamp(22px, min(14cqi, var(--fit)), 260px);
+  }
+
+  .frameCircle {
+    inline-size: min(34cqi, 48svh, 600px);
+  }
+
+  .frameRect {
+    inline-size: min(28cqi, 42svh, 480px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media {
+    will-change: auto;
+  }
+}

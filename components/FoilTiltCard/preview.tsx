@@ -1,3 +1,6 @@
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import { useMemo } from 'react';
 import FoilTiltCard from './Component';
 import type { FoilTiltCardProps } from './Component';
@@ -25,7 +28,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #f4f2f6 0%, #ecebe6 100%)',
 };
 
 export default function Preview() {

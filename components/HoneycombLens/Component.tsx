@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent } from 'react';
+import type { CSSProperties, FocusEvent, KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import styles from './Component.module.css';
 
 export interface HoneycombLensPhoto {
@@ -15,25 +15,23 @@ export interface HoneycombLensProps {
   className?: string;
 }
 
-const img = (id: string) => `https://images.unsplash.com/photo-${id}?w=640&h=640&fit=crop&auto=format&q=70`;
-
 export const defaultPhotos: HoneycombLensPhoto[] = [
-  { image: img('1558642452-9d2a7deb7f62'), caption: 'Wildflower honey, poured slow' },
-  { image: img('1509440159596-0249088772ff'), caption: 'Rye and spelt loaves' },
-  { image: img('1567620905732-2d1ec7ab7445'), caption: 'Buttermilk stack' },
-  { image: img('1495474472287-4d71bcdd2085'), caption: 'Flat whites for two' },
-  { image: img('1499636136210-6f4ee915583e'), caption: 'Brown butter cookies' },
-  { image: img('1490750967868-88aa4486c946'), caption: 'Poppies from the hive field' },
-  { image: img('1484723091739-30a097e8f929'), caption: 'Brioche French toast' },
-  { image: img('1488477181946-6428a0291777'), caption: 'Strawberry cream pots' },
-  { image: img('1482049016688-2d3e1b311543'), caption: 'Soft eggs on greens' },
-  { image: img('1563729784474-d77dbb933a9e'), caption: 'Rose cupcakes' },
-  { image: img('1476224203421-9ac39bcb3327'), caption: 'The brunch board' },
-  { image: img('1517248135467-4c7edcad34c4'), caption: 'Our dining room' },
-  { image: img('1546069901-ba9599a7e63c'), caption: 'Salmon harvest bowl' },
-  { image: img('1414235077428-338989a2e8c0'), caption: 'Supper club, Fridays' },
-  { image: img('1506354666786-959d6d497f1a'), caption: 'Wood-fired pizza' },
-  { image: img('1551218808-94e220e084d2'), caption: 'Prep at first light' },
+  { image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Wildflower honey, poured slow' },
+  { image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Rye and spelt loaves' },
+  { image: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Buttermilk stack' },
+  { image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Flat whites for two' },
+  { image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Brown butter cookies' },
+  { image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Poppies from the hive field' },
+  { image: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Brioche French toast' },
+  { image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Strawberry cream pots' },
+  { image: 'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Soft eggs on greens' },
+  { image: 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Rose cupcakes' },
+  { image: 'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=640&h=640&fit=crop&auto=format&q=70', caption: 'The brunch board' },
+  { image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Our dining room' },
+  { image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Salmon harvest bowl' },
+  { image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Supper club, Fridays' },
+  { image: 'https://images.unsplash.com/photo-1506354666786-959d6d497f1a?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Wood-fired pizza' },
+  { image: 'https://images.unsplash.com/photo-1551218808-94e220e084d2?w=640&h=640&fit=crop&auto=format&q=70', caption: 'Prep at first light' },
 ];
 
 type Cell = { x: number; y: number; r: number; photo: number; hero: boolean };
@@ -43,6 +41,7 @@ type CellAnim = { e: number; ve: number; delay: number; fade: number; vfade: num
 type ImageRec = { img: HTMLImageElement | null; ok: boolean };
 
 const SQRT3 = Math.sqrt(3);
+const GROUND = '#0b0d12';
 const STIFFNESS = 150;
 const DAMPING = 20;
 const REST_PRESENCE = 0.34;
@@ -50,6 +49,7 @@ const ENTRANCE_STIFF = 120;
 const ENTRANCE_DAMP = 13;
 const FADE_STIFF = 90;
 const FADE_DAMP = 20;
+const LENS_GROWTH = 1.2;
 const GRID_HELP =
   'A photo collection shown through glass lenses. Move across it to magnify a lens. Arrow keys move between lenses; Enter opens a photo.';
 
@@ -67,32 +67,30 @@ const HEX_CLIP = hexPolygon();
 
 function computeLayout(avail: number, count: number, cellSize: number): Layout {
   if (count <= 0) return { cells: [], width: avail, height: 140, floor: 140 };
-  const baseR = clamp(cellSize, 56, 300) / SQRT3;
-  const heroR = baseR * 1.72;
-  const hexW = SQRT3 * baseR;
-  const inset = baseR * 1.15 + 4;
-  const bleed = hexW * 0.55;
-  const cols = Math.max(2, Math.floor((avail - inset + bleed) / hexW) + 1);
-  const latticeCount = count - 1;
-  const topPad = baseR * 0.15 + 4;
-  const rows = Math.ceil((latticeCount + 1) / cols);
-  const latH = topPad + baseR * 2 + baseR * 1.5 * Math.max(0, rows - 1);
-  const focusX = Math.max(heroR + 4, Math.min(avail * 0.3, hexW * 1.6 + inset));
-  const focusY = Math.max(latH * 0.5, heroR + 2);
+  const margin = avail < 520 ? 14 : clamp(avail * 0.05, 18, 56);
+  const inner = avail - margin * 2;
+  const want = SQRT3 * (clamp(cellSize, 56, 300) / SQRT3);
+  const cols = clamp(avail < 520 ? 3 : Math.round(inner / want), 2, Math.max(2, count));
+  const hexW = Math.min(want * 1.35, inner / (cols + 0.5));
+  const baseR = hexW / SQRT3;
+  const cellR = baseR * 0.965;
+  const rows = Math.ceil(count / cols);
+  const padY = baseR * 1.05;
+  const blockW = cols * hexW + (rows > 1 ? hexW / 2 : 0);
+  const x0 = (avail - blockW) / 2 + hexW / 2;
 
   const cellAt = (idx: number) => {
     const row = Math.floor(idx / cols);
-    const col = idx % cols;
-    return {
-      x: inset + col * hexW + (row % 2 ? hexW / 2 : 0),
-      y: topPad + baseR + row * baseR * 1.5,
-    };
+    const rowCount = row === rows - 1 ? count - row * cols : cols;
+    const lead = ((cols - rowCount) * hexW) / 2;
+    return { x: x0 + lead + (idx % cols) * hexW + (row % 2 ? hexW / 2 : 0), y: padY + baseR + row * baseR * 1.5 };
   };
 
-  // the hero takes the lattice slot nearest the focal point; that slot is left as a hole
+  const focusX = avail * 0.42;
+  const focusY = padY + baseR + ((rows - 1) * baseR * 1.5) / 2;
   let holeIdx = 0;
   let heroD = Infinity;
-  for (let i = 0; i <= latticeCount; i++) {
+  for (let i = 0; i < count; i++) {
     const p = cellAt(i);
     const d = Math.hypot(p.x - focusX, p.y - focusY);
     if (d < heroD) {
@@ -101,36 +99,47 @@ function computeLayout(avail: number, count: number, cellSize: number): Layout {
     }
   }
 
-  const sigma = Math.max(150, avail * 0.34);
-  const lattice: Cell[] = [];
-  let created = 0;
-  for (let pos = 0; pos <= latticeCount && created < latticeCount; pos++) {
-    if (pos === holeIdx) continue;
-    const p = cellAt(pos);
-    const d = Math.hypot(p.x - focusX, p.y - focusY);
-    lattice.push({ x: p.x, y: p.y, r: baseR * (0.9 + 0.2 * Math.exp(-(d * d) / (2 * sigma * sigma))), photo: -1, hero: false });
-    created++;
+  const hp = cellAt(holeIdx);
+  const cells: Cell[] = [{ x: hp.x, y: hp.y, r: cellR, photo: 0, hero: true }];
+  let photo = 1;
+  for (let i = 0; i < count; i++) {
+    if (i === holeIdx) continue;
+    const p = cellAt(i);
+    cells.push({ x: p.x, y: p.y, r: cellR, photo: photo++, hero: false });
   }
 
-  const hero: Cell = { x: focusX, y: focusY, r: heroR, photo: 0, hero: true };
-  const cells = [hero, ...lattice];
-  let p = 1;
-  for (const c of cells) {
-    if (!c.hero) c.photo = p++;
-  }
-
-  const floor = cells.reduce((m, c) => Math.max(m, c.y + c.r), 0);
-  const right = cells.reduce((m, c) => Math.max(m, c.x + c.r), 0);
-  const height = floor + baseR * 0.95 + 10;
-  return { cells, width: Math.max(right, avail), height, floor };
+  const floor = padY + baseR * 2 + (rows - 1) * baseR * 1.5;
+  return { cells, width: avail, height: floor + padY, floor };
 }
 
-function nearest(cells: Cell[], x: number, y: number, max = Infinity) {
+/* lens falloff: the cell under the lens swells, neighbours ease back smoothly */
+function falloff(c: Cell, x: number, y: number) {
+  const q = Math.hypot(c.x - x, c.y - y) / (c.r * 1.35);
+  return Math.exp(-q * q * 1.1);
+}
+
+function growthAt(c: Cell, x: number, y: number, presence: number, strength: number) {
+  return LENS_GROWTH * strength * clamp(presence / REST_PRESENCE, 0, 1) * falloff(c, x, y);
+}
+
+/* fisheye displacement: cells move radially off the lens, smoothly, so swollen cells clear their neighbours */
+function displaced(c: Cell, lx: number, ly: number, p: number, strength: number) {
+  const dx = c.x - lx;
+  const dy = c.y - ly;
+  const d = Math.hypot(dx, dy);
+  if (d < 1) return { x: c.x, y: c.y };
+  const s = c.r * 3.4;
+  const amp = c.r * 1.15 * strength * clamp(p / REST_PRESENCE, 0, 1) * clamp(d / (c.r * 0.7), 0, 1);
+  const k = (amp * Math.exp(-((d / s) ** 2))) / d;
+  return { x: c.x + dx * k, y: c.y + dy * k };
+}
+
+function pick(cells: Cell[], x: number, y: number, strength: number, slack = 1) {
   let best = -1;
   let bestD = Infinity;
   cells.forEach((c, i) => {
-    const d = Math.hypot(c.x - x, c.y - y);
-    if (d < bestD && d <= max + c.r) {
+    const d = Math.hypot(c.x - x, c.y - y) / (c.r * (1 + growthAt(c, x, y, 1, strength)));
+    if (d < bestD && d <= slack) {
       bestD = d;
       best = i;
     }
@@ -155,7 +164,7 @@ function drawPhoto(ctx: CanvasRenderingContext2D, im: HTMLImageElement, x: numbe
   const iw = im.naturalWidth;
   const ih = im.naturalHeight;
   if (!iw || !ih) return;
-  const faceR = r * 0.96;
+  const faceR = r;
   const drawW = SQRT3 * faceR;
   const drawH = 2 * faceR;
   const s = Math.max(drawW / iw, drawH / ih);
@@ -295,19 +304,24 @@ export default function HoneycombLens({
     if (openIndex === null && dialog.open) dialog.close();
   }, [openIndex]);
 
-  const drawCell = useCallback((ctx: CanvasRenderingContext2D, c: Cell, idx: number, a: CellAnim, b: number, flare: number) => {
+  const drawCell = useCallback((ctx: CanvasRenderingContext2D, c: Cell, idx: number, a: CellAnim, b: number, grow: number, flare: number) => {
     const { lens } = eng.current;
-    const dist = Math.hypot(c.x - lens.x, c.y - lens.y) || 1;
-    const push = b * c.r * 0.11;
-    const x = c.x + ((c.x - lens.x) / dist) * push;
-    const y = c.y + ((c.y - lens.y) / dist) * push + (1 - a.e) * c.r * 0.35;
-    const r = c.r * (1 + b * 0.13) * (0.6 + 0.4 * a.e);
+    const pos = displaced(c, lens.x, lens.y, lens.p, eng.current.strength);
+    const x = pos.x;
+    const y = pos.y + (1 - a.e) * c.r * 0.35;
+    const r = c.r * (1 + grow) * (0.6 + 0.4 * a.e);
     const alpha = clamp(a.e * 1.7, 0, 1);
     if (alpha <= 0.01 || r <= 1) return;
 
     const E2 = eng.current;
     ctx.save();
     ctx.globalAlpha = alpha;
+
+    // crisp gap: a ground-coloured keyline cuts whatever sits beneath this cell
+    hexPath(ctx, x, y, r + 1.6);
+    ctx.strokeStyle = GROUND;
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
 
     // photo (or frosted glass) through the lens — a lens always refracts a little
     ctx.save();
@@ -321,6 +335,17 @@ export default function HoneycombLens({
     } else {
       drawFrosted(ctx, x, y, r, 1, E2.noise);
     }
+    // unifying tone: receding cells share one cool, muted grade; the focused cell keeps its true colour
+    const sMax = LENS_GROWTH * Math.max(eng.current.strength, 0.01);
+    const calm = 1 - clamp(grow / sMax, 0, 1);
+    if (calm > 0.01) {
+      ctx.globalCompositeOperation = 'color';
+      ctx.fillStyle = `rgba(112,128,158,${(0.5 * calm).toFixed(3)})`;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = `rgba(8,11,18,${(0.24 * calm).toFixed(3)})`;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
     // glass tint — thicker and darker at the edges
     const tint = ctx.createRadialGradient(x - r * 0.18, y - r * 0.22, r * 0.1, x, y, r * 1.05);
     tint.addColorStop(0, 'rgba(255,255,255,0.03)');
@@ -333,7 +358,7 @@ export default function HoneycombLens({
     ctx.globalCompositeOperation = 'screen';
     const lw = Math.max(1.5, r * 0.026);
     ctx.lineWidth = lw;
-    const rimA = (0.36 + b * 0.55 + flare * 0.3) * alpha;
+    const rimA = (0.16 + b * 0.3 + flare * 0.2) * alpha;
     for (let k = 0; k < 6; k++) {
       const a1 = (Math.PI / 3) * k - Math.PI / 2;
       const a2 = (Math.PI / 3) * (k + 1) - Math.PI / 2;
@@ -374,7 +399,7 @@ export default function HoneycombLens({
     // specular streak — slides with the pointer, light on glass
     const px = clamp((lens.x - c.x) / (c.r * 3), -1, 1);
     const py = clamp((lens.y - c.y) / (c.r * 3), -1, 1);
-    const specA = (0.17 + b * 0.12 + flare * 0.38) * alpha;
+    const specA = (0.1 + b * 0.1 + flare * 0.3) * alpha;
     ctx.save();
     ctx.translate(x - r * 0.3 - px * r * 0.09, y - r * 0.34 - py * r * 0.07);
     ctx.rotate(-0.55);
@@ -392,7 +417,7 @@ export default function HoneycombLens({
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     const glint = ctx.createRadialGradient(x - r * 0.22 - px * r * 0.06, y - r * 0.26 - py * r * 0.05, 0, x - r * 0.22 - px * r * 0.06, y - r * 0.26 - py * r * 0.05, Math.max(2, r * 0.045));
-    glint.addColorStop(0, `rgba(255,255,250,${((0.5 + b * 0.25 + flare * 0.5) * alpha).toFixed(3)})`);
+    glint.addColorStop(0, `rgba(255,255,250,${((0.3 + b * 0.2 + flare * 0.4) * alpha).toFixed(3)})`);
     glint.addColorStop(1, 'rgba(255,255,250,0)');
     ctx.fillStyle = glint;
     ctx.beginPath();
@@ -487,14 +512,14 @@ export default function HoneycombLens({
       for (const c of lay.cells) {
         const a = E2.cellAnim[c.photo];
         if (!a || a.e < 0.05) continue;
-        const d = Math.hypot(c.x - lens.x, c.y - lens.y);
-        const q = d / (c.r * 1.35);
-        const b = lens.p * E2.strength * Math.exp(-q * q * 1.1);
+        const b = lens.p * E2.strength * falloff(c, lens.x, lens.y);
+        const grow = growthAt(c, lens.x, lens.y, lens.p, E2.strength);
         const rec = E2.images[c.photo];
         const lift = 1 + b * 0.9;
         const vis = rec?.ok ? clamp(a.fade, 0, 1) : 1;
-        ctx.globalAlpha = clamp((0.3 + b * 0.35) * a.e * vis, 0, 1);
-        hexPath(ctx, c.x + 3.5 * lift, c.y + (5 + b * 9) * lift, c.r * (0.97 + b * 0.1) * (0.6 + 0.4 * a.e));
+        ctx.globalAlpha = clamp((0.26 + b * 0.22) * a.e * vis, 0, 1);
+        const sp = displaced(c, lens.x, lens.y, lens.p, E2.strength);
+        hexPath(ctx, sp.x + 3.5 * lift, sp.y + (5 + b * 9) * lift, c.r * (1 + grow) * 0.97 * (0.6 + 0.4 * a.e));
         ctx.fillStyle = '#000';
         ctx.fill();
       }
@@ -504,17 +529,16 @@ export default function HoneycombLens({
       // lenses — bigger and lifted ones in front
       const order = lay.cells
         .map((c, i) => {
-          const d = Math.hypot(c.x - lens.x, c.y - lens.y);
-          const q = d / (c.r * 1.35);
-          const b = lens.p * E2.strength * Math.exp(-q * q * 1.1);
+          const b = lens.p * E2.strength * falloff(c, lens.x, lens.y);
+          const grow = growthAt(c, lens.x, lens.y, lens.p, E2.strength);
           const flare = sweepOn ? Math.exp(-(((c.x - E2.sweepX) ** 2) / (2 * (c.r * 1.6) ** 2))) : 0;
-          return { c, i, b, flare };
+          return { c, i, b, grow, flare };
         })
-        .sort((m, n2) => m.c.r * (1 + m.b * 0.35) - n2.c.r * (1 + n2.b * 0.35));
-      for (const { c, i, b, flare } of order) {
+        .sort((m, n2) => m.c.r * (1 + m.grow) - n2.c.r * (1 + n2.grow));
+      for (const { c, i, b, grow, flare } of order) {
         const a = E2.cellAnim[c.photo];
         if (!a) continue;
-        drawCell(ctx, c, i, a, b, flare);
+        drawCell(ctx, c, i, a, b, grow, flare);
       }
 
       // reflection on the black glass floor
@@ -693,7 +717,7 @@ export default function HoneycombLens({
 
       if (now - E2.lastPoll > 140) {
         E2.lastPoll = now;
-        const i = l.p > 0.18 ? nearest(E2.layout.cells, l.x, l.y, 200) : -1;
+        const i = l.p > 0.18 ? pick(E2.layout.cells, E2.target.x, E2.target.y, E2.strength, 1.25) : -1;
         if (i !== E2.active) {
           E2.active = i;
           setActiveIndex(i);
@@ -740,7 +764,7 @@ export default function HoneycombLens({
     if (hero) aimAt(hero.x, hero.y, REST_PRESENCE);
   }, [aimAt]);
 
-  const localPoint = (ev: PointerEvent<HTMLElement>) => {
+  const localPoint = (ev: PointerEvent<HTMLElement> | MouseEvent<HTMLElement>) => {
     const rect = ev.currentTarget.getBoundingClientRect();
     return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
   };
@@ -760,6 +784,12 @@ export default function HoneycombLens({
   const onPointerEnd = (ev: PointerEvent<HTMLDivElement>) => {
     if (ev.type === 'pointerleave' && ev.pointerType !== 'mouse') return;
     settle();
+  };
+
+  const onRootClick = (ev: MouseEvent<HTMLDivElement>) => {
+    const { x, y } = localPoint(ev);
+    const i = pick(layout.cells, x, y, strength);
+    if (i >= 0) setOpenIndex(layout.cells[i].photo);
   };
 
   const focusCell = (i: number) => {
@@ -814,11 +844,11 @@ export default function HoneycombLens({
   const activePhoto = activeCell ? photos[activeCell.photo] : null;
   const activeCaption = activePhoto ? activePhoto.caption || activePhoto.alt || '' : '';
   const captionBound = Math.min(layout.width, avail);
-  const captionAbove = activeCell ? activeCell.y + activeCell.r * 1.13 > layout.height - 46 : false;
+  const activeR = activeCell ? activeCell.r * (1 + growthAt(activeCell, E.target.x, E.target.y, 1, strength)) : 0;
   const captionStyle: CSSProperties | undefined = activeCell
     ? {
-        insetInlineStart: clamp(activeCell.x, 120, captionBound - 120),
-        insetBlockStart: captionAbove ? activeCell.y - activeCell.r * 1.13 - 8 : activeCell.y + activeCell.r * 1.13 + 4,
+        insetInlineStart: clamp(activeCell.x, 110, captionBound - 110),
+        insetBlockStart: activeCell.y + activeR * 0.8,
       }
     : undefined;
 
@@ -831,6 +861,7 @@ export default function HoneycombLens({
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
       onPointerLeave={onPointerEnd}
+      onClick={onRootClick}
       onKeyDown={onKeyDown}
       onBlur={onRootBlur}
     >
@@ -866,13 +897,16 @@ export default function HoneycombLens({
             aria-describedby={`${uid}-help`}
             aria-haspopup="dialog"
             onFocus={() => onCellFocus(i)}
-            onClick={() => setOpenIndex(c.photo)}
+            onClick={(ev) => {
+              ev.stopPropagation();
+              setOpenIndex(c.photo);
+            }}
           />
         );
       })}
       {activeCaption && captionStyle && (
         <span
-          className={[styles.caption, captionAbove ? styles.captionAbove : ''].filter(Boolean).join(' ')}
+          className={styles.caption}
           style={captionStyle}
           aria-hidden="true"
         >

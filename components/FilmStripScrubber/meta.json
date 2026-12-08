@@ -9,7 +9,6 @@
   "owner_settings": [
     "Photos (image and caption)",
     "Frame ratio",
-    "Strip colour",
     "Edge-print film label"
   ],
   "site_types": [
@@ -31,10 +30,7 @@
     "render": "skipped",
     "craft": "skipped"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Cutting room: smoke-grey acetate strip, amber frame numbers, cool studio-white viewer, matte finish",
-  "notes": "Honest weakness: wheel-scrubbing consumes vertical scroll while the strip can still move (intended per the concept card), so a page-scrolling visitor who hovers the strip gets scrubbing instead of scrolling until an end is reached."
+  "art_direction": "Cutting room: smoke-grey acetate strip, amber frame numbers, cool studio-white viewer, matte finish"
 }

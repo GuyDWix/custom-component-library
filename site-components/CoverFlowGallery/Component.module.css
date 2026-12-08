@@ -1,0 +1,408 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: var(--cf-h);
+  overflow: hidden;
+  background: var(--cf-bg);
+  color: var(--cf-text);
+  font-family: inherit; /* site theme font */
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  outline: none;
+}
+
+/* Holds the stage height in normal flow, so the block keeps its size even
+   when the page builder sets the element's own height to auto. */
+.root::before {
+  content: '';
+  display: block;
+  height: var(--cf-h);
+}
+
+.empty::before {
+  display: none;
+}
+
+.root:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--cf-accent);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  height: 480px;
+  color: var(--cf-muted);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------- room ---------------------------------- */
+
+.floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.spotTop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.spotFloor {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ------------------------------- stage --------------------------------- */
+
+.stageWrap {
+  position: absolute;
+  inset: 0;
+}
+
+.intro {
+  animation: cf-intro 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.card {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform;
+  outline: none;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--cf-radius);
+  background: #1c1917;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  filter: var(--cf-filter);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.reflection {
+  position: absolute;
+  left: 0;
+  overflow: hidden;
+  border-radius: var(--cf-radius);
+  transform: scaleY(-1);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(0, 0, 0, 0.12) 22%,
+    rgba(0, 0, 0, 0) 46%
+  );
+  mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(0, 0, 0, 0.12) 22%,
+    rgba(0, 0, 0, 0) 46%
+  );
+}
+
+.reflectionImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: var(--cf-filter) blur(1px);
+}
+
+/* -------------------------------- text --------------------------------- */
+
+.meta {
+  position: absolute;
+  top: var(--cf-pad);
+  left: var(--cf-pad);
+  right: var(--cf-pad);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  pointer-events: none;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cf-muted);
+  transition: opacity var(--cf-dim);
+  animation: cf-fade 800ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+
+.counter {
+  color: var(--cf-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.counterTotal {
+  color: var(--cf-muted);
+}
+
+.titleWrap {
+  position: absolute;
+  left: var(--cf-pad);
+  right: var(--cf-pad);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity var(--cf-dim);
+}
+
+.titleMask {
+  position: relative;
+  height: calc(var(--cf-title-size) * 1.12);
+  overflow: hidden;
+}
+
+.titleLayer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  font-family: var(--cf-title-font);
+  font-weight: var(--cf-title-weight);
+  font-size: var(--cf-title-size);
+  line-height: 1.1;
+  letter-spacing: var(--cf-title-tracking);
+  white-space: nowrap;
+}
+
+.captionMask {
+  position: relative;
+  height: 22px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.captionLayer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  font-size: var(--cf-caption-size);
+  line-height: 22px;
+  color: var(--cf-muted);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.delayed {
+  animation-delay: 60ms;
+}
+
+/* -------------------------------- dots --------------------------------- */
+
+.dots {
+  position: absolute;
+  left: var(--cf-pad);
+  right: var(--cf-pad);
+  bottom: var(--cf-pad);
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  transition: opacity var(--cf-dim);
+}
+
+.dot {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 10px 0;
+  cursor: pointer;
+  transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--cf-accent);
+  outline-offset: 3px;
+}
+
+.dotLine {
+  display: block;
+  height: 1px;
+  transition: background 400ms;
+}
+
+/* ------------------------------ full view ------------------------------ */
+
+.full {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+.fullClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: zoom-out;
+}
+
+.fullImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform-origin: 50% 50%;
+  filter: var(--cf-filter);
+}
+
+.fullScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.35) 0%,
+    rgba(0, 0, 0, 0) 22%,
+    rgba(0, 0, 0, 0) 55%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+  transition: opacity 700ms;
+}
+
+.fullMeta {
+  position: absolute;
+  left: var(--cf-pad);
+  right: var(--cf-pad);
+  bottom: calc(var(--cf-pad) + 4px);
+  pointer-events: none;
+}
+
+.fullIndex {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e7e5e4;
+  margin-bottom: 14px;
+  animation: cf-fade 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fullTitleMask {
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.fullTitle {
+  margin: 0;
+  font-family: var(--cf-title-font);
+  font-weight: var(--cf-title-weight);
+  color: #fafaf9;
+  line-height: 1;
+  animation: cf-inUp 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fullCaption {
+  margin: 14px 0 0;
+  font-size: var(--cf-caption-size);
+  color: #e7e5e4;
+  font-weight: 300;
+  animation: cf-fade 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.close {
+  appearance: none;
+  position: absolute;
+  top: calc(var(--cf-pad) - 8px);
+  right: calc(var(--cf-pad) - 8px);
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fafaf9;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: cf-fade 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--cf-accent);
+  outline-offset: 3px;
+}
+
+/* ------------------------------ animation ------------------------------ */
+
+.inUp {
+  animation: cf-inUp 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.inDown {
+  animation: cf-inDown 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.outUp {
+  animation: cf-outUp 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.outDown {
+  animation: cf-outDown 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes cf-inUp {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+@keyframes cf-inDown {
+  from { transform: translateY(-105%); }
+  to { transform: none; }
+}
+@keyframes cf-outUp {
+  from { transform: none; }
+  to { transform: translateY(-105%); }
+}
+@keyframes cf-outDown {
+  from { transform: none; }
+  to { transform: translateY(105%); }
+}
+@keyframes cf-fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cf-intro {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

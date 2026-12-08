@@ -1,3 +1,5 @@
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/500.css';
 import { useMemo } from 'react';
 import MosaicDissolveSlides from './Component';
 import type { MosaicDissolveSlidesProps, MosaicSlide } from './Component';
@@ -57,7 +59,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #eceae5 0%, #dcd8d0 100%)',
 };
 
 export default function Preview() {

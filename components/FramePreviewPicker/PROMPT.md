@@ -1,6 +1,6 @@
-Create a custom element called "Frame Preview Picker". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Frame Preview Picker". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: artwork image, frame styles (name, colour, finish), sizes (label, width and height in cm), wall colour, mat colour, chip group labels, starting orientation (portrait or landscape), orientation group and option labels. Add other settings if they help.
+The site owner must be able to change: artwork image, frame styles (name, colour, finish), sizes (label, width and height in cm), chip group labels, starting orientation (portrait or landscape), orientation group and option labels. Add other settings if they help.
 
 ```tsx
 import { useCallback, useEffect, useLayoutEffect, useId, useRef, useState } from 'react';
@@ -28,8 +28,6 @@ export interface FramePreviewPickerProps {
   sizes?: FrameSizeOption[];
   /** Starting orientation of the print; the visitor can switch it with the Orientation control. */
   orientation?: FrameOrientation;
-  wallColor?: string;
-  matColor?: string;
   frameGroupLabel?: string;
   sizeGroupLabel?: string;
   orientationGroupLabel?: string;
@@ -72,8 +70,6 @@ export default function FramePreviewPicker({
   frameStyles,
   sizes,
   orientation = 'portrait',
-  wallColor = '#c3cbb2',
-  matColor = '#f5f2e9',
   frameGroupLabel = 'Frame',
   sizeGroupLabel = 'Size',
   orientationGroupLabel = 'Orientation',
@@ -116,7 +112,7 @@ export default function FramePreviewPicker({
   // Display size: true-to-scale unless the print is taller or wider than the scene allows,
   // then the silhouette is clamped (labels keep the real measurements).
   const sceneWcm = sceneW / scale;
-  const maxHalfW = Math.min(0.54 * sceneWcm - 58 / scale, 0.46 * sceneWcm - 86 / scale);
+  const maxHalfW = 0.5 * sceneWcm - 86 / scale;
   const fit = Math.min(
     1,
     MAX_HALF_CM / ((artHcm + OUTER_CM) / 2),
@@ -243,7 +239,6 @@ export default function FramePreviewPicker({
   const finishFor = (i: number): string =>
     finishClass[styleList[Math.min(i, styleList.length - 1)].finish ?? 'matte'] ?? finishClass.matte;
 
-  const rootStyle = { '--fpp-wall': wallColor, '--fpp-mat': matColor } as CSSProperties;
   const frameStyle = {
     fontSize: `${scale.toFixed(3)}px`,
     top: `${topPct.toFixed(3)}%`,
@@ -271,7 +266,6 @@ export default function FramePreviewPicker({
       className={[styles.root, orient === 'landscape' && styles.landscape, reduced && styles.still, !inView && styles.paused, className]
         .filter(Boolean)
         .join(' ')}
-      style={rootStyle}
     >
       <div
         ref={wallRef}
@@ -304,7 +298,7 @@ export default function FramePreviewPicker({
         <div ref={frameRef} className={styles.frame} style={frameStyle}>
           <span
             key={`s${styleIdx}`}
-            className={[styles.skin, styles.skinIn, finishFor(styleIdx)].join(' ')}
+            className={[styles.skin, finishFor(styleIdx)].join(' ')}
             style={skinFor(styleIdx)}
             aria-hidden="true"
           >
@@ -439,26 +433,7 @@ export default function FramePreviewPicker({
 
 ```css
 .root {
-  --fpp-wall: #c3cbb2;
-  --fpp-wall-lift: color-mix(in srgb, var(--fpp-wall) 82%, #ffffff);
-  --fpp-wall-deep: color-mix(in srgb, var(--fpp-wall) 78%, #3f4a35);
-  --fpp-bar: #f0f0e7;
-  --fpp-chip: #fbfaf4;
-  --fpp-ink: #262b21;
-  --fpp-muted: #5f6455;
-  --fpp-accent: #8a6a2f;
-  --fpp-line: rgba(38, 43, 33, 0.16);
-  --fpp-dim: rgba(34, 40, 30, 0.74);
-  --fpp-dim-text: rgba(30, 36, 26, 0.88);
-  --fpp-mat: #f5f2e9;
-  --fpp-shadow-ink: rgba(44, 52, 38, 0.42);
-  --fpp-font: 'Inter Tight', 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --fpp-plaster: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.005 .012' numOctaves='4' seed='7'/><feDiffuseLighting surfaceScale='2.6' diffuseConstant='1' lighting-color='%23ffffff'><feDistantLight azimuth='0' elevation='56'/></feDiffuseLighting></filter><rect x='-60' y='-60' width='1320' height='820' filter='url(%23p)'/></svg>");
-  --fpp-play: running;
-  --fpp-skin: skinIn 260ms ease-out both;
-  --fpp-top-motion: top 480ms cubic-bezier(0.3, 1.3, 0.35, 1);
-  --fpp-seg-motion: transform 420ms cubic-bezier(0.3, 1.3, 0.35, 1);
-  --fpp-fade: opacity 200ms ease-out;
+  --font: 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   container-type: inline-size;
   box-sizing: border-box;
@@ -466,29 +441,13 @@ export default function FramePreviewPicker({
   inline-size: 100%;
   border-radius: 24px;
   overflow: clip;
-  background: var(--fpp-bar);
-  color: var(--fpp-ink);
-  font-family: var(--fpp-font);
+  background: #f0f0e7;
+  color: #262b21;
+  font-family: var(--font);
 }
 
 .root ::selection {
-  background: color-mix(in srgb, var(--fpp-accent) 26%, transparent);
-}
-
-.landscape {
-  --fpp-sheen: 103deg;
-}
-
-.paused {
-  --fpp-play: paused;
-}
-
-.still {
-  --fpp-play: paused;
-  --fpp-skin: none 0s both;
-  --fpp-top-motion: none;
-  --fpp-seg-motion: none;
-  --fpp-fade: none;
+  background: color-mix(in srgb, #8a6a2f 26%, transparent);
 }
 
 /* ---------- Wall scene ---------- */
@@ -499,7 +458,7 @@ export default function FramePreviewPicker({
   block-size: clamp(280px, 56cqw, 560px);
   overflow: clip;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--fpp-wall) 94%, #ffffff) 0%, var(--fpp-wall) 46%, color-mix(in srgb, var(--fpp-wall) 88%, #3f4a35) 100%);
+    linear-gradient(180deg, color-mix(in srgb, #c3cbb2 94%, #ffffff) 0%, #c3cbb2 46%, color-mix(in srgb, #c3cbb2 88%, #3f4a35) 100%);
 }
 
 /* raking light: low sun from the upper right, falling off across the wall */
@@ -525,7 +484,11 @@ export default function FramePreviewPicker({
   background: radial-gradient(closest-side, rgba(255, 255, 245, 0.2), transparent 70%);
   filter: blur(26px);
   animation: drift 26s ease-in-out infinite alternate;
-  animation-play-state: var(--fpp-play);
+}
+
+.paused .drift,
+.still .drift {
+  animation-play-state: paused;
 }
 
 .vignette {
@@ -534,7 +497,7 @@ export default function FramePreviewPicker({
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(125% 115% at 58% 36%, transparent 52%, rgba(46, 56, 38, 0.3) 100%),
+    radial-gradient(125% 115% at 50% 40%, transparent 52%, rgba(46, 56, 38, 0.3) 100%),
     linear-gradient(0deg, rgba(46, 56, 38, 0.07), transparent 22%);
 }
 
@@ -544,7 +507,7 @@ export default function FramePreviewPicker({
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background-image: var(--fpp-plaster);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.005 .012' numOctaves='4' seed='7'/><feDiffuseLighting surfaceScale='2.6' diffuseConstant='1' lighting-color='%23ffffff'><feDistantLight azimuth='0' elevation='56'/></feDiffuseLighting></filter><rect x='-60' y='-60' width='1320' height='820' filter='url(%23p)'/></svg>");
   background-size: cover;
   background-position: 50% 50%;
   opacity: 0.5;
@@ -561,7 +524,7 @@ export default function FramePreviewPicker({
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px),
     linear-gradient(180deg, rgba(40, 50, 32, 0.22) 0 5%, transparent 5% 18%, rgba(255, 255, 255, 0.12) 18% 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--fpp-wall) 84%, #ffffff) 0%, color-mix(in srgb, var(--fpp-wall) 84%, #ffffff) 100%);
+    linear-gradient(180deg, color-mix(in srgb, #c3cbb2 84%, #ffffff) 0%, color-mix(in srgb, #c3cbb2 84%, #ffffff) 100%);
   box-shadow:
     inset 0 -2px 0 rgba(36, 44, 30, 0.2),
     0 -1px 0 rgba(36, 44, 30, 0.14);
@@ -582,7 +545,7 @@ export default function FramePreviewPicker({
 .sofaWrap {
   position: absolute;
   inset-block-end: 0;
-  inset-inline-start: 54%;
+  inset-inline-start: 50%;
   transform: translateX(-50%);
   block-size: 37.33%;
   aspect-ratio: 180 / 84;
@@ -627,22 +590,24 @@ export default function FramePreviewPicker({
 /* ---------- Frame ---------- */
 
 .frame {
-  --sh: 0;
-  --mld: 3.4em;
   position: absolute;
-  inset-inline-start: 54%;
+  inset-inline-start: 50%;
   transform: translate(-50%, -50%);
   z-index: 3;
   inline-size: 166px;
   block-size: 232px;
   border-radius: 0.15em;
-  background: var(--fcur, var(--fpp-wall));
+  background: var(--fcur, #c3cbb2);
   /* contact, mid and long soft shadow, all thrown down-left, away from the light */
   box-shadow:
-    calc(-0.1em * (1 + var(--sh) * 0.6)) calc(0.2em * (1 + var(--sh) * 0.4)) 0.32em rgba(30, 38, 24, 0.34),
-    calc(-0.5em * (1 + var(--sh) * 0.85)) calc(0.85em * (1 + var(--sh) * 0.4)) 1.2em -0.1em rgba(36, 44, 30, 0.26),
-    calc(-1.6em * (1 + var(--sh) * 0.9)) calc(2.3em * (1 + var(--sh) * 0.4)) 3.8em calc(-0.8em - var(--sh) * 0.2em) var(--fpp-shadow-ink);
-  transition: var(--fpp-top-motion);
+    calc(-0.1em * (1 + var(--sh, 0) * 0.6)) calc(0.2em * (1 + var(--sh, 0) * 0.4)) 0.32em rgba(30, 38, 24, 0.34),
+    calc(-0.5em * (1 + var(--sh, 0) * 0.85)) calc(0.85em * (1 + var(--sh, 0) * 0.4)) 1.2em -0.1em rgba(36, 44, 30, 0.26),
+    calc(-1.6em * (1 + var(--sh, 0) * 0.9)) calc(2.3em * (1 + var(--sh, 0) * 0.4)) 3.8em calc(-0.8em - var(--sh, 0) * 0.2em) rgba(44, 52, 38, 0.42);
+  transition: top 480ms cubic-bezier(0.3, 1.3, 0.35, 1);
+}
+
+.still .frame {
+  transition: none;
 }
 
 .skin {
@@ -650,10 +615,6 @@ export default function FramePreviewPicker({
   inset: 0;
   border-radius: 0.15em;
   pointer-events: none;
-}
-
-.skinIn {
-  animation: var(--fpp-skin);
 }
 
 .skinOut {
@@ -664,138 +625,136 @@ export default function FramePreviewPicker({
    inner lip) and its own grain direction, so the corners read as joined wood or metal. */
 .rail {
   position: absolute;
-  background:
-    linear-gradient(
-      var(--dir),
-      var(--eo) 0,
-      var(--eo) var(--ew),
-      transparent var(--ew),
-      transparent calc(100% - 0.8em),
-      var(--el) calc(100% - 0.8em),
-      var(--el) 100%
-    ),
-    linear-gradient(var(--dir), rgb(255 255 255 / var(--face)), rgb(0 0 0 / var(--face))),
-    var(--mat-h);
 }
 
 .railT {
-  --dir: to bottom;
-  --eo: rgb(255 255 255 / var(--pe));
-  --el: rgb(0 0 0 / var(--lip));
   inset: 0 0 auto 0;
-  block-size: var(--mld);
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--mld)) 100%, var(--mld) 100%);
+  block-size: 3.4em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3.4em) 100%, 3.4em 100%);
 }
 
 .railR {
-  --dir: to left;
-  --eo: rgb(255 255 255 / var(--pe));
-  --el: rgb(0 0 0 / var(--lip));
   inset: 0 0 0 auto;
-  inline-size: var(--mld);
-  background-image:
-    linear-gradient(
-      var(--dir),
-      var(--eo) 0,
-      var(--eo) var(--ew),
-      transparent var(--ew),
-      transparent calc(100% - 0.8em),
-      var(--el) calc(100% - 0.8em),
-      var(--el) 100%
-    ),
-    linear-gradient(var(--dir), rgb(255 255 255 / var(--face)), rgb(0 0 0 / var(--face))),
-    var(--mat-v);
-  clip-path: polygon(0 var(--mld), 100% 0, 100% 100%, 0 calc(100% - var(--mld)));
+  inline-size: 3.4em;
+  clip-path: polygon(0 3.4em, 100% 0, 100% 100%, 0 calc(100% - 3.4em));
 }
 
 .railB {
-  --dir: to top;
-  --eo: rgb(0 0 0 / var(--pd));
-  --el: rgb(255 255 255 / var(--pl));
   inset: auto 0 0 0;
-  block-size: var(--mld);
-  clip-path: polygon(var(--mld) 0, calc(100% - var(--mld)) 0, 100% 100%, 0 100%);
+  block-size: 3.4em;
+  clip-path: polygon(3.4em 0, calc(100% - 3.4em) 0, 100% 100%, 0 100%);
 }
 
 .railL {
-  --dir: to right;
-  --eo: rgb(0 0 0 / var(--pd));
-  --el: rgb(255 255 255 / var(--pl));
   inset: 0 auto 0 0;
-  inline-size: var(--mld);
-  background-image:
-    linear-gradient(
-      var(--dir),
-      var(--eo) 0,
-      var(--eo) var(--ew),
-      transparent var(--ew),
-      transparent calc(100% - 0.8em),
-      var(--el) calc(100% - 0.8em),
-      var(--el) 100%
-    ),
-    linear-gradient(var(--dir), rgb(255 255 255 / var(--face)), rgb(0 0 0 / var(--face))),
-    var(--mat-v);
-  clip-path: polygon(0 0, 100% var(--mld), 100% calc(100% - var(--mld)), 0 100%);
+  inline-size: 3.4em;
+  clip-path: polygon(0 0, 100% 3.4em, 100% calc(100% - 3.4em), 0 100%);
 }
 
-/* oak: open grain with a little run-out, lacquered matte */
-.finishWood {
-  --pe: 0.34;
-  --pd: 0.22;
-  --lip: 0.26;
-  --pl: 0.18;
-  --ew: 0.18em;
-  --face: 0.1;
-  --mat-h:
+/* finishes: oak (open grain, matte lacquer), black (flat, one lit edge), brass (brushed) */
+.finishWood .railT {
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.34) 0 0.18em, transparent 0.18em calc(100% - 0.8em), rgb(0 0 0 / 0.26) calc(100% - 0.8em) 100%),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.1)),
     repeating-linear-gradient(179.3deg, rgb(88 56 22 / 0.24) 0 1px, transparent 1px 4px, rgb(88 56 22 / 0.14) 4px 5px, transparent 5px 9px, rgb(255 240 214 / 0.16) 9px 10px, transparent 10px 15px),
     repeating-linear-gradient(180.7deg, transparent 0 9px, rgb(88 56 22 / 0.1) 9px 13px, transparent 13px 31px),
     linear-gradient(90deg, color-mix(in srgb, var(--fc) 90%, #fff) 0%, var(--fc) 38%, color-mix(in srgb, var(--fc) 88%, #5a4020) 100%);
-  --mat-v:
+}
+
+.finishWood .railR {
+  background-image:
+    linear-gradient(to left, rgb(255 255 255 / 0.34) 0 0.18em, transparent 0.18em calc(100% - 0.8em), rgb(0 0 0 / 0.26) calc(100% - 0.8em) 100%),
+    linear-gradient(to left, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.1)),
     repeating-linear-gradient(89.3deg, rgb(88 56 22 / 0.24) 0 1px, transparent 1px 4px, rgb(88 56 22 / 0.14) 4px 5px, transparent 5px 9px, rgb(255 240 214 / 0.16) 9px 10px, transparent 10px 15px),
     repeating-linear-gradient(90.7deg, transparent 0 9px, rgb(88 56 22 / 0.1) 9px 13px, transparent 13px 31px),
     linear-gradient(180deg, color-mix(in srgb, var(--fc) 90%, #fff) 0%, var(--fc) 38%, color-mix(in srgb, var(--fc) 88%, #5a4020) 100%);
-  --mat-sw:
-    repeating-linear-gradient(96deg, rgb(88 56 22 / 0.28) 0 1px, transparent 1px 3px, rgb(255 240 214 / 0.2) 3px 4px, transparent 4px 6px),
-    linear-gradient(160deg, color-mix(in srgb, var(--fc) 88%, #fff), var(--fc) 50%, color-mix(in srgb, var(--fc) 86%, #5a4020));
 }
 
-/* black: near-matte, flat face, one thin edge highlight on the lit side */
-.finishMatte {
-  --pe: 0.5;
-  --pd: 0;
-  --lip: 0.4;
-  --pl: 0.05;
-  --ew: 1px;
-  --face: 0.025;
-  --mat-h: linear-gradient(90deg, color-mix(in srgb, var(--fc) 94%, #fff), var(--fc) 50%, color-mix(in srgb, var(--fc) 94%, #000));
-  --mat-v: linear-gradient(180deg, color-mix(in srgb, var(--fc) 94%, #fff), var(--fc) 50%, color-mix(in srgb, var(--fc) 94%, #000));
-  --mat-sw: linear-gradient(150deg, color-mix(in srgb, var(--fc) 90%, #fff), var(--fc) 60%);
+.finishWood .railB {
+  background-image:
+    linear-gradient(to top, rgb(0 0 0 / 0.22) 0 0.18em, transparent 0.18em calc(100% - 0.8em), rgb(255 255 255 / 0.18) calc(100% - 0.8em) 100%),
+    linear-gradient(to top, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.1)),
+    repeating-linear-gradient(179.3deg, rgb(88 56 22 / 0.24) 0 1px, transparent 1px 4px, rgb(88 56 22 / 0.14) 4px 5px, transparent 5px 9px, rgb(255 240 214 / 0.16) 9px 10px, transparent 10px 15px),
+    repeating-linear-gradient(180.7deg, transparent 0 9px, rgb(88 56 22 / 0.1) 9px 13px, transparent 13px 31px),
+    linear-gradient(90deg, color-mix(in srgb, var(--fc) 90%, #fff) 0%, var(--fc) 38%, color-mix(in srgb, var(--fc) 88%, #5a4020) 100%);
 }
 
-/* brass: fine brushed lines along the rail plus a travelling sheen */
-.finishMetal {
-  --pe: 0.78;
-  --pd: 0.34;
-  --lip: 0.3;
-  --pl: 0.34;
-  --ew: 0.2em;
-  --face: 0;
-  --mat-h:
+.finishWood .railL {
+  background-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.22) 0 0.18em, transparent 0.18em calc(100% - 0.8em), rgb(255 255 255 / 0.18) calc(100% - 0.8em) 100%),
+    linear-gradient(to right, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.1)),
+    repeating-linear-gradient(89.3deg, rgb(88 56 22 / 0.24) 0 1px, transparent 1px 4px, rgb(88 56 22 / 0.14) 4px 5px, transparent 5px 9px, rgb(255 240 214 / 0.16) 9px 10px, transparent 10px 15px),
+    repeating-linear-gradient(90.7deg, transparent 0 9px, rgb(88 56 22 / 0.1) 9px 13px, transparent 13px 31px),
+    linear-gradient(180deg, color-mix(in srgb, var(--fc) 90%, #fff) 0%, var(--fc) 38%, color-mix(in srgb, var(--fc) 88%, #5a4020) 100%);
+}
+
+.finishMatte .railT {
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.5) 0 1px, transparent 1px calc(100% - 0.8em), rgb(0 0 0 / 0.4) calc(100% - 0.8em) 100%),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.025), rgb(0 0 0 / 0.025)),
+    linear-gradient(90deg, color-mix(in srgb, var(--fc) 94%, #fff), var(--fc) 50%, color-mix(in srgb, var(--fc) 94%, #000));
+}
+
+.finishMatte .railR {
+  background-image:
+    linear-gradient(to left, rgb(255 255 255 / 0.5) 0 1px, transparent 1px calc(100% - 0.8em), rgb(0 0 0 / 0.4) calc(100% - 0.8em) 100%),
+    linear-gradient(to left, rgb(255 255 255 / 0.025), rgb(0 0 0 / 0.025)),
+    linear-gradient(180deg, color-mix(in srgb, var(--fc) 94%, #fff), var(--fc) 50%, color-mix(in srgb, var(--fc) 94%, #000));
+}
+
+.finishMatte .railB {
+  background-image:
+    linear-gradient(to top, rgb(0 0 0 / 0) 0 1px, transparent 1px calc(100% - 0.8em), rgb(255 255 255 / 0.05) calc(100% - 0.8em) 100%),
+    linear-gradient(to top, rgb(255 255 255 / 0.025), rgb(0 0 0 / 0.025)),
+    linear-gradient(90deg, color-mix(in srgb, var(--fc) 94%, #fff), var(--fc) 50%, color-mix(in srgb, var(--fc) 94%, #000));
+}
+
+.finishMatte .railL {
+  background-image:
+    linear-gradient(to right, rgb(0 0 0 / 0) 0 1px, transparent 1px calc(100% - 0.8em), rgb(255 255 255 / 0.05) calc(100% - 0.8em) 100%),
+    linear-gradient(to right, rgb(255 255 255 / 0.025), rgb(0 0 0 / 0.025)),
+    linear-gradient(180deg, color-mix(in srgb, var(--fc) 94%, #fff), var(--fc) 50%, color-mix(in srgb, var(--fc) 94%, #000));
+}
+
+.finishMetal .railT {
+  background-image:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.78) 0 0.2em, transparent 0.2em calc(100% - 0.8em), rgb(0 0 0 / 0.3) calc(100% - 0.8em) 100%),
+    linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(0 0 0 / 0)),
     repeating-linear-gradient(180deg, rgb(255 255 255 / 0.12) 0 1px, rgb(0 0 0 / 0.08) 1px 2px, transparent 2px 3px),
     linear-gradient(90deg, color-mix(in srgb, var(--fc) 58%, #2e2208) 0%, color-mix(in srgb, var(--fc) 62%, #fff8e0) 16%, var(--fc) 32%, color-mix(in srgb, var(--fc) 70%, #fff8e0) 50%, var(--fc) 66%, color-mix(in srgb, var(--fc) 60%, #fff8e0) 84%, color-mix(in srgb, var(--fc) 60%, #2e2208) 100%);
-  --mat-v:
+}
+
+.finishMetal .railR {
+  background-image:
+    linear-gradient(to left, rgb(255 255 255 / 0.78) 0 0.2em, transparent 0.2em calc(100% - 0.8em), rgb(0 0 0 / 0.3) calc(100% - 0.8em) 100%),
+    linear-gradient(to left, rgb(255 255 255 / 0), rgb(0 0 0 / 0)),
     repeating-linear-gradient(90deg, rgb(255 255 255 / 0.12) 0 1px, rgb(0 0 0 / 0.08) 1px 2px, transparent 2px 3px),
     linear-gradient(180deg, color-mix(in srgb, var(--fc) 58%, #2e2208) 0%, color-mix(in srgb, var(--fc) 62%, #fff8e0) 16%, var(--fc) 32%, color-mix(in srgb, var(--fc) 70%, #fff8e0) 50%, var(--fc) 66%, color-mix(in srgb, var(--fc) 60%, #fff8e0) 84%, color-mix(in srgb, var(--fc) 60%, #2e2208) 100%);
-  --mat-sw:
-    linear-gradient(125deg, color-mix(in srgb, var(--fc) 56%, #2e2208) 0%, color-mix(in srgb, var(--fc) 56%, #fff8e0) 28%, var(--fc) 48%, color-mix(in srgb, var(--fc) 64%, #fff8e0) 66%, color-mix(in srgb, var(--fc) 62%, #2e2208) 100%);
 }
+
+.finishMetal .railB {
+  background-image:
+    linear-gradient(to top, rgb(0 0 0 / 0.34) 0 0.2em, transparent 0.2em calc(100% - 0.8em), rgb(255 255 255 / 0.34) calc(100% - 0.8em) 100%),
+    linear-gradient(to top, rgb(255 255 255 / 0), rgb(0 0 0 / 0)),
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.12) 0 1px, rgb(0 0 0 / 0.08) 1px 2px, transparent 2px 3px),
+    linear-gradient(90deg, color-mix(in srgb, var(--fc) 58%, #2e2208) 0%, color-mix(in srgb, var(--fc) 62%, #fff8e0) 16%, var(--fc) 32%, color-mix(in srgb, var(--fc) 70%, #fff8e0) 50%, var(--fc) 66%, color-mix(in srgb, var(--fc) 60%, #fff8e0) 84%, color-mix(in srgb, var(--fc) 60%, #2e2208) 100%);
+}
+
+.finishMetal .railL {
+  background-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.34) 0 0.2em, transparent 0.2em calc(100% - 0.8em), rgb(255 255 255 / 0.34) calc(100% - 0.8em) 100%),
+    linear-gradient(to right, rgb(255 255 255 / 0), rgb(0 0 0 / 0)),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.12) 0 1px, rgb(0 0 0 / 0.08) 1px 2px, transparent 2px 3px),
+    linear-gradient(180deg, color-mix(in srgb, var(--fc) 58%, #2e2208) 0%, color-mix(in srgb, var(--fc) 62%, #fff8e0) 16%, var(--fc) 32%, color-mix(in srgb, var(--fc) 70%, #fff8e0) 50%, var(--fc) 66%, color-mix(in srgb, var(--fc) 60%, #fff8e0) 84%, color-mix(in srgb, var(--fc) 60%, #2e2208) 100%);
+}
+
 
 .matWrap {
   position: absolute;
-  inset: var(--mld);
+  inset: 3.4em;
   z-index: 1;
   border-radius: 0.1em;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--fpp-mat) 96%, #fff) 0%, var(--fpp-mat) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, #f5f2e9 96%, #fff) 0%, #f5f2e9 100%);
   /* the inner lip shades the mat's top and right edges, away from the light */
   box-shadow:
     inset 0 0 0 1px rgba(70, 64, 45, 0.1),
@@ -819,7 +778,7 @@ export default function FramePreviewPicker({
   inset: 5.4em;
   border-radius: 0.06em;
   overflow: clip;
-  background: var(--fpp-mat);
+  background: #f5f2e9;
   box-shadow:
     0 0 0 1px rgba(70, 64, 45, 0.22),
     inset -0.14em 0.2em 0.4em -0.1em rgba(30, 30, 22, 0.34);
@@ -838,12 +797,12 @@ export default function FramePreviewPicker({
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(80% 60% at 30% 30%, color-mix(in srgb, var(--fpp-accent) 45%, var(--fpp-mat)) 0%, transparent 60%),
-    radial-gradient(70% 70% at 75% 70%, color-mix(in srgb, var(--fpp-wall-deep) 60%, var(--fpp-mat)) 0%, transparent 65%),
+    radial-gradient(80% 60% at 30% 30%, color-mix(in srgb, #8a6a2f 45%, #f5f2e9) 0%, transparent 60%),
+    radial-gradient(70% 70% at 75% 70%, color-mix(in srgb, color-mix(in srgb, #c3cbb2 78%, #3f4a35) 60%, #f5f2e9) 0%, transparent 65%),
     linear-gradient(
       160deg,
-      color-mix(in srgb, var(--fpp-wall) 60%, var(--fpp-mat)),
-      color-mix(in srgb, var(--fpp-ink) 22%, var(--fpp-mat))
+      color-mix(in srgb, #c3cbb2 60%, #f5f2e9),
+      color-mix(in srgb, #262b21 22%, #f5f2e9)
     );
 }
 
@@ -855,7 +814,24 @@ export default function FramePreviewPicker({
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 0.5em),
     linear-gradient(
-      var(--fpp-sheen, 114deg),
+      114deg,
+      transparent 24%,
+      rgba(255, 255, 255, 0.07) 30%,
+      rgba(255, 255, 255, 0.3) 41%,
+      rgba(255, 255, 255, 0.07) 50%,
+      transparent 54%,
+      transparent 57%,
+      rgba(255, 255, 255, 0.18) 57.3%,
+      rgba(255, 255, 255, 0.18) 60%,
+      transparent 60.3%
+    );
+}
+
+.landscape .glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 0.5em),
+    linear-gradient(
+      103deg,
       transparent 24%,
       rgba(255, 255, 255, 0.07) 30%,
       rgba(255, 255, 255, 0.3) 41%,
@@ -875,7 +851,7 @@ export default function FramePreviewPicker({
 .gapDim {
   position: absolute;
   pointer-events: none;
-  color: var(--fpp-dim-text);
+  color: rgba(30, 36, 26, 0.88);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -888,7 +864,7 @@ export default function FramePreviewPicker({
   inline-size: 9px;
   block-size: 1.5px;
   border-radius: 1px;
-  background: var(--fpp-dim);
+  background: rgba(34, 40, 30, 0.74);
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
@@ -914,7 +890,7 @@ export default function FramePreviewPicker({
 
 /* width: art-window edges projected below the frame, dimension line broken around the label */
 .dimW {
-  inset-inline: calc(var(--mld) + 5.4em);
+  inset-inline: 8.8em;
   inset-block-start: 100%;
   block-size: 26px;
 }
@@ -926,7 +902,7 @@ export default function FramePreviewPicker({
   inset-block-start: 7px;
   block-size: 16px;
   inline-size: 1px;
-  background: var(--fpp-dim);
+  background: rgba(34, 40, 30, 0.74);
   opacity: 0.55;
 }
 
@@ -952,7 +928,7 @@ export default function FramePreviewPicker({
   flex: 1 1 0;
   min-inline-size: 0;
   block-size: 1px;
-  background: var(--fpp-dim);
+  background: rgba(34, 40, 30, 0.74);
 }
 
 .dimLabel,
@@ -970,7 +946,7 @@ export default function FramePreviewPicker({
 
 /* height: art-window edges projected to the right of the frame */
 .dimH {
-  inset-block: calc(var(--mld) + 5.4em);
+  inset-block: 8.8em;
   inset-inline-start: 100%;
   inline-size: 24px;
 }
@@ -982,7 +958,7 @@ export default function FramePreviewPicker({
   inset-inline-start: 7px;
   inline-size: 16px;
   block-size: 1px;
-  background: var(--fpp-dim);
+  background: rgba(34, 40, 30, 0.74);
   opacity: 0.55;
 }
 
@@ -999,7 +975,7 @@ export default function FramePreviewPicker({
   inset-block: 0;
   inset-inline-start: 20px;
   inline-size: 1px;
-  background: var(--fpp-dim);
+  background: rgba(34, 40, 30, 0.74);
 }
 
 .dimLabelH {
@@ -1015,9 +991,13 @@ export default function FramePreviewPicker({
   inset-inline-start: calc(50% - min(50%, 52em));
   inline-size: 1px;
   block-size: calc(var(--gap, 20) * 1em);
-  background: var(--fpp-dim);
-  opacity: calc(1 - min(1, var(--sh) * 5));
-  transition: var(--fpp-fade);
+  background: rgba(34, 40, 30, 0.74);
+  opacity: calc(1 - min(1, var(--sh, 0) * 5));
+  transition: opacity 200ms ease-out;
+}
+
+.still .gapDim {
+  transition: none;
 }
 
 .gapLabel {
@@ -1025,7 +1005,7 @@ export default function FramePreviewPicker({
   inset-inline-end: 10px;
   inset-block-start: 50%;
   transform: translateY(-50%);
-  color: var(--fpp-dim-text);
+  color: rgba(30, 36, 26, 0.88);
 }
 
 /* ---------- Chips ---------- */
@@ -1051,7 +1031,7 @@ export default function FramePreviewPicker({
 
 .legend {
   padding: 0;
-  color: var(--fpp-muted);
+  color: #5f6455;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -1070,9 +1050,9 @@ export default function FramePreviewPicker({
   min-block-size: 36px;
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid var(--fpp-line);
-  background: var(--fpp-chip);
-  color: var(--fpp-ink);
+  border: 1px solid rgba(38, 43, 33, 0.16);
+  background: #fbfaf4;
+  color: #262b21;
   font-size: 14px;
   line-height: 1.2;
   cursor: pointer;
@@ -1095,8 +1075,8 @@ export default function FramePreviewPicker({
 
 /* selected: pressed into the bar, not raised */
 .chipOn {
-  background: var(--fpp-ink);
-  border-color: var(--fpp-ink);
+  background: #262b21;
+  border-color: #262b21;
   color: #f4f3ea;
   box-shadow:
     inset 0 1.5px 2px rgba(0, 0, 0, 0.38),
@@ -1109,12 +1089,12 @@ export default function FramePreviewPicker({
 
 .chip:has(.input:focus-visible),
 .segOpt:has(.input:focus-visible) {
-  outline: 2px solid var(--fpp-ink);
+  outline: 2px solid #262b21;
   outline-offset: 3px;
 }
 
 .chip:has(.input:focus-visible) {
-  border-color: var(--fpp-ink);
+  border-color: #262b21;
 }
 
 .chip:not(.chipOn):has(.input:focus-visible) {
@@ -1137,11 +1117,24 @@ export default function FramePreviewPicker({
   inline-size: 16px;
   block-size: 16px;
   border-radius: 50%;
-  background: var(--mat-sw, var(--fc));
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.3),
     inset 0 -1px 1px rgba(0, 0, 0, 0.24),
     0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.dot.finishWood {
+  background:
+    repeating-linear-gradient(96deg, rgb(88 56 22 / 0.28) 0 1px, transparent 1px 3px, rgb(255 240 214 / 0.2) 3px 4px, transparent 4px 6px),
+    linear-gradient(160deg, color-mix(in srgb, var(--fc) 88%, #fff), var(--fc) 50%, color-mix(in srgb, var(--fc) 86%, #5a4020));
+}
+
+.dot.finishMatte {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--fc) 90%, #fff), var(--fc) 60%);
+}
+
+.dot.finishMetal {
+  background: linear-gradient(125deg, color-mix(in srgb, var(--fc) 56%, #2e2208) 0%, color-mix(in srgb, var(--fc) 56%, #fff8e0) 28%, var(--fc) 48%, color-mix(in srgb, var(--fc) 64%, #fff8e0) 66%, color-mix(in srgb, var(--fc) 62%, #2e2208) 100%);
 }
 
 .chipOn .dot {
@@ -1163,7 +1156,7 @@ export default function FramePreviewPicker({
   grid-template-columns: 1fr 1fr;
   padding: 3px;
   border-radius: 999px;
-  border: 1px solid var(--fpp-line);
+  border: 1px solid rgba(38, 43, 33, 0.16);
   background: rgba(38, 43, 33, 0.05);
 }
 
@@ -1173,12 +1166,16 @@ export default function FramePreviewPicker({
   inset-inline-start: 3px;
   inline-size: calc((100% - 6px) / 2);
   border-radius: 999px;
-  background: var(--fpp-ink);
+  background: #262b21;
   box-shadow:
     inset 0 1.5px 2px rgba(0, 0, 0, 0.38),
     inset 0 -1px 0 rgba(255, 255, 255, 0.07);
   transform: translateX(calc(var(--i, 0) * 100%));
-  transition: var(--fpp-seg-motion);
+  transition: transform 420ms cubic-bezier(0.3, 1.3, 0.35, 1);
+}
+
+.still .segThumb {
+  transition: none;
 }
 
 .segOpt {
@@ -1191,7 +1188,7 @@ export default function FramePreviewPicker({
   min-block-size: 28px;
   padding: 0 14px;
   border-radius: 999px;
-  color: var(--fpp-ink);
+  color: #262b21;
   font-size: 14px;
   line-height: 1.2;
   cursor: pointer;
@@ -1221,15 +1218,6 @@ export default function FramePreviewPicker({
   }
   to {
     transform: translate3d(-9%, 7%, 0) scale(1.07);
-  }
-}
-
-@keyframes skinIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }
 

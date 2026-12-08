@@ -1,3 +1,7 @@
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import { useMemo } from 'react';
 import PackageSliderCard from './Component';
 import type { PackageSliderStop } from './Component';
@@ -29,7 +33,7 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #f3eee5 0%, #e7e0d3 100%)',
+  background: '#e8e8eb',
 };
 
 export default function Preview() {

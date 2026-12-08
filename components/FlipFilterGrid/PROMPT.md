@@ -1,6 +1,6 @@
-Create a custom element called "Flip Filter Grid". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Flip Filter Grid". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: items (title, image, category, optional detail), categories, chip color, columns. Add other settings if they help.
+The site owner must be able to change: items (title, image, category, optional detail), categories, columns. Add other settings if they help.
 
 ```tsx
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -21,13 +21,10 @@ export interface FlipFilterCategory {
 export interface FlipFilterGridProps {
   items?: FlipFilterItem[];
   categories?: FlipFilterCategory[];
-  chipColor?: string;
   columns?: number;
   allLabel?: string;
   className?: string;
 }
-
-const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=70`;
 
 export const defaultCategories: FlipFilterCategory[] = [
   { name: 'Produce' },
@@ -37,18 +34,18 @@ export const defaultCategories: FlipFilterCategory[] = [
 ];
 
 export const defaultItems: FlipFilterItem[] = [
-  { title: 'Early strawberries', category: 'Produce', detail: '$6 / punnet', image: photo('1464965911861-746a04b4bca6') },
-  { title: 'Sourdough boule', category: 'Bakery', detail: '$7', image: photo('1486887396153-fa416526c108') },
-  { title: 'Aged blue cheese', category: 'Dairy', detail: '$9 / 200g', image: photo('1452195100486-9cc805987862') },
-  { title: 'Wildflower honey', category: 'Pantry', detail: '$12 / jar', image: photo('1558642452-9d2a7deb7f62') },
-  { title: 'Vine tomatoes', category: 'Produce', detail: '$5 / kg', image: photo('1534940519139-f860fb3c6e38') },
-  { title: 'Butter croissants', category: 'Bakery', detail: '$3.50 each', image: photo('1555507036-ab1f4038808a') },
-  { title: 'Farmhouse wheel', category: 'Dairy', detail: '$14', image: photo('1486297678162-eb2a19b0a32d') },
-  { title: 'House spice blend', category: 'Pantry', detail: '$6', image: photo('1506368249639-73a05d6f6488') },
-  { title: 'Market veg box', category: 'Produce', detail: '$22 / box', image: photo('1566385101042-1a0aa0c1268c') },
-  { title: 'Seeded rye loaf', category: 'Bakery', detail: '$8', image: photo('1509440159596-0249088772ff') },
-  { title: 'Single-origin beans', category: 'Pantry', detail: '$16 / 250g', image: photo('1509042239860-f550ce710b93') },
-  { title: 'Tropical fruit box', category: 'Produce', detail: '$18', image: photo('1610832958506-aa56368176cf') },
+  { title: 'Early strawberries', category: 'Produce', detail: '$6 / punnet', image: 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Sourdough boule', category: 'Bakery', detail: '$7', image: 'https://images.unsplash.com/photo-1486887396153-fa416526c108?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Aged blue cheese', category: 'Dairy', detail: '$9 / 200g', image: 'https://images.unsplash.com/photo-1452195100486-9cc805987862?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Wildflower honey', category: 'Pantry', detail: '$12 / jar', image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Vine tomatoes', category: 'Produce', detail: '$5 / kg', image: 'https://images.unsplash.com/photo-1534940519139-f860fb3c6e38?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Butter croissants', category: 'Bakery', detail: '$3.50 each', image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Farmhouse wheel', category: 'Dairy', detail: '$14', image: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=900&q=70' },
+  { title: 'House spice blend', category: 'Pantry', detail: '$6', image: 'https://images.unsplash.com/photo-1506368249639-73a05d6f6488?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Market veg box', category: 'Produce', detail: '$22 / box', image: 'https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Seeded rye loaf', category: 'Bakery', detail: '$8', image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Single-origin beans', category: 'Pantry', detail: '$16 / 250g', image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Tropical fruit box', category: 'Produce', detail: '$18', image: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=900&q=70' },
 ];
 
 /* ---------- layout ---------- */
@@ -57,11 +54,12 @@ type Slot = { col: number; row: number; cs: number; rs: number };
 type Pose = { x: number; y: number; w: number; h: number; s: number; o: number };
 type Body = Pose & { vx: number; vy: number; vw: number; vh: number; vs: number; vo: number; delay: number; t: Pose };
 
-const TINTS = ['#F6D5C8', '#F7E2A6', '#D9E6C3', '#EBD3E0', '#CFE3E6'];
-const KP = 210;
-const DP = 22;
+const KP = 170;
+const DP = 13;
 const KS = 300;
 const DS = 28;
+
+const TILE_PAD = 10;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -109,7 +107,6 @@ const makeBody = (t: Pose): Body => ({ ...t, vx: 0, vy: 0, vw: 0, vh: 0, vs: 0, 
 export default function FlipFilterGrid({
   items = defaultItems,
   categories = defaultCategories,
-  chipColor = '#DB3A22',
   columns = 4,
   allLabel = 'All',
   className,
@@ -117,7 +114,6 @@ export default function FlipFilterGrid({
   const [selected, setSelected] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [broken, setBroken] = useState<Record<number, boolean>>({});
-  const [bump, setBump] = useState(0);
 
   const rootRef = useRef<HTMLElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -157,7 +153,7 @@ export default function FlipFilterGrid({
     bodies.current.forEach((b, i) => {
       const el = cardEls.current[i];
       if (!el) return;
-      const rot = clamp(b.vx * 0.0022, -3.5, 3.5);
+      const rot = clamp(b.vx * 0.006, -9, 9);
       const gone = b.t.o === 0 && b.o < 0.02;
       el.style.width = `${Math.max(b.w, 0).toFixed(1)}px`;
       el.style.height = `${Math.max(b.h, 0).toFixed(1)}px`;
@@ -241,10 +237,10 @@ export default function FlipFilterGrid({
       vis.forEach((i) => {
         const p = probeEls.current[i];
         if (!p) return;
-        p.style.width = `${Math.max(cellW - 2, 0)}px`;
+        p.style.width = `${Math.max(cellW - 2 * TILE_PAD, 0)}px`;
         cap = Math.max(cap, p.offsetHeight);
       });
-      const rowH = Math.max(112, cellW * 0.64) + 10 + cap;
+      const rowH = Math.max(112, cellW * 0.64) + 2 * TILE_PAD + cap;
       const slots = place(n, c);
       const rows = rowsOf(slots);
       const boardTarget = rows ? rows * (rowH + gap) - gap : 0;
@@ -263,12 +259,11 @@ export default function FlipFilterGrid({
           const s = slots[rank];
           t = { x: s.col * (cellW + gap), y: s.row * (rowH + gap), w: s.cs * (cellW + gap) - gap, h: s.rs * (rowH + gap) - gap, s: 1, o: 1 };
         } else {
-          const base = prev ? prev.t : { x: 0, y: 0, w: cellW, h: rowH, s: 1, o: 1 };
-          t = { ...base, s: 0.6, o: 0 };
+          t = { x: (W - cellW) / 2, y: (boardTarget - rowH) / 2, w: cellW, h: rowH, s: 0.3, o: 0 };
         }
         if (!prev) {
           const b = makeBody(t);
-          if (rank < 0) Object.assign(b, { s: 0.6, o: 0 });
+          if (rank < 0) Object.assign(b, { s: 0.3, o: 0 });
           next[i] = b;
         } else {
           next[i] = prev;
@@ -283,8 +278,8 @@ export default function FlipFilterGrid({
           return;
         }
         if (rank >= 0 && !wasShown) {
-          Object.assign(b, { x: t.x, y: t.y, w: t.w, h: t.h, s: 0.62, o: 0, vx: 0, vy: 0, vw: 0, vh: 0, vs: 0, vo: 0 });
-          b.delay = 150 + enterRank * 34;
+          Object.assign(b, { x: (W - cellW) / 2, y: (boardTarget - rowH) / 2, w: cellW, h: rowH, s: 0.3, o: 0, vx: 0, vy: 0, vw: 0, vh: 0, vs: 0, vo: 0 });
+          b.delay = 120 + enterRank * 40;
           enterRank += 1;
         } else if (rank >= 0) {
           const moved = Math.abs(t.x - b.x) + Math.abs(t.y - b.y) + Math.abs(t.w - b.w) + Math.abs(t.h - b.h) > 0.5;
@@ -373,12 +368,10 @@ export default function FlipFilterGrid({
 
   /* ----- interaction ----- */
   const toggle = (name: string) => {
-    setBump((b) => b + 1);
     setSelected((cur) => (cur.includes(name) ? cur.filter((c) => c !== name) : [...cur, name]));
   };
   const clear = () => {
     if (picked.length === 0) return;
-    setBump((b) => b + 1);
     setSelected([]);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -388,26 +381,24 @@ export default function FlipFilterGrid({
     }
   };
 
-  const rootStyle = { '--ffg-chip': chipColor, '--ffg-cols': clamp(Math.round(columns) || 3, 2, 5) } as CSSProperties;
+  const rootStyle = { '--ffg-cols': clamp(Math.round(columns) || 3, 2, 5) } as CSSProperties;
 
-  const caption = (it: FlipFilterItem, featured: boolean, probe?: (el: HTMLDivElement | null) => void) => (
+  const caption = (it: FlipFilterItem, index: number, featured: boolean, probe?: (el: HTMLDivElement | null) => void) => (
     <div
       ref={probe}
       className={[styles.caption, featured && styles.captionFeatured, probe && styles.probe].filter(Boolean).join(' ')}
       aria-hidden={probe ? true : undefined}
     >
       <p className={featured ? `${styles.title} ${styles.titleFeatured}` : styles.title}>{it.title}</p>
-      {(it.category || it.detail) && (
-        <p className={styles.meta}>
-          {it.category && (
-            <span className={styles.category}>
-              <span className={styles.dot} aria-hidden="true" />
-              {it.category}
-            </span>
-          )}
-          {it.detail && <span className={styles.detail}>{it.detail}</span>}
-        </p>
-      )}
+      <p className={styles.meta}>
+        <span className={styles.category}>
+          <span className={styles.index} aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          {it.category}
+        </span>
+        {it.detail && <span className={styles.detail}>{it.detail}</span>}
+      </p>
     </div>
   );
 
@@ -419,10 +410,6 @@ export default function FlipFilterGrid({
       aria-label="Filterable gallery"
       onKeyDown={onKeyDown}
     >
-      <div className={styles.awningWrap} aria-hidden="true">
-        <div key={bump} className={bump > 0 ? `${styles.awning} ${styles.awningBump}` : styles.awning} />
-      </div>
-
       <div className={styles.stall}>
         <div className={styles.chips} role="group" aria-label="Filter by category">
           <button type="button" className={picked.length === 0 ? `${styles.chip} ${styles.chipOn}` : styles.chip} aria-pressed={picked.length === 0} onClick={clear}>
@@ -445,6 +432,10 @@ export default function FlipFilterGrid({
           )}
         </div>
 
+        <span className={styles.tally} aria-hidden="true">
+          {`${String(visible.length).padStart(2, '0')} / ${String(total).padStart(2, '0')} items`}
+        </span>
+
         <p className={styles.srOnly} aria-live="polite">
           {`Showing ${visible.length} of ${total}`}
         </p>
@@ -454,7 +445,6 @@ export default function FlipFilterGrid({
             {items.map((it, i) => {
               const shown = visible.includes(i);
               const featured = i === featuredIndex;
-              const tint = TINTS[(Math.max(categories.findIndex((c) => c.name === it.category), 0) + (i % 2)) % TINTS.length];
               return (
                 <li
                   key={i}
@@ -462,7 +452,6 @@ export default function FlipFilterGrid({
                     cardEls.current[i] = el;
                   }}
                   className={ready ? `${styles.card} ${styles.cardLive}` : styles.card}
-                  style={{ '--ffg-tint': tint } as CSSProperties}
                   aria-hidden={!shown}
                 >
                   <div className={styles.cardBody}>
@@ -481,7 +470,7 @@ export default function FlipFilterGrid({
                         />
                       )}
                     </div>
-                    {caption(it, featured)}
+                    {caption(it, i, featured)}
                   </div>
                 </li>
               );
@@ -490,7 +479,7 @@ export default function FlipFilterGrid({
           {ready &&
             items.map((it, i) => (
               <Fragment key={i}>
-                {caption(it, false, (el) => {
+                {caption(it, i, false, (el) => {
                   probeEls.current[i] = el;
                 })}
               </Fragment>
@@ -503,33 +492,10 @@ export default function FlipFilterGrid({
 ```
 
 ```css
-@font-face {
-  font-family: 'FFG Fredoka';
-  src: url('./fonts/fredoka-latin-wght-normal.woff2') format('woff2');
-  font-weight: 300 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'FFG Nunito';
-  src: url('./fonts/nunito-latin-wght-normal.woff2') format('woff2');
-  font-weight: 200 1000;
-  font-style: normal;
-  font-display: swap;
-}
-
+/* Soft-UI tray: clay ground, raised tiles, pressed chips, one accent. */
 .root {
-  --ffg-ground: #fcf0c8;
-  --ffg-chip: #db3a22;
-  --ffg-chip-ink: #ffffff;
-  --ffg-stripe: #fff8e1;
-  --ffg-card: #ffffff;
-  --ffg-ink: #2b1b12;
-  --ffg-ink-soft: #66543f;
-  --ffg-line: rgba(43, 27, 18, 0.14);
-  --ffg-font-display: 'FFG Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
-  --ffg-font-body: 'FFG Nunito', ui-rounded, system-ui, sans-serif;
+  --ffg-font-display: 'Fraunces', 'Iowan Old Style', 'Georgia', 'Times New Roman', serif;
+  --ffg-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
   --ffg-cols: 4;
   --ffg-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -538,88 +504,24 @@ export default function FlipFilterGrid({
   inline-size: 100%;
   container-type: inline-size;
   container-name: ffg;
-  isolation: isolate;
   overflow: hidden;
-  border-radius: 28px;
-  color: var(--ffg-ink);
-  font-family: var(--ffg-font-body);
-  background-color: var(--ffg-ground);
-  background-image: radial-gradient(rgba(43, 27, 18, 0.075) 1px, transparent 1.5px);
-  background-size: 22px 22px;
-  background-position: 11px 11px;
+  color: #16140f;
+  font-family: var(--ffg-font-mono);
+  font-synthesis: none;
+  background-color: #e7e4dc;
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
 .root::selection {
-  background: var(--ffg-chip);
-  color: var(--ffg-chip-ink);
+  background: #c2381b;
+  color: #ffffff;
 }
-
-/* ---------- awning ---------- */
-
-.awningWrap {
-  position: relative;
-  z-index: 3;
-  filter: drop-shadow(0 6px 5px rgba(43, 27, 18, 0.2));
-}
-
-.awning {
-  --stripe: 64px;
-  --scallop: calc(var(--stripe) / 2);
-  box-sizing: border-box;
-  inline-size: 100%;
-  block-size: 78px;
-  transform-origin: 50% 0;
-  background:
-    linear-gradient(180deg, rgba(43, 27, 18, 0) 58%, rgba(43, 27, 18, 0.16) 100%),
-    repeating-linear-gradient(90deg, var(--ffg-chip) 0 var(--stripe), var(--ffg-stripe) var(--stripe) calc(var(--stripe) * 2));
-  -webkit-mask:
-    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--scallop)) no-repeat,
-    radial-gradient(var(--scallop) var(--scallop) at 50% 0, #000 98%, transparent 100%) 0 100% / var(--stripe) var(--scallop) repeat-x;
-  mask:
-    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--scallop)) no-repeat,
-    radial-gradient(var(--scallop) var(--scallop) at 50% 0, #000 98%, transparent 100%) 0 100% / var(--stripe) var(--scallop) repeat-x;
-}
-
-.awningBump {
-  animation: awning-bump 640ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-
-@keyframes awning-bump {
-  0% {
-    transform: scaleY(1);
-  }
-  22% {
-    transform: scaleY(1.09);
-  }
-  55% {
-    transform: scaleY(0.985);
-  }
-  100% {
-    transform: scaleY(1);
-  }
-}
-
-@container ffg (max-width: 519px) {
-  .awning {
-    --stripe: 40px;
-    block-size: 54px;
-  }
-}
-
-/* ---------- stall ---------- */
 
 .stall {
-  --ffg-pad: 28px;
+  --ffg-pad: clamp(18px, 3.4cqw, 40px);
   box-sizing: border-box;
-  padding: 26px var(--ffg-pad) 30px;
-}
-
-@container ffg (max-width: 519px) {
-  .stall {
-    --ffg-pad: 16px;
-    padding-block: 20px;
-  }
+  padding: clamp(20px, 3cqw, 36px) var(--ffg-pad) clamp(28px, 3.6cqw, 48px);
 }
 
 /* ---------- chips ---------- */
@@ -627,9 +529,9 @@ export default function FlipFilterGrid({
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin: -8px -8px 14px;
-  padding: 8px;
+  gap: 14px;
+  margin: 0 0 clamp(18px, 2.4cqw, 28px);
+  padding: 0;
 }
 
 @container ffg (max-width: 719px) {
@@ -639,9 +541,7 @@ export default function FlipFilterGrid({
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     margin-inline: calc(var(--ffg-pad) * -1);
-    padding-inline: var(--ffg-pad);
-    scroll-padding-inline: var(--ffg-pad);
-    scroll-snap-type: x proximity;
+    padding: 8px var(--ffg-pad) 14px;
   }
 
   .chips::-webkit-scrollbar {
@@ -650,90 +550,92 @@ export default function FlipFilterGrid({
 }
 
 .chip {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-block-size: 46px;
+  gap: 8px;
+  min-block-size: 44px;
   box-sizing: border-box;
-  padding-block: 0;
-  padding-inline: 18px 8px;
-  border: 1px solid var(--ffg-line);
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
   border-radius: 999px;
-  background: var(--ffg-card);
-  color: var(--ffg-ink);
-  font: 500 17px/1 var(--ffg-font-display);
-  letter-spacing: 0.002em;
+  background: #efece6;
+  box-shadow: 8px 10px 22px rgba(88, 80, 62, 0.28), -7px -7px 18px rgba(255, 255, 255, 0.9);
+  color: #55514a;
+  font: 500 12px/1 var(--ffg-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
-  scroll-snap-align: start;
-  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
   transition:
-    background-color 220ms var(--ffg-ease),
-    color 220ms var(--ffg-ease),
-    border-color 220ms var(--ffg-ease),
-    transform 140ms var(--ffg-ease);
+    box-shadow 260ms var(--ffg-ease),
+    color 200ms var(--ffg-ease),
+    transform 260ms var(--ffg-ease);
+}
+
+.chip::before {
+  content: '';
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: #c2381b;
+  scale: 0;
+  margin-inline-end: -8px;
+  transition:
+    scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    margin 320ms var(--ffg-ease);
 }
 
 .chip:hover {
-  border-color: rgba(43, 27, 18, 0.4);
+  color: #16140f;
 }
 
 .chip:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .chip:focus-visible {
-  outline: 2px solid var(--ffg-ink);
+  outline: 2px solid #16140f;
   outline-offset: 3px;
 }
 
 .chipOn {
-  border-color: var(--ffg-chip);
-  background: var(--ffg-chip);
-  color: var(--ffg-chip-ink);
-  animation: chip-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  color: #16140f;
+  box-shadow: inset 4px 5px 10px rgba(88, 80, 62, 0.28), inset -4px -4px 9px rgba(255, 255, 255, 0.9);
 }
 
-.chipOn:hover {
-  border-color: var(--ffg-chip);
-}
-
-@keyframes chip-pop {
-  0% {
-    transform: scale(0.94);
-  }
-  60% {
-    transform: scale(1.04);
-  }
-  100% {
-    transform: scale(1);
-  }
+.chipOn::before {
+  scale: 1;
+  margin-inline-end: 0;
 }
 
 .chipLabel {
-  display: block;
+  overflow-wrap: normal;
 }
 
 .chipCount {
-  display: grid;
-  place-items: center;
-  min-inline-size: 30px;
-  block-size: 30px;
-  box-sizing: border-box;
-  padding-inline: 8px;
-  border-radius: 999px;
-  background: rgba(43, 27, 18, 0.07);
-  font: 700 14px/1 var(--ffg-font-body);
+  color: #55514a;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
-  transition: background-color 220ms var(--ffg-ease);
+  letter-spacing: 0.02em;
 }
 
-.chipOn .chipCount {
-  background: rgba(255, 255, 255, 0.24);
+.tally {
+  display: block;
+  margin: 0 0 clamp(14px, 2cqw, 22px);
+  padding-inline-start: 4px;
+  color: #55514a;
+  font: 400 11px/1 var(--ffg-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---------- board and cards ---------- */
+/* ---------- board ---------- */
 
 .board {
   position: relative;
@@ -774,23 +676,21 @@ export default function FlipFilterGrid({
   flex-direction: column;
   box-sizing: border-box;
   block-size: 100%;
+  padding: 10px;
+  border-radius: 22px;
+  background: #efece6;
+  box-shadow: 8px 10px 22px rgba(88, 80, 62, 0.28), -7px -7px 18px rgba(255, 255, 255, 0.9);
   overflow: hidden;
-  border: 1px solid var(--ffg-line);
-  border-radius: 20px;
-  background: var(--ffg-card);
-  box-shadow:
-    0 1px 2px rgba(43, 27, 18, 0.06),
-    0 12px 24px -16px rgba(43, 27, 18, 0.28);
 }
 
 .media {
   position: relative;
   flex: 1 1 auto;
   min-block-size: 0;
-  margin: 8px 8px 0;
+  margin-block-end: 10px;
   overflow: hidden;
-  border-radius: 13px;
-  background: var(--ffg-tint);
+  border-radius: 14px;
+  background: #dcd6c6;
 }
 
 .mediaStatic {
@@ -803,8 +703,9 @@ export default function FlipFilterGrid({
   inset: 0;
   display: grid;
   place-items: center;
-  color: rgba(43, 27, 18, 0.3);
-  font: 600 64px/1 var(--ffg-font-display);
+  color: rgba(22, 20, 15, 0.22);
+  font: 300 italic 72px/1 var(--ffg-font-display);
+  font-style: italic;
 }
 
 .image {
@@ -813,24 +714,23 @@ export default function FlipFilterGrid({
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  transition: transform 800ms var(--ffg-ease);
+  transition: transform 900ms var(--ffg-ease);
 }
 
 .image:hover {
-  transform: scale(1.05);
+  transform: scale(1.03);
 }
 
 .caption {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   box-sizing: border-box;
-  padding: 14px 16px 16px;
+  padding: 0 6px 2px;
 }
 
 .captionFeatured {
   gap: 8px;
-  padding: 18px 20px 20px;
 }
 
 .probe {
@@ -843,27 +743,31 @@ export default function FlipFilterGrid({
 
 .title {
   margin: 0;
-  color: var(--ffg-ink);
-  font: 500 18px/1.18 var(--ffg-font-display);
-  letter-spacing: -0.004em;
+  color: #16140f;
+  font: 400 21px/1.1 var(--ffg-font-display);
+  font-variation-settings: 'opsz' 48;
+  letter-spacing: -0.012em;
   text-wrap: balance;
   overflow-wrap: break-word;
-  transition: font-size 420ms var(--ffg-ease);
+  hyphens: auto;
 }
 
 .titleFeatured {
-  font-size: 30px;
-  line-height: 1.1;
-  letter-spacing: -0.012em;
+  font-size: clamp(28px, 4.2cqw, 56px);
+  font-weight: 300;
+  font-style: italic;
+  font-variation-settings: 'opsz' 144;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
 }
 
 @container ffg (max-width: 519px) {
   .title {
-    font-size: 17px;
+    font-size: 18px;
   }
 
   .titleFeatured {
-    font-size: 24px;
+    font-size: 26px;
   }
 }
 
@@ -872,29 +776,30 @@ export default function FlipFilterGrid({
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 2px 14px;
+  gap: 2px 12px;
   margin: 0;
+  color: #55514a;
+  font: 400 11px/1.4 var(--ffg-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .category {
   display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--ffg-ink-soft);
-  font: 600 14px/1.3 var(--ffg-font-body);
+  align-items: baseline;
+  gap: 8px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
-.dot {
+.index {
   flex: none;
-  inline-size: 7px;
-  block-size: 7px;
-  border-radius: 50%;
-  background: var(--ffg-chip);
+  color: #c2381b;
+  font-variant-numeric: tabular-nums;
 }
 
 .detail {
-  color: var(--ffg-ink);
-  font: 600 15px/1.3 var(--ffg-font-display);
+  color: #16140f;
   font-variant-numeric: tabular-nums;
 }
 
@@ -911,15 +816,9 @@ export default function FlipFilterGrid({
 
 @media (prefers-reduced-motion: reduce) {
   .chip,
-  .chipCount,
-  .image,
-  .title {
+  .chip::before,
+  .image {
     transition: none;
-  }
-
-  .chipOn,
-  .awningBump {
-    animation: none;
   }
 
   .image:hover {

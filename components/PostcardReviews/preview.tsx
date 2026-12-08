@@ -1,3 +1,11 @@
+import '@fontsource/caveat/400.css';
+import '@fontsource/fraunces/400.css';
+import '@fontsource/fraunces/400-italic.css';
+import '@fontsource/fraunces/600.css';
+import '@fontsource/fraunces/600-italic.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import { useMemo } from 'react';
 import PostcardReviews from './Component';
 import type { PostcardReview } from './Component';
@@ -25,7 +33,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #eef1ee 0%, #f5f1e8 100%)',
 };
 
 export default function Preview() {

@@ -3,12 +3,16 @@ import type { CSSProperties, KeyboardEvent } from 'react';
 import styles from './Component.module.css';
 
 export interface WaxSealInviteProps {
+  cornerTitle?: string;
+  cornerText?: string;
+  dateLine?: string;
   heading?: string;
   text?: string;
-  dateLine?: string;
+  details?: string;
+  footer?: string;
   sealInitials?: string;
-  sealColor?: string;
-  envelopeColor?: string;
+  imageUrl?: string;
+  imageAlt?: string;
   className?: string;
 }
 
@@ -56,40 +60,6 @@ const BLOB = smoothClosedPath(
   }),
 );
 
-const CRACK_ORIGIN: Point = [106, 94];
-const CRACK_ANGLES = [-96, -32, 24, 86, 146, 204];
-const ray = (deg: number, r: number, jitter: number): Point => {
-  const a = (deg * Math.PI) / 180;
-  return [
-    CRACK_ORIGIN[0] + r * Math.cos(a) - jitter * Math.sin(a),
-    CRACK_ORIGIN[1] + r * Math.sin(a) + jitter * Math.cos(a),
-  ];
-};
-const RAYS = CRACK_ANGLES.map((deg, i) => {
-  const s = i % 2 ? 1 : -1;
-  return [ray(deg, 24, 4 * s), ray(deg, 52, -5 * s), ray(deg, 80, 3 * s), ray(deg, 160, 0)];
-});
-const fmt = (pts: Point[]) => pts.map(([x, y]) => `${round(x)},${round(y)}`).join(' ');
-
-const SHARDS = CRACK_ANGLES.map((deg, i) => {
-  const next = CRACK_ANGLES[(i + 1) % CRACK_ANGLES.length] + (i === CRACK_ANGLES.length - 1 ? 360 : 0);
-  const arc = [1, 2].map((k) => ray(deg + ((next - deg) * k) / 3, 160, 0));
-  const nextRay = RAYS[(i + 1) % RAYS.length];
-  const mid = (((deg + next) / 2) * Math.PI) / 180;
-  return {
-    points: fmt([CRACK_ORIGIN, ...RAYS[i], ...arc, ...[...nextRay].reverse()]),
-    dx: round(Math.cos(mid) * (16 + (i % 3) * 6)),
-    dy: round(Math.sin(mid) * (12 + (i % 2) * 6) - 10),
-    spin: (i % 2 ? 1 : -1) * (24 + i * 9),
-  };
-});
-const CRACKS = RAYS.map((r) => `M${CRACK_ORIGIN.join(',')} L${fmt(r.slice(0, 3)).replace(/ /g, ' L')}`).join(' ');
-
-const BEADS = Array.from({ length: 40 }, (_, i) => {
-  const a = (i / 40) * Math.PI * 2;
-  return [round(100 + 56.5 * Math.cos(a)), round(100 + 56.5 * Math.sin(a))];
-});
-
 const POCKET = [
   { d: 'M0,5 Q0,0 5,3 L276,186 Q292,197 276,208 L5,381 Q0,384 0,379 Z', fill: 'left' },
   { d: 'M600,5 Q600,0 595,3 L324,186 Q308,197 324,208 L595,381 Q600,384 600,379 Z', fill: 'right' },
@@ -98,10 +68,15 @@ const POCKET = [
 const FLAP_BASE = 'M0,0 L600,0 L600,6 L433,131 L167,131 L0,6 Z';
 const FLAP_TIP = 'M165.7,0 L434.3,0 L330,78 Q300,100 270,78 Z';
 
+/* "Seven courses and **natural wines**" -> plain text with the starred part in bold. */
+function withBold(value: string) {
+  return value.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+}
+
 const sanitize = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '');
 
-function WaxSeal({ id, initials, glint, crack }: { id: string; initials: string; glint: boolean; crack: boolean }) {
-  const size = initials.length <= 1 ? 74 : initials.length === 2 ? 60 : initials.length === 3 ? 46 : 36;
+function WaxSeal({ id, initials, glint }: { id: string; initials: string; glint: boolean }) {
+  const size = initials.length <= 1 ? 92 : initials.length === 2 ? 68 : initials.length === 3 ? 50 : 40;
   return (
     <svg className={styles.sealSvg} viewBox="-20 -20 240 240" aria-hidden="true">
       <defs>
@@ -117,81 +92,57 @@ function WaxSeal({ id, initials, glint, crack }: { id: string; initials: string;
         <filter id={`${id}-wax`} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
           <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="pool" />
           <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="relief" />
-          <feGaussianBlur in="relief" stdDeviation="1.2" result="reliefSoft" />
+          <feGaussianBlur in="relief" stdDeviation="2" result="reliefSoft" />
           <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="7" result="noise" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.09 0 0 0 0" result="mottle" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.035 0 0 0 0" result="mottle" />
           <feComposite in="pool" in2="reliefSoft" operator="arithmetic" k1="1" result="relief2" />
           <feComposite in="relief2" in2="mottle" operator="arithmetic" k2="1" k3="1" result="height" />
           <feDiffuseLighting in="height" surfaceScale="7" diffuseConstant="1.2" lightingColor="#fff" result="diffuse">
             <feDistantLight azimuth="235" elevation="48" />
           </feDiffuseLighting>
-          <feSpecularLighting in="height" surfaceScale="7" specularConstant="0.9" specularExponent="24" lightingColor="#fff" result="spec">
+          <feSpecularLighting in="height" surfaceScale="7" specularConstant="1.05" specularExponent="34" lightingColor="#fff" result="spec">
             <feDistantLight azimuth="235" elevation="54" />
           </feSpecularLighting>
           <feFlood className={styles.floodWax} result="wax" />
-          <feComposite in="wax" in2="diffuse" operator="arithmetic" k1="1.12" result="lit" />
+          <feComposite in="wax" in2="diffuse" operator="arithmetic" k1="0.98" result="lit" />
           <feComposite in="SourceAlpha" in2="pool" operator="arithmetic" k2="1" k3="-1" result="rim" />
           <feFlood className={styles.floodGlow} result="glowColor" />
           <feComposite in="glowColor" in2="rim" operator="in" result="glow" />
-          <feComposite in="glow" in2="lit" operator="arithmetic" k2="0.9" k3="1" result="translucent" />
-          <feComposite in="spec" in2="translucent" operator="arithmetic" k2="0.8" k3="1" result="shine" />
+          <feComposite in="glow" in2="lit" operator="arithmetic" k2="0.55" k3="1" result="translucent" />
+          <feComposite in="spec" in2="translucent" operator="arithmetic" k2="0.55" k3="1" result="shine" />
           <feComposite in="shine" in2="SourceAlpha" operator="in" />
         </filter>
       </defs>
+      {/* Smooth poured wax: a rounded raised rim, a flat pressed centre and a tone-on-tone script monogram. */}
       <g id={`${id}-body`} filter={`url(#${id}-wax)`}>
-        <use href={`#${id}-blob`} fill="#9a9a9a" />
-        <circle cx="101.5" cy="98.8" r="66" fill="none" stroke="#e6e6e6" strokeWidth="13" />
-        <circle cx="99" cy="101" r="64" fill="none" stroke="#cfcfcf" strokeWidth="6" />
-        <circle cx="100" cy="100" r="59.5" fill="#666" />
-        <circle cx="100" cy="100" r="52" fill="none" stroke="#a4a4a4" strokeWidth="2.2" />
-        {BEADS.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r="1.5" fill="#9c9c9c" />
-        ))}
-        <text x="100" y="101" className={styles.sealType} fontSize={size} fill="#d2d2d2" textAnchor="middle" dominantBaseline="central">
+        <use href={`#${id}-blob`} fill="#8c8c8c" />
+        <circle cx="100" cy="100" r="72" fill="none" stroke="#b2b2b2" strokeWidth="5" />
+        <circle cx="100.5" cy="99.5" r="68" fill="none" stroke="#d4d4d4" strokeWidth="6" />
+        <circle cx="100" cy="100" r="64" fill="none" stroke="#e6e6e6" strokeWidth="5" />
+        <circle cx="100" cy="100" r="60.5" fill="none" stroke="#c2c2c2" strokeWidth="3" />
+        <circle cx="100" cy="100" r="59" fill="#767676" />
+        <text x="100" y="104" className={styles.sealType} fontSize={size} fill="#a2a2a2" textAnchor="middle" dominantBaseline="central">
           {initials}
         </text>
       </g>
       <g clipPath={`url(#${id}-clip)`}>
-        <path className={crack ? `${styles.cracks} ${styles.cracking}` : styles.cracks} d={CRACKS} pathLength={120} />
         {glint && <rect className={styles.glint} x="-20" y="-20" width="120" height="240" fill={`url(#${id}-glint)`} />}
       </g>
     </svg>
   );
 }
 
-function SealShards({ id }: { id: string }) {
-  return (
-    <span className={styles.shards} aria-hidden="true">
-      {SHARDS.map((s, i) => (
-        <span
-          key={i}
-          className={styles.shard}
-          style={{ '--dx': s.dx, '--dy': s.dy, '--spin': s.spin, '--i': i } as CSSProperties}
-        >
-          <svg className={styles.sealSvg} viewBox="-20 -20 240 240">
-            <clipPath id={`${id}-shard${i}`}>
-              <polygon points={s.points} />
-            </clipPath>
-            <g clipPath={`url(#${id}-shard${i})`}>
-              <use href={`#${id}-body`} />
-              <g clipPath={`url(#${id}-clip)`}>
-                <polygon className={styles.shardEdge} points={s.points} />
-              </g>
-            </g>
-          </svg>
-        </span>
-      ))}
-    </span>
-  );
-}
-
 export default function WaxSealInvite({
-  heading = 'Supper after dark',
-  text = 'A long table under the station clock: seven courses, natural wines and a late train home. Bring someone you would write a letter to.',
-  dateLine = 'Friday 21 March · 8.30 pm',
-  sealInitials = 'NP',
-  sealColor = '#d9432c',
-  envelopeColor = '#1c2747',
+  cornerTitle = 'Summer supper /\nat the studio',
+  cornerText = 'One long table.\nBring someone dear.',
+  dateLine = 'Friday 20\nJune 2027\n8 pm',
+  heading = 'Cherry Supper',
+  text = 'Seven courses and **natural wines**',
+  details = 'Friday 20 June\n8 pm till late\n14 Orchard Lane',
+  footer = 'Kindly reply by **6 June** so we can set your place.',
+  sealInitials = 'CS',
+  imageUrl = 'https://static.wixstatic.com/media/a9d1be_b2b9776ae545405a850706aaed5871fc~mv2.png/v1/fill/w_720,h_1008,al_c,q_80/photo.jpg',
+  imageAlt = 'Cherries in a crystal bowl and coupe on a sunlit tablecloth',
   className,
 }: WaxSealInviteProps) {
   const [open, setOpen] = useState(false);
@@ -238,24 +189,51 @@ export default function WaxSealInvite({
     const measure = () => {
       const envH = env.offsetHeight;
       const top = env.offsetTop;
-      const cardH = card.offsetHeight;
+      const baseH = card.offsetHeight;
+      // Both prints grow once they are out of the envelope (--ws-grow, set in CSS).
+      const grow = parseFloat(getComputedStyle(frameRef.current ?? root).getPropertyValue('--ws-grow')) || 1;
+      const cardH = baseH * grow;
       const closedH = envH + 2 * top;
-      const openH = Math.max(closedH, cardH + 2 * Math.max(28, top * 0.55));
+      // Extra headroom for the photo print that peeks above the card.
+      const photoRoom = env.offsetWidth * 0.18 * grow;
       const inset = envH * 0.05;
-      const sink = envH * 0.38;
-      const rise = Math.min(-envH * 0.2, envH * 0.62 - (inset + cardH));
-      const settledTop = (openH - cardH) / 2 - top - envH * 0.02;
+      const rise = Math.min(-envH * 0.2, envH * 0.62 - (inset + baseH));
+      // How far the envelope drops while opening: enough that the rising prints (photo sits at 2%)
+      // never pass the top edge mid-flight, at any width.
+      const margin = 8;
+      const sink = Math.max(envH * 0.38, margin - top - envH * 0.02 - rise);
+      // Tall enough for the settled prints and for the dropped envelope.
+      const openH = Math.max(closedH, cardH + 2 * Math.max(28, top * 0.55) + photoRoom, top + sink + envH + margin);
+      const settledTop = (openH - cardH + photoRoom) / 2 - top - envH * 0.02;
       const settle = settledTop - sink - inset - rise;
       const set = (k: string, v: number) => root.style.setProperty(k, `${Math.round(v)}px`);
       set('--ws-open-h', openH);
+      set('--ws-center', (openH - closedH) / 2);
+      set('--ws-card-h', baseH);
       set('--ws-sink', sink);
       set('--ws-rise', rise);
       set('--ws-settle', settle);
+
+      // Fit a fixed-height host (e.g. a Studio box sized when the component was placed):
+      // find the nearest ancestor that ends before our open height and scale the scene into it.
+      // Hosts that grow with us (auto height) never trigger this, so the scale stays 1.
+      const rect = root.getBoundingClientRect();
+      const zoom = root.offsetHeight ? rect.height / root.offsetHeight : 1;
+      let avail = Infinity;
+      let node = root.parentElement;
+      for (let i = 0; node && i < 4; i++, node = node.parentElement) {
+        const room = (node.getBoundingClientRect().bottom - rect.top) / (zoom || 1);
+        if (room > 40) avail = Math.min(avail, room);
+      }
+      const fit = avail < openH - 1 ? Math.max(0.3, avail / openH) : 1;
+      root.style.setProperty('--ws-fit', String(Math.round(fit * 1000) / 1000));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(root);
     ro.observe(card);
+    let host = root.parentElement;
+    for (let i = 0; host && i < 4; i++, host = host.parentElement) ro.observe(host);
     return () => ro.disconnect();
   }, []);
 
@@ -274,7 +252,6 @@ export default function WaxSealInvite({
   const hover = (on: boolean) => rootRef.current?.style.setProperty('--ws-h', on ? '1' : '0');
 
   const initials = sealInitials.trim().slice(0, 4);
-  const animate = played && !reduced;
   const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
   // State classes drive a fixed keyframe timeline (see Component.module.css):
@@ -284,8 +261,6 @@ export default function WaxSealInvite({
   const { hf, hch } = headingFit(heading.length);
 
   const rootStyle: Vars = {
-    '--ws-seal': sealColor,
-    '--ws-env': envelopeColor,
     '--ws-o': open ? 1 : 0,
     '--ws-hf': hf,
     '--ws-hch': hch,
@@ -322,29 +297,61 @@ export default function WaxSealInvite({
                   <span className={cx(styles.face, styles.faceFull, styles.lining, styles.liningTip)}>
                     <span className={cx(styles.liner, styles.linerTip)} />
                   </span>
+                  {/* The seal rides on the flap tip: it lets go of the pocket whole and swings away with the flap. */}
+                  <span className={styles.sealMount}>
+                    <span className={styles.sealWhole}>
+                      <svg className={styles.sealShadow} viewBox="-20 -20 240 240">
+                        <filter id={`${uid}-blurS`}>
+                          <feGaussianBlur stdDeviation="2.4" />
+                        </filter>
+                        <filter id={`${uid}-blurL`} x="-40%" y="-40%" width="180%" height="180%">
+                          <feGaussianBlur stdDeviation="10" />
+                        </filter>
+                        <use className={styles.shadowFar} href={`#${uid}-blob`} filter={`url(#${uid}-blurL)`} />
+                        <use className={styles.shadowNear} href={`#${uid}-blob`} filter={`url(#${uid}-blurS)`} />
+                      </svg>
+                      <span className={styles.sealLift}>
+                        <WaxSeal id={uid} initials={initials} glint={seen && !reduced} />
+                      </span>
+                    </span>
+                  </span>
                 </span>
               </span>
             </span>
           </span>
 
           <div className={cx(styles.layer, styles.cardTrack)}>
+            <div className={styles.photoLift}>
+              <div className={styles.photoSettle}>
+                <figure className={styles.photo}>
+                  <span className={styles.photoFrame}>
+                    {imageUrl && <img className={styles.photoImg} src={imageUrl} alt={imageAlt} loading="lazy" decoding="async" />}
+                  </span>
+                </figure>
+              </div>
+            </div>
             <div className={styles.cardLift}>
               <div className={styles.cardSettle}>
                 <article ref={cardRef} id={cardId} className={styles.card} aria-hidden={!open} aria-labelledby={headingId}>
-                  <h3 id={headingId} className={styles.heading}>
-                    {heading}
-                  </h3>
-                  {text && <p className={styles.text}>{text}</p>}
-                  {(dateLine || initials) && (
-                    <div className={styles.meta}>
-                      {dateLine && <p className={styles.date}>{dateLine}</p>}
-                      {initials && (
-                        <span className={styles.mark} aria-hidden="true">
-                          {initials}
-                        </span>
+                  {(cornerTitle || cornerText || dateLine) && (
+                    <div className={styles.top}>
+                      {(cornerTitle || cornerText) && (
+                        <div className={styles.corner}>
+                          {cornerTitle && <p className={styles.cornerTitle}>{cornerTitle}</p>}
+                          {cornerText && <p className={styles.cornerText}>{withBold(cornerText)}</p>}
+                        </div>
                       )}
+                      {dateLine && <p className={styles.date}>{dateLine}</p>}
                     </div>
                   )}
+                  <div className={styles.body}>
+                    <h3 id={headingId} className={styles.heading}>
+                      {heading}
+                    </h3>
+                    {text && <p className={styles.text}>{withBold(text)}</p>}
+                    {details && <p className={styles.details}>{withBold(details)}</p>}
+                  </div>
+                  {footer && <p className={styles.footer}>{withBold(footer)}</p>}
                 </article>
               </div>
             </div>
@@ -382,7 +389,7 @@ export default function WaxSealInvite({
                 <feGaussianBlur stdDeviation="5" />
               </filter>
               <filter id={`${uid}-fold`} x="-10%" y="-10%" width="120%" height="130%">
-                <feDropShadow dx="0" dy="2.5" stdDeviation="3.5" floodColor="#000" floodOpacity="0.5" />
+                <feDropShadow dx="0" dy="2.5" stdDeviation="3.5" floodColor="#000" floodOpacity="0.14" />
               </filter>
             </defs>
             {POCKET.map((p) => (
@@ -393,24 +400,6 @@ export default function WaxSealInvite({
             ))}
           </svg>
 
-          <span className={cx(styles.layer, styles.sealLayer)} aria-hidden="true">
-            <span className={cx(styles.sealWhole, animate && (open ? styles.sealBreak : styles.sealPress))}>
-              <svg className={styles.sealShadow} viewBox="-20 -20 240 240">
-                <filter id={`${uid}-blurS`}>
-                  <feGaussianBlur stdDeviation="2.4" />
-                </filter>
-                <filter id={`${uid}-blurL`} x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="10" />
-                </filter>
-                <use className={styles.shadowFar} href={`#${uid}-blob`} filter={`url(#${uid}-blurL)`} />
-                <use className={styles.shadowNear} href={`#${uid}-blob`} filter={`url(#${uid}-blurS)`} />
-              </svg>
-              <span className={styles.sealLift}>
-                <WaxSeal id={uid} initials={initials} glint={seen && !reduced} crack={animate && open} />
-              </span>
-            </span>
-            {animate && open && <SealShards id={uid} />}
-          </span>
         </div>
       </div>
 
@@ -419,7 +408,7 @@ export default function WaxSealInvite({
         className={styles.button}
         aria-expanded={open}
         aria-controls={cardId}
-        aria-label={open ? `Close the invitation: ${heading}` : `Break the seal to open the invitation: ${heading}`}
+        aria-label={open ? `Close the invitation: ${heading}` : `Open the invitation: ${heading}`}
         onClick={toggle}
         onKeyDown={onKeyDown}
         onPointerEnter={() => hover(true)}

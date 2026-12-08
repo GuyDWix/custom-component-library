@@ -1,0 +1,35 @@
+.root {
+  --smoke: #5ef0bc;
+  container-type: inline-size;
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  min-block-size: 240px;
+  overflow: hidden;
+  background: #000000;
+  isolation: isolate;
+}
+
+/* The smoke: its colour (and see-through amount) is this text colour */
+.smoke {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--smoke);
+  pointer-events: none;
+}
+
+/* Still version for reduced motion or very old browsers: one soft resting cloud */
+.still {
+  position: absolute;
+  inset: 0;
+  color: var(--smoke);
+  background:
+    radial-gradient(ellipse 22% 26% at 58% 46%, currentColor, transparent 70%),
+    radial-gradient(ellipse 30% 30% at 44% 56%, currentColor, transparent 75%);
+  opacity: 0.45;
+  filter: blur(18px);
+  pointer-events: none;
+}

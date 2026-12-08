@@ -1,3 +1,8 @@
+import '@fontsource/fredoka/500.css';
+import '@fontsource/fredoka/600.css';
+import '@fontsource/quicksand/500.css';
+import '@fontsource/quicksand/600.css';
+import '@fontsource/quicksand/700.css';
 import { useMemo } from 'react';
 import WatercolourWashField from './Component';
 import type { WashEdgeStyle } from './Component';
@@ -15,7 +20,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #eceae4 0%, #e3e1da 100%)',
 };
 
 export default function Preview() {

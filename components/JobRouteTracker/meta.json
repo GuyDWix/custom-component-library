@@ -11,10 +11,15 @@
     "Stages (name, short description)",
     "Current stage",
     "Marker icon",
-    "Route color",
     "Status labels (you are here, next stop, done, coming up)"
   ],
-  "site_types": ["services", "store", "business", "events", "portfolio"],
+  "site_types": [
+    "services",
+    "store",
+    "business",
+    "events",
+    "portfolio"
+  ],
   "mobile": "route turns vertical, stops stack down the line",
   "motion": "marker drops onto the first stop, then hops stop to stop along the winding route with squash and a ground shadow; pins stamp as it passes and the walked line turns solid while the route ahead stays dashed; on arrival the marker ripples, the next stop unfurls a flag, the readout rises and the compass needle swings and settles (reduced-motion: marker at current stop, route drawn, flag and readout in place)",
   "scores": {
@@ -28,10 +33,7 @@
     "render": "deferred-to-QA",
     "craft": "deferred-to-QA"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Trail map: soft stone paper, forest-green dashed route, mustard stop pins, small hand-drawn compass mark",
-  "notes": "2026-11-23: unverified in browser (QA sweep pending). Route layout switches to a vertical list by container width; Bricolage Grotesque is embedded as base64 so the CSS is ~70KB."
+  "art_direction": "Trail map: soft stone paper, forest-green dashed route, mustard stop pins, small hand-drawn compass mark"
 }

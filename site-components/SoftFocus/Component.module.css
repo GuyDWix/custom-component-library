@@ -1,0 +1,128 @@
+.root {
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  container-type: inline-size;
+  overflow: clip;
+  padding-block: clamp(64px, 12cqi, 140px) clamp(56px, 10cqi, 120px);
+  background: #1d1f24;
+  color: #ffffff;
+  font-family: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root ::selection {
+  background: rgba(240, 132, 160, 0.3);
+}
+
+.stage {
+  position: relative;
+  direction: ltr;
+  inline-size: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.card {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: transparent;
+  cursor: inherit;
+  box-shadow:
+    0 2px 6px rgba(29, 31, 36, 0.06),
+    0 26px 44px -18px rgba(29, 31, 36, 0.3);
+  transition:
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 520ms ease-out;
+  will-change: transform, filter;
+  outline: none;
+}
+
+.cardDragging {
+  transition: none;
+}
+
+.card:focus-visible {
+  outline: 3px solid #e0577f;
+  outline-offset: 4px;
+}
+
+.cardEmpty {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 55% at 40% 38%, rgba(255, 214, 224, 0.9), transparent 70%),
+    linear-gradient(160deg, #cfdcc8, #e8c7d2);
+}
+
+.cardPhoto {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.captionBlock {
+  inline-size: 100%;
+  margin: clamp(18px, 3cqi, 30px) auto 0;
+  max-inline-size: min(520px, 86%);
+  min-block-size: 1.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.caption {
+  margin: 0;
+  letter-spacing: 0.12em;
+  font-size: 14px;
+  text-transform: uppercase;
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #ffffff;
+}
+
+.rule {
+  display: block;
+  inline-size: 36px;
+  block-size: 1px;
+  flex: none;
+  background: currentColor;
+  color: #ffffff;
+  opacity: 0.6;
+}
+
+.number {
+  display: block;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

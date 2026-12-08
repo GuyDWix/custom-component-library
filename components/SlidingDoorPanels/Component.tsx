@@ -48,7 +48,7 @@ type Phase = 'open' | 'closing' | 'opening';
 
 const SLIDE_MS = 700;
 const STAGGER_MS = 62;
-/* closed beat: leaves rattle to rest while the photo ghosts through the paper */
+/* closed beat: leaves settle while the photo ghosts through the glass */
 const HOLD_MS = 380;
 /* tail after the last leaf parks, so its rebound finishes before the caption returns */
 const SETTLE_MS = 380;
@@ -233,8 +233,6 @@ export default function SlidingDoorPanels({
 
   const kLeft = Math.ceil(panelN / 2);
   const kRight = panelN - kLeft;
-  const cols = narrow ? 3 : panelN <= 2 ? 8 : panelN === 3 ? 5 : panelN <= 5 ? 4 : panelN <= 7 ? 3 : 2;
-  const rows = narrow ? 7 : 6;
 
   const dataPhase = count === 0 ? 'closed' : phase;
   const current = count > 0 ? images[Math.min(index, count - 1)] : undefined;
@@ -251,10 +249,6 @@ export default function SlidingDoorPanels({
         {
           '--sd-dwell': `${dwellMs}ms`,
           '--sd-n': panelN,
-          '--sd-kl': kLeft,
-          '--sd-kr': kRight,
-          '--sd-cols': cols,
-          '--sd-rows': rows,
         } as CSSProperties
       }
       data-phase={dataPhase}
@@ -270,7 +264,6 @@ export default function SlidingDoorPanels({
       onFocusCapture={() => setFocusWithin(true)}
       onBlurCapture={onRootBlur}
     >
-      <div className={styles.frame}>
         <div
           className={styles.window}
           onPointerDown={onPointerDown}
@@ -296,74 +289,12 @@ export default function SlidingDoorPanels({
 
           <span className={styles.light} aria-hidden="true" />
 
-          {current && current.caption && (
-            <div className={styles.caption}>
-              <p className={styles.captionText} dir="auto">
-                {current.caption}
-              </p>
-            </div>
-          )}
-
-          {count > 1 && (
-            <span className={styles.count} aria-hidden="true">
-              {String(index + 1).padStart(2, '0')}
-              <span className={styles.countSep}> / </span>
-              {String(count).padStart(2, '0')}
-            </span>
-          )}
-
-          {count > 1 && (
-            <>
-              <button
-                type="button"
-                className={`${styles.nav} ${styles.navPrev}`}
-                aria-label="Previous image"
-                onClick={() => step(-1)}
-              >
-                <svg
-                  className={styles.navIcon}
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M10 3 5 8l5 5" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className={`${styles.nav} ${styles.navNext}`}
-                aria-label="Next image"
-                onClick={() => step(1)}
-              >
-                <svg
-                  className={styles.navIcon}
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M6 3l5 5-5 5" />
-                </svg>
-              </button>
-            </>
-          )}
-
-          <span className={styles.railBottom} aria-hidden="true" />
-
           <span className={styles.deck} aria-hidden="true">
             {Array.from({ length: panelN }, (_, i) => {
               const isLeft = i < kLeft;
-              const sideCount = isLeft ? kLeft : kRight;
-              /* depth in its rear track: 1 = outermost leaf, on top of the stack */
-              const depth = isLeft ? i + 1 : panelN - i;
-              const dur = Math.round(SLIDE_MS * (0.72 + (0.28 * depth) / sideCount));
+              /* travel distance to clear the window, in own widths */
+              const off = isLeft ? i + 1 : panelN - i;
+              const dur = Math.round(SLIDE_MS * (0.8 + (0.2 * off) / panelN));
               return (
                 <span
                   key={`p${i}`}
@@ -372,49 +303,98 @@ export default function SlidingDoorPanels({
                     {
                       insetInlineStart: `${(i * 100) / panelN}%`,
                       inlineSize: `${100 / panelN}%`,
-                      zIndex: 4 + (sideCount - depth),
-                      '--sd-k': depth,
-                      '--sd-i': i,
+                      '--sd-off': off,
                       '--sd-sign': isLeft ? -1 : 1,
                       '--sd-d': `${delayOf(i)}ms`,
                       '--sd-dur': `${dur}ms`,
                     } as CSSProperties
                   }
-                >
-                  <span className={styles.paper} />
-                  <span className={styles.glow} />
-                  <span className={styles.lattice} />
-                  <span className={styles.railT} />
-                  <span className={styles.railB} />
-                  <span className={styles.shadow} />
-                </span>
+                />
               );
             })}
           </span>
-          <span className={styles.railTop} aria-hidden="true" />
-          <span className={styles.sheen} aria-hidden="true" />
+        </div>
+        <div className={styles.hud}>
+          <div className={styles.caption}>
+            {current && current.caption && (
+              <p key={index} className={styles.captionText} dir="auto">
+                {current.caption}
+              </p>
+            )}
+          </div>
+          <div className={styles.controls}>
+        {count > 1 && (
+          <span className={styles.count} aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+            <span className={styles.countSep}> / </span>
+            {String(count).padStart(2, '0')}
+          </span>
+        )}
 
-          {count > 1 && autoAdvance && (
+        {count > 1 && autoAdvance && (
+          <button
+            type="button"
+            className={styles.pauseBtn}
+            aria-label={playOn ? 'Pause slideshow' : 'Play slideshow'}
+            onClick={() => setPlayOn((p) => !p)}
+          >
+            {playOn ? (
+              <svg className={styles.pauseIcon} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="4" y="3" width="2.6" height="10" rx="1" />
+                <rect x="9.4" y="3" width="2.6" height="10" rx="1" />
+              </svg>
+            ) : (
+              <svg className={styles.pauseIcon} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M5.5 3.4a1 1 0 0 1 1.52-.86l7 4.6a1 1 0 0 1 0 1.72l-7 4.6a1 1 0 0 1-1.52-.86V3.4Z" />
+              </svg>
+            )}
+          </button>
+        )}
+        {count > 1 && (
+          <>
             <button
               type="button"
-              className={styles.pauseBtn}
-              aria-label={playOn ? 'Pause slideshow' : 'Play slideshow'}
-              onClick={() => setPlayOn((p) => !p)}
+              className={`${styles.nav} ${styles.navPrev}`}
+              aria-label="Previous image"
+              onClick={() => step(-1)}
             >
-              {playOn ? (
-                <svg className={styles.pauseIcon} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <rect x="4" y="3" width="2.6" height="10" rx="1" />
-                  <rect x="9.4" y="3" width="2.6" height="10" rx="1" />
-                </svg>
-              ) : (
-                <svg className={styles.pauseIcon} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                  <path d="M5.5 3.4a1 1 0 0 1 1.52-.86l7 4.6a1 1 0 0 1 0 1.72l-7 4.6a1 1 0 0 1-1.52-.86V3.4Z" />
-                </svg>
-              )}
+              <svg
+                className={styles.navIcon}
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M10 3 5 8l5 5" />
+              </svg>
             </button>
-          )}
+            <button
+              type="button"
+              className={`${styles.nav} ${styles.navNext}`}
+              aria-label="Next image"
+              onClick={() => step(1)}
+            >
+              <svg
+                className={styles.navIcon}
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 3l5 5-5 5" />
+              </svg>
+            </button>
+          </>
+        )}
+
         </div>
-      </div>
+        </div>
 
       <p className={styles.srOnly} aria-live={isPlaying ? 'off' : 'polite'}>
         {liveText}

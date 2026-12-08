@@ -1,0 +1,57 @@
+{
+  "id": "g04",
+  "job": "A discount code the visitor has to shake out: its characters are loose tiles scattered in a tray, and enough rattling drops them into their slots in order, ready to copy.",
+  "name": "ShakeLooseCode",
+  "tier": "showpiece",
+  "notes": "Scores are the builder's guess, no judge scores came with the card. Weakest point: once the code is revealed the big tray is empty, so the after-state is a calmer picture than the before-state. Tile against tile uses circles, so two tiles can overlap slightly at their corners in a crowded tray. Real phone motion (axis signs on iOS against Android, landscape rotation, the iOS permission prompt and its denied state) was written to the spec but not run on a device. The saturated cobalt default will clash with some sites; change the root background. 2026-11-29: built.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pending owner review",
+    "render": "pass (1280, 375, worst case at both, keyboard hold, tray drag, reveal, copy, reduced motion via a patched media query)"
+  },
+  "mobile": "Below 760px of container width everything stacks: headline, detail, the tray bleeding off the far edge, the slots and meter, then the shake and copy buttons side by side. A code longer than 8 characters wraps to two slot rows, so 16 tiles stay about 33px at 375. The tray takes horizontal drags and leaves vertical swipes to the page scroll. The motion button appears only on a touch device whose browser requires a tap before it shares motion (iOS); elsewhere motion is simply listened for. If motion is declined the button stays as a dashed, crossed-out disabled state and the shake button and tray carry on working.",
+  "motion": "Hand-written rigid-body sim at 120 steps a second, seen from above: each tile has position, velocity, angle and spin; tiles collide as circles with restitution and glancing friction that spins them, and meet the tray walls with the true extent of the rotated square, which also turns a leaning tile flat. Beats: tiles pop into the tray in a stagger and slide to rest; shaking moves the tray on a spring, throws the tiles the other way and knocks single tiles off on their own line while the yellow meter fills and slowly drains; at full the meter flashes, every tile hops, then the tiles leave in code order on overshooting spring paths, lift with a longer shadow, press into the slot with a squash and tick their rotation level; the copy button arrives and its check draws on copy. With phone tilt reported, gravity follows it. The loop sleeps when nothing moves and stops off screen. Reduced motion: tiles rest scattered and still, the tray and button do not move, the meter still fills, and the tiles are placed in the slots at once.",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "controls",
+  "provenance": "original, built from a concept description",
+  "site_types": [
+    "store",
+    "restaurant",
+    "events",
+    "newsletter",
+    "campaign"
+  ],
+  "craft_score": 3,
+  "display_name": "Shake Loose Code",
+  "art_direction": "Electric cobalt ground, a deeper cobalt tray that bleeds off the top and far edge, off-white tiles with cobalt Anton characters, and one warm yellow kept for the meter and the copied state. The tiles are the only material: a soft contact shadow and a thin thickness edge that stay lit from one side as they spin. Everything else is flat.",
+  "owner_settings": [
+    "Code",
+    "Offer title",
+    "Offer detail",
+    "Shake label",
+    "Enable motion label",
+    "Copy label",
+    "Copied label",
+    "Revealed label",
+    "Effort"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Shakes the phone (where motion is available), or drags the tray about with the pointer, or flings a single tile, or presses and holds the shake button with the pointer or with Space or Enter. Each of these rattles the tiles and fills the meter under the slots; when it is full the tiles fly into place one by one and the copy button switches on. A short press or a screen-reader click gives one short shake, so four or five presses are enough. The code is not readable from the page until it is revealed: the tiles sit in scrambled order and are hidden from screen readers, and the revealed code is announced in a live region. Keyboard focus moves from the retired shake button to the copy button.",
+  "selectable_parts": [
+    "Offer title",
+    "Offer detail",
+    "Tray",
+    "Code tiles",
+    "Code slots",
+    "Energy meter",
+    "Shake button",
+    "Enable motion button",
+    "Copy button"
+  ]
+}

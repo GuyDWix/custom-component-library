@@ -13,8 +13,7 @@
     "Event time zone",
     "Venue",
     "Details link and its label",
-    "Add-to-calendar and confirmation labels",
-    "Accent color"
+    "Add-to-calendar and confirmation labels"
   ],
   "site_types": [
     "events",
@@ -36,10 +35,7 @@
     "render": "pass",
     "craft": "pending orchestrator review"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Poster night: dark ink ground, oversized bone date numerals on a dark tear-off leaf as a typographic poster, one vermilion accent (binding, month, CTA), event photo as an ink-to-vermilion duotone glow, condensed heavy grotesk numerals",
-  "notes": "2026-11-23: redesigned (batch A) to Poster night (oversized date poster on a tear-off pad, physics tear, duotone photo); .ics now writes UTC times from the new time zone setting (empty or invalid = floating local time). 2026-11-23: review fixes — full-bleed poster field from 760px (two-column layout removed, photo reduced to a masked band), falling leaf now carries a real torn top edge and curl-bend oscillation in 3D, display face self-hosted (Oswald variable wght 200-700, OFL, base64 woff2 in the CSS), 2026 year contrast raised to AA."
+  "art_direction": "Poster night: dark ink ground, oversized bone date numerals on a dark tear-off leaf as a typographic poster, one vermilion accent (binding, month, CTA), event photo as an ink-to-vermilion duotone glow, condensed heavy grotesk numerals"
 }

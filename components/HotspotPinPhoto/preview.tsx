@@ -1,4 +1,7 @@
 import { useMemo } from 'react';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
 import HotspotPinPhoto from './Component';
 import type { HotspotPinPhotoPin } from './Component';
 
@@ -26,8 +29,6 @@ const worstPins: HotspotPinPhotoPin[] = [
 ];
 
 const worst = {
-  caption:
-    'The complete autumn lookbook, photographed over three days at Studio Nordheim in Copenhagen by Alexandria Montgomery-Vanderhoeven-Castellanos',
   pins: worstPins,
 };
 
@@ -37,7 +38,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #f7f5f0 0%, #ece9e2 100%)',
 };
 
 export default function Preview() {

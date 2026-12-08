@@ -4,13 +4,13 @@
   "display_name": "Package Slider Card",
   "category": "controls",
   "tier": "everyday",
-  "job": "A single slider with named stops that morphs one package card (name, price, included items) as the visitor drags between tiers",
+  "job": "A single slider with named stops that sets one package card (name, price, included items) as the visitor drags between tiers; the price is an odometer that rolls to the new value",
   "visitor_action": "drag the thumb or press arrow keys; tap a stop label",
   "owner_settings": [
     "Packages (name, price, short tagline, included items one per line)",
-    "Accent color",
     "Currency symbol",
-    "Price note (e.g. per garment)"
+    "Price note (e.g. per garment)",
+    "Digit size (S/M/L)"
   ],
   "site_types": [
     "services",
@@ -19,22 +19,19 @@
     "store"
   ],
   "mobile": "slider above card, thumb snaps to stops",
-  "motion": "thumb snaps with spring, price counts to the new value, included items check in one by one (reduced-motion: instant card swap)",
+  "motion": "thumb snaps with spring, price digits roll as 3D drums (units fastest), included items check in one by one (reduced-motion: instant swap, no roll)",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "pass (1 fix: worst-case stop labels showed a clipped third line)",
-    "craft": "pass (3, no polish pass needed)"
+    "craft": "pass (3, no polish pass needed)",
+    "render": "pass (1 fix: worst-case stop labels showed a clipped third line)"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Tailor's counter: pale oat card, deep claret thumb and track ticks, tape-measure numerals, fine pinstripe edge",
-  "notes": "Drag, spring snap and check-in stagger are not visible in stills and were not interaction-tested in a live browser; long stop names clamp to 2 lines under the tape (full name shows on the card)."
+  "art_direction": "Swiss paper #f2f1ed and ink #111110 with vermilion #e2411c accents, Inter Tight only. One big move: ticker lockup, ten-face 3D drums set straight on the paper (no well), 0.52em pitch, raised superscript currency flush to the first drum, price note on the digit baseline; depth shown by top/bottom edge fade only. Hairline slider with square stops and ruled rows."
 }

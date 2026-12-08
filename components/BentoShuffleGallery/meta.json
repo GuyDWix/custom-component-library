@@ -4,10 +4,10 @@
   "display_name": "Bento Shuffle Gallery",
   "category": "media",
   "tier": "everyday",
-  "job": "Show photos in an uneven tile layout where tiles trade sizes in turn so each photo gets a moment as the feature",
-  "visitor_action": "hover or tap a tile to make it the feature; otherwise the gallery rotates the feature by itself; arrow keys choose the feature",
+  "job": "Show photos in an uneven tile layout where tiles trade places on click or on a timer, each photo getting its moment as the big feature with its details shown",
+  "visitor_action": "tap a tile to make it the feature; the feature always shows its glass detail panel; otherwise the gallery rotates the feature by itself; arrow keys choose the feature",
   "owner_settings": [
-    "Photos (image, caption)",
+    "Photos (image, caption, description, meta)",
     "Shuffle speed",
     "Corner roundness",
     "Gap"
@@ -19,8 +19,8 @@
     "store",
     "events"
   ],
-  "mobile": "2-column grid, tap enlarges one tile",
-  "motion": "feature trade: outgoing tile lifts, winds up and sweeps on a bowed spring arc (tilt, deeper shadow) into the slot of the photo that grows into the 2x2 feature from the opposite bow; neighbours ripple away in its wake (reduced-motion: no auto shuffle, instant swap on tap)",
+  "mobile": "2-column grid, tap enlarges one tile, feature shows details",
+  "motion": "feature trade: outgoing tile lifts, winds up and sweeps on a bowed spring arc (tilt, deeper shadow) into the slot of the photo that grows into the 2x2 feature from the opposite bow; neighbours ripple away in its wake ; the detail panel fades in after each trade; hover only fades the caption and eases the photo (no layout change) (reduced-motion: no auto shuffle, instant swap on tap)",
   "scores": {
     "concept": 2,
     "usefulness": 3,
@@ -32,10 +32,7 @@
     "render": "skipped",
     "craft": "skipped"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Sorbet bento: matte rounded tiles straight on the host page (no panel), peach and pistachio accents, one big bone caption card on the feature, Bricolage Grotesque ink text",
-  "notes": "2026-11-24: broken-fix pass. Opening mid-air trade now completes ~2.5s after load (was up to ~8.5s). Hover-promote is no longer dropped while a trade settles: it queues (450ms cooldown) and fires if the pointer is still on that tile; layout shifting under a still or jittering cursor (<24px) cannot start a trade. Clicks during settle verified. Engine indexing verified: promoting a tile grows it to the feature size. Verified with a CDP script (open timing, click, click-during-settle, hover, hover-during-settle, cursor-rest stability)."
+  "art_direction": "Soft-UI bento: photo tiles raised from a cool grey-blue surface #e7eaf0 by paired light/dark shadows (no tray), dark-tinted glass caption chip (backdrop blur) with a periwinkle dot on quiet tiles (hover/focus only), and a larger dark glass detail panel (title, description, up to 3 meta pills) permanently on the feature tile, ink #232634, accent indigo #4a55c9, Bricolage Grotesque; pause control is a soft-UI button that inverts to inset when paused"
 }

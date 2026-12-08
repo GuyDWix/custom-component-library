@@ -10,8 +10,7 @@
     "Measurement label",
     "Unit (cm or in)",
     "Size heading",
-    "Size ranges (from, to, size, note)",
-    "Accent color"
+    "Size ranges (from, to, size, note)"
   ],
   "site_types": [
     "store",
@@ -19,22 +18,19 @@
     "business"
   ],
   "mobile": "horizontal drag ruler with big readout",
-  "motion": "ruler scrolls with momentum and snaps to ticks, size badge swaps with a small pop (reduced-motion: no momentum, instant badge)",
+  "motion": "digits roll like a counter as the ruler moves, the size slides through a slot, ticks brighten under the beam, and the active size band lights up (reduced-motion: no momentum, no choreography, instant swaps)",
   "scores": {
+    "reach": 2,
     "concept": 3,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 2
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "deferred-to-QA",
-    "craft": "deferred-to-QA"
+    "craft": "deferred-to-QA",
+    "render": "deferred-to-QA"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Drafting desk: warm maple ruler strip, black engraved ticks, citrus-yellow indicator needle, clean paper-white readout",
-  "notes": "Never rendered by the builder (render and craft deferred to QA). Maple grain and paper texture are CSS-embedded SVG noise, so tune their strength on first look. Needle uses a fixed citrus-on-dark pairing: a dark accent colour would lose contrast on the mat. 2026-11-24: polish pass"
+  "art_direction": "Quiet instrument: one graphite surface, one signal-yellow beam, a ruler that lights up around it; the size is the single hero"
 }

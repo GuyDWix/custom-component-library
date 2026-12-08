@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import styles from './Component.module.css';
 
@@ -10,11 +10,8 @@ export interface ContactSheetPhoto {
 
 export interface ContactSheetGalleryProps {
   photos?: ContactSheetPhoto[];
-  title?: string;
   rollLabel?: string;
   showFrameNumbers?: boolean;
-  markerColor?: string;
-  paperTone?: string;
   ariaLabel?: string;
   photoLabel?: string;
   closeLabel?: string;
@@ -23,21 +20,19 @@ export interface ContactSheetGalleryProps {
   className?: string;
 }
 
-const wix = (file: string) => `https://static.wixstatic.com/media/${file}/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/${file}`;
-
 export const defaultPhotos: ContactSheetPhoto[] = [
-  { image: wix('c3c3c6aa686f49e7beb397da6634313d.jpg'), caption: 'Valley fog at first light' },
-  { image: wix('11062b_231247e6bf4f47129d00c42904595e3d~mv2.jpg'), caption: 'Breakfast before the drive' },
-  { image: wix('11062b_3682ebfcb08e4da5b3168b62819a1e68~mv2.jpg'), caption: 'The cove from above', picked: true },
-  { image: wix('4c34e844a76749b2b6c4ed85ec5f5c44.jpg'), caption: 'The house we rented' },
-  { image: wix('6173e004478846d4b24d399c1d4863bb.jpg'), caption: 'Morning stretch by the pool' },
-  { image: wix('11062b_0f39d6e37d0d4cd7b4aeeda30bc35f06~mv2.jpg'), caption: 'Second espresso, no regrets' },
-  { image: wix('11062b_4c5469a1a0f14ea8894500f94dec68e2~mv2.jpg'), caption: 'Lena against the white wall', picked: true },
-  { image: wix('285487815e3446a78cb72753b064615c.jpg'), caption: 'Lunch on the terrace' },
-  { image: wix('66bc23fff16c4862903104a6597141fd.jpg'), caption: 'Dinner at the harbour' },
-  { image: wix('3f1a1953c1c64d5fab4cb4d677b726ed.jpg'), caption: 'Last run of the trip' },
-  { image: wix('11062b_91fa0735368f425da0bd82073a8c3695~mv2.jpg'), caption: 'Mira, laughing at something off camera', picked: true },
-  { image: wix('73f64659826942c7bfd3e9deeeb6a8e7.jpg'), caption: 'Back into the city' },
+  { image: 'https://static.wixstatic.com/media/c3c3c6aa686f49e7beb397da6634313d.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/c3c3c6aa686f49e7beb397da6634313d.jpg', caption: 'Valley fog at first light' },
+  { image: 'https://static.wixstatic.com/media/11062b_231247e6bf4f47129d00c42904595e3d~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_231247e6bf4f47129d00c42904595e3d~mv2.jpg', caption: 'Breakfast before the drive' },
+  { image: 'https://static.wixstatic.com/media/11062b_3682ebfcb08e4da5b3168b62819a1e68~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_3682ebfcb08e4da5b3168b62819a1e68~mv2.jpg', caption: 'The cove from above', picked: true },
+  { image: 'https://static.wixstatic.com/media/4c34e844a76749b2b6c4ed85ec5f5c44.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/4c34e844a76749b2b6c4ed85ec5f5c44.jpg', caption: 'The house we rented' },
+  { image: 'https://static.wixstatic.com/media/6173e004478846d4b24d399c1d4863bb.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/6173e004478846d4b24d399c1d4863bb.jpg', caption: 'Morning stretch by the pool' },
+  { image: 'https://static.wixstatic.com/media/11062b_0f39d6e37d0d4cd7b4aeeda30bc35f06~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_0f39d6e37d0d4cd7b4aeeda30bc35f06~mv2.jpg', caption: 'Second espresso, no regrets' },
+  { image: 'https://static.wixstatic.com/media/11062b_4c5469a1a0f14ea8894500f94dec68e2~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_4c5469a1a0f14ea8894500f94dec68e2~mv2.jpg', caption: 'Lena against the white wall', picked: true },
+  { image: 'https://static.wixstatic.com/media/285487815e3446a78cb72753b064615c.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/285487815e3446a78cb72753b064615c.jpg', caption: 'Lunch on the terrace' },
+  { image: 'https://static.wixstatic.com/media/66bc23fff16c4862903104a6597141fd.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/66bc23fff16c4862903104a6597141fd.jpg', caption: 'Dinner at the harbour' },
+  { image: 'https://static.wixstatic.com/media/3f1a1953c1c64d5fab4cb4d677b726ed.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/3f1a1953c1c64d5fab4cb4d677b726ed.jpg', caption: 'Last run of the trip' },
+  { image: 'https://static.wixstatic.com/media/11062b_91fa0735368f425da0bd82073a8c3695~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_91fa0735368f425da0bd82073a8c3695~mv2.jpg', caption: 'Mira, laughing at something off camera', picked: true },
+  { image: 'https://static.wixstatic.com/media/73f64659826942c7bfd3e9deeeb6a8e7.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/73f64659826942c7bfd3e9deeeb6a8e7.jpg', caption: 'Back into the city' },
 ];
 
 type Phase = 'closed' | 'open' | 'closing';
@@ -53,27 +48,21 @@ const L_DAMP = 16;
 const CAPTION_H = 52;
 const OPEN_DELAY = 340;
 const SWIPE = 56;
-const ZOOM = 2.15;
-const BULGE = 0.42;
-const BULGE_SCALE = 30;
+const ZOOM = 1;
 const SHEET_HELP =
   'Move over the sheet to inspect frames with the loupe. Pick a frame to see it large. Arrow keys move between frames; Escape closes.';
 const TILT = [-0.5, 0.4, -0.3, 0.55, -0.42];
-const RING = 'M78 10C52 0 14 6 6 34C0 58 16 90 50 94C82 97 99 74 96 46C93 20 70 6 44 9C36 10 30 13 26 17';
+const RING = 'M50 3C77 3 97 23 97 50C97 77 77 97 50 97C23 97 3 77 3 50C3 23 23 3 50 3';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const pickedSet = (photos: ContactSheetPhoto[]) => new Set(photos.flatMap((p, i) => (p.picked ? [i] : [])));
 const rest = (): Motion => ({ x: 0, y: 0, s: 1, vx: 0, vy: 0, vs: 0 });
-const clampChan = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
 
 export default function ContactSheetGallery({
   photos = defaultPhotos,
-  title = 'A long weekend by the sea',
   rollLabel = 'Roll 07 · 400 · Proof',
   showFrameNumbers = true,
-  markerColor = '#E8502E',
-  paperTone = '#F2EBDD',
   ariaLabel = 'Contact sheet',
   photoLabel = 'Photo',
   closeLabel = 'Close',
@@ -90,7 +79,6 @@ export default function ContactSheetGallery({
   const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [swap, setSwap] = useState({ key: 0, dir: 0 });
-  const [bulge, setBulge] = useState<{ url: string; size: number } | null>(null);
 
   const rootRef = useRef<HTMLElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -114,7 +102,6 @@ export default function ContactSheetGallery({
   const restPt = useRef<Pt>({ x: 220, y: 140 });
   const loupeD = useRef(160);
   const lensD = useRef(140);
-  const bulgeD = useRef(0);
   const idle = useRef(true);
   const entered = useRef(false);
   const phaseRef = useRef(phase);
@@ -129,9 +116,6 @@ export default function ContactSheetGallery({
   const firstPicked = photos.findIndex((p) => p.picked);
   restIdx.current = firstPicked >= 0 ? firstPicked : 0;
 
-  const uid = useId().replace(/:/g, '');
-  const ringFilterId = `csg-wax-${uid}`;
-  const bulgeFilterId = `csg-lens-${uid}`;
 
   useEffect(() => {
     setMarked(pickedSet(photos));
@@ -149,7 +133,7 @@ export default function ContactSheetGallery({
     const dl = lensD.current;
     const cx = L.x;
     const cy = L.y;
-    cl.style.transform = `translate(${(dl / 2 - cx * ZOOM).toFixed(1)}px, ${(dl / 2 - cy * ZOOM).toFixed(1)}px, 0) scale(${ZOOM})`;
+    cl.style.transform = `translate3d(${(dl / 2 - cx * ZOOM).toFixed(1)}px, ${(dl / 2 - cy * ZOOM).toFixed(1)}px, 0) scale(${ZOOM})`;
   }, []);
 
   const computeBox = useCallback((i: number): Box | null => {
@@ -272,32 +256,6 @@ export default function ContactSheetGallery({
     raf.current = requestAnimationFrame((t) => step(t, start - 16));
   }, [step]);
 
-  const bulgeFor = useCallback((d: number) => {
-    const n = Math.max(64, Math.round(d));
-    const cv = document.createElement('canvas');
-    cv.width = n;
-    cv.height = n;
-    const ctx = cv.getContext('2d');
-    if (!ctx) return;
-    const img = ctx.createImageData(n, n);
-    const half = n / 2;
-    for (let py = 0; py < n; py++) {
-      for (let px = 0; px < n; px++) {
-        const x = (px + 0.5) / half - 1;
-        const y = (py + 0.5) / half - 1;
-        const r = Math.min(1, Math.hypot(x, y));
-        const u = (BULGE * (1 - r * r)) / (1 + BULGE * (1 - r * r));
-        const o = (py * n + px) * 4;
-        img.data[o] = clampChan(0.5 - (u * x * half) / BULGE_SCALE);
-        img.data[o + 1] = clampChan(0.5 - (u * y * half) / BULGE_SCALE);
-        img.data[o + 2] = 128;
-        img.data[o + 3] = 255;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-    setBulge({ url: cv.toDataURL(), size: n });
-  }, []);
-
   const measure = useCallback(() => {
     const table = tableRef.current;
     const lp = loupeRef.current;
@@ -316,12 +274,8 @@ export default function ContactSheetGallery({
         paintLoupe();
       }
     }
-    if (bulgeD.current !== lensD.current) {
-      bulgeD.current = lensD.current;
-      bulgeFor(lensD.current);
-    }
     kick();
-  }, [bulgeFor, paintLoupe, kick]);
+  }, [paintLoupe, kick]);
 
   const mark = (i: number) =>
     setMarked((prev) => {
@@ -569,7 +523,6 @@ export default function ContactSheetGallery({
   const gridCols = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` };
   const isOpen = phase === 'open';
   const introRank = (i: number) => photos.slice(0, i).filter((p) => p.picked).length;
-  const rootStyle = { '--csg-paper': paperTone, '--csg-marker': markerColor } as CSSProperties;
   const on = (base: string, active: string, flag: boolean) => (flag ? `${base} ${active}` : base);
 
   const stripNode = (cells: number[], s: number, clone: boolean) => (
@@ -604,10 +557,7 @@ export default function ContactSheetGallery({
               focusable="false"
               style={{ '--delay': photo.picked ? `${300 + introRank(i) * 260}ms` : '0ms' } as CSSProperties}
             >
-              <g filter={`url(#${ringFilterId})`}>
-                <path className={on(styles.ringCore, styles.ringDrawn, drawn)} d={RING} pathLength={1} />
-                <path className={on(styles.ringWax, styles.ringDrawn, drawn)} d={RING} pathLength={1} />
-              </g>
+              <path className={on(styles.ringCore, styles.ringDrawn, drawn)} d={RING} pathLength={1} />
             </svg>
           );
           if (clone) {
@@ -654,26 +604,8 @@ export default function ContactSheetGallery({
   );
 
   return (
-    <section ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} style={rootStyle} aria-label={ariaLabel}>
+    <section ref={rootRef} className={[styles.root, className].filter(Boolean).join(' ')} aria-label={ariaLabel}>
       <span className={styles.grain} aria-hidden="true" />
-      <svg className={styles.defs} aria-hidden="true" focusable="false">
-        <filter id={ringFilterId} x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="1.8" />
-        </filter>
-        {bulge && (
-          <filter id={bulgeFilterId} x="-8%" y="-8%" width="116%" height="116%">
-            <feImage href={bulge.url} x="0" y="0" width={bulge.size} height={bulge.size} result="map" preserveAspectRatio="none" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale={BULGE_SCALE} xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        )}
-      </svg>
-
-      <header className={styles.header}>
-        {title && <h2 className={styles.title}>{title}</h2>}
-        {rollLabel && <p className={styles.roll}>{rollLabel}</p>}
-      </header>
-
       <div
         ref={tableRef}
         className={`${styles.panel} ${styles.table}`}
@@ -696,7 +628,7 @@ export default function ContactSheetGallery({
             <span className={styles.loupeHalo} />
             <span className={styles.loupeShadow} />
             <div className={styles.loupeBarrel}>
-              <div ref={lensRef} className={styles.lens} style={bulge ? { filter: `url(#${bulgeFilterId})` } : undefined}>
+              <div ref={lensRef} className={styles.lens}>
                 <div ref={cloneRef} className={`${styles.panel} ${styles.lensClone}`}>
                   <div className={styles.sheet}>{strips.map((cells, s) => stripNode(cells, s, true))}</div>
                 </div>

@@ -1,0 +1,280 @@
+.root {
+  container-type: inline-size;
+  display: block;
+  inline-size: 100%;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #121214;
+}
+
+/* Reduced motion and first paint: a hand-arranged scatter along the bottom. */
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: clamp(14px, 2cqi, 24px);
+  background: #19191c;
+}
+
+/* Simulation running: the list becomes a free layer over the whole panel. */
+.stageLive {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: clamp(14px, 2cqi, 24px);
+  background: #19191c;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+
+.title {
+  position: relative;
+  z-index: 0;
+  margin: 0;
+  padding-block: clamp(20px, 4cqi, 48px) 0;
+  padding-inline: clamp(20px, 4.2cqi, 56px);
+  box-sizing: border-box;
+  max-inline-size: min(14em, 100%);
+  font-size: clamp(30px, 6.8cqi, 92px);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #f1efe9;
+}
+
+.title::selection {
+  background: #f1efe9;
+  color: #19191c;
+}
+
+.list {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-end;
+  gap: 0.18em;
+  margin: 0;
+  margin-block-start: auto;
+  padding-block: clamp(24px, 5cqi, 56px) 6%;
+  padding-inline: 5%;
+  font-size: clamp(28px, 8.2cqi, 64px);
+  list-style: none;
+}
+
+.listLive {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(28px, 8.2cqi, 64px);
+  list-style: none;
+  pointer-events: none;
+}
+
+.listMedium {
+  font-size: clamp(23px, 6.8cqi, 52px);
+}
+
+.item {
+  position: relative;
+  display: block;
+  max-inline-size: 100%;
+}
+
+.itemLive {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  inline-size: max-content;
+  opacity: 0;
+  will-change: transform;
+  transition:
+    opacity 180ms linear,
+    filter 240ms ease-out;
+}
+
+.tilt0 {
+  transform: rotate(-3deg);
+}
+.tilt1 {
+  transform: rotate(2deg);
+}
+.tilt2 {
+  transform: rotate(-1deg);
+}
+.tilt3 {
+  transform: rotate(3deg);
+}
+.tilt4 {
+  transform: rotate(-2deg);
+}
+.tilt5 {
+  transform: rotate(1deg);
+}
+
+/* one tag: a capsule of white liquid */
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  block-size: 1em;
+  max-inline-size: 100%;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 0.52em;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  color: #121214;
+  background: #ffffff;
+  box-shadow: 0 0.14em 0.32em rgba(0, 0, 0, 0.55);
+  cursor: grab;
+  appearance: none;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 200ms ease-out;
+}
+
+.pillHeld {
+  cursor: grabbing;
+  box-shadow: 0 0.3em 0.6em rgba(0, 0, 0, 0.6);
+}
+
+.pill:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+/* the liquid: a square of mother-of-pearl bands, counter-rotated so the bands stay level in the world */
+.liquid {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  inline-size: 260%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  will-change: transform;
+  background: repeating-linear-gradient(
+    180deg,
+    #ffffff 0,
+    #e6f0ff 0.3em,
+    #ffe4f2 0.6em,
+    #fff5dc 0.85em,
+    #e2fff2 1.1em,
+    #ffffff 1.5em
+  );
+}
+
+.gloss {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.7),
+    rgba(255, 255, 255, 0) 45%,
+    rgba(120, 110, 140, 0.22) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px #ffffff,
+    inset 0 -0.06em 0.12em rgba(70, 60, 90, 0.35),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font-size: 0.46em;
+  transition: opacity 120ms linear;
+}
+
+/* droplets live on their own gooey layer so close ones bridge and merge */
+.goo {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.drop {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.dropGloss {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(60% 60% at 32% 28%, #ffffff, rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 -3px 5px rgba(70, 60, 90, 0.4);
+}
+
+.filters {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+
+.help {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@container (max-width: 519px) {
+  .stage {
+    aspect-ratio: 5 / 8;
+  }
+  .stageLive {
+    aspect-ratio: 5 / 8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .itemLive {
+    transition: none;
+  }
+  .label {
+    transition: none;
+  }
+  .pill {
+    transition: none;
+  }
+}

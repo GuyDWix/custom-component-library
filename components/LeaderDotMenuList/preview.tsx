@@ -1,10 +1,23 @@
+import '@fontsource/montserrat/400.css';
+import '@fontsource/montserrat/500.css';
+import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/700.css';
+import '@fontsource/montserrat/800.css';
+import '@fontsource/montserrat/900.css';
 import { useMemo } from 'react';
 import LeaderDotMenuList from './Component';
 import type { LeaderDotMenuListProps } from './Component';
 
 const worst: LeaderDotMenuListProps = {
-  eyebrow: 'Served every evening from six until the last guest has finished dessert',
+  badge: 'The Harbourside Fish and Oyster Kitchen of Port Isaac',
+  leftNote: 'Served every evening from six until the last guest leaves',
+  rightNote: 'Tuesday to Sunday, 18:00 until very late indeed',
   heading: 'The Extraordinarily Long Seasonal Tasting Menu of the Chef',
+  footerItems: [
+    { text: 'Unit 4B, The Old Fish Market Building, 1234 Long Harbourside Esplanade, Port Isaac, Cornwall PL29 3RH, United Kingdom' },
+    { text: '+44 (0) 1208 555 2368 / +44 (0) 1208 555 2369' },
+    { text: 'www.theextraordinarilylongoceanbistrowebsitename.co.uk' },
+  ],
   currencySymbol: 'CHF ',
   items: [
     {
@@ -29,7 +42,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #e8e1d2 0%, #d9d0bd 100%)',
 };
 
 export default function Preview() {

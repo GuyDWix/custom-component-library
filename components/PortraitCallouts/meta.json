@@ -1,41 +1,47 @@
 {
   "id": "c138",
   "name": "PortraitCallouts",
-  "display_name": "Portrait Callouts",
-  "category": "social",
-  "tier": "everyday",
-  "job": "Show one person (owner, chef, founder) with fine lines drawn from the portrait to short facts around it, such as years in trade, favourite tool and signature piece (twist: a personal introduction in one glance, like an annotated figure)",
-  "visitor_action": "hover or tap a callout to enlarge it; others quiet down",
+  "display_name": "Product Callouts",
+  "category": "media",
+  "tier": "showpiece",
+  "job": "Show one product with fine lines drawn from points on its photo to short facts on either side (what's inside, texture, size), and a glass lens that magnifies each point as the visitor reads about it",
+  "visitor_action": "hover, focus or tap a fact; a glass lens glides to that spot on the product and magnifies it while the other facts quiet down",
   "owner_settings": [
-    "Portrait photo",
-    "Name and role",
-    "Callouts (label and text, up to 5)",
-    "Line colour"
+    "Background image (the photo that fills the whole component)",
+    "Background image description",
+    "Callouts (label, text, and where the point sits on the photo across and down in %, up to 5)",
+    "Lens magnification",
+    "Line shape (right angle, straight or curved)",
+    "Line length (how far each line reaches towards its label, 30 to 100%)"
   ],
   "site_types": [
-    "portfolio",
+    "store",
     "business",
-    "restaurant",
-    "services",
-    "blog"
+    "portfolio",
+    "landing page"
   ],
-  "mobile": "portrait on top with numbered anchors on the photo; name, role and facts stack below as a numbered list; tapping a fact spotlights its anchor",
-  "motion": "Staggered entrance: key light blooms, portrait wipes up while the camera pushes in and pulls focus (blur to sharp), name words rise from masks, anchors pop with a ripple, leader lines draw out to their elbows and terminal dots, then facts rise. Hovering, focusing or tapping a fact spotlights its area of the photo (the rest dims to cobalt, a lens ring glides between spots, the photo pushes in toward it). Reduced-motion: everything shown at once; spotlight changes by opacity only, no push-in",
+  "mobile": "photo on top with numbered points; facts stack below on a dark ground as a numbered list; tapping a fact moves the lens to its point",
+  "motion": "Staggered entrance: key light blooms, the photo wipes up while pulling focus (blur to sharp), points pop with a ripple, leader lines draw out from each ring, facts rise, then the glass lens lands on the first point with a soft squash. Hovering, focusing or tapping a fact glides the lens to its point with a slight overshoot and dims the rest of the photo. Reduced-motion: everything shown at once; the lens moves without the glide",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 2,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "pass",
-    "craft": "pass (3, after 2 polish rounds)"
+    "craft": "pending owner review",
+    "render": "pass"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Cobalt studio: saturated cobalt backdrop with a soft key light and floor falloff, a large portrait with cast shadow, crop marks and cobalt light spill, an oversized tight sans name overlapping the photo, crisp white hairline leader lines with square elbow joints and acid-lime terminal dots, readable label/value facts (14px label, 19px value)",
-  "notes": "2026-11-23: redesigned (batch A) to Cobalt studio. Weakness: anchor spots sit at fixed horizontal positions on the photo (20%/80%), so the spotlight can land on background rather than a meaningful detail on some crops; lines only show at 760px+ container width."
+  "art_direction": "Full-bleed studio photograph filling the whole component with square corners; white Public Sans text laid over the photo's background on both sides (labels in 12px capitals inside thin white pills that fill lime #def993 when active, descriptions 15px light white); fine white hairline leader lines with one bend and a small open ring on each point; a real glass magnifying lens as the hero. On mobile the photo sits on top and facts stack below on a near-black ground.",
+  "notes": "2026-11-29: redesigned from a person portrait into a product with a magnifying lens, after many owner rounds: three-column layout (facts left and right of a centred photo, no title), the owner's green Balancing Toner photo with five facts, warm stone background, pill labels with a lime active state, light grey descriptions and simplified one-bend leader lines. Known trade-off: facts listed on one side must be ordered top to bottom to match their points, or their lines can cross. 2026-12-06: full-bleed photo with white text over it; lens only appears on hover; settings added for line shape and length. Colours: label and paragraph text colours, and the hover-state button fill and text (--accent, --accent-text), all editable in the design panel.",
+  "selectable_parts": [
+    "Background image",
+    "Callout label buttons",
+    "Callout texts",
+    "Lines",
+    "Magnifying lens"
+  ]
 }

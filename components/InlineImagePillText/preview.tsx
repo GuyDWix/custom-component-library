@@ -1,3 +1,5 @@
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
 import { useMemo } from 'react';
 import InlineImagePillText from './Component';
 import type { InlineImagePill } from './Component';
@@ -24,7 +26,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #f3f1f5 0%, #dcd8e2 100%)',
 };
 
 export default function Preview() {

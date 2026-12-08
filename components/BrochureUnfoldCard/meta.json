@@ -7,11 +7,7 @@
   "job": "A trifold brochure card that opens panel by panel to present a package, itinerary or menu in sequence",
   "visitor_action": "click/tap to unfold or fold; swipe sideways on touch; arrow keys step through the panels",
   "owner_settings": [
-    "Three panels (title, text, image)",
-    "Paper color",
-    "Accent color",
-    "Ink color",
-    "Background color"
+    "Three panels (title, text, image)"
   ],
   "site_types": [
     "events",
@@ -33,9 +29,6 @@
     "render": "deferred-to-QA",
     "craft": "deferred-to-QA"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
-  "studio2_tested": false,
-  "notes": "Not yet seen rendered (QA sweep pending): the duotone photo blend, nested 3D hinge ordering and the intro auto-unfold timing are unverified. Layout assumes ~1.32 panel aspect, so very long text is line-clamped. Self-hosted font: Epilogue variable."
+  "studio2_tested": false
 }

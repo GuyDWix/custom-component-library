@@ -1,0 +1,35 @@
+{
+  "job": "A wide (3:2 landscape) board of overlapping sticky notes showing a branding studio's creative process and day-to-day work, each with a short message and an optional small heading, that visitors can drag around and edit",
+  "name": "StickyNotesBoard",
+  "tier": "everyday",
+  "notes": "2026-11-29: rebuilt from a five-note board reference, replacing the single curl-corner note. 2026-12-01: Helvetica text, heading on the top strip, visitor editing, paper texture and softer shadows.",
+  "mobile": "the component fills whatever space it is given (any width and height); the grid keeps the same square size and repeats to fill it; on narrow containers the notes grow; notes drag with touch",
+  "motion": "the dragged note lifts slightly (scales up) with an unchanged shadow, and each time a note is moved it turns smoothly to a new, very slight angle between -5 and +5 degrees; it stays where it is dropped (reduced-motion: no lift or turn animation)",
+  "status": "backlog",
+  "category": "cards",
+  "site_types": [],
+  "display_name": "Sticky Notes Board",
+  "art_direction": "White board with a very light gray grid of large square cells, off-white paper notes (#F0F1E9); only the top strip carries a bright highlighter color (pink #FE94FD, yellow #F3FF64, green #8EFE5A, blue #7FD1FF, gold #FCC209, plus orange, purple, coral and aqua), with a small dark gray heading on it above regular black body text, all left-aligned; very soft, diffuse shadow falling left and down",
+  "owner_settings": [
+    "Notes: add or remove notes, and edit each note's heading and text, paper color, heading strip color, position and tilt",
+    "Paper color for all notes at once (leave empty to use each note's own color)",
+    "Heading strip color for all notes at once (leave empty to use each note's own strip color)",
+    "Note size (width of each note as a percent of the board)",
+    "Text size (note text only, not the headings)",
+    "Grid square size (in px; the grid repeats to fill the component)",
+    "Font style (clean Helvetica or handwritten)",
+    "Allow dragging",
+    "Allow visitors to edit note text and add headings",
+    "Wording of the 'Add heading' prompt"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "drags a note with mouse or finger to rearrange the board (a moved note turns slightly), double-clicks a note (or presses Enter) to edit its text and add a heading, or focuses a note and moves it with the arrow keys (Shift for bigger steps)",
+  "selectable_parts": [
+    "Notes",
+    "Note paper",
+    "Note heading strip",
+    "Note heading",
+    "Note text",
+    "Background grid"
+  ]
+}

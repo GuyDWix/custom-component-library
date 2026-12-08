@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import styles from './Component.module.css';
 
@@ -6,21 +6,27 @@ export interface DiffCompareRow {
   label: string;
   valueA: string;
   valueB: string;
+  /** Optional numbers used to pick the winner; otherwise parsed from the text. */
+  numberA?: number;
+  numberB?: number;
+  /** Optional unit appended to bare-number values, e.g. "hours". */
+  unit?: string;
+  /** Which side of the scale wins: 'higher' (default) or 'lower' (price, wait time). */
+  better?: 'higher' | 'lower';
 }
 
 export interface DiffCompareCardProps {
   optionAName?: string;
   optionBName?: string;
   rows?: DiffCompareRow[];
-  highlightColor?: string;
-  diffOnlyLabel?: string;
+  collapseLabel?: string;
   className?: string;
 }
 
 export const defaultRows: DiffCompareRow[] = [
   { label: 'Coverage', valueA: '8 hours', valueB: '4 hours' },
-  { label: 'Investment', valueA: '$2,450', valueB: '$1,280' },
-  { label: 'Photographers on site', valueA: 'Two', valueB: 'One' },
+  { label: 'Investment', valueA: '$2,450', valueB: '$1,280', better: 'lower' },
+  { label: 'Photographers on site', valueA: 'Two', valueB: 'One', numberA: 2, numberB: 1 },
   { label: 'Finished gallery', valueA: '320 images', valueB: '140 images' },
   { label: 'Delivery time', valueA: '3 weeks', valueB: '3 weeks' },
   { label: 'Online gallery', valueA: '12 months', valueB: '12 months' },
@@ -28,297 +34,295 @@ export const defaultRows: DiffCompareRow[] = [
   { label: 'Planning call', valueA: 'Included', valueB: 'Included' },
 ];
 
-const PLACEHOLDER = '\u2014';
-const LONG_VALUE = 26;
+const PLACEHOLDER = '—';
+const NUM = /-?\d[\d,]*(?:\.\d+)?/;
 
-const text = (value: string) => {
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : PLACEHOLDER;
+const text = (v: string) => v.trim() || PLACEHOLDER;
+const differs = (r: DiffCompareRow) => r.valueA.trim() !== r.valueB.trim();
+const parse = (v: string) => {
+  const m = v.match(NUM);
+  return m ? parseFloat(m[0].replace(/,/g, '')) : null;
 };
+const shown = (v: string, unit?: string) =>
+  unit && v.trim() && !/[^\d.,\s-]/.test(v) ? `${v.trim()} ${unit}` : text(v);
 
-const differs = (row: DiffCompareRow) => row.valueA.trim() !== row.valueB.trim();
-
-/* ───────── mass: how much "weight" each side of a row puts on its hanger ───────── */
-
-const NUMBER_WORDS: Record<string, number> = {
-  zero: 0,
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
-  eleven: 11,
-  twelve: 12,
-};
-
-/** First number in a value plus whatever surrounds it (the unit), or null when there is none. */
-const quantity = (value: string): { n: number; unit: string } | null => {
-  const t = value.trim().toLowerCase();
-  const m = t.match(/\d[\d,]*(?:\.\d+)?/);
-  if (m && m.index !== undefined) {
-    const n = parseFloat(m[0].replace(/,/g, ''));
-    if (!Number.isFinite(n)) return null;
-    const unit = `${t.slice(0, m.index)} ${t.slice(m.index + m[0].length)}`.replace(/\s+/g, ' ').trim();
-    return { n, unit };
-  }
-  const word = t.replace(/[^a-z]/g, '');
-  if (word in NUMBER_WORDS) return { n: NUMBER_WORDS[word], unit: '' };
-  return null;
-};
-
-interface Mass {
-  /** share of the hanger width this side's slab takes (heavier side = 1) */
-  wa: number;
-  wb: number;
-  /** which side is heavier, when the values can be weighed */
-  heavy: 'a' | 'b' | null;
-  /** signed pull on the beam: positive = A heavier */
-  pull: number;
+/** 'A' / 'B' for a decided row, null when text-only, missing or equal. */
+function winner(r: DiffCompareRow): 'A' | 'B' | null {
+  const a = r.numberA ?? parse(r.valueA);
+  const b = r.numberB ?? parse(r.valueB);
+  if (a == null || b == null || a === b) return null;
+  return (a > b) === (r.better !== 'lower') ? 'A' : 'B';
 }
 
-const MATCH_W = 0.6;
-
-const weigh = (row: DiffCompareRow): Mass => {
-  if (!differs(row)) return { wa: MATCH_W, wb: MATCH_W, heavy: null, pull: 0 };
-  const a = row.valueA.trim();
-  const b = row.valueB.trim();
-  if (a === '' || b === '') {
-    // a missing value is an empty hook
-    return a === ''
-      ? { wa: 0.42, wb: 1, heavy: 'b', pull: -1 }
-      : { wa: 1, wb: 0.42, heavy: 'a', pull: 1 };
-  }
-  const qa = quantity(a);
-  const qb = quantity(b);
-  if (qa && qb && qa.unit === qb.unit && qa.n !== qb.n) {
-    const hi = Math.max(qa.n, qb.n);
-    const lo = Math.min(qa.n, qb.n);
-    const light = 0.36 + 0.64 * (hi > 0 ? lo / hi : 0);
-    const pull = (qa.n - qb.n) / (qa.n + qb.n);
-    return qa.n > qb.n
-      ? { wa: 1, wb: light, heavy: 'a', pull }
-      : { wa: light, wb: 1, heavy: 'b', pull };
-  }
-  return { wa: 0.92, wb: 0.92, heavy: null, pull: 0 };
-};
-
-/** Names scale down by length so a long name never overflows its plate. */
-const nameSize = (value: string) => {
-  const n = value.length;
-  if (n > 44) return styles.nameXL;
-  if (n > 26) return styles.nameL;
-  return '';
-};
-
-const slabClass = (side: 'a' | 'b', diff: boolean, mass: Mass, empty: boolean) => {
-  if (!diff) return styles.slabMatch;
-  if (empty) return styles.slabGhost;
-  if (mass.heavy === null) return styles.slabText;
-  return mass.heavy === side ? styles.slabHeavy : styles.slabLight;
-};
+/** Text with digits that roll like an odometer. */
+function Roll({ value, run }: { value: string; run: boolean }) {
+  return (
+    <span className={styles.roll}>
+      <span className={styles.sr}>{value}</span>
+      <span aria-hidden="true">
+        {[...value].map((ch, i) =>
+          /\d/.test(ch) ? (
+            <span key={i} className={styles.digit} style={{ '--d': run ? +ch : 0, '--i': i } as CSSProperties}>
+              <span className={styles.reel}>
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                  <span key={n}>{n}</span>
+                ))}
+              </span>
+            </span>
+          ) : (
+            <span key={i}>{ch}</span>
+          )
+        )}
+      </span>
+    </span>
+  );
+}
 
 export default function DiffCompareCard({
   optionAName = 'Signature Full-Day',
   optionBName = 'Classic Half-Day',
   rows = defaultRows,
-  highlightColor,
-  diffOnlyLabel = 'Differences only',
+  collapseLabel = 'Same in both',
   className,
 }: DiffCompareCardProps) {
-  const [diffOnly, setDiffOnly] = useState(false);
-  const [sway, setSway] = useState(0);
-  const [pending, setPending] = useState(false);
   const uid = useId();
-  const nameAId = `${uid}-a`;
-  const nameBId = `${uid}-b`;
-
   const rootRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const spring = useRef({ x: 0, v: 0, t: 0, raf: 0, last: 0 });
+  const [run, setRun] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [sameOpen, setSameOpen] = useState(false);
+  // per-row priority: 0 off, 1 counts, 2 counts double (default 1)
+  const [prio, setPrio] = useState<Record<number, number>>({});
 
-  const masses = rows.map(weigh);
-  const diffCount = rows.filter(differs).length;
-  const noneDiffer = diffCount === 0;
   const nameA = text(optionAName);
   const nameB = text(optionBName);
-  const longest = nameA.length >= nameB.length ? nameA : nameB;
-  const sizeClass = nameSize(longest);
 
-  // The beam leans toward the heavier option. Matching rows weigh the same on both
-  // hangers and cancel out, so only the differing rows pull on it.
-  const pull = masses.reduce((sum, m) => sum + m.pull, 0);
-  const leanA = Math.tanh(pull * 1.1);
-  const tilt = Number((-leanA).toFixed(3));
-  const frac = rows.length > 0 ? diffCount / rows.length : 0;
+  const { decided, neutral, same } = useMemo(() => {
+    const d: { row: DiffCompareRow; i: number; win: 'A' | 'B' }[] = [];
+    const n: DiffCompareRow[] = [];
+    const s: DiffCompareRow[] = [];
+    rows.forEach((row, i) => {
+      if (!differs(row)) return void s.push(row);
+      const win = winner(row);
+      if (win) d.push({ row, i, win });
+      else n.push(row);
+    });
+    return { decided: d, neutral: n, same: s };
+  }, [rows]);
 
-  // A card mounted below the fold keeps its finished look and plays the opening on arrival.
+  const weight = (i: number) => prio[i] ?? 1;
+  const counted = decided.filter(({ i }) => weight(i) > 0);
+  const pts = { A: 0, B: 0 };
+  const wins = { A: 0, B: 0 };
+  counted.forEach(({ i, win }) => {
+    pts[win] += weight(i);
+    wins[win] += 1;
+  });
+  const total = pts.A + pts.B;
+  const s = total ? (pts.A - pts.B) / total : 0;
+  const lead = pts.A === pts.B ? null : pts.A > pts.B ? 'A' : 'B';
+
+  // reduced motion + arrival
   useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
     const el = rootRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const rect = el.getBoundingClientRect();
-    const offscreen = rect.top >= window.innerHeight || rect.bottom <= 0;
-    if (!offscreen) return;
-    setPending(true);
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setPending(false);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    let io: IntersectionObserver | undefined;
+    let raf = 0;
+    if (!el || typeof IntersectionObserver === 'undefined') setRun(true);
+    else {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) raf = requestAnimationFrame(() => setRun(true));
+      else {
+        io = new IntersectionObserver(([e]) => {
+          if (e.isIntersecting) {
+            setRun(true);
+            io?.disconnect();
+          }
+        }, { threshold: 0.2 });
+        io.observe(el);
+      }
+    }
+    return () => {
+      mq.removeEventListener('change', sync);
+      io?.disconnect();
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
-  const rootStyle = {
-    ...(highlightColor ? { '--dc-mint': highlightColor } : {}),
-  } as CSSProperties;
+  // beam spring toward the weighted result
+  useEffect(() => {
+    const sp = spring.current;
+    const paint = () => sceneRef.current?.style.setProperty('--s', sp.x.toFixed(4));
+    sp.t = run ? s : 0;
+    cancelAnimationFrame(sp.raf);
+    if (reduced) {
+      sp.x = sp.t;
+      sp.v = 0;
+      paint();
+      return;
+    }
+    sp.last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.032, (now - sp.last) / 1000);
+      sp.last = now;
+      sp.v += (-130 * (sp.x - sp.t) - 11 * sp.v) * dt;
+      sp.x += sp.v * dt;
+      paint();
+      if (Math.abs(sp.x - sp.t) > 0.0008 || Math.abs(sp.v) > 0.0008) sp.raf = requestAnimationFrame(tick);
+      else {
+        sp.x = sp.t;
+        paint();
+      }
+    };
+    sp.raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(sp.raf);
+  }, [s, run, reduced]);
 
-  const scaleStyle = {
-    '--dc-tilt': tilt,
-    '--dc-frac': frac.toFixed(3),
-  } as CSSProperties;
+  // counts (1) -> double (2) -> off (0) -> counts
+  const next = (w: number) => (w === 1 ? 2 : w === 2 ? 0 : 1);
+  const press = (i: number) => setPrio((p) => ({ ...p, [i]: next(p[i] ?? 1) }));
 
-  const rootClass = [styles.root, diffOnly ? styles.diffOn : '', pending ? styles.pending : '', className]
-    .filter(Boolean)
-    .join(' ');
+  let verdict: string;
+  if (!decided.length) verdict = 'These two differ only in wording, so there is no clear winner.';
+  else if (!counted.length) verdict = 'Pick at least one priority to see which fits you.';
+  else if (!lead) verdict = 'Evenly matched on what you picked.';
+  else {
+    const name = lead === 'A' ? nameA : nameB;
+    verdict = `${name} fits you best: wins ${wins[lead]} of your ${counted.length} ${counted.length === 1 ? 'priority' : 'priorities'}.`;
+  }
 
-  const scaleClass = [styles.scale, sway === 0 ? '' : sway % 2 === 1 ? styles.swayA : styles.swayB]
-    .filter(Boolean)
-    .join(' ');
+  const rootClass = [styles.root, className].filter(Boolean).join(' ');
+
+  const pan = (side: 'A' | 'B') => {
+    const name = side === 'A' ? nameA : nameB;
+    return (
+      <div className={`${styles.pan} ${side === 'A' ? styles.panA : styles.panB}`} data-lead={lead === side}>
+        <span className={styles.string} aria-hidden="true" />
+        <div className={styles.panBody}>
+          <div className={styles.panHead}>
+            <h3 className={styles.name}>{name}</h3>
+            <span className={styles.tally}>
+              <Roll value={String(pts[side])} run={run} />
+              <span className={styles.tallyUnit}>{pts[side] === 1 ? 'point' : 'points'}</span>
+            </span>
+          </div>
+          <ul className={styles.plates}>
+            {decided
+              .filter(({ win }) => win === side)
+              .map(({ row, i }) => {
+                const w = weight(i);
+                const mine = side === 'A' ? row.valueA : row.valueB;
+                const other = side === 'A' ? row.valueB : row.valueA;
+                return (
+                  <li key={i} className={styles.plate} data-on={w > 0} data-double={w === 2}>
+                    <div className={styles.plateClip}>
+                      <div className={styles.plateIn}>
+                        <span className={styles.plateLabel}>
+                          {text(row.label)}
+                          {w === 2 && <span className={styles.x2}>×2</span>}
+                        </span>
+                        <span className={styles.plateValue}>
+                          <Roll value={shown(mine, row.unit)} run={run} />
+                        </span>
+                        <span className={styles.plateOther}>vs {shown(other, row.unit)}</span>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+      </div>
+    );
+  };
 
   return (
-    <div
-      ref={rootRef}
-      className={rootClass}
-      style={rootStyle}
-      role="group"
-      aria-labelledby={`${nameAId} ${nameBId}`}
-    >
-      <div className={styles.toolbar}>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={diffOnly}
-          aria-disabled={noneDiffer ? true : undefined}
-          className={[styles.switch, diffOnly ? styles.switchOn : ''].filter(Boolean).join(' ')}
-          onClick={() => {
-            if (noneDiffer) return;
-            setDiffOnly((v) => !v);
-            setSway((s) => s + 1);
-          }}
-        >
-          <span className={styles.track} aria-hidden="true">
-            <span className={styles.thumb} />
-          </span>
-          <span className={styles.switchLabel}>{diffOnlyLabel}</span>
-        </button>
-      </div>
-
-      <div className={scaleClass} style={scaleStyle}>
-        {/* the beam, its pivot and the tally dial */}
-        <div className={styles.rig} aria-hidden="true">
-          <span className={styles.beam}>
-            <span className={`${styles.cap} ${styles.capA}`} />
-            <span className={`${styles.cap} ${styles.capB}`} />
-          </span>
-        </div>
-        <span className={styles.pillar} aria-hidden="true" />
-        <span className={styles.base} aria-hidden="true" />
-        <span
-          className={styles.hub}
-          role="img"
-          aria-label={`${diffCount} of ${rows.length} entries differ`}
-        >
-          <span className={styles.pillNum}>{diffCount}</span>
-          <span className={styles.pillSlash} aria-hidden="true">
-            /
-          </span>
-          <span className={styles.pillTotal}>{rows.length}</span>
-        </span>
-
-        {/* the two options hang from the beam ends as heavy nameplates */}
-        <header className={[styles.crown, sizeClass].filter(Boolean).join(' ')}>
-          <div className={`${styles.hang} ${styles.hangA}`}>
-            <svg className={styles.stirrup} viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M50 0 L12 48 M50 0 L88 48" />
-            </svg>
-            <h3 id={nameAId} className={styles.plate}>
-              <span className={styles.bolt} aria-hidden="true" />
-              <span className={styles.name}>{nameA}</span>
-            </h3>
-          </div>
-          <div className={`${styles.hang} ${styles.hangB}`}>
-            <svg className={styles.stirrup} viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M50 0 L12 48 M50 0 L88 48" />
-            </svg>
-            <h3 id={nameBId} className={styles.plate}>
-              <span className={styles.bolt} aria-hidden="true" />
-              <span className={styles.name}>{nameB}</span>
-            </h3>
-          </div>
-        </header>
-
-        <div className={styles.list} role="list">
-          <span className={`${styles.rod} ${styles.rodA}`} aria-hidden="true" />
-          <span className={`${styles.rod} ${styles.rodB}`} aria-hidden="true" />
-          {rows.map((row, i) => {
-            const diff = differs(row);
-            const mass = masses[i];
-            const a = text(row.valueA);
-            const b = text(row.valueB);
-            const state = diff ? 'differs' : 'identical';
-            const long = a.length > LONG_VALUE || b.length > LONG_VALUE;
-            const emptyA = diff && row.valueA.trim() === '';
-            const emptyB = diff && row.valueB.trim() === '';
-            const note = diff && mass.heavy ? `, ${mass.heavy === 'a' ? 'first' : 'second'} is larger` : '';
-            const slabStyle = (w: number) => ({ '--dc-w': w } as CSSProperties);
-            return (
-              <div
-                key={i}
-                className={[styles.rowWrap, diff ? styles.rowDiff : styles.rowMatch].join(' ')}
-                style={{ '--i': i, '--r': rows.length - 1 - i } as CSSProperties}
-                aria-hidden={diffOnly && !diff ? true : undefined}
-              >
-                <div
-                  className={[styles.row, long ? styles.rowLong : ''].filter(Boolean).join(' ')}
-                  role="listitem"
-                  tabIndex={0}
-                  aria-label={`${text(row.label)}: ${a} versus ${b}, ${state}${note}`}
+    <div ref={rootRef} className={rootClass} role="group" aria-label={`${nameA} compared with ${nameB}`}>
+      {decided.length > 0 && (
+        <section className={styles.matters} aria-labelledby={`${uid}-m`}>
+          <h4 id={`${uid}-m`} className={styles.mattersTitle}>
+            What matters to you
+          </h4>
+          <div className={styles.chips}>
+            {decided.map(({ row, i }) => {
+              const w = weight(i);
+              const hint = w === 1 ? 'counts; press to count double' : w === 2 ? 'counts double; press to turn off' : 'off; press to count';
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={styles.chip}
+                  data-w={w}
+                  aria-pressed={w > 0}
+                  aria-label={`${text(row.label)}: ${hint}`}
+                  onClick={() => press(i)}
                 >
-                  <span className={`${styles.cell} ${styles.cellA}`}>
-                    <span
-                      className={`${styles.slab} ${slabClass('a', diff, mass, emptyA)}`}
-                      style={slabStyle(mass.wa)}
-                    >
-                      {a}
-                    </span>
-                  </span>
-                  <span className={styles.cellLabel}>
-                    <span className={styles.chip}>
-                      <span className={styles.tick} aria-hidden="true" />
-                      <span className={styles.labelText}>{text(row.label)}</span>
-                    </span>
-                  </span>
-                  <span className={`${styles.cell} ${styles.cellB}`}>
-                    <span
-                      className={`${styles.slab} ${slabClass('b', diff, mass, emptyB)}`}
-                      style={slabStyle(mass.wb)}
-                    >
-                      {b}
-                    </span>
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+                  <span className={styles.pip} aria-hidden="true" />
+                  <span className={styles.chipLabel}>{text(row.label)}</span>
+                  {w === 2 && <span className={styles.x2}>×2</span>}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <p className={styles.verdict} aria-live="polite" aria-atomic="true">
+        {verdict}
+      </p>
+
+      <div ref={sceneRef} className={styles.scene}>
+        <div className={styles.beamWrap} aria-hidden="true">
+          <div className={styles.beam} />
+          <span className={styles.post} />
+          <span className={styles.pivot} />
         </div>
+        {pan('A')}
+        {pan('B')}
       </div>
+
+      {neutral.length > 0 && (
+        <ul className={styles.neutral} aria-label="Differences with no clear winner">
+          {neutral.map((row, i) => (
+            <li key={i} className={styles.neutralRow}>
+              <span className={styles.neutralLabel}>{text(row.label)}</span>
+              <span className={styles.neutralVal}>{shown(row.valueA, row.unit)}</span>
+              <span className={styles.neutralVal}>{shown(row.valueB, row.unit)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {same.length > 0 && (
+        <div className={styles.same}>
+          <button
+            type="button"
+            className={styles.sameBtn}
+            aria-expanded={sameOpen}
+            aria-controls={`${uid}-same`}
+            onClick={() => setSameOpen((v) => !v)}
+          >
+            <span>
+              {collapseLabel}: <span className={styles.sameCount}>{same.length}</span>
+            </span>
+            <span className={styles.chev} aria-hidden="true" />
+          </button>
+          <div id={`${uid}-same`} className={styles.sameList} data-open={sameOpen} aria-hidden={!sameOpen}>
+            <ul className={styles.sameInner}>
+              {same.map((row, i) => (
+                <li key={i} className={styles.sameItem}>
+                  <span className={styles.sameName}>{text(row.label)}</span>
+                  <span className={styles.sameVal}>{shown(row.valueA, row.unit)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

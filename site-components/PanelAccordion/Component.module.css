@@ -1,0 +1,380 @@
+.root {
+  --accent: #ffffff;
+  container-type: inline-size;
+  inline-size: 100%;
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Narrow: the panels stack and open downward. Wide: they sit in a row and open sideways. */
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  inline-size: 100%;
+}
+
+@container (min-width: 700px) {
+  .row {
+    flex-direction: row;
+  }
+
+  .rowCompact {
+    min-block-size: clamp(360px, 36cqi, 460px);
+  }
+
+  .rowRegular {
+    min-block-size: clamp(460px, 46cqi, 600px);
+  }
+
+  .rowTall {
+    min-block-size: clamp(540px, 56cqi, 740px);
+  }
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-block-size: 68px;
+  min-inline-size: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(170deg, #5c6067, #26282c 80%);
+  color: #ffffff;
+  transition: flex-grow 0.75s cubic-bezier(0.3, 1.16, 0.4, 1), opacity 0.7s ease var(--wait, 0ms),
+    translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) var(--wait, 0ms);
+}
+
+.wait {
+  opacity: 0;
+  translate: 0 56px;
+}
+
+@container (min-width: 700px) {
+  .panel {
+    flex: 1 1 0;
+    border-radius: 22px;
+  }
+
+  .panelOpen {
+    flex-grow: 6;
+  }
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.img {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  inline-size: 100%;
+  block-size: max(100%, 380px);
+  max-inline-size: none;
+  object-fit: cover;
+  translate: 0 -50%;
+  scale: 1.14;
+  filter: grayscale(0.9) brightness(0.6);
+  transition: scale 1s cubic-bezier(0.2, 0.8, 0.2, 1), filter 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.imgOpen {
+  scale: 1;
+  filter: grayscale(0) brightness(1);
+}
+
+@container (min-width: 700px) {
+  .img {
+    top: 0;
+    left: 50%;
+    inline-size: max(100%, var(--open-w));
+    block-size: 100%;
+    translate: -50% 0;
+  }
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 10, 11, 0.82), rgba(10, 10, 11, 0.12) 58%, rgba(10, 10, 11, 0.22));
+}
+
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hit:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -6px;
+}
+
+.hitOpen {
+  z-index: 0;
+  cursor: default;
+  pointer-events: none;
+}
+
+.spine {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 20px 64px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: 68px;
+  transition: opacity 0.5s 0.2s;
+}
+
+.spineOff {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.spineText {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  text-align: start;
+}
+
+@container (min-width: 700px) {
+  .spine {
+    inset: 0;
+    block-size: auto;
+    align-items: flex-end;
+    justify-content: center;
+    padding-block: 84px 26px;
+  }
+
+  .spineText {
+    max-block-size: 100%;
+    max-inline-size: 100%;
+    font-size: clamp(1.375rem, 2.3cqi, 1.875rem);
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+}
+
+.plus {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  transition: opacity 0.45s, rotate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.plusOff {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.6;
+}
+
+@container (min-width: 700px) {
+  .plus {
+    top: 20px;
+    right: 50%;
+    margin-inline-end: -20px;
+  }
+}
+
+.plusIcon {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* The fold is what lets a stacked panel grow to the height of its text. */
+.fold {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.foldOpen {
+  grid-template-rows: 1fr;
+}
+
+.clip {
+  display: flex;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 130px;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 16px 20px 22px;
+  visibility: hidden;
+}
+
+.contentOpen {
+  visibility: visible;
+}
+
+@container (min-width: 700px) {
+  .fold {
+    flex: 1 1 auto;
+    grid-template-rows: 1fr;
+  }
+
+  .content {
+    flex: none;
+    gap: 40px;
+    inline-size: calc(var(--open-w) - 8px);
+    padding: 24px 30px 30px;
+  }
+}
+
+.tag {
+  align-self: flex-start;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(12, 12, 13, 0.55);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  opacity: 0;
+  translate: 0 -10px;
+}
+
+.tagOpen {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.5s 0.3s, translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-block-start: auto;
+}
+
+.titleClip {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.08em 0.14em;
+  margin-block-end: -0.06em;
+}
+
+.title {
+  margin: 0;
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(2.5rem, 5.6cqi, 4.75rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  transform-origin: 0% 100%;
+  translate: 0 110%;
+  rotate: 4deg;
+}
+
+.titleOpen {
+  translate: 0 0;
+  rotate: 0deg;
+  transition: translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s, rotate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s;
+}
+
+.detail {
+  max-inline-size: 44ch;
+  margin: 14px 0 0;
+  color: #e9e8e4;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  opacity: 0;
+  translate: 0 18px;
+}
+
+.detailOpen {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.6s 0.3s, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 48px;
+  margin-block-start: 22px;
+  padding-inline: 22px 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111113;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0;
+  translate: 0 18px;
+}
+
+.linkOpen {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.6s 0.4s, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s;
+}
+
+.link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.linkIcon {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .img,
+  .spine,
+  .spineOff,
+  .plus,
+  .fold,
+  .tagOpen,
+  .titleOpen,
+  .detailOpen,
+  .linkOpen {
+    transition: none;
+  }
+}

@@ -8,8 +8,6 @@
   "visitor_action": "click/tap a tab or use arrow keys to flip to a person",
   "owner_settings": [
     "People (name, role, photo, bio)",
-    "Tab color",
-    "Card tone",
     "Stamp text",
     "Form labels (role, file number)"
   ],
@@ -32,10 +30,7 @@
     "render": "deferred-to-QA",
     "craft": "deferred-to-QA"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Registry office: manila card, olive tabs with typed labels, ink stamp accents, light desk shadow",
-  "notes": "2026-11-23: targeted fix (Sonnet 5.5, QA fail): reserved stamp zone under the bio (no overlap), tabs get 18-30px inner padding and never truncate names (narrow tabs size to label, wide tabs scale label then wrap), narrow tab row scrolls by design with edge fades so the active tab stays fully visible. QA re-sweep pending. Earlier: card height follows the tallest profile so the deck never jumps. 2026-11-23: surgical fix 2 (tab+names): paperclip/photo moved inside the card edge at narrow widths so it never covers the tab row; names never break mid-word (wrap at spaces/hyphens only, font shrinks to fit the longest piece)."
+  "art_direction": "Registry office: manila card, olive tabs with typed labels, ink stamp accents, light desk shadow"
 }

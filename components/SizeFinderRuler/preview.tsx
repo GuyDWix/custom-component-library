@@ -1,3 +1,8 @@
+import '@fontsource/archivo/400.css';
+import '@fontsource/archivo/600.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
 import { useMemo } from 'react';
 import SizeFinderRuler from './Component';
 import type { SizeFinderRulerProps, SizeRange } from './Component';
@@ -39,8 +44,7 @@ const stage = {
   boxSizing: 'border-box' as const,
   display: 'grid',
   placeItems: 'center',
-  padding: 'clamp(12px, 3vw, 40px)',
-  background: '#e9e7e0',
+  background: '#0e1113',
 };
 
 export default function Preview() {
@@ -49,7 +53,7 @@ export default function Preview() {
 
   return (
     <div style={stage}>
-      <div style={{ width: '100%', maxWidth: 1200 }}>
+      <div style={{ width: '100%' }}>
         <SizeFinderRuler {...(isWorst ? worst : {})} />
       </div>
     </div>

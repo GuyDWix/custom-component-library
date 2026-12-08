@@ -1,0 +1,70 @@
+{
+  "id": "new",
+  "job": "Show a gift card that lifts and flips over to reveal its code, so a visitor can see what they are buying or copy the code they were given",
+  "name": "GiftCardFlip",
+  "tier": "showpiece",
+  "notes": "2026-11-26: first version. Later same day: redesigned to soft editorial light. 2026-11-29: restyled to a fashion-poster look: full-bleed photo front with big lime grotesk headline and small uppercase corner text; dark flat back with lime accents.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pass (2)",
+    "render": "pass (desktop, 375, worst case)"
+  },
+  "mobile": "Card keeps its portrait shape and text never drops under 12px; the toggle is the reliable way to flip on touch; long text wraps",
+  "motion": "On hover the card lifts and turns over with a soft overshoot and a shrinking ground shadow; the photo drifts and zooms slightly with the pointer while the headline shifts the other way for depth; the toggle knob slides with a small overshoot. No looping animation. Reduced motion: faces swap with no rotation.",
+  "scores": {
+    "reach": 3,
+    "concept": 3,
+    "uniqueness": 2,
+    "usefulness": 3
+  },
+  "status": "built",
+  "category": "cards",
+  "site_types": [
+    "store",
+    "restaurant",
+    "services",
+    "business"
+  ],
+  "craft_score": 2,
+  "display_name": "Gift Card Flip",
+  "art_direction": "Fashion sale poster: full-bleed light editorial photo, big neon-lime Inter headline with a small superscript amount, small uppercase lime text in the corners; back is near-black with lime amount, code, Copy button and toggle knob",
+  "owner_settings": [
+    "Photo",
+    "Photo description",
+    "Brand name",
+    "Amount",
+    "Card label",
+    "Recipient line",
+    "Value label",
+    "Validity label",
+    "Validity",
+    "Code label",
+    "Code",
+    "Copy button text",
+    "Copied message",
+    "Copy blocked message",
+    "Terms",
+    "Front toggle text",
+    "Back toggle text",
+    "Flip trigger",
+    "Flip speed"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "hover the card and it flips (default); tap or press Enter or Space also flips it; the black pill toggle under the card switches between Card and Details and holds its choice; Copy code on the back",
+  "selectable_parts": [
+    "Front of the card",
+    "Photo",
+    "Brand name",
+    "Card label",
+    "Amount",
+    "Recipient line",
+    "Validity",
+    "Back of the card",
+    "Back amount",
+    "Detail rows",
+    "Code",
+    "Terms",
+    "Copy button",
+    "Toggle"
+  ]
+}

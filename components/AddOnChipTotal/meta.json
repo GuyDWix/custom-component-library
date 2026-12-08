@@ -14,7 +14,12 @@
     "Summary title and total label",
     "Button label and link"
   ],
-  "site_types": ["services", "store", "restaurant", "events"],
+  "site_types": [
+    "services",
+    "store",
+    "restaurant",
+    "events"
+  ],
   "mobile": "chips wrap, tray docks under them",
   "motion": "chip duplicate arcs into the tray on a spring with a lifting shadow, row lands with a tint flash, count badge pops, total digits roll (reduced-motion: chip state changes, tray updates instantly)",
   "scores": {
@@ -28,10 +33,7 @@
     "render": "pass",
     "craft": "pass (3, after 1 polish pass)"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Pastry counter: pistachio and cream palette, raspberry active chips, soft rounded cards (UI kept flat and contemporary; gloss dropped per brief)",
-  "notes": "2026-11-23 restyled after Guy's rejection of the glossy look: flat hairline chips, tinted selected state, clean tray, flat CTA. The still frame is calm; the delight lives in the chip flight and rolling total, which only show on interaction."
+  "art_direction": "Pastry counter: pistachio and cream palette, raspberry active chips, soft rounded cards (UI kept flat and contemporary; gloss dropped per brief)"
 }

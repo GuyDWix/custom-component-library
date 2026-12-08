@@ -1,0 +1,54 @@
+{
+  "id": "g01",
+  "job": "An announcement reveal: a giant headline made of fine dust that the visitor blows off the screen, and the grains settle back as the next message. A style preset swaps the dust for one of six cell-grid looks (Switch, Halftone, Dingbats, Typed, Scanline, Knockout) with the same blow behaviour.",
+  "name": "BlowAwayHeadline",
+  "tier": "showpiece",
+  "notes": "2026-12-03: the button fill and shape now follow only the press and the mic; a pointer gust over the letters no longer animates the button. Scores are the builder's estimate, no judge scores came with the card. Weakest point: the microphone path could not be exercised with a real microphone here, so the breath detector (low-band level against a rolling floor, a flatness gate against speech, 150ms sustain) is untuned on real hardware; reduced motion was also not seen rendered. Very small type (a 45-character hyphenated word at 375) reads as rough solid lettering rather than visible grains. The headline heading is in the page at opacity 0 and the dust copies its font, weight, tracking and colour, so restyling the heading restyles the dust. 2026-11-29: polish pass 1 - the intro and the storm no longer fill the frame with evenly spread grains; grains park when blown clear or faded and re-enter from upwind, and the tear is a wind front crossing the word. 2026-12-03: added the Style preset setting (dust, switch, halftone, dingbats, typed, scanline, knockout); dust is unchanged; knockout is the default at the owner's request. A preset sets the palette, font and control styling through its own classes, so restyling the heading still restyles the cells; Typed takes its third colour from the counter's text colour and its cell font from the hold button's font. The cell looks are coarse by design: long paragraphs (the worst-case messages at 375) are not readable in them, they suit short headlines. The preview loads the preset fonts from Google Fonts; the component only names them. 2026-12-07: Knockout type pass after review (\"typography on top is not fine enough; the type inside should be bolder and clearer\"): the controls on top moved from Kanit 800 to Bricolage Grotesque 500 with 1px outlines and a tracked counter; the cut-out letters are bolder and cleaner because a cell now counts as letter at 62% coverage instead of 70%, the grid is finer (cell 5% of the type size, 3.6 to 8px) and Knockout may use up to 13000 cells instead of 7000 so counters stay open. Measured about 120fps while blowing on a desktop Mac; not checked on a low-end phone.",
+  "checks": {
+    "tsc": "pass",
+    "craft": "pending owner review",
+    "render": "pass (1280, 375, worst case; intro frames at about 0.5s and 0.85s, storm frames through one full cycle, Space and Enter hold, assistive click, denied-mic state looked at); presets 2026-12-03: all six plus default looked at in the kit preview at 1024 and 375 with simulated frames (assemble and one hold-to-next-message each, no console errors, no sideways scroll); worst case seen for Knockout only; reduced motion, RTL, real pointer input and the microphone states not seen for the presets"
+  },
+  "mobile": "At 375 the frame is 440px tall, the headline is refitted to the narrower box (largest size at which whole words fit, breaking only at spaces and after hyphens), the grain count drops with the area and the controls wrap, with long labels wrapping inside the buttons. The hold button is a 48px touch target that takes the press without scrolling; horizontal swipes over the headline are gusts while vertical scrolling still works.",
+  "motion": "The first message is written by a narrow sweep from the upwind side: grains enter a short way upwind of their place, already moving, and a spring that stiffens over half a second catches each one with a slight overshoot, so the word forms left to right in about 1.2s while most of the frame stays black. A soft blow lifts only the loose edge grains against a spring; they flutter in turbulence and fall back. A sustained one sends a wind front across the word: each grain lets go as the front reaches it, streaks downwind and thins out with distance until it is gone, so the storm is a plume ahead of a moving edge, never a filled frame. The next message then streams in from upwind the same way while the old tail is still leaving. The button carries a fill that follows blow strength. Reduced motion: no particles, the headline is drawn solid and cross-fades to the next message.",
+  "scores": {
+    "reach": 2,
+    "concept": 3,
+    "uniqueness": 3,
+    "usefulness": 2
+  },
+  "status": "built",
+  "category": "text",
+  "provenance": "original, built from a concept description",
+  "site_types": [
+    "launch",
+    "event",
+    "store",
+    "portfolio",
+    "music"
+  ],
+  "craft_score": 3,
+  "display_name": "Blow Away Headline",
+  "art_direction": "Near-black ink ground, bone-white dust in three opacities and varied grain sizes, Bricolage Grotesque 800 set as large as the frame allows with tight tracking; the only colour is a lime accent on the hold button. Controls are flat. That is the Dust preset. Knockout is the default; the six cell-grid presets rebuild the lettering from one cell per grid square, each with its own palette and catalog font: Switch (squares that turn to lilac circles, Bricolage Grotesque 800, near-black), Halftone (white dots sized by coverage over a full dot field, Montserrat 900, green), Dingbats (drawn symbols, Oswald 700 caps, acid yellow with the controls on top), Typed (the message's own letters in IBM Plex Mono 600 filling a Tektur 900 shape, charcoal with pink and green strays), Scanline (raster rows that smear sideways, Syne 800, paper) and Knockout (lettering cut out of a pink and red cell plate, Kanit 800 on a finer grid, cream, controls on top in Bricolage Grotesque 500 with hairline pill outlines).",
+  "owner_settings": [
+    "Style preset",
+    "Messages",
+    "Hold label",
+    "Mic label",
+    "Mic on label",
+    "Mic denied label",
+    "Sensitivity",
+    "Particle density",
+    "Loop"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Presses and holds the main button to blow: a short press ruffles the edges of the letters and they spring back, a longer hold tears the word off and the next message assembles. Space or Enter held on the button does the same; a click sent by assistive tech with no press behind it gives one full gust. A fast pointer or finger swipe across the headline is a gust in the swipe direction, and slow pointer movement stirs the grains under it. Optionally, a quiet second button asks for the microphone so the visitor can really blow at the screen.",
+  "selectable_parts": [
+    "Headline",
+    "Frame",
+    "Hold button",
+    "Microphone button",
+    "Microphone note",
+    "Message counter"
+  ]
+}

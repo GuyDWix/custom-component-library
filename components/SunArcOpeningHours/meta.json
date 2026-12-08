@@ -10,10 +10,10 @@
     "Hours per weekday (day, opens, closes)",
     "Closed days",
     "Open-now badge on/off",
-    "Sky tint",
     "Time zone",
     "12-hour or 24-hour clock",
-    "Title and badge wording"
+    "Title and badge wording",
+    "Day selection trigger: click (default) or hover (selectTrigger)"
   ],
   "site_types": [
     "restaurant",
@@ -22,22 +22,27 @@
     "services"
   ],
   "mobile": "arc fills the width, weekday chips below, swipe to change day",
-  "motion": "sun travels along the arc and settles on the current time with spring, sky colour eases between days (reduced-motion: sun parked at opening time, static sky)",
+  "motion": "sun travels along the arc and settles on the current time with spring, glow brightens as the sun rises (reduced-motion: sun parked at opening time, static glow)",
   "scores": {
+    "reach": 3,
     "concept": 3,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "deferred-to-QA",
-    "craft": "deferred-to-QA"
+    "craft": "deferred-to-QA",
+    "render": "deferred-to-QA"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Dawn lido: peach-to-periwinkle gradient sky, butter-yellow sun disc with soft bloom, deep indigo text, fine film grain",
-  "notes": "Not yet seen in a browser (QA sweep captures it). Hours spilling past midnight are drawn on the day they start; the live status ignores the previous night's spill-over. 2026-11-23: targeted fix (Sonnet 5.5, QA fail): 2-letter weekday chips when full names don't fit, end labels kept >=24px inside the card (arc inset + inside-arc labels when compact, fade under the sun), readout clearance from the arc increased. Not re-shot."
+  "art_direction": "Soft editorial light: off-white card with a wide soft shadow, grainy blue-coral-peach glow behind big black Inter figures, black pill weekday toggle, grey hairline dividers",
+  "selectable_parts": [
+    "Card",
+    "Title",
+    "Open-now badge",
+    "Day and hours readout",
+    "Weekday toggle",
+    "Sun"
+  ]
 }

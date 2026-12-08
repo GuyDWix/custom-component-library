@@ -5,13 +5,14 @@
   "category": "data",
   "tier": "everyday",
   "job": "Show a weekly class or appointment timetable as a compact grid of time blocks with today's column lifted and the next session highlighted",
-  "visitor_action": "tap a block for details; tap a type chip to filter the grid",
+  "visitor_action": "tap a block to open a frosted detail card over the photo; tap a type chip to filter the grid",
   "owner_settings": [
     "Classes (name, day, start, end, type)",
     "Types and colours",
     "Week starts on",
     "Highlight today on/off",
-    "Clock format (12 or 24 hour)"
+    "Clock format (12 or 24 hour)",
+    "Close button label"
   ],
   "site_types": [
     "services",
@@ -20,22 +21,19 @@
     "store"
   ],
   "mobile": "one day at a time with day chips, swipe between days",
-  "motion": "tiles settle in by column, today column lifts with spring (reduced-motion: static grid)",
+  "motion": "a glowing live now-line glides down today's column; tiles settle in by column; tapping a class blurs the grid and raises a glass card (reduced-motion: static)",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "deferred-to-QA",
-    "craft": "deferred-to-QA"
+    "craft": "deferred-to-QA",
+    "render": "deferred-to-QA"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Studio linen: oat-white ground, sage, clay and denim block colours, soft rounded paper tiles with hairline shadow",
-  "notes": "Not rendered by the builder (QA sweep does that). Known weakness: type names show on tiles only in today's column, so other columns lean on colour plus the filter chips."
+  "art_direction": "Landscape glass: green landscape photo under a frosted translucent sheet, dusty lilac, rose and slate tiles, dark info dock with a blush glow"
 }

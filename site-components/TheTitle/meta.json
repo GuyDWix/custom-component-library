@@ -1,0 +1,37 @@
+{
+  "job": "A big bold word that follows the visitor's cursor and turns in 3D to look at it, showing deep outlined sides and a trail, for a bold hero or section title",
+  "name": "ExtrudedWord",
+  "tier": "showpiece",
+  "notes": "2026-11-27: built from the owner's MOVING LOGO video. Known weakness: 44 stacked text layers, so very long paragraphs at full depth are heavier to animate. 2026-11-28: motion reworked to be physical after the owner asked for more organic movement: lean now comes from speed, not from pointing at the cursor, matching the reference video. 2026-11-28: motion rebuilt after a closer look at the reference video: the word is flat at rest and the 3D sides are a trail that appears only while it moves; scroll or throw drives it. Word changed to Explore, purple on transparent. Known weakness: scrolling over the frame moves the word before the page until the word reaches an edge. 2026-11-28: letters changed to outline only with see-through fill; the trail is now repeated outlines, longer and lingering so it reads clearly. 2026-11-28: front word back to a solid fill; only the trail copies are outline-only, as in the reference. 2026-11-28: the word now follows the cursor with no click, scroll or selection; extra-bold font; default text EXPLORE. 2026-11-28: added intensity, copies, easing, bounce and skew settings; the trail now copies the word's font and colour so editor styling carries over; colour variable renamed to --text-color. 2026-11-28: added the 3D turn toward the cursor with perspective and deep outlined sides (turn and depth settings), matched to the reference video; trail intensity default lowered to 30 so the 3D reads. 2026-11-29: default word WOW at full width; larger, stronger glow that fades at the frame edges; gentler motion defaults (easing 68, bounce 12, skew 28, turn 50). 2026-11-29: the 3D sides, trail and glow now spill past the frame instead of being cut; the glow extends above and below and fades at the sides so it never widens the page. 2026-11-29: glow on/off replaced by a glow amount setting (size and brightness); top of the bounce range softened so it always settles. Font and colour are set on the word in the editor's design panel (colour also as the Text Color control).",
+  "mobile": "letters scale with the width and long text wraps at spaces and hyphens; drag on touch to tilt, release to spring back",
+  "motion": "the word is solid and flat at rest; it follows the cursor on a spring (easing and bounce are settings), kept inside the frame, slants in the direction it moves, and turns in 3D with real perspective to face the cursor as far as it still has to travel; while turned its letters open into a deep block whose sides are 4 to 60 stacked outline-only copies, which also trail a little along the path it travelled; as it reaches the cursor it turns back flat and the depth folds away; the copies take the word's own font, size, weight, spacing and colour; a faint glow follows the pointer (reduced-motion: a still word, slightly turned, showing its depth)",
+  "status": "built",
+  "category": "text",
+  "site_types": [
+    "portfolio",
+    "agency",
+    "personal",
+    "event",
+    "store"
+  ],
+  "display_name": "Trailing 3D Word",
+  "art_direction": "a huge solid saturated purple word in extra-bold Wix Madefor Display on a transparent background, so it sits on any section; a large soft purple glow follows the pointer and fades before the frame edges; the 3D sides and trail are outline-only copies with see-through fill",
+  "owner_settings": [
+    "Text",
+    "Text size",
+    "Intensity (how far the trail stretches)",
+    "Number of copies in the trail",
+    "Easing (how smoothly it follows the cursor)",
+    "Bounce (how much it overshoots and settles)",
+    "Skew (how much it slants as it moves)",
+    "Turn (how far it turns in 3D to look at the cursor)",
+    "Depth (how deep the 3D letters get while it turns)",
+    "Glow (how much soft glow follows the cursor)"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "moves the mouse anywhere on the page and the word follows the cursor on a soft spring, kept inside its frame, with no clicking and no text selection; on touch it follows the finger while touching; the word is a real heading for screen readers",
+  "selectable_parts": [
+    "Word",
+    "Background"
+  ]
+}

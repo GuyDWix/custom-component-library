@@ -16,13 +16,10 @@ export interface FlipFilterCategory {
 export interface FlipFilterGridProps {
   items?: FlipFilterItem[];
   categories?: FlipFilterCategory[];
-  chipColor?: string;
   columns?: number;
   allLabel?: string;
   className?: string;
 }
-
-const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=70`;
 
 export const defaultCategories: FlipFilterCategory[] = [
   { name: 'Produce' },
@@ -32,18 +29,18 @@ export const defaultCategories: FlipFilterCategory[] = [
 ];
 
 export const defaultItems: FlipFilterItem[] = [
-  { title: 'Early strawberries', category: 'Produce', detail: '$6 / punnet', image: photo('1464965911861-746a04b4bca6') },
-  { title: 'Sourdough boule', category: 'Bakery', detail: '$7', image: photo('1486887396153-fa416526c108') },
-  { title: 'Aged blue cheese', category: 'Dairy', detail: '$9 / 200g', image: photo('1452195100486-9cc805987862') },
-  { title: 'Wildflower honey', category: 'Pantry', detail: '$12 / jar', image: photo('1558642452-9d2a7deb7f62') },
-  { title: 'Vine tomatoes', category: 'Produce', detail: '$5 / kg', image: photo('1534940519139-f860fb3c6e38') },
-  { title: 'Butter croissants', category: 'Bakery', detail: '$3.50 each', image: photo('1555507036-ab1f4038808a') },
-  { title: 'Farmhouse wheel', category: 'Dairy', detail: '$14', image: photo('1486297678162-eb2a19b0a32d') },
-  { title: 'House spice blend', category: 'Pantry', detail: '$6', image: photo('1506368249639-73a05d6f6488') },
-  { title: 'Market veg box', category: 'Produce', detail: '$22 / box', image: photo('1566385101042-1a0aa0c1268c') },
-  { title: 'Seeded rye loaf', category: 'Bakery', detail: '$8', image: photo('1509440159596-0249088772ff') },
-  { title: 'Single-origin beans', category: 'Pantry', detail: '$16 / 250g', image: photo('1509042239860-f550ce710b93') },
-  { title: 'Tropical fruit box', category: 'Produce', detail: '$18', image: photo('1610832958506-aa56368176cf') },
+  { title: 'Early strawberries', category: 'Produce', detail: '$6 / punnet', image: 'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Sourdough boule', category: 'Bakery', detail: '$7', image: 'https://images.unsplash.com/photo-1486887396153-fa416526c108?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Aged blue cheese', category: 'Dairy', detail: '$9 / 200g', image: 'https://images.unsplash.com/photo-1452195100486-9cc805987862?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Wildflower honey', category: 'Pantry', detail: '$12 / jar', image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Vine tomatoes', category: 'Produce', detail: '$5 / kg', image: 'https://images.unsplash.com/photo-1534940519139-f860fb3c6e38?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Butter croissants', category: 'Bakery', detail: '$3.50 each', image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Farmhouse wheel', category: 'Dairy', detail: '$14', image: 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=900&q=70' },
+  { title: 'House spice blend', category: 'Pantry', detail: '$6', image: 'https://images.unsplash.com/photo-1506368249639-73a05d6f6488?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Market veg box', category: 'Produce', detail: '$22 / box', image: 'https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Seeded rye loaf', category: 'Bakery', detail: '$8', image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Single-origin beans', category: 'Pantry', detail: '$16 / 250g', image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=70' },
+  { title: 'Tropical fruit box', category: 'Produce', detail: '$18', image: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=900&q=70' },
 ];
 
 /* ---------- layout ---------- */
@@ -52,11 +49,12 @@ type Slot = { col: number; row: number; cs: number; rs: number };
 type Pose = { x: number; y: number; w: number; h: number; s: number; o: number };
 type Body = Pose & { vx: number; vy: number; vw: number; vh: number; vs: number; vo: number; delay: number; t: Pose };
 
-const TINTS = ['#F6D5C8', '#F7E2A6', '#D9E6C3', '#EBD3E0', '#CFE3E6'];
-const KP = 210;
-const DP = 22;
+const KP = 170;
+const DP = 13;
 const KS = 300;
 const DS = 28;
+
+const TILE_PAD = 10;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -104,7 +102,6 @@ const makeBody = (t: Pose): Body => ({ ...t, vx: 0, vy: 0, vw: 0, vh: 0, vs: 0, 
 export default function FlipFilterGrid({
   items = defaultItems,
   categories = defaultCategories,
-  chipColor = '#DB3A22',
   columns = 4,
   allLabel = 'All',
   className,
@@ -112,7 +109,6 @@ export default function FlipFilterGrid({
   const [selected, setSelected] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const [broken, setBroken] = useState<Record<number, boolean>>({});
-  const [bump, setBump] = useState(0);
 
   const rootRef = useRef<HTMLElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -152,7 +148,7 @@ export default function FlipFilterGrid({
     bodies.current.forEach((b, i) => {
       const el = cardEls.current[i];
       if (!el) return;
-      const rot = clamp(b.vx * 0.0022, -3.5, 3.5);
+      const rot = clamp(b.vx * 0.006, -9, 9);
       const gone = b.t.o === 0 && b.o < 0.02;
       el.style.width = `${Math.max(b.w, 0).toFixed(1)}px`;
       el.style.height = `${Math.max(b.h, 0).toFixed(1)}px`;
@@ -236,10 +232,10 @@ export default function FlipFilterGrid({
       vis.forEach((i) => {
         const p = probeEls.current[i];
         if (!p) return;
-        p.style.width = `${Math.max(cellW - 2, 0)}px`;
+        p.style.width = `${Math.max(cellW - 2 * TILE_PAD, 0)}px`;
         cap = Math.max(cap, p.offsetHeight);
       });
-      const rowH = Math.max(112, cellW * 0.64) + 10 + cap;
+      const rowH = Math.max(112, cellW * 0.64) + 2 * TILE_PAD + cap;
       const slots = place(n, c);
       const rows = rowsOf(slots);
       const boardTarget = rows ? rows * (rowH + gap) - gap : 0;
@@ -258,12 +254,11 @@ export default function FlipFilterGrid({
           const s = slots[rank];
           t = { x: s.col * (cellW + gap), y: s.row * (rowH + gap), w: s.cs * (cellW + gap) - gap, h: s.rs * (rowH + gap) - gap, s: 1, o: 1 };
         } else {
-          const base = prev ? prev.t : { x: 0, y: 0, w: cellW, h: rowH, s: 1, o: 1 };
-          t = { ...base, s: 0.6, o: 0 };
+          t = { x: (W - cellW) / 2, y: (boardTarget - rowH) / 2, w: cellW, h: rowH, s: 0.3, o: 0 };
         }
         if (!prev) {
           const b = makeBody(t);
-          if (rank < 0) Object.assign(b, { s: 0.6, o: 0 });
+          if (rank < 0) Object.assign(b, { s: 0.3, o: 0 });
           next[i] = b;
         } else {
           next[i] = prev;
@@ -278,8 +273,8 @@ export default function FlipFilterGrid({
           return;
         }
         if (rank >= 0 && !wasShown) {
-          Object.assign(b, { x: t.x, y: t.y, w: t.w, h: t.h, s: 0.62, o: 0, vx: 0, vy: 0, vw: 0, vh: 0, vs: 0, vo: 0 });
-          b.delay = 150 + enterRank * 34;
+          Object.assign(b, { x: (W - cellW) / 2, y: (boardTarget - rowH) / 2, w: cellW, h: rowH, s: 0.3, o: 0, vx: 0, vy: 0, vw: 0, vh: 0, vs: 0, vo: 0 });
+          b.delay = 120 + enterRank * 40;
           enterRank += 1;
         } else if (rank >= 0) {
           const moved = Math.abs(t.x - b.x) + Math.abs(t.y - b.y) + Math.abs(t.w - b.w) + Math.abs(t.h - b.h) > 0.5;
@@ -368,12 +363,10 @@ export default function FlipFilterGrid({
 
   /* ----- interaction ----- */
   const toggle = (name: string) => {
-    setBump((b) => b + 1);
     setSelected((cur) => (cur.includes(name) ? cur.filter((c) => c !== name) : [...cur, name]));
   };
   const clear = () => {
     if (picked.length === 0) return;
-    setBump((b) => b + 1);
     setSelected([]);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -383,26 +376,24 @@ export default function FlipFilterGrid({
     }
   };
 
-  const rootStyle = { '--ffg-chip': chipColor, '--ffg-cols': clamp(Math.round(columns) || 3, 2, 5) } as CSSProperties;
+  const rootStyle = { '--ffg-cols': clamp(Math.round(columns) || 3, 2, 5) } as CSSProperties;
 
-  const caption = (it: FlipFilterItem, featured: boolean, probe?: (el: HTMLDivElement | null) => void) => (
+  const caption = (it: FlipFilterItem, index: number, featured: boolean, probe?: (el: HTMLDivElement | null) => void) => (
     <div
       ref={probe}
       className={[styles.caption, featured && styles.captionFeatured, probe && styles.probe].filter(Boolean).join(' ')}
       aria-hidden={probe ? true : undefined}
     >
       <p className={featured ? `${styles.title} ${styles.titleFeatured}` : styles.title}>{it.title}</p>
-      {(it.category || it.detail) && (
-        <p className={styles.meta}>
-          {it.category && (
-            <span className={styles.category}>
-              <span className={styles.dot} aria-hidden="true" />
-              {it.category}
-            </span>
-          )}
-          {it.detail && <span className={styles.detail}>{it.detail}</span>}
-        </p>
-      )}
+      <p className={styles.meta}>
+        <span className={styles.category}>
+          <span className={styles.index} aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          {it.category}
+        </span>
+        {it.detail && <span className={styles.detail}>{it.detail}</span>}
+      </p>
     </div>
   );
 
@@ -414,10 +405,6 @@ export default function FlipFilterGrid({
       aria-label="Filterable gallery"
       onKeyDown={onKeyDown}
     >
-      <div className={styles.awningWrap} aria-hidden="true">
-        <div key={bump} className={bump > 0 ? `${styles.awning} ${styles.awningBump}` : styles.awning} />
-      </div>
-
       <div className={styles.stall}>
         <div className={styles.chips} role="group" aria-label="Filter by category">
           <button type="button" className={picked.length === 0 ? `${styles.chip} ${styles.chipOn}` : styles.chip} aria-pressed={picked.length === 0} onClick={clear}>
@@ -440,6 +427,10 @@ export default function FlipFilterGrid({
           )}
         </div>
 
+        <span className={styles.tally} aria-hidden="true">
+          {`${String(visible.length).padStart(2, '0')} / ${String(total).padStart(2, '0')} items`}
+        </span>
+
         <p className={styles.srOnly} aria-live="polite">
           {`Showing ${visible.length} of ${total}`}
         </p>
@@ -449,7 +440,6 @@ export default function FlipFilterGrid({
             {items.map((it, i) => {
               const shown = visible.includes(i);
               const featured = i === featuredIndex;
-              const tint = TINTS[(Math.max(categories.findIndex((c) => c.name === it.category), 0) + (i % 2)) % TINTS.length];
               return (
                 <li
                   key={i}
@@ -457,7 +447,6 @@ export default function FlipFilterGrid({
                     cardEls.current[i] = el;
                   }}
                   className={ready ? `${styles.card} ${styles.cardLive}` : styles.card}
-                  style={{ '--ffg-tint': tint } as CSSProperties}
                   aria-hidden={!shown}
                 >
                   <div className={styles.cardBody}>
@@ -476,7 +465,7 @@ export default function FlipFilterGrid({
                         />
                       )}
                     </div>
-                    {caption(it, featured)}
+                    {caption(it, i, featured)}
                   </div>
                 </li>
               );
@@ -485,7 +474,7 @@ export default function FlipFilterGrid({
           {ready &&
             items.map((it, i) => (
               <Fragment key={i}>
-                {caption(it, false, (el) => {
+                {caption(it, i, false, (el) => {
                   probeEls.current[i] = el;
                 })}
               </Fragment>

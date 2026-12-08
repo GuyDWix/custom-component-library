@@ -17,19 +17,30 @@ export interface TimeSlotTapeProps {
   buttonLabel?: string;
   buttonLink?: string;
   noTimesLabel?: string;
-  tapeColor?: string;
-  inkColor?: string;
-  deskColor?: string;
   ariaLabel?: string;
   className?: string;
 }
 
-const BOOKED = new Set(['09:30', '10:00', '11:30', '13:00', '13:30', '15:00', '16:30']);
-
-export const defaultSlots: TimeSlot[] = Array.from({ length: 18 }, (_, i) => {
-  const time = `${String(9 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`;
-  return { time, booked: BOOKED.has(time) };
-});
+export const defaultSlots: TimeSlot[] = [
+  { time: '09:00', booked: false },
+  { time: '09:30', booked: true },
+  { time: '10:00', booked: true },
+  { time: '10:30', booked: false },
+  { time: '11:00', booked: false },
+  { time: '11:30', booked: true },
+  { time: '12:00', booked: false },
+  { time: '12:30', booked: false },
+  { time: '13:00', booked: true },
+  { time: '13:30', booked: true },
+  { time: '14:00', booked: false },
+  { time: '14:30', booked: false },
+  { time: '15:00', booked: true },
+  { time: '15:30', booked: false },
+  { time: '16:00', booked: false },
+  { time: '16:30', booked: true },
+  { time: '17:00', booked: false },
+  { time: '17:30', booked: false },
+];
 
 const PAD = 10;
 const TAPE_HELP = 'Drag the tape, tap a time or use the arrow keys; Home and End jump to the first and last free time.';
@@ -86,9 +97,6 @@ export default function TimeSlotTape({
   buttonLabel = 'Book {time}',
   buttonLink = '#book',
   noTimesLabel = 'No times left today',
-  tapeColor = '#1A1D23',
-  inkColor = '#E6E9EE',
-  deskColor = '#121419',
   ariaLabel = 'Appointment time',
   className,
 }: TimeSlotTapeProps) {
@@ -305,9 +313,6 @@ export default function TimeSlotTape({
   const countText = openCountLabel.replace('{count}', String(openCount)).replace('{total}', String(count));
 
   const rootStyle = {
-    '--tst-tape': tapeColor,
-    '--tst-ink': inkColor,
-    '--tst-desk': deskColor,
     '--tst-slot': `${slot}px`,
     '--tst-num-size': `${font}px`,
     '--tst-pad': `${PAD * slot}px`,

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Mechanical gate for ONE component (never judges taste). Usage: scripts/check-component.sh <Name>
 # Checks: tsc (this folder only), portable-rule greps, never-loaded font families, remote URLs return 200,
-# meta.json fields, PROMPT.md freshness. Exit 1 if any FAIL. Read-only: it changes no files.
+# owner settings (static prop defaults, CSS vars Studio can type: check-vars.mjs), meta.json fields, PROMPT.md freshness. Exit 1 if any FAIL. Read-only: it changes no files.
 set -uo pipefail
 N=${1:?usage: check-component.sh <Name>}
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -32,22 +32,14 @@ chk "hard offset shadow" 'box-shadow:[[:space:]]*-?[0-9]+px[[:space:]]+-?[0-9]+p
 n=$(grep -cE '\b(window|document)\.' "$TSX" || true)
 echo "info  window./document. uses in Component.tsx: $n (each must sit inside an effect or event handler, never in render)"
 
-# 3. fonts: every named family used must have an @font-face (or be a system/generic stack member)
-used=$(grep -hoE "font-family:[^;]*|--[a-z0-9-]*font[a-z0-9-]*:[^;]*" "$CSS" | grep -oE "'[^']+'" | tr -d "'" | sort -u)
-loaded=$(grep -A6 '@font-face' "$CSS" | grep -oE "font-family:[[:space:]]*'[^']+'" | grep -oE "'[^']+'" | tr -d "'" | sort -u)
-sys='Helvetica Neue|Segoe UI|SF Mono|Menlo|Consolas|Iowan Old Style|Palatino Linotype|Book Antiqua|Georgia|Arial|Helvetica|Palatino|Times New Roman|Courier New|Trebuchet MS|Verdana|Optima|Avenir Next|Gill Sans|Baskerville|Didot|Futura|Impact|Arial Black|Arial Rounded MT Bold|Apple Color Emoji|Segoe UI Emoji|Cambria|Candara|Rockwell|Hoefler Text|American Typewriter|Courier|Monaco|Noto Sans|Roboto|Ubuntu|Cantarell|Droid Sans'
-missing=""
-while IFS= read -r f; do
-  [ -z "$f" ] && continue
-  echo "$loaded" | grep -qxF "$f" && continue
-  echo "$f" | grep -qE "^($sys)$" && continue
-  missing="$missing [$f]"
-done <<< "$used"
-[ -z "$missing" ] && ok "fonts: every named family is loaded or a system face" \
-  || bad "font families named but never loaded (self-host them):$missing"
-for u in $(grep -hoE "url\(['\"]?\./fonts/[^'\")]+" "$CSS" | sed -E "s/url\(['\"]?//"); do
-  [ -f "$D/$u" ] || bad "font file missing: $u"
-done
+# 3. fonts: Wix catalog families are named, never loaded (codegen loads them; preview.tsx imports @fontsource)
+if grep -qE '@font-face|url\([^)]*\.woff2?' "$CSS"; then
+  bad "fonts: @font-face or font file in the component; name a Wix catalog family instead (skill: wix-fonts.md)"
+else
+  ok "fonts: no @font-face in the component"
+fi
+grep -q "@fontsource/" "$D/preview.tsx" 2>/dev/null \
+  || echo "info  preview.tsx imports no @fontsource package; captures will show a system font if the CSS names a catalog face"
 
 # 4. remote URLs return 200 (images, video)
 urls=$(grep -hoE "https?://[^'\"\`) <>\\\\]+" "$TSX" "$CSS" "$D/preview.tsx" 2>/dev/null | grep -vE 'www\.w3\.org|schema\.org|localhost' | sort -u)
@@ -57,15 +49,19 @@ for u in $urls; do
 done
 [ -z "$urls" ] && ok "no remote URLs"
 
-# 5. files + meta.json + PROMPT freshness
+# 5. owner settings Studio 2 can tweak (SKILL.md paste-safe rules 2 + 4)
+(cd "$REPO" && node scripts/check-vars.mjs "$N") || fail=1
+
+# 6. files + meta.json + PROMPT freshness
 for f in Component.tsx Component.module.css preview.tsx meta.json PROMPT.md; do [ -f "$D/$f" ] || bad "missing $f"; done
 if [ -f "$D/meta.json" ]; then
   python3 - "$D/meta.json" <<'PY' || fail=1
 import json,sys
 m=json.load(open(sys.argv[1]))
-req=["id","name","display_name","owner_settings","scores","art_direction","provenance","studio2_tested","checks","craft_score","status","notes"]
+req=["id","name","display_name","owner_settings","scores","art_direction","studio2_tested","checks","status"]
 miss=[k for k in req if k not in m]
 print("ok    meta.json fields complete" if not miss else "FAIL  meta.json missing: "+", ".join(miss))
+if not m.get("selectable_parts"): print("warn  meta.json has no selectable_parts: inner pieces stay unselectable in the editor")
 if miss: sys.exit(1)
 PY
 fi

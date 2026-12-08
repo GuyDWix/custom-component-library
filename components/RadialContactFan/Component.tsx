@@ -16,8 +16,6 @@ export interface RadialContactFanProps {
   mainLabel?: string;
   heading?: string;
   note?: string;
-  buttonColor?: string;
-  accentColor?: string;
   fanDirection?: RadialContactFanDirection;
   className?: string;
 }
@@ -85,8 +83,6 @@ export default function RadialContactFan({
   mainLabel = 'Contact the desk',
   heading = 'Anything you need, at the front desk.',
   note = 'Hotel Marlowe · open all hours · Rua das Flores 18, Lisbon',
-  buttonColor = '#14213f',
-  accentColor = '#b98b46',
   fanDirection = 'bottom-right',
   className,
 }: RadialContactFanProps) {
@@ -166,19 +162,18 @@ export default function RadialContactFan({
     els[next].focus();
   };
 
-  const rootStyle = { '--rcf-navy': buttonColor, '--rcf-brass': accentColor } as CSSProperties;
   const state = open ? 'true' : 'false';
+  const stageStyle = { '--base': fromTop ? '180deg' : '0deg', '--sign': fromLeft === fromTop ? -1 : 1 } as CSSProperties;
+  const drawStyle = { '--draw': open ? '100deg' : '0deg' } as CSSProperties;
 
   return (
     <div
       ref={rootRef}
       className={[styles.root, className].filter(Boolean).join(' ')}
-      style={rootStyle}
       onKeyDown={onKeyDown}
     >
       <div className={styles.frame}>
         <span className={styles.light} aria-hidden="true" />
-        <span className={styles.grain} aria-hidden="true" />
 
         {(heading || note) && (
           <div className={styles.copy} data-v={fromTop ? 'top' : 'bottom'} data-h={fromLeft ? 'left' : 'right'}>
@@ -187,10 +182,10 @@ export default function RadialContactFan({
           </div>
         )}
 
-        <div className={styles.stage} data-from={fanDirection} data-v={fromTop ? 'top' : 'bottom'}>
+        <div className={styles.stage} data-from={fanDirection} data-v={fromTop ? 'top' : 'bottom'} style={stageStyle}>
           <span className={styles.bloom} data-open={state} aria-hidden="true" />
-          <span className={styles.track} data-open={state} aria-hidden="true" />
-          <span className={styles.ticks} data-open={state} aria-hidden="true" />
+          <span className={styles.track} data-open={state} style={drawStyle} aria-hidden="true" />
+          <span className={styles.ticks} data-open={state} style={drawStyle} aria-hidden="true" />
 
           <span className={styles.mainLabel} data-open={state} aria-hidden="true" onClick={onMainClick}>
             {mainLabel}
@@ -233,7 +228,7 @@ export default function RadialContactFan({
                   <span className={styles.disc} aria-hidden="true">
                     <span className={styles.discBody} />
                     <span className={styles.discGloss} />
-                    <svg className={styles.glyph} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className={styles.glyph} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                       <Glyph name={a.icon} />
                     </svg>
                   </span>

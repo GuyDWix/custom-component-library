@@ -1,3 +1,7 @@
+import '@fontsource/wix-madefor-display/400.css';
+import '@fontsource/wix-madefor-display/500.css';
+import '@fontsource/wix-madefor-display/600.css';
+import '@fontsource/wix-madefor-display/700.css';
 import type { CSSProperties } from 'react';
 import WorldConnectionsMap, { type MapConnection, type MapLocation } from './Component';
 
@@ -5,8 +9,6 @@ const stage: CSSProperties = {
   minHeight: '100vh',
   boxSizing: 'border-box',
   padding: 'clamp(20px, 4vw, 64px) clamp(16px, 4vw, 64px)',
-  background:
-    'radial-gradient(80% 60% at 70% 0%, #0b1a2e 0%, transparent 60%), radial-gradient(60% 50% at 0% 100%, #062320 0%, transparent 60%), #01040a',
   color: '#f5f2eb',
   fontFamily:
     "'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif",
@@ -28,45 +30,6 @@ const eyebrow: CSSProperties = {
   textTransform: 'uppercase',
   color: 'rgba(245,242,235,0.55)',
 };
-
-const headline: CSSProperties = {
-  margin: '18px 0 0',
-  fontSize: 'clamp(38px, 6.2vw, 92px)',
-  fontWeight: 600,
-  lineHeight: 0.94,
-  letterSpacing: '-0.045em',
-  textWrap: 'balance',
-};
-
-function Header() {
-  return (
-    <header
-      style={{
-        ...inner,
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'flex-end',
-        justifyContent: 'space-between',
-        gap: 24,
-      }}
-    >
-      <div>
-        <p style={eyebrow}>
-          <span style={{ width: 7, height: 7, borderRadius: 9, background: '#8eeaff', boxShadow: '0 0 12px #8eeaff' }} />
-          Meridian Freight — Network 2026
-        </p>
-        <h1 style={headline}>
-          Eleven cities.
-          <br />
-          <span style={{ color: 'rgba(245,242,235,0.38)' }}>One quiet engine.</span>
-        </h1>
-      </div>
-      <p style={{ margin: 0, maxWidth: 300, fontSize: 16, lineHeight: 1.5, color: 'rgba(245,242,235,0.6)' }}>
-        Hover or tab through a city to trace the lanes that run through it.
-      </p>
-    </header>
-  );
-}
 
 const WORST_SINGLE: MapLocation[] = [
   {
@@ -137,7 +100,6 @@ export default function Preview() {
 
   return (
     <main style={stage}>
-      <Header />
       <section style={inner}>
         <WorldConnectionsMap />
       </section>

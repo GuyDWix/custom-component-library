@@ -33,10 +33,7 @@
     "render": "deferred-to-QA",
     "craft": "deferred-to-QA"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Paper theatre: layered matte cut-paper in dusk coral and indigo, soft stepped shadows between planes, grainy print texture",
-  "notes": "2026-11-24: broken-fix pass. Narrow title width 84% -> 76% so long titles are no longer clipped by the right drape; hanging-tag line clamp moved to an inner text span so the tag's padding can never reveal a sixth line. captionLong rule kept (verified at worst-375, still clear of the title). Checked headless at 1280 / 375 / worst 1280 / worst 375."
+  "art_direction": "Paper theatre: layered matte cut-paper in dusk coral and indigo, soft stepped shadows between planes, grainy print texture"
 }

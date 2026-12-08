@@ -8,11 +8,6 @@
   "visitor_action": "none (plays in view); hover replays the edit; replays on re-entering the viewport",
   "owner_settings": [
     "Sentence with edits (text, optional replacement word)",
-    "Strike color",
-    "Insert color",
-    "Text color",
-    "Paper color",
-    "Proof label",
     "Handwritten note"
   ],
   "site_types": [
@@ -22,22 +17,25 @@
     "portfolio"
   ],
   "mobile": "same, edits happen one at a time",
-  "motion": "strike draws across old word, caret springs up, new word writes in, then the margin note (reduced-motion: final edited sentence with marks visible)",
+  "motion": "marker strike draws across the old word, the new word writes in by hand, the last one gets a marker underline, then the note writes in (reduced-motion: final edited sentence with marks visible)",
   "scores": {
+    "reach": 3,
     "concept": 3,
-    "usefulness": 3,
     "uniqueness": 3,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "pass (1 fix used: preview grid column, long-text type scaling, caret depth)",
-    "craft": "3"
+    "craft": "3",
+    "render": "pass (1 fix used: preview grid column, long-text type scaling, caret depth)"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": true,
-  "art_direction": "Copy desk: bright white galley paper, graphite type, vermilion strike lines, ink-blue insertions in a handwriting face with caret marks",
-  "notes": "Handwriting relies on system fonts (Bradley Hand / Segoe Print), so on Android it falls back to a generic cursive; a replacement much longer than its old word leaves a wide gap in the line. 2026-11-23: removed on-screen hint/replay per contract §2 rule"
+  "art_direction": "Poster markup: light grey grain paper, heavy black uppercase grotesk (Archivo 900), one vermilion marker for strikes, handwritten replacements (Mansalva), underline and note",
+  "notes": "2026-11-29: redesigned to the poster-markup look (black uppercase + orange marker); removed the proof label setting",
+  "selectable_parts": [
+    "Sentence text",
+    "Handwritten replacement words",
+    "Handwritten note"
+  ]
 }

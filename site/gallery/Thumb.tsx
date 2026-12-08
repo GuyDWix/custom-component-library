@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { fetchVersion, type Version } from './edits';
+import { thumbnailScroll } from './data';
+import SandboxFrame from './SandboxFrame';
 import ScaledFrame from './ScaledFrame';
 
 const MOUNT_MARGIN = '300px';
@@ -20,10 +23,23 @@ function useNearViewport(ref: RefObject<Element>) {
   return near;
 }
 
-export default function Thumb({ name, title }: { name: string; title: string }) {
+function useVersionWhen(name: string, enabled: boolean) {
+  const [version, setVersion] = useState<Version | null>(null);
+  useEffect(() => {
+    if (enabled) fetchVersion(name, true).then(setVersion, () => setVersion(null));
+  }, [name, enabled]);
+  return version;
+}
+
+type Props = { name: string; title: string; hasVersion: boolean; scroll?: number };
+
+export default function Thumb({ name, title, hasVersion, scroll }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useNearViewport(ref);
   const [loaded, setLoaded] = useState(false);
+  const version = useVersionWhen(name, near && hasVersion);
+  const fit = { scroll: thumbnailScroll(version?.meta) ?? scroll };
+  const frame = { title: `${title} preview`, width: 1280, height: 800, decorative: true, fit, grow: !fit.scroll };
 
   useEffect(() => {
     if (!near) setLoaded(false);
@@ -32,16 +48,10 @@ export default function Thumb({ name, title }: { name: string; title: string }) 
   return (
     <div ref={ref} className={`g-thumb${loaded ? ' is-loaded' : ''}`}>
       <div className="g-thumb__placeholder" aria-hidden="true">{title}</div>
-      {near && (
-        <ScaledFrame
-          src={`?c=${encodeURIComponent(name)}`}
-          title={`${title} preview`}
-          width={1280}
-          height={800}
-          decorative
-          onLoad={() => setLoaded(true)}
-        />
+      {near && !hasVersion && (
+        <ScaledFrame src={`?c=${encodeURIComponent(name)}`} {...frame} onLoad={() => setLoaded(true)} />
       )}
+      {near && version && <SandboxFrame name={name} code={version} {...frame} onRendered={() => setLoaded(true)} />}
     </div>
   );
 }

@@ -1,51 +1,63 @@
-import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent } from 'react';
 import styles from './Component.module.css';
 
-export interface PortraitCallout {
+export interface ProductCallout {
   label: string;
   text: string;
+  /** Where the point sits on the photo, from the left edge, 0 to 100 */
+  x?: number;
+  /** Where the point sits on the photo, from the top edge, 0 to 100 */
+  y?: number;
 }
 
-export interface PortraitCalloutsProps {
-  image?: string;
-  imageAlt?: string;
-  name?: string;
-  role?: string;
-  callouts?: PortraitCallout[];
-  lineColor?: string;
+export interface ProductCalloutsProps {
+  /** The photo that fills the whole component */
+  backgroundImage?: string;
+  backgroundImageAlt?: string;
+  callouts?: ProductCallout[];
+  lensZoom?: number;
+  /** How the lines run from each point to its label */
+  lineShape?: LineShape;
+  /** How far each line reaches towards its label, 30 to 100 (%) */
+  lineLength?: number;
   className?: string;
 }
 
-export const defaultCallouts: PortraitCallout[] = [
-  { label: 'Years at the bench', text: '31, since an apprenticeship in Oaxaca' },
-  { label: 'Favourite tool', text: 'A 1940s No. 4 smoothing plane' },
-  { label: 'Signature piece', text: 'The walnut Riverbend dining table' },
-  { label: 'Off the clock', text: 'Restoring old fishing reels' },
+export type LineShape = 'right-angle' | 'straight' | 'curved';
+
+export const defaultCallouts: ProductCallout[] = [
+  { label: 'Air plant', text: 'Soft silver-green botanical, grown without soil', x: 36, y: 24 },
+  { label: 'Mirror cap', text: 'Polished chrome lid that seals in freshness', x: 42, y: 45.3 },
+  { label: 'Pump tab', text: 'Press once for a single, measured dose', x: 47, y: 64 },
+  { label: 'Frosted glass', text: 'Rose-tinted glass that protects the oil from light', x: 64, y: 48 },
+  { label: 'Label', text: 'Face oil, 30 ml', x: 55, y: 58 },
 ];
 
 type Spot = { fx: number; fy: number };
-type Leader = { d: string; joints: [number, number][]; tx: number; ty: number };
+type Leader = { d: string; ax: number; ay: number };
 
 const MAX_CALLOUTS = 5;
-const WIDE_AT = 760;
-const LONG_NAME = 22;
-const ELBOW_OUT = 26;
-const ELBOW_STEP = 12;
-const FIT_PULL = 0.6;
-const FIT_MIN = 0.14;
-const FIT_MAX = 0.92;
-const SNAP = 28;
+const WIDE_AT = 900;
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-const spotFor = (index: number, startCount: number, total: number): Spot => {
+const autoSpot = (index: number, startCount: number, total: number): Spot => {
   const atStart = index < startCount;
   const k = atStart ? index : index - startCount;
   const n = atStart ? startCount : total - startCount;
-  const [top, bottom] = atStart ? [0.36, 0.76] : [0.5, 0.82];
+  const [top, bottom] = atStart ? [0.3, 0.7] : [0.42, 0.78];
   const fy = n > 1 ? top + ((bottom - top) * k) / (n - 1) : (top + bottom) / 2;
-  return { fx: atStart ? 0.2 : 0.8, fy };
+  return { fx: atStart ? 0.3 + 0.1 * k : 0.7 - 0.1 * k, fy };
+};
+
+const spotFor = (c: ProductCallout, index: number, startCount: number, total: number): Spot => {
+  const auto = autoSpot(index, startCount, total);
+  return {
+    fx: typeof c.x === 'number' && Number.isFinite(c.x) ? clamp(c.x, 4, 96) / 100 : auto.fx,
+    fy: typeof c.y === 'number' && Number.isFinite(c.y) ? clamp(c.y, 4, 96) / 100 : auto.fy,
+  };
 };
 
 const offsetIn = (el: HTMLElement, stage: HTMLElement) => {
@@ -60,36 +72,47 @@ const offsetIn = (el: HTMLElement, stage: HTMLElement) => {
   return { x, y };
 };
 
-export default function PortraitCallouts({
-  image = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&h=1125&fit=crop&crop=faces',
-  imageAlt,
-  name = 'Tomás Ibarra',
-  role = 'Master cabinetmaker, Ibarra & Daughters',
+export default function ProductCallouts({
+  backgroundImage = 'https://static.wixstatic.com/media/2245eb_f8d6c0df51ed4d1f8a1027d5194fdd38~mv2.png',
+  backgroundImageAlt = "L'Aura face oil in a frosted rose glass jar with a mirror-silver cap, beside an air plant and a green budded stem",
   callouts = defaultCallouts,
-  lineColor = '#ffffff',
+  lensZoom = 2,
+  lineShape = 'right-angle',
+  lineLength = 100,
   className,
-}: PortraitCalloutsProps) {
+}: ProductCalloutsProps) {
   const items = callouts.slice(0, MAX_CALLOUTS);
   const startCount = Math.ceil(items.length / 2);
-  const uid = useId();
+  const spots = items.map((c, i) => spotFor(c, i, startCount, items.length));
+  const reach = clamp(Number.isFinite(lineLength) ? lineLength : 100, 30, 100) / 100;
+  const zoom = clamp(Number.isFinite(lensZoom) ? lensZoom : 2, 1.2, 3);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const pinRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const lastPointer = useRef('mouse');
 
   const [phase, setPhase] = useState<'armed' | 'play'>('armed');
   const [active, setActive] = useState<number | null>(null);
-  const [spot, setSpot] = useState<Spot>({ fx: 0.5, fy: 0.5 });
   const [leaders, setLeaders] = useState<Leader[]>([]);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const [fitted, setFitted] = useState<number[] | null>(null);
 
-  const spots = items.map((_, i) => {
-    const s = spotFor(i, startCount, items.length);
-    return fitted?.[i] === undefined ? s : { fx: s.fx, fy: fitted[i] };
-  });
+  const spotKey = spots.map((s) => `${s.fx},${s.fy}`).join('|');
+  const lastActive = useRef(0);
+  const prevActive = useRef<number | null>(null);
+  const hiddenAt = useRef(0);
+  // The lens only shows while a fact is hovered, focused or tapped. When it was hidden for a
+  // moment, it appears right on the new spot instead of gliding in from the old one.
+  const lensAt = active ?? lastActive.current;
+  const lensSnap = active !== null && prevActive.current === null && Date.now() - hiddenAt.current > 500;
+  useEffect(() => {
+    if (active !== null) lastActive.current = active;
+    else if (prevActive.current !== null) hiddenAt.current = Date.now();
+    prevActive.current = active;
+  }, [active]);
+  const lensSpot = spots[lensAt] ?? { fx: 0.5, fy: 0.5 };
 
   const measure = useCallback(() => {
     const root = rootRef.current;
@@ -98,7 +121,6 @@ export default function PortraitCallouts({
     if (!root || !stage || !frame) return;
     if (root.clientWidth < WIDE_AT) {
       setLeaders([]);
-      setFitted(null);
       return;
     }
     const frameAt = offsetIn(frame, stage);
@@ -106,33 +128,41 @@ export default function PortraitCallouts({
     const fh = frame.offsetHeight;
     const left = frameAt.x - fw / 2;
     const top = frameAt.y - fh / 2;
-    const edges = [left, left + fw];
-    const perSide = [0, 0];
-    const fys: number[] = [];
-    const next = items.map((_, i) => {
+    const fixed = spotKey.split('|').map((p) => p.split(',').map(Number));
+    // One clean bend: straight down or up from the point, then across to the text.
+    const next = fixed.map(([fx, fy], i) => {
       const pin = pinRefs.current[i];
-      const base = spotFor(i, startCount, items.length);
-      fys[i] = base.fy;
-      if (!pin) return { d: '', joints: [], tx: 0, ty: 0 };
-      const t = offsetIn(pin, stage);
-      fys[i] = Math.min(FIT_MAX, Math.max(FIT_MIN, base.fy * (1 - FIT_PULL) + ((t.y - top) / fh) * FIT_PULL));
-      if (Math.abs(top + fys[i] * fh - t.y) < SNAP && t.y > top + fh * FIT_MIN && t.y < top + fh * FIT_MAX) fys[i] = (t.y - top) / fh;
-      const a = { x: left + base.fx * fw, y: top + fys[i] * fh };
-      const side = i < startCount ? 0 : 1;
-      const dir = side === 0 ? -1 : 1;
-      const gutter = Math.abs(t.x - edges[side]);
-      const jx = edges[side] + dir * Math.min(gutter * 0.5 + perSide[side]++ * ELBOW_STEP, gutter - ELBOW_OUT);
-      const bends = Math.abs(t.y - a.y) > 3;
-      const d = bends
-        ? `M${a.x.toFixed(1)} ${a.y.toFixed(1)} H${jx.toFixed(1)} V${t.y.toFixed(1)} H${t.x.toFixed(1)}`
-        : `M${a.x.toFixed(1)} ${a.y.toFixed(1)} H${t.x.toFixed(1)}`;
-      const joints: [number, number][] = bends ? [[jx, a.y], [jx, t.y]] : [];
-      return { d, joints, tx: t.x, ty: t.y };
+      if (!pin) return { d: '', ax: 0, ay: 0 };
+      const a = { x: left + fx * fw, y: top + fy * fh };
+      const lab = labelRefs.current[i];
+      // Every line stops the same distance (10px) from its label pill, on the pill's near side.
+      const t = lab ? offsetIn(lab, stage) : offsetIn(pin, stage);
+      if (lab) t.x += (i < startCount ? 1 : -1) * (lab.offsetWidth / 2 + 10);
+      // Start each line at the edge of the small ring, so nothing is drawn inside it.
+      const gap = 7;
+      const vertical = Math.abs(t.y - a.y) > 3;
+      const f = (n: number) => n.toFixed(1);
+      let d: string;
+      if (lineShape === 'straight') {
+        const dx = t.x - a.x;
+        const dy = t.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        d = `M${f(a.x + (dx / len) * gap)} ${f(a.y + (dy / len) * gap)} L${f(t.x)} ${f(t.y)}`;
+      } else if (!vertical || Math.abs(t.y - a.y) <= gap) {
+        const sx = a.x + (t.x > a.x ? gap : -gap);
+        d = `M${f(sx)} ${f(a.y)} H${f(t.x)}`;
+      } else {
+        const sy = a.y + (t.y > a.y ? gap : -gap);
+        d =
+          lineShape === 'curved'
+            ? `M${f(a.x)} ${f(sy)} Q${f(a.x)} ${f(t.y)} ${f(t.x)} ${f(t.y)}`
+            : `M${f(a.x)} ${f(sy)} V${f(t.y)} H${f(t.x)}`;
+      }
+      return { d, ax: a.x, ay: a.y };
     });
     setBox({ w: stage.offsetWidth, h: stage.offsetHeight });
     setLeaders(next);
-    setFitted(fys);
-  }, [items.length, startCount]);
+  }, [spotKey, startCount, lineShape]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -163,65 +193,52 @@ export default function PortraitCallouts({
     return () => io.disconnect();
   }, []);
 
-  const focusOn = (i: number | null) => {
-    setActive(i);
-    if (i !== null) setSpot(spots[i]);
-  };
-
   const notePointer = (e: PointerEvent) => {
     lastPointer.current = e.pointerType;
   };
 
   const onEnter = (i: number) => (e: PointerEvent) => {
     notePointer(e);
-    if (e.pointerType === 'mouse') focusOn(i);
+    if (e.pointerType === 'mouse') setActive(i);
   };
 
   const onLeave = (e: PointerEvent) => {
-    if (e.pointerType === 'mouse') focusOn(null);
+    if (e.pointerType === 'mouse') setActive(null);
   };
 
   const onTap = (i: number) => {
     if (lastPointer.current === 'mouse') return;
-    focusOn(active === i ? null : i);
+    setActive((cur) => (cur === i ? null : i));
   };
 
   const shown = phase === 'play';
   const focused = active !== null;
-  const longName = name.length > LONG_NAME;
-  const words = name.split(/\s+/).filter(Boolean);
-  const initials = words
-    .slice(0, 2)
-    .map((w) => w.charAt(0).toUpperCase())
-    .join('');
-  const rootStyle = {
-    '--pc-line': lineColor,
-    '--pc-sx': `${(spot.fx * 100).toFixed(1)}%`,
-    '--pc-sy': `${(spot.fy * 100).toFixed(1)}%`,
+  const stageStyle = {
+    '--pc-sx': `${(lensSpot.fx * 100).toFixed(2)}%`,
+    '--pc-sy': `${(lensSpot.fy * 100).toFixed(2)}%`,
   } as CSSProperties;
+  const lensStyle = { '--pc-z': zoom.toFixed(2) } as CSSProperties;
 
-  const renderCallout = (c: PortraitCallout, i: number) => {
+  const renderCallout = (c: ProductCallout, i: number) => {
     const isActive = active === i;
     const atStart = i < startCount;
-    const order = atStart ? i : i - startCount;
     return (
-      <li key={i} className={styles.item} style={{ '--i': i, '--k': order } as CSSProperties}>
+      <li key={i} className={styles.item} style={{ '--i': i } as CSSProperties}>
         <button
           type="button"
           className={cx(
             styles.callout,
             atStart && styles.calloutStart,
-            isActive && styles.calloutActive,
-            active !== null && !isActive && styles.calloutDim,
+            focused && !isActive && styles.calloutDim,
           )}
           aria-pressed={isActive}
-          aria-description="Highlights this detail on the portrait"
+          aria-description="Shows this detail under the magnifying lens"
           onPointerEnter={onEnter(i)}
           onPointerLeave={onLeave}
           onPointerDown={notePointer}
           onClick={() => onTap(i)}
-          onFocus={() => focusOn(i)}
-          onBlur={() => focusOn(null)}
+          onFocus={() => setActive(i)}
+          onBlur={() => setActive(null)}
         >
           <span className={cx(styles.marker, shown ? styles.markerShown : styles.markerHidden, isActive && styles.markerActive)} aria-hidden="true">
             {i + 1}
@@ -234,7 +251,14 @@ export default function PortraitCallouts({
             aria-hidden="true"
           />
           <span className={cx(styles.copy, atStart && styles.copyStart, shown ? styles.copyShown : styles.copyHidden)}>
-            <span className={cx(styles.label, isActive && styles.labelActive)}>{c.label}</span>
+            <span
+              ref={(el) => {
+                labelRefs.current[i] = el;
+              }}
+              className={cx(styles.label, isActive && styles.labelActive)}
+            >
+              {c.label}
+            </span>
             <span className={styles.text}>{c.text}</span>
           </span>
         </button>
@@ -243,38 +267,24 @@ export default function PortraitCallouts({
   };
 
   return (
-    <div
-      ref={rootRef}
-      className={cx(styles.root, className)}
-      style={rootStyle}
-    >
-      <span className={cx(styles.keylight, shown && styles.keylightShown)} aria-hidden="true" />
-      <span className={styles.sweep} aria-hidden="true" />
-      <span className={styles.grain} aria-hidden="true" />
-
-      <figure className={styles.figure} aria-labelledby={`${uid}-name`}>
-        <div ref={stageRef} className={styles.stage}>
-          <div className={cx(styles.portrait, shown && styles.portraitShown)}>
-            <span className={cx(styles.cast, shown && styles.castShown)} aria-hidden="true" />
+    <div ref={rootRef} className={cx(styles.root, className)}>
+      <figure className={styles.figure} aria-label={backgroundImageAlt || 'Product details'}>
+        <div ref={stageRef} className={styles.stage} style={stageStyle}>
+          <div className={cx(styles.product, shown && styles.productShown)}>
             <div ref={frameRef} className={cx(styles.frame, shown && styles.frameShown)}>
-              <div className={cx(styles.lens, shown && styles.lensShown)}>
-                {image ? (
+              <span className={styles.fallback} aria-hidden="true" />
+              {backgroundImage && (
+                <div className={cx(styles.focusPull, shown && styles.focusPullShown)}>
                   <img
-                    className={cx(styles.photo, focused && styles.photoFocused)}
-                    src={image}
-                    alt={imageAlt ?? `Portrait of ${name}`}
+                    className={styles.photo}
+                    src={backgroundImage}
+                    alt={backgroundImageAlt}
                     draggable={false}
                     onLoad={measure}
                   />
-                ) : (
-                  <span className={styles.monogram} aria-hidden="true">
-                    {initials}
-                  </span>
-                )}
-              </div>
-              <span className={styles.spill} aria-hidden="true" />
-              <span className={cx(styles.shade, focused && styles.shadeFocused)} aria-hidden="true" />
-              <span className={cx(styles.ring, focused && styles.ringFocused)} aria-hidden="true" />
+                </div>
+              )}
+              <span className={styles.vignette} aria-hidden="true" />
               {spots.map((s, i) => (
                 <span
                   key={i}
@@ -286,33 +296,27 @@ export default function PortraitCallouts({
                   <span className={styles.anchorNum}>{i + 1}</span>
                 </span>
               ))}
-              <span className={styles.edge} aria-hidden="true" />
             </div>
-            <span className={cx(styles.marks, shown && styles.marksShown)} aria-hidden="true" />
+
+            {backgroundImage && items.length > 0 && (
+              <span className={cx(styles.lens, focused && styles.lensFocused, lensSnap && styles.lensSnap)} style={lensStyle} aria-hidden="true">
+                <span className={styles.lensView}>
+                  <img className={styles.lensPhoto} src={backgroundImage} alt="" draggable={false} />
+                </span>
+                <span className={styles.lensGlass} />
+                <span className={styles.lensMark}>
+                  <span className={styles.anchorNum}>{lensAt + 1}</span>
+                </span>
+              </span>
+            )}
           </div>
 
-          <figcaption className={styles.caption}>
-            <span id={`${uid}-name`} className={cx(styles.name, longName && styles.nameLong)}>
-              {words.map((w, i) => (
-                <Fragment key={i}>
-                  <span className={styles.word}>
-                    <span className={cx(styles.wordInner, shown ? styles.wordShown : styles.wordHidden)} style={{ '--w': i } as CSSProperties}>
-                      {w}
-                    </span>
-                  </span>
-                  {i < words.length - 1 ? ' ' : ''}
-                </Fragment>
-              ))}
-            </span>
-            {role && <span className={cx(styles.role, shown ? styles.roleShown : styles.roleHidden)}>{role}</span>}
-          </figcaption>
-
-          <ul className={styles.columnStart} aria-label={`Facts about ${name}`}>
+          <ul className={styles.columnStart} aria-label="Product details">
             {items.slice(0, startCount).map((c, i) => renderCallout(c, i))}
           </ul>
 
           {items.length > startCount && (
-            <ul className={styles.columnEnd} aria-label={`More facts about ${name}`}>
+            <ul className={styles.columnEnd} aria-label="More product details">
               {items.slice(startCount).map((c, j) => renderCallout(c, startCount + j))}
             </ul>
           )}
@@ -320,25 +324,9 @@ export default function PortraitCallouts({
           {leaders.length > 0 && (
             <svg className={styles.leaders} width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
               {leaders.map((l, i) => (
-                <g
-                  key={i}
-                  className={cx(styles.leader, active !== null && active !== i && styles.leaderDim)}
-                  style={{ '--i': i } as CSSProperties}
-                >
-                  <path className={styles.halo} d={l.d} />
-                  <path className={cx(styles.line, shown ? styles.lineShown : styles.lineHidden, active === i && styles.lineActive)} d={l.d} pathLength={1} />
-                  {l.joints.map(([x, y], j) => (
-                    <rect
-                      key={j}
-                      className={cx(styles.joint, shown ? styles.jointShown : styles.jointHidden)}
-                      x={x - 2.5}
-                      y={y - 2.5}
-                      width={5}
-                      height={5}
-                      style={{ '--j': j } as CSSProperties}
-                    />
-                  ))}
-                  <circle className={cx(styles.terminal, shown ? styles.terminalShown : styles.terminalHidden, active === i && styles.terminalActive)} cx={l.tx} cy={l.ty} r={3.5} />
+                <g key={i} className={cx(styles.leader, focused && active !== i && styles.leaderDim)} style={{ '--i': i } as CSSProperties}>
+                  <path className={cx(styles.line, shown ? styles.lineShown : styles.lineHidden, active === i && styles.lineActive)} d={l.d} pathLength={1} style={{ strokeDasharray: `${reach} 10` }} />
+                  {active === i && <circle className={styles.ring} cx={l.ax} cy={l.ay} r={6} />}
                 </g>
               ))}
             </svg>

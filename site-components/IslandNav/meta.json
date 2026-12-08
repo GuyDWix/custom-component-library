@@ -1,0 +1,54 @@
+{
+  "job": "A floating navigation bar that opens into a full menu with a photo for each link.",
+  "name": "IslandNav",
+  "tier": "showpiece",
+  "notes": "2026-11-29: first build used framer-motion; rewritten the same day as dependency-free React + CSS after owner feedback. craft_score left empty on purpose (self-scores are not trusted here).",
+  "checks": {
+    "tsc": "pass",
+    "craft": "self-review only, no independent QA",
+    "render": "pass (1280, 375, worst case, reduced motion captured headless)"
+  },
+  "mobile": "Quick links and the button fold away; the menu is one column with the photo under the list.",
+  "motion": "Bar widens and the panel springs open; links rise with a blur stagger; photos wipe upward with a slow scale; toggle icon morphs. Reduced motion: instant open and swap.",
+  "scores": null,
+  "status": "built",
+  "category": "controls",
+  "provenance": "original; look inspired by Framer Motion demos, 21st.dev and Awwwards, no library and no code copied",
+  "site_types": [
+    "portfolio",
+    "store",
+    "studio",
+    "restaurant"
+  ],
+  "craft_score": null,
+  "display_name": "Island Nav",
+  "art_direction": "Graphite island, off-white type, acid-lime accent on the one primary button.",
+  "owner_settings": [
+    "Brand",
+    "Brand link",
+    "Links",
+    "Button label",
+    "Button link",
+    "Menu word",
+    "Close word",
+    "Contact line",
+    "Contact link",
+    "Secondary links",
+    "Open trigger",
+    "Motion feel"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "Click Menu (or hover, if set) to open; point at or focus a link to change the photo; Escape or a click outside closes.",
+  "selectable_parts": [
+    "Bar",
+    "Brand",
+    "Quick links",
+    "Button",
+    "Menu button",
+    "Menu links",
+    "Photo",
+    "Photo note",
+    "Contact line",
+    "Secondary links"
+  ]
+}

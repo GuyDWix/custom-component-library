@@ -1,3 +1,7 @@
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import { useMemo } from 'react';
 import MatBoardFrame from './Component';
 import type { MatBoardFrameProps } from './Component';
@@ -10,7 +14,6 @@ const worst: MatBoardFrameProps = {
   price: '€12,450.00 per table of twelve guests',
   note:
     'Booked for private parties only, Thursday to Saturday. Every course is adjusted for allergies when you tell us at least seventy-two hours ahead; the wine pairing can be swapped for our zero-proof fermentation flight. A twenty percent deposit secures the date and is fully refundable until fourteen days before the dinner.',
-  matColor: '#dfe3dc',
   frameFinish: 'walnut',
 };
 
@@ -20,7 +23,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: '#0b0d10',
 };
 
 export default function Preview() {

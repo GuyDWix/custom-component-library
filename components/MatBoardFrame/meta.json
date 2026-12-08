@@ -11,7 +11,6 @@
     "Plaque title",
     "Price",
     "Plaque note",
-    "Mat color",
     "Frame finish (oak, walnut, ebony, white)"
   ],
   "site_types": [
@@ -34,10 +33,7 @@
     "render": "pass",
     "craft": "pending independent review"
   },
-  "craft_score": 3,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Gallery night: dark slate wall, museum spotlight cone with soft falloff and drifting dust, thin float frame in a deep 3D shadow box, museum-glass reflection that follows the pointer/scroll, clean acrylic plaque set in sans. Dark.",
-  "notes": "2026-11-23: redesigned (batch A) to Gallery night (dark spotlit wall, 3D shadow box, acrylic plaque). Known weakness: the backing and inner box walls are flat CSS shading, and the beam reads faintly in a still; intro and hover were not captured in screenshots."
+  "art_direction": "Gallery night: dark slate wall, museum spotlight cone with soft falloff and drifting dust, thin float frame in a deep 3D shadow box, museum-glass reflection that follows the pointer/scroll, clean acrylic plaque set in sans. Dark."
 }

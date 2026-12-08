@@ -1,9 +1,11 @@
-Create a custom element called "Hotspot Pin Photo". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Hotspot Pin Photo". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: image, image description, pins (position, title, text, link), pin colour, photo caption. Add other settings if they help.
+The site owner must be able to change: image, image description, item count label (the word after the number; leave empty to hide the chip), pins (position, title, text, link, which side the note opens from). Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: photo, item count chip, pin, note card, note title, note text, note link button.
 
 ```tsx
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent } from 'react';
 import styles from './Component.module.css';
 
@@ -15,22 +17,25 @@ export interface HotspotPinPhotoPin {
   title: string;
   text?: string;
   link?: string;
+  /** where the note opens from: 'side' (default), 'top' or 'bottom' of the pin */
+  opensFrom?: 'side' | 'top' | 'bottom';
 }
 
 export interface HotspotPinPhotoProps {
   image?: string;
   imageAlt?: string;
-  caption?: string;
+  /** word shown after the number of pins in the small chip, for example "items"; leave empty to hide the chip */
+  countLabel?: string;
   pins?: HotspotPinPhotoPin[];
-  pinColor?: string;
   className?: string;
 }
 
 export const defaultPins: HotspotPinPhotoPin[] = [
-  { x: 34, y: 58, title: 'Aura Sofa', text: 'Bouclé two-seater in bone white — €1,290', link: 'https://example.com/aura-sofa' },
-  { x: 63, y: 24, title: 'Arc Floor Lamp', text: 'Brushed brass, dimmable — €249' },
-  { x: 79, y: 63, title: 'Terra Coffee Table', text: 'Solid oak, 120 × 60 cm', link: 'https://example.com/terra-coffee-table' },
-  { x: 13, y: 84, title: 'Halo Rug', text: 'Hand-loomed wool, 200 × 300 cm' },
+  { x: 54.8, y: 41.5, title: 'Lacquered Wardrobe', text: 'Floor-to-ceiling handleless doors in matte white — €2,950', link: 'https://example.com/white-wardrobe' },
+  { x: 58.3, y: 81, title: 'Leather Poufs', text: 'Pair, cognac leather — €420' },
+  { x: 50.5, y: 70, title: 'Oak Platform Bed', text: 'Solid oak, linen headboard, 160 × 200 cm — €1,890', link: 'https://example.com/oak-bed', opensFrom: 'top' },
+  { x: 12.4, y: 44.3, title: 'Walk-in Oak Wardrobe', text: 'Integrated LED strip, soft-close drawers' },
+  { x: 87, y: 80.3, title: 'Woven Storage Basket', text: 'Hand-woven rattan, 40 cm — €79', link: 'https://example.com/woven-basket' },
 ];
 
 const hasContent = (pin: HotspotPinPhotoPin) => Boolean(pin.title || pin.text || pin.link);
@@ -39,21 +44,25 @@ const pinLabel = (pin: HotspotPinPhotoPin, index: number) =>
   [pin.title, pin.text].filter(Boolean).join(' — ') || `Pin ${index + 1}`;
 
 export default function HotspotPinPhoto({
-  image = 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&h=1067&q=80',
-  imageAlt = 'Bright living room with a bouclé sofa, a brass floor lamp and oak furniture',
-  caption = 'The autumn lookbook · photographed at Studio Nordheim',
+  image = 'https://static.wixstatic.com/media/11062b_9be2d47ecfb542d5b88f6562ad1b9639~mv2.jpg/v1/fill/w_1920,h_1076,al_c,q_90,usm_0.66_1.00_0.01,enc_avif,quality_auto/Modern%20Bedroom%20Design.jpg',
+  imageAlt = 'Modern bedroom with an oak platform bed, a glass pendant lamp, leather poufs and a built-in oak wardrobe',
+  countLabel = 'items',
   pins = defaultPins,
-  pinColor = '#dc4b2f',
   className,
 }: HotspotPinPhotoProps) {
   const [open, setOpen] = useState<number | null>(null);
   const [reduced, setReduced] = useState(false);
   const [inView, setInView] = useState(true);
+  const [entered, setEntered] = useState(false);
+  // the note that is on screen: it stays a moment after closing so it can fold back into its pin
+  const [shown, setShown] = useState<number | null>(null);
   const uid = useId();
   const noteId = `${uid}-note`;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const pinRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const lastPin = useRef<HotspotPinPhotoPin | undefined>(undefined);
+  const depth = useRef({ tx: 0, ty: 0, x: 0, y: 0, raf: 0 });
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -66,10 +75,91 @@ export default function HotspotPinPhoto({
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.05 });
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        if (entry.intersectionRatio >= 0.3) setEntered(true);
+      },
+      { threshold: [0.05, 0.3] },
+    );
     io.observe(root);
     return () => io.disconnect();
   }, []);
+
+  if (open !== null && shown !== open) setShown(open);
+  const leaving = open === null && shown !== null && !reduced;
+  const noteIndex = open !== null ? open : leaving ? shown : null;
+
+  useEffect(() => {
+    if (open !== null || shown === null) return;
+    const timer = window.setTimeout(() => setShown(null), reduced ? 0 : 320);
+    return () => window.clearTimeout(timer);
+  }, [open, shown, reduced]);
+
+  // Work out where the pin sits relative to the note so the note can grow out of the pin.
+  const noteRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (!el || noteIndex === null) return;
+      const pinEl = pinRefs.current[noteIndex];
+      if (!pinEl) return;
+      const nr = el.getBoundingClientRect();
+      const pr = pinEl.getBoundingClientRect();
+      const cx = pr.left + pr.width / 2 - nr.left;
+      const cy = pr.top + pr.height / 2 - nr.top;
+      // the note starts as a small glass disc at the end of the line (the point of the note nearest the pin)
+      const half = 14;
+      const sx = Math.min(Math.max(cx, half), Math.max(nr.width - half, half));
+      const sy = Math.min(Math.max(cy, half), Math.max(nr.height - half, half));
+      el.style.setProperty('--ct', `${Math.max(sy - half, 0)}px`);
+      el.style.setProperty('--cb', `${Math.max(nr.height - sy - half, 0)}px`);
+      el.style.setProperty('--cl', `${Math.max(sx - half, 0)}px`);
+      el.style.setProperty('--cr', `${Math.max(nr.width - sx - half, 0)}px`);
+    },
+    [noteIndex],
+  );
+
+  // Depth: the photo and the glass layers shift a little against the mouse; eased, no re-render.
+  useEffect(() => {
+    const d = depth.current;
+    return () => window.cancelAnimationFrame(d.raf);
+  }, []);
+
+  const runDepth = () => {
+    const d = depth.current;
+    if (d.raf) return;
+    const step = () => {
+      d.x += (d.tx - d.x) * 0.12;
+      d.y += (d.ty - d.y) * 0.12;
+      const el = rootRef.current;
+      if (el) {
+        el.style.setProperty('--mx', d.x.toFixed(3));
+        el.style.setProperty('--my', d.y.toFixed(3));
+      }
+      if (Math.abs(d.tx - d.x) > 0.002 || Math.abs(d.ty - d.y) > 0.002) {
+        d.raf = window.requestAnimationFrame(step);
+      } else {
+        d.raf = 0;
+      }
+    };
+    d.raf = window.requestAnimationFrame(step);
+  };
+
+  const onRootPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (reduced || event.pointerType === 'touch') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const d = depth.current;
+    d.tx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
+    d.ty = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+    runDepth();
+  };
+
+  const onRootPointerLeave = () => {
+    const d = depth.current;
+    d.tx = 0;
+    d.ty = 0;
+    runDepth();
+  };
 
   const toggle = (index: number) =>
     setOpen((prev) => (prev === index ? null : hasContent(pins[index]) ? index : prev));
@@ -109,27 +199,41 @@ export default function HotspotPinPhoto({
     pinRefs.current[(from + dir + pins.length * 2) % pins.length]?.focus();
   };
 
-  const active = open !== null ? pins[open] : undefined;
+  const active = noteIndex !== null ? pins[noteIndex] : undefined;
   const showNote = active !== undefined && hasContent(active);
+  if (active) lastPin.current = active;
+  const focusPin = lastPin.current;
+  // spotlight: while a note is open the photo eases in toward the pin and the rest of the photo softens
+  const spotlightOn = open !== null && showNote;
 
-  let side = 'right';
-  let vpos = 'mid';
-  if (active) {
-    side = active.x > 56 ? 'left' : 'right';
-    vpos = active.y > 66 ? 'above' : active.y < 34 ? 'below' : 'mid';
-  }
-  const anchorClass = [
-    styles.anchor,
-    styles[`anchor${side === 'left' ? 'Left' : 'Right'}`],
-    styles[`anchor${vpos === 'above' ? 'Above' : vpos === 'below' ? 'Below' : 'Mid'}`],
+  // Notes open beside their pin, or from the top or bottom of it when the pin asks for that.
+  const side = active && active.x > 56 ? 'left' : 'right';
+  const vpos = active ? (active.y > 66 ? 'above' : active.y < 34 ? 'below' : 'mid') : 'mid';
+  const openUp = active?.opensFrom === 'top';
+  const openDown = !openUp && active?.opensFrom === 'bottom';
+
+  const anchorClass = openUp
+    ? [styles.anchor, styles.anchorUp].join(' ')
+    : openDown
+    ? [styles.anchor, styles.anchorDown].join(' ')
+    : [
+        styles.anchor,
+        side === 'left' ? styles.anchorLeft : styles.anchorRight,
+        vpos === 'above' ? styles.anchorAbove : vpos === 'below' ? styles.anchorBelow : styles.anchorMid,
+      ].join(' ');
+  const connectorClass = [
+    styles.connector,
+    openUp ? styles.connectorUp : openDown ? styles.connectorDown : side === 'left' ? styles.connectorLeft : styles.connectorRight,
+  ].join(' ');
+
+  const waiting = !entered && !reduced;
+  const rootClass = [
+    styles.root,
+    waiting ? styles.waiting : '',
+    !inView ? styles.paused : '',
+    reduced ? styles.still : '',
+    className,
   ]
-    .filter(Boolean)
-    .join(' ');
-  const originX = side === 'left' ? 'right' : 'left';
-  const originY = vpos === 'above' ? 'bottom' : vpos === 'below' ? 'top' : 'center';
-  const origin = `${originX} ${originY}`;
-
-  const rootClass = [styles.root, !inView ? styles.paused : '', reduced ? styles.still : '', className]
     .filter(Boolean)
     .join(' ');
 
@@ -137,19 +241,44 @@ export default function HotspotPinPhoto({
     <div
       ref={rootRef}
       className={rootClass}
-      style={{ '--hp-accent': pinColor } as CSSProperties}
       onPointerDown={onRootPointerDown}
+      onPointerMove={onRootPointerMove}
+      onPointerLeave={onRootPointerLeave}
       onKeyDown={onRootKeyDown}
       onBlur={onRootBlur}
     >
       <figure className={styles.frame}>
         <div className={styles.photoArea}>
-          {image ? (
-            <img className={styles.photo} src={image} alt={imageAlt} draggable={false} />
-          ) : (
-            <span className={styles.photoEmpty} aria-hidden="true" />
-          )}
+          <div className={styles.photoClip}>
+            <div className={styles.photoDepth}>
+              {image ? (
+                <img
+                  className={[styles.photo, spotlightOn ? styles.photoZoom : ''].filter(Boolean).join(' ')}
+                  style={focusPin ? { transformOrigin: `${focusPin.x}% ${focusPin.y}%` } : undefined}
+                  src={image}
+                  alt={imageAlt}
+                  draggable={false}
+                />
+              ) : (
+                <span className={styles.photoEmpty} aria-hidden="true" />
+              )}
+            </div>
+            {showNote && active && (
+              <span
+                className={[styles.spotlight, leaving ? styles.spotlightLeaving : ''].filter(Boolean).join(' ')}
+                style={{ '--px': active.x, '--py': active.y } as CSSProperties}
+                aria-hidden="true"
+              />
+            )}
+          </div>
           <span className={styles.keyline} aria-hidden="true" />
+
+          {countLabel && pins.length > 0 && (
+            <div className={styles.chip}>
+              <span className={styles.chipNumber}>{pins.length}</span>
+              <span>{countLabel}</span>
+            </div>
+          )}
 
           {pins.map((pin, index) => (
             <div
@@ -172,6 +301,12 @@ export default function HotspotPinPhoto({
               >
                 <span className={styles.halo} aria-hidden="true" />
               </button>
+              {open === index && showNote && (
+                <span
+                  className={connectorClass}
+                  aria-hidden="true"
+                />
+              )}
             </div>
           ))}
 
@@ -181,38 +316,37 @@ export default function HotspotPinPhoto({
               style={{ '--px': active.x, '--py': active.y } as CSSProperties}
               data-note="true"
             >
-              <div className={styles.note} id={noteId} style={{ transformOrigin: origin }}>
-                {active.title && <p className={styles.noteTitle}>{active.title}</p>}
-                {active.text && <p className={styles.noteText}>{active.text}</p>}
-                {active.link && (
-                  <a
-                    className={styles.noteLink}
-                    href={active.link}
-                    aria-label={active.title ? `${active.title} — open the page` : 'Open the page'}
-                  >
-                    <svg className={styles.noteLinkIcon} viewBox="0 0 12 12" aria-hidden="true">
-                      <path
-                        d="M2.4 9.6 9.6 2.4M4.2 2.4h5.4v5.4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </a>
-                )}
+              <div
+                ref={noteRef}
+                className={[styles.note, leaving ? styles.noteLeaving : ''].filter(Boolean).join(' ')}
+                id={noteId}
+              >
+                <div className={styles.noteBody}>
+                  {active.title && <p className={styles.noteTitle}>{active.title}</p>}
+                  {active.text && <p className={styles.noteText}>{active.text}</p>}
+                  {active.link && (
+                    <a
+                      className={styles.noteLink}
+                      href={active.link}
+                      aria-label={active.title ? `${active.title} — open the page` : 'Open the page'}
+                    >
+                      <svg className={styles.noteLinkIcon} viewBox="0 0 12 12" aria-hidden="true">
+                        <path
+                          d="M2.4 9.6 9.6 2.4M4.2 2.4h5.4v5.4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           )}
         </div>
-
-        {caption && (
-          <figcaption className={styles.captionRow}>
-            <span className={styles.captionTick} aria-hidden="true" />
-            <span className={styles.caption}>{caption}</span>
-          </figcaption>
-        )}
       </figure>
     </div>
   );
@@ -221,31 +355,20 @@ export default function HotspotPinPhoto({
 
 ```css
 .root {
-  --hp-accent: #dc4b2f;
-  --hp-stage: #f1ece1;
-  --hp-frame: rgba(62, 48, 39, 0.14);
-  --hp-paper: #fbf6ec;
-  --hp-ink: #3e3027;
-  --hp-muted: #7d6a5b;
-  --hp-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hp-font: 'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --hp-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --hp-spring: cubic-bezier(0.24, 1.3, 0.32, 1);
-  --hp-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
   container-type: inline-size;
-  padding: 14px;
-  border-radius: 18px;
-  border: 1px solid var(--hp-frame);
-  background: var(--hp-stage);
-  color: var(--hp-ink);
+  color: #3e3027;
   font-family: var(--hp-font);
 }
 
 .root ::selection {
-  background: color-mix(in srgb, var(--hp-accent) 26%, transparent);
+  background: color-mix(in srgb, #dc4b2f 26%, transparent);
 }
 
 .frame {
@@ -259,6 +382,19 @@ export default function HotspotPinPhoto({
   /* no clipping: notes may reach past the photo edge when a pin sits close to it */
 }
 
+.photoClip {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.photoDepth {
+  position: absolute;
+  inset: 0;
+  transform: translate(calc(var(--mx, 0) * -4px), calc(var(--my, 0) * -4px)) scale(1.02);
+}
+
 .photo {
   position: absolute;
   inset: 0;
@@ -267,6 +403,57 @@ export default function HotspotPinPhoto({
   object-fit: cover;
   border-radius: 10px;
   filter: saturate(0.92) contrast(1.03);
+  transition:
+    transform 1s var(--hp-ease-out),
+    transform-origin 0.8s var(--hp-ease-out);
+}
+
+.photoZoom {
+  transform: scale(1.03);
+}
+
+/* the rest of the photo softens and dims around the open pin; the pin's own spot stays clear and a touch brighter */
+.spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
+    rgba(255, 255, 255, 0.16) 0,
+    rgba(255, 255, 255, 0) 80px,
+    rgba(20, 15, 10, 0.22) 280px
+  );
+  -webkit-backdrop-filter: blur(0.75px);
+  backdrop-filter: blur(0.75px);
+  -webkit-mask-image: radial-gradient(
+    circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
+    transparent 70px,
+    #000 250px
+  );
+  mask-image: radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%), transparent 70px, #000 250px);
+  pointer-events: none;
+  animation: hp-spot-in 0.7s var(--hp-ease-out) both;
+}
+
+.spotlightLeaving {
+  animation: hp-spot-out 0.3s ease-in forwards;
+}
+
+@keyframes hp-spot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hp-spot-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 .photoEmpty {
@@ -274,7 +461,7 @@ export default function HotspotPinPhoto({
   inset: 0;
   border-radius: 10px;
   background-color: #ece5d8;
-  background-image: radial-gradient(color-mix(in srgb, var(--hp-ink) 8%, transparent) 1px, transparent 1.4px);
+  background-image: radial-gradient(color-mix(in srgb, #3e3027 8%, transparent) 1px, transparent 1.4px);
   background-size: 16px 16px;
 }
 
@@ -282,8 +469,8 @@ export default function HotspotPinPhoto({
   position: absolute;
   inset: 10px;
   z-index: 1;
-  border: 1px solid rgba(255, 253, 248, 0.55);
-  border-radius: 6px;
+  border: 1px solid #ffffff;
+  border-radius: 16px;
   pointer-events: none;
 }
 
@@ -297,7 +484,7 @@ export default function HotspotPinPhoto({
   margin-block-start: -22px;
   margin-inline-start: -22px;
   animation: hp-arrive 0.6s var(--hp-ease-out) backwards;
-  animation-delay: calc(180ms + var(--i) * 110ms);
+  animation-delay: calc(0.21s + var(--px) * 0.0107s);
 }
 
 @keyframes hp-arrive {
@@ -323,6 +510,7 @@ export default function HotspotPinPhoto({
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  transform: translate(calc(var(--mx, 0) * 2px), calc(var(--my, 0) * 2px));
 }
 
 .halo {
@@ -332,84 +520,113 @@ export default function HotspotPinPhoto({
   pointer-events: none;
 }
 
+/* soft ripple behind the pin: one calm pulse, no glow */
 .halo::before {
   content: '';
   position: absolute;
-  inset: 15%;
+  inset: 18%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--hp-accent) 55%, transparent), transparent 72%);
-  animation: hp-breathe 3.4s ease-in-out infinite;
+  background: rgba(255, 255, 255, 0.4);
+  opacity: 0;
+  animation: hp-ripple 3s var(--hp-ease-out) infinite;
 }
 
+@keyframes hp-ripple {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+/* glass edge: a 1px gradient line, bright in some places and clear in others */
 .halo::after {
   content: '';
   position: absolute;
-  inset: 30%;
+  inset: 0;
+  margin: auto;
+  inline-size: 28px;
+  block-size: 28px;
+  box-sizing: border-box;
   border-radius: 50%;
-  border: 1.5px solid var(--hp-accent);
-  opacity: 0;
-  animation: hp-ring 3.4s var(--hp-ease-out) infinite;
+  padding: 1px;
+  background: linear-gradient(
+    calc(140deg + var(--mx, 0) * 30deg),
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.25) 38%,
+    rgba(255, 255, 255, 0) 55%,
+    rgba(255, 255, 255, 0.7) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  transition: transform 0.4s var(--hp-spring);
 }
 
-@keyframes hp-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  50% {
-    transform: scale(1.22);
-    opacity: 0.9;
-  }
+.pin:hover .halo::after,
+.pinOpen .halo::after {
+  transform: scale(1.12);
 }
 
-@keyframes hp-ring {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.6;
-  }
-  70% {
-    opacity: 0;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
+/* the pin itself: a translucent white ring around a solid inner dot */
+.pin::before,
 .pin::after {
   content: '';
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: 16px;
-  block-size: 16px;
-  margin-block-start: -8px;
-  margin-inline-start: -8px;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--hp-accent) 45%, white), var(--hp-accent) 62%);
-  box-shadow:
-    0 0 0 2px rgba(255, 253, 248, 0.92),
-    0 2px 8px color-mix(in srgb, var(--hp-ink) 40%, transparent);
   transition:
-    transform 0.35s var(--hp-ease-out),
-    box-shadow 0.35s var(--hp-ease-out);
+    transform 0.4s var(--hp-spring),
+    background-color 0.25s var(--hp-ease-out),
+    border-color 0.25s var(--hp-ease-out);
+}
+
+.pin::before {
+  inline-size: 28px;
+  block-size: 28px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08));
+  -webkit-backdrop-filter: blur(7px) saturate(1.3);
+  backdrop-filter: blur(7px) saturate(1.3);
+  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.22);
+}
+
+.pin::after {
+  inline-size: 8px;
+  block-size: 8px;
+  background-color: #ffffff;
+}
+
+.pin:hover::before {
+  transform: scale(1.12);
 }
 
 .pin:hover::after {
+  transform: scale(1.2);
+}
+
+.pinOpen::before,
+.pinOpen:hover::before {
+  transform: scale(1.12);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.16));
+}
+
+.pinOpen::after,
+.pinOpen:hover::after {
   transform: scale(1.3);
 }
 
-.pinOpen::after {
-  transform: scale(1.4);
-  box-shadow:
-    0 0 0 2px rgba(255, 253, 248, 0.95),
-    0 0 0 6px color-mix(in srgb, var(--hp-accent) 32%, transparent),
-    0 3px 10px color-mix(in srgb, var(--hp-ink) 38%, transparent);
-}
-
 .pin:focus-visible {
-  outline: 2px solid var(--hp-accent);
+  outline: 2px solid #dc4b2f;
   outline-offset: 4px;
   border-radius: 50%;
 }
@@ -421,79 +638,254 @@ export default function HotspotPinPhoto({
 }
 
 .anchorRight {
-  inset-inline-start: calc(var(--px) * 1% + 30px);
-  max-inline-size: min(300px, calc(100% - var(--px) * 1% - 44px));
+  inset-inline-start: calc(var(--px) * 1% + 46px);
+  max-inline-size: min(210px, calc(100% - var(--px) * 1% - 60px));
 }
 
 .anchorLeft {
-  inset-inline-end: calc(100% - var(--px) * 1% + 30px);
-  max-inline-size: min(300px, calc(var(--px) * 1% - 44px));
+  inset-inline-end: calc(100% - var(--px) * 1% + 46px);
+  max-inline-size: min(210px, calc(var(--px) * 1% - 60px));
 }
 
+/* the note is placed so a straight line from the pin always meets its side */
 .anchorMid {
   inset-block-start: calc(var(--py) * 1%);
   transform: translateY(-50%);
 }
 
 .anchorBelow {
-  inset-block-start: calc(var(--py) * 1% + 32px);
+  inset-block-start: calc(var(--py) * 1% - 24px);
 }
 
 .anchorAbove {
-  inset-block-start: calc(var(--py) * 1% - 32px);
+  inset-block-start: calc(var(--py) * 1% + 24px);
   transform: translateY(-100%);
 }
 
+/* used only when a side note would cover the corner card: opens below the pin, kept inside the photo */
+.anchorDown {
+  inline-size: min(200px, calc(100% - 24px));
+  inset-block-start: calc(var(--py) * 1% + 46px);
+  inset-inline-start: clamp(
+    max(12px, calc(var(--px) * 1% - 180px)),
+    calc(var(--px) * 1% - 100px),
+    min(calc(100% - 200px), calc(var(--px) * 1% - 20px))
+  );
+}
+
+/* opens above the pin, for pins that ask for it */
+.anchorUp {
+  inline-size: min(200px, calc(100% - 24px));
+  inset-block-end: calc(100% - var(--py) * 1% + 46px);
+  inset-inline-start: clamp(
+    max(12px, calc(var(--px) * 1% - 180px)),
+    calc(var(--px) * 1% - 100px),
+    min(calc(100% - 200px), calc(var(--px) * 1% - 20px))
+  );
+}
+
+/* line from the pin to the note (sits inside the pin's box) */
+.connector {
+  position: absolute;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.95);
+  filter: drop-shadow(0 0 1px rgba(20, 14, 10, 0.4));
+  pointer-events: none;
+  animation: hp-line-in 0.3s var(--hp-ease-out) both;
+}
+
+.connectorRight,
+.connectorLeft {
+  inset-block-start: calc(50% - 0.75px);
+  inline-size: 29px;
+  block-size: 1.5px;
+}
+
+.connectorRight {
+  inset-inline-start: calc(50% + 17px);
+  transform-origin: left center;
+}
+
+.connectorLeft {
+  inset-inline-end: calc(50% + 17px);
+  transform-origin: right center;
+}
+
+.connectorDown {
+  inset-inline-start: calc(50% - 0.75px);
+  inset-block-start: calc(50% + 17px);
+  inline-size: 1.5px;
+  block-size: 29px;
+  transform-origin: center top;
+  animation-name: hp-line-down;
+}
+
+.connectorUp {
+  inset-inline-start: calc(50% - 0.75px);
+  inset-block-end: calc(50% + 17px);
+  inline-size: 1.5px;
+  block-size: 29px;
+  transform-origin: center bottom;
+  animation-name: hp-line-down;
+}
+
+@keyframes hp-line-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hp-line-down {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* the opened note: a light frosted card over a blurred photo */
 .note {
   pointer-events: auto;
   position: relative;
   box-sizing: border-box;
-  padding: 13px 15px 12px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--hp-ink) 10%, transparent);
-  background: var(--hp-paper);
-  box-shadow:
-    0 16px 36px -14px color-mix(in srgb, var(--hp-ink) 42%, transparent),
-    0 4px 12px -6px color-mix(in srgb, var(--hp-ink) 24%, transparent);
-  animation: hp-note-in 0.34s var(--hp-spring) both;
+  padding: 12px 14px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  color: #2b211b;
+  animation: hp-note-in 0.6s cubic-bezier(0.32, 0.72, 0, 1) 0.1s backwards;
 }
 
+/* the note grows out of its pin: it starts as a small glass disc where the line ends, then opens up into the card */
 @keyframes hp-note-in {
   from {
+    clip-path: inset(var(--ct, 0px) var(--cr, 0px) var(--cb, 0px) var(--cl, 0px) round 14px);
+  }
+  to {
+    clip-path: inset(0px 0px 0px 0px round 14px);
+  }
+}
+
+@keyframes hp-note-out {
+  from {
+    clip-path: inset(0px 0px 0px 0px round 14px);
+  }
+  to {
+    clip-path: inset(var(--ct, 0px) var(--cr, 0px) var(--cb, 0px) var(--cl, 0px) round 14px);
+  }
+}
+
+@keyframes hp-body-in {
+  from {
     opacity: 0;
-    transform: scale(0.7);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0);
   }
 }
 
-.note::after {
+.noteLeaving {
+  animation: hp-note-out 0.3s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+.noteBody {
+  animation: hp-body-in 0.4s var(--hp-ease-out) 0.3s backwards;
+}
+
+.noteLeaving .noteBody {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.12s linear;
+}
+
+/* glass edge: 1px gradient line, bright in some places and clear in others */
+.note::after,
+.chip::after {
   content: '';
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
   border-radius: inherit;
-  background-image: var(--hp-noise);
-  opacity: 0.05;
-  mix-blend-mode: multiply;
+  padding: 1px;
+  background: linear-gradient(
+    calc(140deg + var(--mx, 0) * 30deg),
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.3) 35%,
+    rgba(255, 255, 255, 0.05) 60%,
+    rgba(255, 255, 255, 0.85) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
   pointer-events: none;
+}
+
+/* small glass chip in the top-left corner: how many pins there are */
+.chip {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 24px;
+  inset-inline-start: 24px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  block-size: 28px;
+  padding: 2px 14px 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  color: #2b211b;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hp-chip-in 0.7s var(--hp-ease-out) 0.3s backwards;
+}
+
+.chipNumber {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes hp-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .noteTitle {
   margin: 0 0 3px;
   font-size: 15px;
   line-height: 1.3;
-  font-weight: 650;
-  letter-spacing: -0.012em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 .noteText {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--hp-muted);
+  font-size: 13px;
+  line-height: 1.25;
+  color: rgba(43, 33, 27, 0.78);
   font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
 }
@@ -502,13 +894,13 @@ export default function HotspotPinPhoto({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 30px;
-  block-size: 30px;
-  margin-block-start: 10px;
-  border-radius: 9px;
-  border: 1px solid color-mix(in srgb, var(--hp-ink) 14%, transparent);
-  background: color-mix(in srgb, var(--hp-stage) 45%, var(--hp-paper));
-  color: var(--hp-ink);
+  inline-size: 28px;
+  block-size: 28px;
+  margin-block-start: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(43, 33, 27, 0.16);
+  background: rgba(255, 255, 255, 0.5);
+  color: #2b211b;
   transition:
     background-color 0.25s var(--hp-ease-out),
     color 0.25s var(--hp-ease-out),
@@ -516,13 +908,13 @@ export default function HotspotPinPhoto({
 }
 
 .noteLink:hover {
-  background: var(--hp-accent);
-  border-color: var(--hp-accent);
-  color: #fff;
+  background: #2b211b;
+  border-color: #2b211b;
+  color: #ffffff;
 }
 
 .noteLink:focus-visible {
-  outline: 2px solid var(--hp-accent);
+  outline: 2px solid #2b211b;
   outline-offset: 2px;
 }
 
@@ -532,53 +924,88 @@ export default function HotspotPinPhoto({
   block-size: 12px;
 }
 
-.captionRow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 12px 2px 0;
+.waiting .spot,
+.waiting .chip {
+  animation: none;
+  opacity: 0;
 }
 
-.captionTick {
-  flex: none;
-  inline-size: 6px;
-  block-size: 6px;
-  border-radius: 2px;
-  background: var(--hp-accent);
+.still .photo {
+  transition: none;
 }
 
-.caption {
-  font-size: 14px;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
-  color: var(--hp-muted);
+.still .photoDepth,
+.still .pin {
+  transform: none;
 }
 
 .still .spot,
+.still .chip,
+.still .spotlight,
+.still .connector,
+.still .noteBody,
 .still .note {
   animation: none;
 }
 
 .still .halo::before {
   animation: none;
-  opacity: 0.6;
-}
-
-.still .halo::after {
-  animation: none;
   opacity: 0;
 }
 
 .paused .spot,
+.paused .chip,
+.paused .spotlight,
+.paused .connector,
 .paused .halo::before,
-.paused .halo::after,
+.paused .noteBody,
 .paused .note {
   animation-play-state: paused;
+}
+
+@keyframes hp-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hp-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
 @container (width < 34rem) {
   .photoArea {
     aspect-ratio: 4 / 3;
+  }
+
+  .keyline {
+    display: none;
+  }
+
+  .chip {
+    inset-block-start: 14px;
+    inset-inline-start: 14px;
+    block-size: 26px;
+    padding: 2px 12px 0;
+  }
+
+  .spotlight {
+    background: radial-gradient(
+      circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
+      rgba(255, 255, 255, 0.16) 0,
+      rgba(255, 255, 255, 0) 56px,
+      rgba(20, 15, 10, 0.22) 190px
+    );
+    -webkit-mask-image: radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%), transparent 50px, #000 170px);
+    mask-image: radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%), transparent 50px, #000 170px);
   }
 
   .spot {
@@ -588,32 +1015,56 @@ export default function HotspotPinPhoto({
     margin-inline-start: -26px;
   }
 
+  .pin::before,
+  .halo::after {
+    inline-size: 34px;
+    block-size: 34px;
+  }
+
   .pin::after {
-    inline-size: 20px;
-    block-size: 20px;
-    margin-block-start: -10px;
-    margin-inline-start: -10px;
+    inline-size: 10px;
+    block-size: 10px;
   }
 
   .anchorRight,
-  .anchorLeft {
+  .anchorLeft,
+  .anchorDown,
+  .anchorUp {
     inset-inline-start: 12px;
     inset-inline-end: 12px;
     max-inline-size: none;
+    inline-size: auto;
   }
 
   .anchorAbove,
   .anchorMid,
-  .anchorBelow {
+  .anchorBelow,
+  .anchorDown,
+  .anchorUp {
     inset-block-start: auto;
     inset-block-end: 12px;
     transform: none;
   }
 
+  .connector {
+    display: none;
+  }
+
+  /* on phones the note is a card at the bottom: it slides up instead of growing from the pin */
   .note {
-    max-block-size: 55cqi;
+    animation: hp-sheet-in 0.35s var(--hp-ease-out) backwards;
+  }
+
+  .noteLeaving {
+    animation: hp-sheet-out 0.22s ease-in forwards;
+  }
+
+  .noteBody {
+    max-block-size: 52cqi;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(43, 33, 27, 0.3) transparent;
   }
 }
 ```

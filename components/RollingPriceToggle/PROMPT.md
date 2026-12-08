@@ -1,6 +1,8 @@
-Create a custom element called "Rolling Price Toggle". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Rolling Price Toggle". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: options (label, price, billing period, saving badge text, included features one per line), currency symbol, highlight color. Add other settings if they help.
+The site owner must be able to change: options (label, price, billing period, saving text, included features one per line), currency symbol, accent colour (toggle thumb, focus ring), card colour (the card and the saving notch cut into the price panel, they always match), price panel background: solid colour, gradient or image, edited in the Background panel, font: one font for all the text, set on the whole component, every piece follows it, text colours: price, billing period, saving text, feature text, numbers and toggle labels each have their own colour, toggle track and feature lines colours. Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: toggle bar, toggle options, position counter, price panel, price, billing period, saving notch, feature rows.
 
 ```tsx
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -19,7 +21,6 @@ export interface RollingPriceOption {
 export interface RollingPriceToggleProps {
   options?: RollingPriceOption[];
   currency?: string;
-  highlightColor?: string;
   className?: string;
 }
 
@@ -29,42 +30,21 @@ export const defaultOptions: RollingPriceOption[] = [
     price: 14,
     period: 'per month',
     saving: '',
-    features: [
-      'Everyday current account',
-      'Round-up savings pot',
-      'Free cash withdrawals',
-      'Card payments abroad',
-      'Monthly statements',
-    ].join('\n'),
+    features: 'Everyday current account\nRound-up savings pot\nFree cash withdrawals\nCard payments abroad\nMonthly statements',
   },
   {
     label: 'Quarterly',
     price: 39,
     period: 'per quarter',
     saving: 'Save $3 a quarter',
-    features: [
-      'Everyday current account',
-      'Round-up savings pot',
-      'Card payments abroad',
-      'Free cash withdrawals',
-      'Monthly statements',
-      'Spending insights',
-    ].join('\n'),
+    features: 'Everyday current account\nRound-up savings pot\nCard payments abroad\nFree cash withdrawals\nMonthly statements\nSpending insights',
   },
   {
     label: 'Yearly',
     price: 140,
     period: 'per year',
     saving: 'Save $28 a year',
-    features: [
-      'Boosted savings rate',
-      'Card payments abroad',
-      'Round-up savings pot',
-      'Everyday current account',
-      'Free cash withdrawals',
-      'Priority phone support',
-      'Spending insights',
-    ].join('\n'),
+    features: 'Boosted savings rate\nCard payments abroad\nRound-up savings pot\nEveryday current account\nFree cash withdrawals\nPriority phone support\nSpending insights',
   },
 ];
 
@@ -77,6 +57,7 @@ interface Rect {
 interface Ghost extends Rect {
   key: string;
   text: string;
+  num: string;
 }
 interface Pending {
   rects: Map<string, Rect>;
@@ -110,6 +91,8 @@ const cleanPrice = (v: number) => (Number.isFinite(v) ? Math.round(Math.abs(v) *
 const formatPrice = (v: number, decimals: number) =>
   cleanPrice(v).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const HELP = 'Use the left and right arrow keys to switch between options. The price and included features update.';
@@ -117,7 +100,6 @@ const HELP = 'Use the left and right arrow keys to switch between options. The p
 export default function RollingPriceToggle({
   options = defaultOptions,
   currency = '$',
-  highlightColor = '#e2b13c',
   className,
 }: RollingPriceToggleProps) {
   const opts = options.length > 0 ? options : defaultOptions;
@@ -182,9 +164,9 @@ export default function RollingPriceToggle({
       });
       const nextKeys = new Set(lists[next].map((i) => i.key));
       const gone: Ghost[] = [];
-      lists[idx].forEach((i) => {
+      lists[idx].forEach((i, n) => {
         const rect = rects.get(i.key);
-        if (rect && !nextKeys.has(i.key)) gone.push({ key: i.key, text: i.text, ...rect });
+        if (rect && !nextKeys.has(i.key)) gone.push({ key: i.key, text: i.text, num: pad(n + 1), ...rect });
       });
       pending.current = { rects, height: ul.offsetHeight };
       setGhosts(gone);
@@ -273,8 +255,8 @@ export default function RollingPriceToggle({
   };
 
   const rootStyle = {
-    '--rp-gold': highlightColor,
     '--rp-n': widthUnits,
+    '--rp-c': currency.trim().length * 0.66,
     '--rp-opts': opts.length,
     '--rp-i': idx,
     '--rp-rows': Math.ceil(maxFeatures / 2),
@@ -314,22 +296,44 @@ export default function RollingPriceToggle({
             ))}
           </div>
         </div>
+        <span className={styles.counter} aria-hidden="true">
+          {pad(idx + 1)} <span className={styles.counterOf}>/ {pad(opts.length)}</span>
+        </span>
       </div>
 
       <section className={styles.card} aria-labelledby={labelId}>
-        <span className={styles.sheen} aria-hidden="true" />
-        <span className={styles.grain} aria-hidden="true" />
-        <span className={styles.rosette} aria-hidden="true">
-          <span className={styles.ringsA} />
-          <span className={styles.fan} />
-          <span className={styles.turn}>
-            <span className={styles.ringsB} />
-          </span>
-        </span>
-
         <div className={styles.hero}>
-          <span className={styles.rule} aria-hidden="true" />
-          <div className={styles.price} aria-hidden="true">
+          {/* Phones only: invisible stand-in for the notch, so the price always starts below it. */}
+          <span className={styles.savingSpacer} aria-hidden="true">
+            {opts.map((o, oi) =>
+              o.saving ? (
+                <span key={`gap-${oi}`} className={`${styles.savingText} ${styles.savingSizer}`}>
+                  {o.saving}
+                </span>
+              ) : null,
+            )}
+          </span>
+          <div className={styles.priceWrap}>
+          {/* Invisible copies of every option's price block: the tallest sets a fixed panel height. */}
+          {opts.map((o, oi) => (
+            <div key={`size-${oi}`} className={`${styles.priceBlock} ${styles.sizer}`} aria-hidden="true">
+              <div className={styles.price}>
+              <span className={styles.currency}>{currency}</span>
+              <span className={styles.digits}>
+                {texts[oi].split('').map((ch, ci) => (
+                  <span key={ci} className={`${styles.slot} ${/[0-9]/.test(ch) ? styles.slotDigit : styles.slotPunc}`}>
+                    <span className={styles.digit}>{ch}</span>
+                  </span>
+                ))}
+              </span>
+              <span className={styles.side}>
+                <span className={styles.period}>{o.period}</span>
+              </span>
+              </div>
+            </div>
+          ))}
+          <div className={styles.priceBlock} aria-hidden="true">
+          <div className={styles.price}>
             <span className={styles.currency}>{currency}</span>
             <span className={styles.digits}>
               {slots.map((s) => {
@@ -363,25 +367,49 @@ export default function RollingPriceToggle({
               })}
             </span>
             <span className={styles.side}>
-              {current.saving ? (
-                <span key={`s${idx}`} className={styles.saving}>
-                  {current.saving}
-                </span>
-              ) : (
-                <span className={styles.savingGap} />
-              )}
               <span key={`p${idx}`} className={styles.period}>
                 {current.period}
               </span>
             </span>
+          </div>
+          </div>
           </div>
           <p id={labelId} className={styles.sr} aria-live="polite">
             {`${current.label}: ${currency}${priceText} ${current.period}.${current.saving ? ` ${current.saving}.` : ''}`}
           </p>
         </div>
 
+        {/* The notch cut into the price panel's top-right corner. It sits above the panel, not inside it, so its edge stays clean. */}
+        <span className={styles.saving} aria-hidden="true">
+          {/* Invisible copies of every option's saving text: the longest sets one fixed notch size, so it never changes. */}
+          {opts.map((o, oi) =>
+            o.saving ? (
+              <span key={`size-${oi}`} className={`${styles.savingText} ${styles.savingSizer}`}>
+                {o.saving}
+              </span>
+            ) : null,
+          )}
+          {current.saving ? (
+            <span key={`s${idx}`} className={`${styles.savingText} ${styles.savingLive}`}>
+              {current.saving}
+            </span>
+          ) : null}
+        </span>
+
+        <div className={styles.ledgerWrap}>
+        {/* Invisible copies of every option's list: the tallest one sets a fixed height, so the card never changes size. */}
+        {lists.map((l, li) => (
+          <ul key={`size-${li}`} className={`${styles.ledger} ${styles.sizer}`} aria-hidden="true">
+            {l.map((f, i) => (
+              <li key={f.key} className={styles.item}>
+                <span className={styles.tick}>{pad(i + 1)}</span>
+                <span className={styles.text}>{f.text}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
         <ul ref={listRef} id={listId} className={styles.ledger} aria-label={`Included with ${current.label}`}>
-          {feats.map((f) => (
+          {feats.map((f, i) => (
             <li
               key={f.key}
               ref={(el) => {
@@ -391,9 +419,7 @@ export default function RollingPriceToggle({
               className={styles.item}
             >
               <span className={styles.tick} aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
-                  <path d="M3.4 8.4l3 3 6.2-6.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                {pad(i + 1)}
               </span>
               <span className={styles.text}>{f.text}</span>
             </li>
@@ -405,15 +431,12 @@ export default function RollingPriceToggle({
               aria-hidden="true"
               style={{ insetBlockStart: g.y, insetInlineStart: g.x, inlineSize: g.w, blockSize: g.h }}
             >
-              <span className={styles.tick}>
-                <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
-                  <path d="M3.4 8.4l3 3 6.2-6.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
+              <span className={styles.tick}>{g.num}</span>
               <span className={styles.text}>{g.text}</span>
             </li>
           ))}
         </ul>
+        </div>
       </section>
     </div>
   );
@@ -421,52 +444,27 @@ export default function RollingPriceToggle({
 ```
 
 ```css
-@font-face {
-  font-family: 'Manrope';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('./fonts/manrope-latin-wght-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Bricolage Grotesque';
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('./fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
-}
+/* Soft editorial light: white card, wide soft shadow, soft pastel light behind the price, black pill controls. */
 
 .root {
-  --rp-pine: #0e4a3b;
-  --rp-pine-deep: #093227;
-  --rp-mint: #f5fcf8;
-  --rp-mint-deep: #e3f3ea;
-  --rp-slate: #1b2a2f;
-  --rp-slate-soft: #4d6166;
-  --rp-hair: rgba(14, 74, 59, 0.16);
-  --rp-gold: #e2b13c;
-  --rp-gold-ink: #1b2a2f;
-  --rp-font-ui: 'Manrope', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --rp-font-figures: 'Bricolage Grotesque', 'Manrope', 'Helvetica Neue', system-ui, sans-serif;
-  --rp-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
-  --rp-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 .8 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --accent: #0c1d66;
+  --card: #ffffff;
 
   container-type: inline-size;
   box-sizing: border-box;
-  inline-size: 100%;
-  color: var(--rp-slate);
-  font-family: var(--rp-font-ui);
-  accent-color: var(--rp-pine);
-}
-
-@supports (transition-timing-function: linear(0, 1)) {
-  .root {
-    --rp-spring: linear(
-      0, 0.088, 0.285, 0.51, 0.716, 0.877, 0.988, 1.052, 1.08, 1.082, 1.071, 1.053, 1.034, 1.018, 1.006,
-      0.999, 0.994, 0.993, 0.993, 0.995, 0.996, 0.998, 0.999, 1
-    );
-  }
+  position: relative;
+  isolation: isolate;
+  inline-size: 90%;
+  margin-inline: auto;
+  padding: 0;
+  border-radius: 31.7px;
+  background: var(--card);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 30px 80px -30px rgba(0, 0, 0, 0.16);
+  color: #0c1d66;
+  font-family: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  accent-color: var(--accent);
 }
 
 .root *,
@@ -476,33 +474,31 @@ export default function RollingPriceToggle({
 }
 
 .root ::selection {
-  background: var(--rp-pine);
-  color: var(--rp-mint);
+  background: var(--accent);
+  color: #ffffff;
 }
 
-/* ---------- Toggle: hangs over the card's top edge ---------- */
+/* ---------- Top bar: toggle left, position counter right ---------- */
 
 .toggleWrap {
-  --rp-pad: 56px;
-  position: relative;
-  z-index: 3;
-  margin-inline-start: var(--rp-pad);
-  margin-block-end: -34px;
-  inline-size: min(calc(100% - var(--rp-pad)), calc(var(--rp-opts) * 11.5rem));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 21.1px;
+  padding-block-start: 24.6px;
+  padding-inline: 24.6px 35.2px;
 }
 
 .track {
-  padding: 5px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid var(--rp-hair);
-  box-shadow:
-    0 1px 2px rgba(9, 50, 39, 0.06),
-    0 14px 28px -14px rgba(9, 50, 39, 0.28);
+  flex: 0 1 calc(var(--rp-opts) * 10.5rem);
+  min-inline-size: 0;
+  padding: 4.4px;
+  border-radius: 879.1px;
+  background: #e9edfb;
 }
 
 .trackStack {
-  border-radius: 30px;
+  border-radius: 24.6px;
 }
 
 .rail {
@@ -523,11 +519,11 @@ export default function RollingPriceToggle({
   inset-block: 0;
   inset-inline-start: 0;
   inline-size: calc(100% / var(--rp-opts));
-  border-radius: 999px;
-  background: var(--rp-pine);
-  box-shadow: 0 6px 14px -6px rgba(9, 50, 39, 0.55);
+  border-radius: 879.1px;
+  background: var(--accent);
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45);
   transform: translateX(calc(var(--rp-i) * 100%));
-  transition: transform 640ms var(--rp-spring);
+  transition: transform 620ms cubic-bezier(0.34, 1.32, 0.5, 1);
   pointer-events: none;
 }
 
@@ -536,7 +532,7 @@ export default function RollingPriceToggle({
   inset-block-start: 0;
   inline-size: 100%;
   block-size: calc(100% / var(--rp-opts));
-  border-radius: 25px;
+  border-radius: 21.1px;
   transform: translateY(calc(var(--rp-i) * 100%));
 }
 
@@ -544,16 +540,19 @@ export default function RollingPriceToggle({
   position: relative;
   z-index: 1;
   appearance: none;
-  min-block-size: 52px;
+  min-block-size: 42.2px;
   margin: 0;
-  padding-block: 10px;
-  padding-inline: 14px;
+  padding-block: 8.8px;
+  padding-inline: 14.1px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 879.1px;
   background: transparent;
-  color: var(--rp-slate-soft);
-  font: 700 16px/1.2 var(--rp-font-ui);
-  letter-spacing: -0.005em;
+  color: #5b6aa3;
+  font-family: inherit;
+  font-size: 14.1px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   text-align: center;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -562,150 +561,91 @@ export default function RollingPriceToggle({
 }
 
 .option:hover {
-  color: var(--rp-pine);
+  color: #0c1d66;
 }
 
 .optionOn,
 .optionOn:hover {
-  color: #f4fbf7;
+  color: #ffffff;
 }
 
 .option:focus-visible {
-  outline: 3px solid var(--rp-gold);
-  outline-offset: 1px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
-/* ---------- Card ---------- */
+.counter {
+  flex: none;
+  color: #0c1d66;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.counterOf {
+  color: #5f6da5;
+}
+
+/* ---------- Card body ---------- */
 
 .card {
-  --rp-pad: 56px;
+  --rp-pad-top: 14.1px;
+  --rp-pad-side: 24.6px;
+  position: relative;
+  padding-block: var(--rp-pad-top) 40.5px;
+  padding-inline: var(--rp-pad-side);
+}
+
+/* ---------- Hero: price on soft pastel light ---------- */
+
+.hero {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding-block: calc(34px + 64px) 40px;
-  padding-inline: var(--rp-pad);
-  border-radius: 40px;
-  background:
-    radial-gradient(70% 60% at 8% 0%, #ffffff 0%, transparent 70%),
-    linear-gradient(165deg, var(--rp-mint) 0%, var(--rp-mint-deep) 100%);
-  border: 1px solid var(--rp-hair);
-  box-shadow:
-    0 1px 0 #fff inset,
-    0 40px 70px -40px rgba(9, 50, 39, 0.4);
-}
-
-.sheen,
-.grain,
-.rosette {
-  position: absolute;
-  pointer-events: none;
-}
-
-.sheen {
-  inset: 0;
-  z-index: -3;
-  background: radial-gradient(45% 55% at 100% 100%, color-mix(in srgb, var(--rp-pine) 9%, transparent), transparent 70%);
-}
-
-.grain {
-  inset: 0;
-  z-index: -1;
-  opacity: 0.07;
-  background-image: var(--rp-noise);
-  mix-blend-mode: multiply;
-}
-
-/* engraved banknote rosette: two offset ring sets drift into a moire */
-.rosette {
-  inset-block-start: -22cqi;
-  inset-inline-end: -20cqi;
-  z-index: -2;
-  inline-size: 66cqi;
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-
-.ringsA,
-.ringsB,
-.fan {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
-
-.ringsA {
-  background: repeating-radial-gradient(circle at 50% 50%, transparent 0 7px, color-mix(in srgb, var(--rp-pine) 46%, transparent) 7px 8.2px);
-  -webkit-mask-image: radial-gradient(closest-side, #000 20%, rgba(0, 0, 0, 0.55) 62%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 20%, rgba(0, 0, 0, 0.55) 62%, transparent 100%);
-  opacity: 0.5;
-}
-
-.fan {
-  background: repeating-conic-gradient(from 0deg at 50% 50%, color-mix(in srgb, var(--rp-pine) 34%, transparent) 0deg 0.5deg, transparent 0.5deg 3deg);
-  -webkit-mask-image: radial-gradient(closest-side, transparent 24%, #000 34%, #000 52%, transparent 74%);
-  mask-image: radial-gradient(closest-side, transparent 24%, #000 34%, #000 52%, transparent 74%);
-  opacity: 0.32;
-}
-
-.turn {
-  position: absolute;
-  inset: 0;
-  transform: rotate(calc(var(--rp-i) * 47deg));
-  transition: transform 1100ms var(--rp-spring);
-}
-
-.ringsB {
-  transform: translateX(46px);
-  background: repeating-radial-gradient(circle at 50% 50%, transparent 0 7px, color-mix(in srgb, var(--rp-gold) 80%, transparent) 7px 8.2px);
-  -webkit-mask-image: radial-gradient(closest-side, #000 20%, rgba(0, 0, 0, 0.55) 62%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 20%, rgba(0, 0, 0, 0.55) 62%, transparent 100%);
-  opacity: 0.55;
-}
-
-/* ---------- Hero price ---------- */
-
-.hero {
-  --rp-size: min(300px, calc(56cqi / (0.64 * var(--rp-n) + 0.6)));
-  position: relative;
-}
-
-.rule {
-  position: absolute;
-  inset-inline: calc(var(--rp-pad) * -1);
-  inset-block-end: calc(var(--rp-size) * 0.17);
-  block-size: 1px;
-  background: color-mix(in srgb, var(--rp-pine) 24%, transparent);
+  /* Price size and the gap to the panel's bottom-left corner both scale with the component's width. */
+  --rp-fs: min(260px, calc(40cqi / (0.62 * var(--rp-n) + 0.5 + var(--rp-c))));
+  --rp-gap: clamp(18px, 2.4cqi, 28px);
+  display: flex;
+  align-items: flex-end;
+  padding-block: clamp(72px, 11.5cqi, 128px) max(0px, calc(var(--rp-gap) - 0.08 * var(--rp-fs)));
+  padding-inline: var(--rp-gap);
+  border-radius: 22.9px;
+  /* The glow is this panel's own background: one fluid gradient (soft colour points over a
+     colour behind them). Select the price panel and change it in the Background panel. */
+  background-color: #dde1fc;
+  background-image: linear-gradient(180deg, #c1cdfd 0%, #ced6fb 25%, #dde1fc 50%, #e4e5fa 70%, #faf5fb 100%);
 }
 
 .price {
   position: relative;
   display: flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
   flex-wrap: wrap;
   align-items: stretch;
-  column-gap: 0.32em;
-  font-size: var(--rp-size);
+  column-gap: 0.04em;
+  font-size: var(--rp-fs);
   line-height: 1;
-  font-family: var(--rp-font-figures);
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: 'tnum' 1, 'lnum' 1;
-  color: var(--rp-slate);
+  color: #0c1d66;
 }
 
 .currency {
-  align-self: flex-start;
-  margin-block-start: 0.5em;
-  font-size: 0.34em;
-  font-weight: 700;
+  margin-inline-end: -0.04em;
+  font-size: 1em;
+  font-weight: 300;
   line-height: 1;
-  color: var(--rp-pine);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
+  white-space: pre;
 }
 
 .digits {
   display: inline-flex;
   align-items: stretch;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 300;
+  letter-spacing: -0.06em;
 }
 
 .slot {
@@ -719,11 +659,11 @@ export default function RollingPriceToggle({
 }
 
 .slotDigit {
-  inline-size: 0.63em;
+  inline-size: 0.6em;
 }
 
 .slotPunc {
-  inline-size: 0.26em;
+  inline-size: 0.24em;
 }
 
 .slotGone {
@@ -734,17 +674,15 @@ export default function RollingPriceToggle({
 .punc {
   display: block;
   block-size: 1em;
-  padding-block-start: 0.04em;
-  font-weight: 700;
-  color: var(--rp-pine);
+  font-weight: 300;
 }
 
 .window {
   display: block;
   block-size: 1em;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 15%, #000 85%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 15%, #000 85%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
 }
 
 .strip {
@@ -763,63 +701,59 @@ export default function RollingPriceToggle({
 }
 
 .side {
-  --rp-gap: calc(var(--rp-size) * 0.17);
-  flex: 1 1 11rem;
+  flex: 0 1 auto;
   min-inline-size: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  padding-block: calc(var(--rp-gap) + 2px) var(--rp-gap);
-  padding-inline-start: 0.1em;
-  font-family: var(--rp-font-ui);
-  font-size: 16px;
+  justify-content: flex-end;
+  gap: 12.3px;
+  padding-block: calc(var(--rp-fs) * 0.12);
+  padding-inline-start: 0.2em;
+  font-size: 14.1px;
   line-height: 1.2;
   letter-spacing: 0;
 }
 
 .saving {
-  display: inline-block;
-  max-inline-size: 100%;
-  padding-block: 9px;
-  padding-inline: 16px;
-  border-radius: 999px;
-  background: var(--rp-gold);
-  color: var(--rp-gold-ink);
+  display: block;
+  color: #3f4d8c;
   font-size: 15px;
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: 0;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-align: end;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rp-gold-ink) 14%, transparent) inset;
-  transform-origin: left center;
-  animation: rp-pop 760ms var(--rp-spring) 220ms backwards;
 }
 
-.savingGap {
+.savingText {
+  grid-area: 1 / 1;
   display: block;
+  position: relative;
+  margin-inline-start: -4px;
+  text-align: start;
+}
+
+.savingLive {
+  animation: rp-rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 240ms backwards;
+}
+
+.savingSizer {
+  visibility: hidden;
+}
+
+.savingSpacer {
+  display: none;
 }
 
 .period {
   display: block;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  color: var(--rp-slate-soft);
+  font-size: 19.4px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #3f4d8c;
   animation: rp-rise 560ms cubic-bezier(0.2, 0.8, 0.2, 1) 180ms backwards;
-}
-
-@keyframes rp-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.55) rotate(-6deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 @keyframes rp-rise {
@@ -833,7 +767,40 @@ export default function RollingPriceToggle({
   }
 }
 
-/* ---------- Feature ledger ---------- */
+/* ---------- Feature list ---------- */
+
+.priceWrap {
+  display: grid;
+  align-items: stretch;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+
+.priceWrap > * {
+  grid-area: 1 / 1;
+  inline-size: auto;
+}
+
+.priceBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 19.4px;
+}
+
+.ledgerWrap {
+  display: grid;
+  align-items: start;
+}
+
+.ledgerWrap > * {
+  grid-area: 1 / 1;
+}
+
+.sizer {
+  visibility: hidden;
+  pointer-events: none;
+}
 
 .ledger {
   position: relative;
@@ -842,37 +809,35 @@ export default function RollingPriceToggle({
   grid-template-rows: repeat(var(--rp-rows), auto);
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
-  column-gap: 56px;
+  column-gap: 49.3px;
   margin: 0;
-  margin-block-start: 40px;
+  margin-block-start: 8.8px;
   padding: 0;
+  padding-inline: 14.1px;
   list-style: none;
-  border-block-start: 1px solid var(--rp-hair);
 }
 
 .item {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding-block: 17px;
-  border-block-end: 1px solid var(--rp-hair);
-  color: var(--rp-slate);
-  font-size: 18px;
-  font-weight: 600;
+  align-items: baseline;
+  gap: 21.1px;
+  padding-block: 17.6px;
+  border-block-end: 1px solid #dfe4f7;
+  color: #0c1d66;
+  font-size: 17.6px;
+  font-weight: 500;
   line-height: 1.35;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.02em;
 }
 
 .tick {
   flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 24px;
-  block-size: 24px;
-  margin-block-start: 1px;
-  border-radius: 50%;
-  background: var(--rp-pine);
-  color: #eaf8f1;
+  min-inline-size: 19.4px;
+  color: #5f6da5;
+  font-size: 12.3px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .text {
@@ -910,50 +875,131 @@ export default function RollingPriceToggle({
   border: 0;
 }
 
+/* ---------- Saving: plain text in a notch cut into the panel's top-right corner ----------
+   The notch is the card's own white. Two small corner pieces round the panel's edge around it. */
+
+.saving {
+  /* One fixed size: as wide as the longest saving text of any option (small minimum if none). It overlaps the panel by 1px so no edge of the panel shows around it. */
+  position: absolute;
+  inset-block-start: calc(var(--rp-pad-top) - 1px);
+  inset-inline-end: calc(var(--rp-pad-side) - 1px);
+  display: grid;
+  inline-size: fit-content;
+  min-inline-size: 79.2px;
+  max-inline-size: 62%;
+  min-block-size: 34.3px;
+  padding-block: 7px 7.9px;
+  padding-inline: 0 12.3px;
+  background: var(--card);
+}
+
+.saving::before {
+  /* The sloped, rounded left side of the notch. It starts level with the panel's top edge and overlaps the notch by 6px so no seam shows between them. */
+  content: '';
+  position: absolute;
+  inset-block: 1px 0;
+  inset-inline-end: calc(100% - 6px);
+  inline-size: 51px;
+  background: var(--card);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 51 40' preserveAspectRatio='none'><path d='M0 0H51V40H34C28 40 25 37.5 22.5 32L14 9C11.5 2.5 8 0 3 0Z'/></svg>") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 51 40' preserveAspectRatio='none'><path d='M0 0H51V40H34C28 40 25 37.5 22.5 32L14 9C11.5 2.5 8 0 3 0Z'/></svg>") 0 0 / 100% 100% no-repeat;
+}
+
+.saving::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(100% - 1px);
+  inset-inline-end: 0;
+  inline-size: 12px;
+  block-size: 13px;
+  background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--card) 12px);
+}
+
 /* ---------- Narrow containers ---------- */
 
 @container (max-width: 760px) {
-  .toggleWrap {
-    --rp-pad: 24px;
+  /* One column: no reserved space for the longest list, so the bottom gap matches the top gap. */
+  .sizer.ledger {
+    display: none;
   }
 
   .card {
-    --rp-pad: 24px;
-    padding-block: calc(34px + 36px) 20px;
-    border-radius: 32px;
-  }
-
-  .rosette {
-    inset-block-start: -30cqi;
-    inset-inline-end: -34cqi;
-    inline-size: 96cqi;
+    padding-block-end: 35px;
   }
 
   .ledger {
     grid-auto-flow: row;
     grid-template-rows: none;
     grid-template-columns: minmax(0, 1fr);
-    margin-block-start: 28px;
+    margin-block-start: 6px;
   }
 
   .item {
-    font-size: 17px;
-    padding-block: 15px;
+    gap: 20px;
+    font-size: 18px;
+    padding-block: 17px;
   }
 }
 
 @container (max-width: 600px) {
-  .toggleWrap {
-    inline-size: calc(100% - var(--rp-pad));
-    margin-inline-end: var(--rp-pad);
+  .root {
+    border-radius: 28px;
   }
 
+  .toggleWrap {
+    padding-block-start: 14px;
+    padding-inline: 14px;
+  }
+
+  .track {
+    flex-basis: 100%;
+  }
+
+  .counter {
+    display: none;
+  }
+
+  .card {
+    --rp-pad-top: 14px;
+    --rp-pad-side: 14px;
+    padding-block: 14px 35px;
+    padding-inline: 14px;
+  }
+
+  /* Phones: price at the top-left with its period underneath (below the notch), compact panel. */
   .hero {
-    --rp-size: min(34cqi, calc(78cqi / (0.64 * var(--rp-n) + 0.6)));
+    --rp-fs: min(36cqi, calc(74cqi / (0.62 * var(--rp-n) + 0.5 + var(--rp-c))));
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 0 28px;
+    border-radius: 20px;
+  }
+
+  /* Takes the notch's height (and wraps like it), so the price sits just below the notch. */
+  .savingSpacer {
+    display: grid;
+    visibility: hidden;
+    align-self: flex-start;
+    inline-size: fit-content;
+    min-inline-size: 90px;
+    max-inline-size: calc(62% + 17px);
+    min-block-size: 39px;
+    margin-block-end: 12px;
+    padding-block: 8px 9px;
+    padding-inline: 0 14px;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-align: end;
+  }
+
+  .ledger {
+    padding-inline: 8px;
   }
 
   .price {
-    row-gap: 14px;
+    row-gap: 16px;
   }
 
   .side {
@@ -962,18 +1008,74 @@ export default function RollingPriceToggle({
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-start;
-    gap: 10px 14px;
+    gap: 10px 16px;
     padding-block: 0;
     padding-inline-start: 0;
   }
 
-  .rule {
-    inset-block-end: auto;
-    inset-block-start: calc(var(--rp-size) * 0.83);
+  .period {
+    font-size: 19px;
+  }
+
+  .option {
+    font-size: 15px;
+    padding-inline: 8px;
+    overflow-wrap: break-word;
+  }
+}
+
+/* Very narrow: everything shrinks a little so it still fits on one line. */
+@container (max-width: 340px) {
+  .toggleWrap {
+    padding-inline: 10px;
+    padding-block-start: 10px;
+  }
+
+  .track {
+    padding: 4px;
+  }
+
+  .option {
+    min-block-size: 42px;
+    font-size: 13px;
+    padding-inline: 4px;
+    letter-spacing: -0.02em;
+  }
+
+  .card {
+    --rp-pad-top: 10px;
+    --rp-pad-side: 10px;
+    padding-inline: 10px;
+  }
+
+  .saving,
+  .savingSpacer {
+    min-inline-size: 0;
+    max-inline-size: calc(80% + 17px);
+    min-block-size: 34px;
+    padding-block: 6px 7px;
+    padding-inline: 0 10px;
+  }
+
+  .saving .savingText,
+  .savingSpacer .savingText {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .savingSpacer {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .item {
+    gap: 14px;
+    font-size: 16px;
+    padding-block: 14px;
   }
 
   .period {
-    font-size: 20px;
+    font-size: 16px;
   }
 }
 
@@ -997,18 +1099,11 @@ export default function RollingPriceToggle({
   }
 }
 
-@container (min-width: 601px) and (max-width: 760px) {
-  .toggleWrap {
-    inline-size: min(calc(100% - var(--rp-pad)), calc(var(--rp-opts) * 11.5rem));
-  }
-}
-
 /* ---------- Reduced motion: instant, still composed ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .thumb,
   .thumbStack,
-  .turn,
   .strip,
   .slot,
   .option {

@@ -9,8 +9,6 @@
   "owner_settings": [
     "Heading",
     "Steps (title and text)",
-    "Numeral color",
-    "Text color",
     "Show connecting line"
   ],
   "site_types": [
@@ -34,9 +32,6 @@
     "render": "skipped (no screenshots, 2026-11-23 redo; runtime sanity via CDP only)",
     "craft": "skipped (token-saving directive, 2026-11-23)"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
-  "studio2_tested": false,
-  "notes": "2026-11-23: quality redo (Sonnet 5.5) after Guy's 'too much a whole-section, not novel enough' - added wet-ink level-fill with meniscus, cure-and-extrude 3D numerals and a liquid thread with drop. Unverified visually: background-clip:text under preserve-3d may render flat in Safari; digit metrics (GLYPH_TOP/BOTTOM) are tuned to Bodoni Moda. 2026-11-23: composition final round - rebuilt as a zigzag of oversized matte numerals hosting their own text (no list column), S-curve SVG thread between numerals, flat ink with one glint band, body >=16px, long titles shrink to fit before they ever break. Verified only by CDP metrics + a few ad-hoc looks, no shot.sh; untested in Safari/Firefox (background-clip:text under preserve-3d; calc(100cqw - 100%) thread width); RTL not handled."
+  "studio2_tested": false
 }

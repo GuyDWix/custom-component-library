@@ -1,3 +1,6 @@
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/600.css';
+import '@fontsource/instrument-sans/700.css';
 import { useMemo } from 'react';
 import DrawerPullCard from './Component';
 import type { DrawerPullCardProps } from './Component';
@@ -25,8 +28,7 @@ const stage = {
   boxSizing: 'border-box' as const,
   display: 'grid',
   placeItems: 'center',
-  padding: 0,
-  background: '#0f0a06',
+  padding: 'clamp(20px, 4vw, 40px)',
 };
 
 export default function Preview() {
@@ -35,7 +37,7 @@ export default function Preview() {
 
   return (
     <div style={stage}>
-      <div style={{ width: '100%' }}>
+      <div style={{ width: '100%', maxWidth: 960 }}>
         <DrawerPullCard {...(isWorst ? worst : {})} />
       </div>
     </div>

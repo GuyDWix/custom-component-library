@@ -1,0 +1,37 @@
+{
+  "job": "A shelf of book spines for a design portfolio; each book is one project, the book in the middle turns in 3D to show its cover, and the shelf drifts sideways on its own",
+  "name": "MyComponent",
+  "tier": "showpiece",
+  "notes": "2026-12-02: built from the owner's screen recording, restyled from the Victionary and pizza-poster references. Default photos are embedded small black-and-white copies (not links), so the paste may replace them. Colors beyond wall and paper are fixed per book style.",
+  "mobile": "same shelf at 375: fewer books visible, the cover takes most of the width, drag by swipe",
+  "motion": "shelf drifts sideways; each book is a solid 3D box that turns on its vertical axis as it passes the middle, from spine to cover and back, with its thickness visible; leaning books straighten as they come forward; pauses only while dragging, while a keyboard user has focus on it, and off-screen; resumes immediately after a drag or click; reduced-motion: no drifting, still moves instantly on click or arrow keys",
+  "status": "backlog",
+  "category": "media",
+  "site_types": [
+    "portfolio"
+  ],
+  "display_name": "Project Bookshelf",
+  "art_direction": "Near-black wall; spines in cream, olive, vermilion orange, sand and charcoal with dark or cream ink; bold typographic spine treatments; real depth only when a book turns. Wall color and paper color (headline, corner words, cream spines) are the two editable colors; the other spine colors sit on the book styles.",
+  "owner_settings": [
+    "Headline",
+    "Left corner word",
+    "Right corner word",
+    "Projects (name, discipline, year, cover photo, photo description, link)",
+    "Wall color",
+    "Paper color",
+    "Autoplay",
+    "Drift speed",
+    "Leaning books",
+    "Black and white photos"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "drags, swipes, uses the arrow keys or clicks a spine to bring a project to the front; clicks the front cover to open the project",
+  "selectable_parts": [
+    "Headline",
+    "Left corner word",
+    "Right corner word",
+    "Project books",
+    "Cover photo",
+    "Cover caption"
+  ]
+}

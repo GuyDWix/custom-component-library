@@ -1,0 +1,34 @@
+{
+  "job": "An area where the visitor's pointer leaves soft, swirling coloured smoke that billows, curls and slowly fades",
+  "name": "SmokeCursorArea",
+  "tier": "showpiece",
+  "notes": "2026-11-27: first build from the owner's Cursor video. Smoke colour is the smoke part's text colour (see-through colours work too). 2026-11-28: made gentler and more organic (softer push, calmer swirl, slow rise, always slightly see-through).",
+  "mobile": "fills the width at 16:9 (at least 240px tall); a finger drag leaves smoke the same way",
+  "motion": "a real fluid simulation: each movement gently pushes and paints soft, see-through smoke that billows, curls softly at its edges, rises a little like real smoke and thins away; a short puff drifts across when it first comes into view; pauses off-screen (reduced-motion: one still, soft resting cloud)",
+  "status": "built",
+  "category": "ambient",
+  "site_types": [
+    "portfolio",
+    "agency",
+    "music",
+    "brand",
+    "event"
+  ],
+  "display_name": "Smoke Cursor Area",
+  "art_direction": "white area, one soft mint smoke colour, nothing else; the smoke is the hero. Smoke colour and background are styled in the editor",
+  "owner_settings": [
+    "Smoke amount",
+    "Puff size",
+    "How long the smoke lingers",
+    "Swirl",
+    "Push strength",
+    "Intro puff when it comes into view",
+    "Drift on its own when idle"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "moves the mouse (or drags a finger) across the area and the smoke follows; works even when text or images sit on top of the area; purely decorative, so nothing to reach by keyboard",
+  "selectable_parts": [
+    "Area background",
+    "Smoke"
+  ]
+}

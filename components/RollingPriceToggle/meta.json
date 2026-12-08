@@ -4,12 +4,17 @@
   "display_name": "Rolling Price Toggle",
   "category": "controls",
   "tier": "everyday",
-  "job": "A billing or option toggle whose prices roll like odometer digits and whose included-features list reorders to match the choice",
-  "visitor_action": "click/tap or arrow keys to switch options",
+  "job": "A billing or option toggle whose prices roll like odometer digits and whose numbered list of included features reorders to match the choice",
+  "visitor_action": "clicks or taps an option, or uses the arrow keys, to switch",
   "owner_settings": [
-    "Options (label, price, billing period, saving badge text, included features one per line)",
+    "Options (label, price, billing period, saving text, included features one per line)",
     "Currency symbol",
-    "Highlight color"
+    "Accent colour (toggle thumb, focus ring)",
+    "Card colour (the card and the saving notch cut into the price panel, they always match)",
+    "Price panel background: solid colour, gradient or image, edited in the Background panel",
+    "Font: one font for all the text, set on the whole component, every piece follows it",
+    "Text colours: price, billing period, saving text, feature text, numbers and toggle labels each have their own colour",
+    "Toggle track and feature lines colours"
   ],
   "site_types": [
     "business",
@@ -17,23 +22,30 @@
     "store",
     "events"
   ],
-  "mobile": "toggle full width above the price block",
-  "motion": "thumb slides with spring, digits roll to new values, features slide and fade (reduced-motion: instant swap)",
+  "mobile": "toggle full width above the price; position counter hidden; features in one column",
+  "motion": "dark-blue thumb slides with spring, digits roll to new values, numbered features glide and fade (reduced-motion: instant swap)",
   "scores": {
+    "reach": 3,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 2,
-    "reach": 3
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "deferred-to-QA",
-    "craft": "deferred-to-QA"
+    "craft": "deferred-to-QA",
+    "render": "deferred-to-QA"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Savings bank: fresh mint-white card, deep pine toggle thumb, tabular figures in dark slate, small gold saving badge",
-  "notes": "2026-11-23: built, not yet screenshotted (QA sweep pending). Known risk: the hero is an oversized odometer price over an engraved banknote rosette, so the rosette moire may alias at 1x; shared features glide and new ones fade in via the Web Animations API, which falls back to an instant swap where unsupported."
+  "art_direction": "Soft editorial light: white card, smooth lavender-blue to pale-pink gradient behind big dark-blue Inter figures, dark-blue pill toggle, grey hairline rows, saving text in a notch cut into the panel's corner",
+  "selectable_parts": [
+    "Toggle bar",
+    "Toggle options",
+    "Position counter",
+    "Price panel",
+    "Price",
+    "Billing period",
+    "Saving notch",
+    "Feature rows"
+  ]
 }

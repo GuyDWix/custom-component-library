@@ -1,3 +1,8 @@
+import '@fontsource/bricolage-grotesque/400.css';
+import '@fontsource/bricolage-grotesque/600.css';
+import '@fontsource/bricolage-grotesque/800.css';
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/700.css';
 import { useMemo } from 'react';
 import InkSwatchProduct from './Component';
 import type { InkSwatchProductProps } from './Component';
@@ -24,7 +29,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #efece5 0%, #e4e0d6 100%)',
 };
 
 export default function Preview() {

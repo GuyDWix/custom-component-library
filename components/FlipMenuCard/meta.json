@@ -4,38 +4,58 @@
   "display_name": "Flip Menu Card",
   "category": "cards",
   "tier": "everyday",
-  "job": "A menu-item card that flips like a cafe order slip to show ingredients, allergens and a tasting note on the back",
+  "job": "A printed menu-item card that flips to show numbered ingredients, allergens and a chef's note on the back",
   "visitor_action": "click/tap or Enter to flip; flips back the same way",
   "owner_settings": [
     "Photo",
     "Dish name",
+    "Category (shown large behind the name on desktop)",
     "Price",
     "Back-side details (ingredients, allergens, tasting note)",
     "Dietary tags",
-    "Item number"
+    "Photo grid lines",
+    "Zoom on the grid squares (hover on desktop, automatic sweep on phones)",
+    "Ribbon text along the wave behind the card (desktop)",
+    "Ribbon curviness (0 straight to 100 very curvy)",
+    "Number of ribbon waves",
+    "Ribbon height (0 top to 100 bottom)"
   ],
   "site_types": [
     "restaurant",
     "store",
     "events"
   ],
-  "mobile": "tap to flip, back side scrolls if long",
-  "motion": "3D card flip with slight overshoot and shadow shift (reduced-motion: crossfade between faces)",
+  "mobile": "portrait card on phones and narrow columns, landscape card (photo left, name right; back in two columns) on wide desktop columns; tap to flip, back side scrolls if long; on touch screens and wherever the card is in its narrow portrait layout (even with a mouse), while the card is on screen the grid squares zoom one after another, row by row snaking back and forth (about five seconds), then rest about seven seconds and sweep again; pauses off-screen; no ribbon on phones",
+  "motion": "The card drops in, the dish name is written in word by word left to right (longer words take longer), the category rises in behind it on desktop, and the red price disc slaps on, then rocks gently side to side for about four seconds and rests; it rocks again for as long as the card is hovered, and pauses off-screen. The colour photo sits under a 6x6 grid of vermilion rules: the square under the pointer zooms out of the grid like a loupe (it grows to 1.8x over its neighbours, anchored toward the middle so edge squares stay inside, its slice magnified a further 1.25x, no frame, just a soft shadow) and eases back when the pointer moves on. On desktop, a blue wave ribbon behind the card carries the ribbon text, which glides along it for about four seconds once the card is seen and again while the mouse is over the component (rests off-screen). 3D card flip with slight overshoot; the back's sections rise in (reduced-motion: instant zoom, no ripple, crossfade between faces)",
   "scores": {
+    "reach": 2,
     "concept": 2,
-    "usefulness": 3,
     "uniqueness": 2,
-    "reach": 2
+    "usefulness": 3
   },
   "checks": {
     "tsc": "pass",
-    "render": "skipped (Guy 2026-11-23 token saving)",
-    "craft": "skipped (Guy 2026-11-23 token saving)"
+    "craft": "skipped (Guy 2026-11-23 token saving)",
+    "render": "skipped (Guy 2026-11-23 token saving)"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Trattoria order slip as a real object: tomato-red gingham tablecloth, ivory paper slip with perforated top, hand-torn bottom, grease marks and a dog-eared corner, tipped-in taped polaroid, rubber-stamped item number, vinyl price sticker, handwritten name, red reverse side with taped chef's note",
-  "notes": "2026-11-23: composition round 2. Slip rebuilt as a paper object (torn edge, grease, dog-ear, taped polaroid, ink stamp, vinyl sticker, handwritten name fitted so no word breaks mid-word) on a gingham counter with pencil/basil/coffee-ring props; flip = lift, swing, land with cast shadow and pad shift. Not run through shot.sh; builder checked via ad-hoc CDP shots only. Weakness: props hidden under 700px container, flip beats judged only from end-state frames."
+  "art_direction": "A retro printed picnic-menu card, framed in a pink gingham mat on a plain cream page: flat cream card stock with a faint grain, a hairline vermilion outline and a slim solid vermilion sheet offset up-right behind it; the dish photo in colour, large, under hairline vermilion grid rules inside a flat outlined frame, a solid red supermarket sale disc with the price in bold condensed caps (Oswald) and a small raised currency mark; type like a retro picnic menu: the dish name in a slanted retro script (Yellowtail), dietary tags, labels, numbers and allergen pills in bold condensed caps (Oswald), ingredient rows in a narrow serif (Instrument Serif); on desktop the dish category is set huge in soft blue condensed caps behind the name, and a cobalt-blue wave ribbon with cream condensed caps runs behind the card over the tablecloth; the reverse is the same cream card printed in vermilion: numbered ingredient rows on hairline dashed rules with circled numbers, outlined allergen pills, and a ruled box for the chef's note (note body in Instrument Sans for reading); landscape on wide screens",
+  "notes": "2026-11-26: reframed in a torn pink/white gingham mat (was a full tomato-red gingham tablecloth background); removed the coffee stain, pencil and basil-leaf desk props, after owner feedback referencing a hand-drawn picnic-flyer style. 2026-11-26 (later): hand-drawn clean pass, removing grease stains, fold, ruled lines, tape, stacked pad copies, gloss and paper texture; photo now framed by drawn red pen lines and lifts out on hover; price is a flat tag with a drawn ring. 2026-11-26 (third pass): removed the item number stamp and its setting; price became a retro pricing-gun label pinned to the photo's bottom edge; photo now renders as a red line drawing (edge-finding filter, works on any uploaded photo) and reveals on hover, or by itself on touch screens; new setting to turn the line drawing off. 2026-11-26 (fourth pass): line drawing and pen outline removed (owner disliked the drawn look); photo is now a black-and-white grid whose squares turn to colour on hover with a fading trail; paper given a real look on both sides again (grain, tone, edge shading, fold crease), photo back to a white-bordered print. The same setting now turns the grid off. 2026-11-26 (fifth pass): colour holds longer after hover; added a landscape layout for wide desktop columns (each column sized like the portrait card, torn edge and perforations drawn at half scale); price is now a round printed paper sticker instead of the pricing-gun label. 2026-11-26 (sixth pass): card restyled after an owner reference (printed picnic menu): straight-edged flat cream card with a vermilion outline and offset sheet (torn edge, perforations, dog-ear, fold and soft shadows removed); vermilion grid rules on the photo; name in vermilion script; back turned cream and printed like a menu with numbered dashed ingredient rows, outlined allergen pills and a ruled chef's-note box. 2026-11-26 (seventh pass): lettering switched to Mansalva (brush hand) with Calistoga for the price, both Wix catalog faces; the kit preview loads them from Google Fonts because no Fontsource package for them is installed here (Caveat and Oswald dropped). All rules thinned to hairlines; price became a solid red sale disc in cream serif; unused ink filter removed. 2026-11-26 (eighth pass): owner disliked Mansalva and Calistoga; type now follows the owner's picnic-menu reference: Yellowtail script for the dish name, Oswald condensed caps for labels, tags, numbers and the price, Instrument Serif for ingredient rows (Yellowtail and Instrument Serif loaded from Google Fonts in the kit preview; Oswald from the installed Fontsource package). 2026-11-26 (ninth pass): black-and-white removed; hover now zooms the grid square under the pointer; photo given more room (bigger frame, less padding, wider photo column on desktop); on desktop the card sits inside a wider band of gingham tablecloth; setting renamed to photoGrid. 2026-11-26 (tenth pass): zoomed square lost its cream/red frame (soft shadow only); price sticker rocks side to side after landing and on hover; dish name writes itself in on load; new category setting, set huge in soft blue behind the name on the landscape card (long categories wrap). 2026-11-26 (eleventh pass): owner's idea: a Pac-Man-style chomper runs the photo grid leaving a trail of small hand-drawn picnic foods (inline SVG, no emoji), and on desktop the foods scatter after the mouse across the component's stage (kept inside the component, not the whole page); new foodTrail setting; all of it off under reduced motion. 2026-11-26 (twelfth pass): owner found the chomper and food icons too toy-like and off-language: removed; replaced by desktop steam wisps along the mouse path (steam setting) and a wave ribbon behind the card with gliding text (ribbonText setting, wide frame only). 2026-11-26 (thirteenth pass): ribbon made owner-controllable: band and text colours as the two root colour variables (--ribbon, --ribbon-text), ribbon text selectable for typography, and settings for curviness, number of waves and height; new hoverZoom setting turns the square zoom off; phones get a repeating systematic zoom sweep instead of the one-time ripple. 2026-11-26 (fourteenth pass): steam removed at the owner's request (did not blend in), with its setting. 2026-11-26 (fifteenth pass): the automatic zoom sweep now also runs on the narrow portrait card with a mouse (e.g. the gallery's mobile preview), and each square's zoom is a little bigger and longer. Hovering the narrow card with a mouse pauses the sweep so the hover zoom works; the sweep resumes when the mouse leaves.",
+  "selectable_parts": [
+    "Dish photo",
+    "Card outline",
+    "Offset backing sheet",
+    "Photo frame",
+    "Photo grid lines",
+    "Wave ribbon",
+    "Ribbon text",
+    "Dish name",
+    "Category word",
+    "Price sticker",
+    "Dietary tags",
+    "Ingredients list",
+    "Allergens list",
+    "Chef's note"
+  ]
 }

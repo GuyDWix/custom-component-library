@@ -1,3 +1,7 @@
+import '@fontsource/oswald/400.css';
+import '@fontsource/oswald/500.css';
+import '@fontsource/oswald/600.css';
+import '@fontsource/oswald/700.css';
 import { useMemo } from 'react';
 import CalendarLeafEventCard from './Component';
 import type { CalendarLeafEventCardProps } from './Component';
@@ -23,7 +27,6 @@ const stage = {
   display: 'grid',
   placeItems: 'center',
   padding: 'clamp(16px, 4vw, 56px)',
-  background: 'linear-gradient(180deg, #24252b 0%, #17181c 100%)',
 };
 
 export default function Preview() {

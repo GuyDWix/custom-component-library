@@ -19,25 +19,21 @@ export interface DayNightMenuSwitchProps {
   eveningNote?: string;
   dayItems?: DayNightMenuItem[];
   eveningItems?: DayNightMenuItem[];
-  dayColor?: string;
-  dayPaper?: string;
-  eveningColor?: string;
-  eveningGlow?: string;
   className?: string;
 }
 
 export const defaultDayItems: DayNightMenuItem[] = [
-  { name: 'Charred peach & burrata', description: 'Basil oil, toasted pistachio, warm focaccia', price: '$16' },
-  { name: 'Citrus-cured sea bream', description: 'Shaved fennel, blood orange, pink peppercorn', price: '$19' },
-  { name: 'Wild mushroom tartine', description: 'Soft egg, thyme, aged pecorino on sourdough', price: '$15' },
-  { name: 'Saffron risotto', description: 'Roasted lemon, parsley, brown-butter crumb', price: '$21' },
+  { name: 'Peach & burrata', description: 'Basil oil, pistachio', price: '$16' },
+  { name: 'Sea bream crudo', description: 'Fennel, blood orange', price: '$19' },
+  { name: 'Mushroom tartine', description: 'Soft egg, pecorino', price: '$15' },
+  { name: 'Saffron risotto', description: 'Lemon, brown butter', price: '$21' },
 ];
 
 export const defaultEveningItems: DayNightMenuItem[] = [
-  { name: 'Slow-braised short rib', description: 'Black garlic jus, charred shallot, whipped celeriac', price: '$34' },
-  { name: 'Hand-rolled pappardelle', description: 'Duck ragu, orange zest, rosemary, parmesan', price: '$27' },
-  { name: 'Whole roasted cauliflower', description: 'Miso butter, golden raisins, toasted hazelnut', price: '$24' },
-  { name: 'Burnt honey tart', description: 'Cultured cream, smoked sea salt', price: '$12' },
+  { name: 'Braised short rib', description: 'Black garlic jus, celeriac', price: '$34' },
+  { name: 'Pappardelle', description: 'Duck ragu, parmesan', price: '$27' },
+  { name: 'Roast cauliflower', description: 'Miso butter, hazelnut', price: '$24' },
+  { name: 'Burnt honey tart', description: 'Cream, sea salt', price: '$12' },
 ];
 
 // Fixed star field (x and y in % of the sky, size in px, twinkle offset in ms) so the render is deterministic.
@@ -78,18 +74,14 @@ function fitWord(el: HTMLElement) {
 export default function DayNightMenuSwitch({
   dayLabel = 'Lunch',
   eveningLabel = 'Dinner',
-  dayTitle = 'Sunlit plates',
-  eveningTitle = 'Lamplit plates',
-  dayHours = 'Served 12:00 – 15:30',
-  eveningHours = 'Served 18:00 – late',
-  dayNote = 'Terrace tables, long golden light',
-  eveningNote = 'Candles lit at six',
+  dayTitle = 'Sunlit',
+  eveningTitle = 'Lamplit',
+  dayHours = '12:00 – 15:30',
+  eveningHours = '18:00 – late',
+  dayNote = 'Golden-hour terrace',
+  eveningNote = 'Candlelit tables',
   dayItems = defaultDayItems,
   eveningItems = defaultEveningItems,
-  dayColor = '#f6a25c',
-  dayPaper = '#fff1de',
-  eveningColor = '#2a1234',
-  eveningGlow = '#ffb347',
   className,
 }: DayNightMenuSwitchProps) {
   const [evening, setEvening] = useState(false);
@@ -188,10 +180,6 @@ export default function DayNightMenuSwitch({
   };
 
   const rootStyle = {
-    '--dn-day': dayColor,
-    '--dn-paper': dayPaper,
-    '--dn-night': eveningColor,
-    '--dn-glow': eveningGlow,
     '--dn-play': inView ? 'running' : 'paused',
   } as CSSProperties;
 

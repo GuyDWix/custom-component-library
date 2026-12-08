@@ -1,0 +1,91 @@
+.root {
+  container-type: inline-size;
+  inline-size: 1920px;
+  max-inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+  background: #e4e2dc;
+}
+
+.defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+
+.board {
+  position: relative;
+  inline-size: 100%;
+  overflow: visible;
+}
+
+.mover {
+  position: absolute;
+  inline-size: var(--d);
+  aspect-ratio: 1;
+  margin-inline-start: calc(var(--d) / -2);
+  margin-block-start: calc(var(--d) / -2);
+  will-change: transform;
+}
+
+.circle {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #2b2b2b;
+  display: grid;
+  place-items: center;
+}
+
+.letter {
+  position: relative;
+  color: #f1f1ef;
+  font-family: 'Wix Madefor Display', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: calc(var(--d) * 0.3);
+  line-height: 1;
+  user-select: none;
+}
+
+.note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding-inline: 8cqi;
+  text-align: center;
+  color: #2b2b2b;
+  pointer-events: none;
+}
+
+.note p {
+  margin: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.noteTitle,
+.noteSubtitle,
+.noteLink,
+.noteSign {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 400;
+  font-size: max(12px, 1.25cqi);
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+}
+
+.noteDetails {
+  font-family: 'Wix Madefor Display', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: max(12px, 1.2cqi);
+  line-height: 1.25;
+  white-space: pre-wrap;
+}

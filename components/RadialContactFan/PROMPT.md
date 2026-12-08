@@ -1,6 +1,6 @@
-Create a custom element called "Radial Contact Fan". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Radial Contact Fan". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: actions (label, icon, link), main button label, button color, fan direction, heading and note, brass edge color. Add other settings if they help.
+The site owner must be able to change: actions (label, icon, link), main button label, fan direction, heading and note. Add other settings if they help.
 
 ```tsx
 import { useEffect, useId, useRef, useState } from 'react';
@@ -21,8 +21,6 @@ export interface RadialContactFanProps {
   mainLabel?: string;
   heading?: string;
   note?: string;
-  buttonColor?: string;
-  accentColor?: string;
   fanDirection?: RadialContactFanDirection;
   className?: string;
 }
@@ -90,8 +88,6 @@ export default function RadialContactFan({
   mainLabel = 'Contact the desk',
   heading = 'Anything you need, at the front desk.',
   note = 'Hotel Marlowe · open all hours · Rua das Flores 18, Lisbon',
-  buttonColor = '#14213f',
-  accentColor = '#b98b46',
   fanDirection = 'bottom-right',
   className,
 }: RadialContactFanProps) {
@@ -171,19 +167,18 @@ export default function RadialContactFan({
     els[next].focus();
   };
 
-  const rootStyle = { '--rcf-navy': buttonColor, '--rcf-brass': accentColor } as CSSProperties;
   const state = open ? 'true' : 'false';
+  const stageStyle = { '--base': fromTop ? '180deg' : '0deg', '--sign': fromLeft === fromTop ? -1 : 1 } as CSSProperties;
+  const drawStyle = { '--draw': open ? '100deg' : '0deg' } as CSSProperties;
 
   return (
     <div
       ref={rootRef}
       className={[styles.root, className].filter(Boolean).join(' ')}
-      style={rootStyle}
       onKeyDown={onKeyDown}
     >
       <div className={styles.frame}>
         <span className={styles.light} aria-hidden="true" />
-        <span className={styles.grain} aria-hidden="true" />
 
         {(heading || note) && (
           <div className={styles.copy} data-v={fromTop ? 'top' : 'bottom'} data-h={fromLeft ? 'left' : 'right'}>
@@ -192,10 +187,10 @@ export default function RadialContactFan({
           </div>
         )}
 
-        <div className={styles.stage} data-from={fanDirection} data-v={fromTop ? 'top' : 'bottom'}>
+        <div className={styles.stage} data-from={fanDirection} data-v={fromTop ? 'top' : 'bottom'} style={stageStyle}>
           <span className={styles.bloom} data-open={state} aria-hidden="true" />
-          <span className={styles.track} data-open={state} aria-hidden="true" />
-          <span className={styles.ticks} data-open={state} aria-hidden="true" />
+          <span className={styles.track} data-open={state} style={drawStyle} aria-hidden="true" />
+          <span className={styles.ticks} data-open={state} style={drawStyle} aria-hidden="true" />
 
           <span className={styles.mainLabel} data-open={state} aria-hidden="true" onClick={onMainClick}>
             {mainLabel}
@@ -238,7 +233,7 @@ export default function RadialContactFan({
                   <span className={styles.disc} aria-hidden="true">
                     <span className={styles.discBody} />
                     <span className={styles.discGloss} />
-                    <svg className={styles.glyph} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <svg className={styles.glyph} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                       <Glyph name={a.icon} />
                     </svg>
                   </span>
@@ -289,86 +284,34 @@ export default function RadialContactFan({
 ```
 
 ```css
-/* Concierge desk: warm ivory surface, deep navy main disc, brass-edged action discs, satin gloss, soft cast shadows. */
+/* Concierge desk: warm ivory surface, navy glass trigger, hairline chips, one top-left light, expo-out motion. */
 
-@font-face {
-  font-family: 'Concierge Bricolage';
-  src: url('./fonts/bricolage-grotesque-latin-var.woff2') format('woff2');
-  font-weight: 400 800;
-  font-style: normal;
-  font-display: swap;
-}
+/*
+  Geometry (narrow / container >= 760px), inlined so only owner controls are declared:
+  main disc 80 / 104px, action disc 52 / 68px, edge 16 / 40px, anchor (edge + main/2) 56 / 92px,
+  radius clamp(160px, 34cqi, 250px) / clamp(230px, 27cqi, 340px), arc 6..88 / 4..84 deg.
+  JS writes --base, --sign (fan direction), --draw (open), --i, --ri, --f (per action).
+*/
 
-@font-face {
-  font-family: 'Concierge Hanken';
-  src: url('./fonts/hanken.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@property --rcf-draw {
+@property --draw {
   syntax: '<angle>';
   inherits: false;
   initial-value: 0deg;
 }
 
 .root {
-  --rcf-navy: #14213f;
-  --rcf-brass: #b98b46;
-  --rcf-navy-hi: color-mix(in srgb, var(--rcf-navy) 62%, #7f93cf);
-  --rcf-navy-lo: color-mix(in srgb, var(--rcf-navy) 68%, #000);
-  --rcf-brass-hi: color-mix(in srgb, var(--rcf-brass) 45%, #fff3d1);
-  --rcf-brass-lo: color-mix(in srgb, var(--rcf-brass) 62%, #2e1f08);
-  --rcf-ivory: #f6f1e6;
-  --rcf-ivory-hi: #fffdf8;
-  --rcf-ivory-lo: #e8dfca;
-  --rcf-ink: color-mix(in srgb, var(--rcf-navy) 82%, #000);
-  --rcf-muted: color-mix(in srgb, var(--rcf-navy) 66%, var(--rcf-ivory));
-  --rcf-hair: color-mix(in srgb, var(--rcf-brass) 42%, transparent);
-  --rcf-font-display: 'Concierge Bricolage', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --rcf-font-ui: 'Concierge Hanken', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --rcf-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
-  --rcf-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --font-display: 'Bricolage Grotesque', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-ui: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  font-family: var(--rcf-font-ui);
-  color: var(--rcf-ink);
+  font-family: var(--font-ui);
+  color: color-mix(in srgb, #14213f 82%, #000);
   -webkit-tap-highlight-color: transparent;
 }
 
-@supports (transition-timing-function: linear(0, 1)) {
-  .root {
-    --rcf-spring: linear(
-      0,
-      0.14 4%,
-      0.46 9.5%,
-      0.78 15.5%,
-      0.98 21.5%,
-      1.07 27%,
-      1.09 31%,
-      1.06 37%,
-      1.02 44%,
-      0.995 52%,
-      0.99 60%,
-      1.003 74%,
-      1
-    );
-  }
-}
-
 .frame {
-  --md: 80px;
-  --ad: 52px;
-  --edge: 16px;
-  --r: clamp(160px, 34cqi, 250px);
-  --a0: 6;
-  --a1: 88;
-  --cx: calc(var(--edge) + var(--md) / 2);
-  --cy: calc(var(--edge) + var(--md) / 2);
-
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -376,28 +319,24 @@ export default function RadialContactFan({
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   border-radius: clamp(22px, 3.4cqi, 36px);
-  background:
-    radial-gradient(90% 70% at 8% 0%, var(--rcf-ivory-hi) 0%, transparent 62%),
-    linear-gradient(168deg, var(--rcf-ivory) 0%, var(--rcf-ivory-lo) 100%);
+  background: linear-gradient(168deg, #f6f1e6 0%, #e8dfca 100%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--rcf-brass) 22%, transparent),
-    0 1px 2px rgba(20, 24, 40, 0.1),
-    0 24px 60px -24px rgba(20, 24, 40, 0.45);
+    inset 0 0 0 1px color-mix(in srgb, #b98b46 18%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(20, 24, 40, 0.08),
+    0 28px 56px -28px rgba(20, 24, 40, 0.4);
 }
 
-@container (min-width: 760px) {
-  .frame {
-    --md: 104px;
-    --ad: 68px;
-    --edge: 40px;
-    --r: clamp(230px, 27cqi, 340px);
-    --a0: 4;
-    --a1: 84;
-  }
+.frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(90% 70% at 8% 0%, #fffdf8 0%, transparent 62%);
+  pointer-events: none;
 }
 
-.light,
-.grain {
+.light {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -405,14 +344,7 @@ export default function RadialContactFan({
 }
 
 .light {
-  background: radial-gradient(60% 55% at 100% 100%, color-mix(in srgb, var(--rcf-navy) 9%, transparent) 0%, transparent 70%);
-}
-
-.grain {
-  background-image: var(--rcf-noise);
-  background-size: 140px 140px;
-  opacity: 0.07;
-  mix-blend-mode: multiply;
+  background: radial-gradient(60% 55% at 100% 100%, color-mix(in srgb, #14213f 9%, transparent) 0%, transparent 70%);
 }
 
 /* ---------- headline block ---------- */
@@ -421,10 +353,10 @@ export default function RadialContactFan({
   box-sizing: border-box;
   grid-column: 1;
   display: grid;
-  gap: 14px;
+  gap: 16px;
   align-content: start;
-  padding: clamp(24px, 5cqi, 56px);
-  padding-block-end: clamp(8px, 2cqi, 24px);
+  padding: clamp(24px, 4.4cqi, 48px);
+  padding-block-end: clamp(8px, 2cqi, 20px);
   min-inline-size: 0;
 }
 
@@ -437,19 +369,19 @@ export default function RadialContactFan({
   grid-row: 2;
   align-self: end;
   align-content: end;
-  padding-block-end: clamp(24px, 5cqi, 56px);
-  padding-block-start: clamp(8px, 2cqi, 24px);
+  padding-block-end: clamp(24px, 4.4cqi, 48px);
+  padding-block-start: clamp(8px, 2cqi, 20px);
 }
 
 .heading {
   margin: 0;
-  max-inline-size: 11em;
-  font-family: var(--rcf-font-display);
-  font-weight: 700;
-  font-size: clamp(2rem, 6.6cqi, 6rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  color: var(--rcf-ink);
+  max-inline-size: 13em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 4.6cqi, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: color-mix(in srgb, #14213f 82%, #000);
   text-wrap: balance;
   overflow-wrap: normal;
   word-break: normal;
@@ -458,10 +390,11 @@ export default function RadialContactFan({
 .note {
   margin: 0;
   max-inline-size: 30em;
-  font-size: clamp(0.9375rem, 1.5cqi, 1.125rem);
-  line-height: 1.45;
+  font-size: clamp(0.875rem, 1.35cqi, 1rem);
+  line-height: 1.5;
   font-weight: 450;
-  color: var(--rcf-muted);
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, #14213f 66%, #f6f1e6);
   text-wrap: pretty;
 }
 
@@ -469,24 +402,16 @@ export default function RadialContactFan({
 .note::selection,
 .label::selection,
 .mainLabel::selection {
-  background: var(--rcf-brass);
-  color: var(--rcf-navy-lo);
+  background: #b98b46;
+  color: color-mix(in srgb, #14213f 68%, #000);
 }
 
 /* ---------- stage: the fan lives here ---------- */
 
 .stage {
-  --base: 0deg;
-  --sign: -1;
-  --flip: -1;
-  --mfrom: 0deg;
-  --ax: calc(100% - var(--cx));
-  --ay: calc(100% - var(--cy));
-  --lab-x: calc(-100% - var(--md) / 2 - 12px);
-
   position: relative;
   grid-column: 1;
-  min-block-size: calc(var(--r) + var(--ad) / 2 + var(--cy) + 40px);
+  min-block-size: calc(clamp(160px, 34cqi, 250px) + 122px);
 }
 
 .stage[data-v='bottom'] {
@@ -497,45 +422,31 @@ export default function RadialContactFan({
   grid-row: 1;
 }
 
-/* bottom-right: fan rises up and to the left */
-.stage[data-from='bottom-left'] {
-  --base: 0deg;
-  --sign: 1;
-  --flip: 1;
-  --mfrom: 0deg;
-  --ax: var(--cx);
-  --ay: calc(100% - var(--cy));
-  --lab-x: calc(var(--md) / 2 + 12px);
-  --lab-origin: 0% 50%;
+/* the fan's centre sits one anchor in from the stage corner it opens from */
+.bloom,
+.track,
+.ticks,
+.main,
+.mainLabel,
+.arm {
+  inset-inline-start: calc(100% - 56px);
+  inset-block-start: calc(100% - 56px);
 }
 
-.stage[data-from='top-right'] {
-  --base: 180deg;
-  --sign: 1;
-  --flip: 1;
-  --mfrom: 180deg;
-  --ax: calc(100% - var(--cx));
-  --ay: var(--cy);
-  --lab-x: calc(-100% - var(--md) / 2 - 12px);
+:where(.stage[data-from$='left']) :is(.bloom, .track, .ticks, .main, .mainLabel, .arm) {
+  inset-inline-start: 56px;
 }
 
-.stage[data-from='top-left'] {
-  --base: 180deg;
-  --sign: -1;
-  --flip: -1;
-  --mfrom: 180deg;
-  --ax: var(--cx);
-  --ay: var(--cy);
-  --lab-x: calc(var(--md) / 2 + 12px);
-  --lab-origin: 0% 50%;
+:where(.stage[data-v='top']) :is(.bloom, .track, .ticks, .main, .mainLabel, .arm) {
+  inset-block-start: 56px;
 }
 
 @container (min-width: 760px) {
   .copy {
     grid-row: 1;
     align-self: start;
-    max-inline-size: min(66cqi, max(40cqi, calc(100cqi - var(--cx) - var(--r) - var(--ad) / 2 - 30px)));
-    padding-block-end: clamp(24px, 5cqi, 56px);
+    max-inline-size: min(66cqi, max(40cqi, calc(100cqi - clamp(230px, 27cqi, 340px) - 156px)));
+    padding-block-end: clamp(24px, 4.4cqi, 48px);
   }
 
   .copy[data-v='bottom'] {
@@ -545,7 +456,7 @@ export default function RadialContactFan({
   .copy[data-v='top'] {
     grid-row: 1;
     align-self: end;
-    padding-block-start: clamp(24px, 5cqi, 56px);
+    padding-block-start: clamp(24px, 4.4cqi, 48px);
   }
 
   .copy[data-h='left'] {
@@ -556,7 +467,7 @@ export default function RadialContactFan({
   .stage[data-v='top'],
   .stage[data-v='bottom'] {
     grid-row: 1;
-    min-block-size: max(calc(var(--r) + var(--ad) / 2 + var(--cy) + 52px), 36cqi);
+    min-block-size: max(calc(clamp(230px, 27cqi, 340px) + 178px), 36cqi);
   }
 }
 
@@ -574,18 +485,16 @@ export default function RadialContactFan({
 .bloom,
 .track,
 .ticks {
-  inset-inline-start: var(--ax);
-  inset-block-start: var(--ay);
   translate: -50% -50%;
   aspect-ratio: 1;
 }
 
 .bloom {
-  inline-size: calc((var(--r) + var(--ad) / 2 + 30px) * 2);
-  background: radial-gradient(circle at center, var(--rcf-navy-hi) 0%, var(--rcf-navy) 38%, var(--rcf-navy-lo) 100%);
+  inline-size: calc((clamp(160px, 34cqi, 250px) + 56px) * 2);
+  background: radial-gradient(circle at center, #14213f 0%, #14213f 30%, color-mix(in srgb, #14213f 68%, #000) 100%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--rcf-brass) 40%, transparent),
-    0 30px 80px -20px color-mix(in srgb, var(--rcf-navy) 55%, transparent);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 30px 70px -24px color-mix(in srgb, #14213f 60%, transparent);
   scale: 0.04;
   opacity: 0;
   visibility: hidden;
@@ -600,74 +509,68 @@ export default function RadialContactFan({
   opacity: 0.97;
   visibility: visible;
   transition:
-    scale 900ms var(--rcf-spring),
+    scale 800ms cubic-bezier(0.16, 1, 0.3, 1),
     opacity 220ms ease-out,
     visibility 0s;
 }
 
 .track {
-  inline-size: calc(var(--r) * 2);
-  border: 1px solid var(--rcf-brass-hi);
+  inline-size: calc(clamp(160px, 34cqi, 250px) * 2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   box-sizing: border-box;
-  scale: var(--flip) 1;
-  --rcf-draw: 0deg;
-  mask-image: conic-gradient(from var(--mfrom), #000 var(--rcf-draw), transparent var(--rcf-draw));
-  -webkit-mask-image: conic-gradient(from var(--mfrom), #000 var(--rcf-draw), transparent var(--rcf-draw));
-  transition: --rcf-draw 320ms ease-in;
+  scale: var(--sign, -1) 1;
+  mask-image: conic-gradient(from var(--base, 0deg), #000 var(--draw), transparent var(--draw));
+  -webkit-mask-image: conic-gradient(from var(--base, 0deg), #000 var(--draw), transparent var(--draw));
+  transition: --draw 320ms ease-in;
 }
 
 .track[data-open='true'] {
-  --rcf-draw: 100deg;
-  transition: --rcf-draw 1100ms cubic-bezier(0.3, 0.7, 0.2, 1) 180ms;
+  transition: --draw 1000ms cubic-bezier(0.16, 1, 0.3, 1) 120ms;
 }
 
 .ticks {
-  inline-size: calc((var(--r) + var(--ad) / 2 + 22px) * 2);
-  background: repeating-conic-gradient(var(--rcf-brass-hi) 0deg 0.34deg, transparent 0.34deg 2.5deg);
-  scale: var(--flip) 1;
-  --rcf-draw: 0deg;
+  inline-size: calc((clamp(160px, 34cqi, 250px) + 48px) * 2);
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.5) 0deg 0.3deg, transparent 0.3deg 3deg);
+  scale: var(--sign, -1) 1;
   mask-image:
     radial-gradient(closest-side, transparent calc(100% - 10px), #000 calc(100% - 10px)),
-    conic-gradient(from var(--mfrom), #000 var(--rcf-draw), transparent var(--rcf-draw));
+    conic-gradient(from var(--base, 0deg), #000 var(--draw), transparent var(--draw));
   mask-composite: intersect;
   -webkit-mask-image:
     radial-gradient(closest-side, transparent calc(100% - 10px), #000 calc(100% - 10px)),
-    conic-gradient(from var(--mfrom), #000 var(--rcf-draw), transparent var(--rcf-draw));
+    conic-gradient(from var(--base, 0deg), #000 var(--draw), transparent var(--draw));
   -webkit-mask-composite: source-in;
-  opacity: 0.8;
-  transition: --rcf-draw 300ms ease-in;
+  opacity: 0.45;
+  transition: --draw 300ms ease-in;
 }
 
 .ticks[data-open='true'] {
-  --rcf-draw: 100deg;
-  transition: --rcf-draw 1300ms cubic-bezier(0.3, 0.7, 0.2, 1) 340ms;
+  transition: --draw 1200ms cubic-bezier(0.16, 1, 0.3, 1) 240ms;
 }
 
 /* ---------- main disc ---------- */
 
 .main {
   position: absolute;
-  inset-inline-start: var(--ax);
-  inset-block-start: var(--ay);
   translate: -50% -50%;
   z-index: 3;
   box-sizing: border-box;
-  inline-size: var(--md);
-  block-size: var(--md);
+  inline-size: 80px;
+  block-size: 80px;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: none;
-  color: var(--rcf-ivory-hi);
+  color: #fffdf8;
   cursor: pointer;
   touch-action: manipulation;
   outline: none;
 }
 
 .pulse {
-  inset: calc(var(--md) * -0.14);
-  border: 1px solid var(--rcf-brass);
+  inset: -14%;
+  border: 1px solid #b98b46;
   opacity: 0;
   animation: rcfPulse 2600ms cubic-bezier(0.2, 0.6, 0.3, 1) 1200ms 2 both;
 }
@@ -701,21 +604,12 @@ export default function RadialContactFan({
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(
-    from 200deg,
-    var(--rcf-brass-lo),
-    var(--rcf-brass-hi) 14%,
-    var(--rcf-brass) 30%,
-    var(--rcf-brass-lo) 52%,
-    var(--rcf-brass-hi) 74%,
-    var(--rcf-brass) 88%,
-    var(--rcf-brass-lo)
-  );
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0.28));
   box-shadow:
-    0 2px 3px rgba(12, 16, 30, 0.28),
-    0 14px 26px -6px rgba(12, 16, 30, 0.5),
-    0 34px 60px -22px rgba(12, 16, 30, 0.5);
-  transition: scale 420ms var(--rcf-spring);
+    0 1px 2px rgba(12, 16, 30, 0.25),
+    0 12px 24px -8px rgba(12, 16, 30, 0.5),
+    0 28px 48px -24px rgba(12, 16, 30, 0.45);
+  transition: scale 420ms linear(0, 0.32 5%, 0.68 11%, 0.9 18%, 1.02 26%, 1.035 32%, 1.02 40%, 1.006 50%, 1);
 }
 
 .main:active .mainFace {
@@ -725,33 +619,31 @@ export default function RadialContactFan({
 
 .main:focus-visible {
   box-shadow:
-    0 0 0 3px var(--rcf-ivory-hi),
-    0 0 0 6px var(--rcf-navy);
+    0 0 0 3px #fffdf8,
+    0 0 0 6px #14213f;
 }
 
 .mainBody,
 .mainSheen,
 .mainGloss {
   position: absolute;
-  inset: 4px;
+  inset: 1px;
   border-radius: 50%;
 }
 
 .mainBody {
-  background: radial-gradient(120% 120% at 30% 16%, var(--rcf-navy-hi) 0%, var(--rcf-navy) 46%, var(--rcf-navy-lo) 100%);
+  background: radial-gradient(120% 120% at 28% 14%, color-mix(in srgb, #14213f 62%, #7f93cf) 0%, #14213f 52%, color-mix(in srgb, #14213f 68%, #000) 100%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.3),
-    inset 0 -12px 20px rgba(0, 0, 0, 0.34);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.28);
 }
 
 .mainSheen {
-  background:
-    conic-gradient(from 25deg, transparent 0%, rgba(255, 255, 255, 0.15) 11%, transparent 24%, transparent 50%, rgba(255, 255, 255, 0.1) 62%, transparent 76%),
-    repeating-radial-gradient(circle at center, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px);
+  background: conic-gradient(from 30deg, transparent 0%, rgba(255, 255, 255, 0.12) 10%, transparent 22%, transparent 52%, rgba(255, 255, 255, 0.07) 62%, transparent 74%);
 }
 
 .mainGloss {
-  background: radial-gradient(58% 38% at 32% 20%, rgba(255, 255, 255, 0.34), transparent 72%);
+  background: radial-gradient(60% 34% at 34% 14%, rgba(255, 255, 255, 0.2), transparent 75%);
 }
 
 .bell,
@@ -759,11 +651,10 @@ export default function RadialContactFan({
   position: absolute;
   inline-size: 40%;
   block-size: 40%;
-  color: var(--rcf-ivory-hi);
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  color: #fffdf8;
   transition:
-    rotate 620ms var(--rcf-spring),
-    scale 620ms var(--rcf-spring),
+    rotate 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    scale 560ms cubic-bezier(0.16, 1, 0.3, 1),
     opacity 200ms ease-out;
 }
 
@@ -798,37 +689,41 @@ export default function RadialContactFan({
   box-sizing: border-box;
   inline-size: max-content;
   padding: 8px 14px;
-  border-radius: 14px;
-  background: var(--rcf-ivory-hi);
-  border: 1px solid var(--rcf-hair);
-  color: var(--rcf-ink);
-  font-family: var(--rcf-font-ui);
-  font-size: 0.9375rem;
+  border-radius: 999px;
+  background: #fffdf8;
+  border: 1px solid rgba(20, 24, 40, 0.08);
+  color: color-mix(in srgb, #14213f 82%, #000);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
   line-height: 1.2;
   font-weight: 600;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
   text-wrap: balance;
   overflow-wrap: normal;
   word-break: normal;
   hyphens: manual;
   box-shadow:
-    0 1px 2px rgba(20, 24, 40, 0.12),
-    0 10px 22px -10px rgba(20, 24, 40, 0.4);
+    inset 0 1px 0 #fff,
+    0 1px 2px rgba(12, 16, 30, 0.14),
+    0 8px 18px -8px rgba(12, 16, 30, 0.4);
 }
 
 .mainLabel {
   position: absolute;
-  inset-inline-start: var(--ax);
-  inset-block-start: var(--ay);
-  translate: var(--lab-x) -50%;
+  translate: calc(-100% - 52px) -50%;
   z-index: 2;
-  max-inline-size: calc(100cqi - var(--cx) - var(--md) / 2 - 12px - var(--edge));
+  max-inline-size: calc(100cqi - 124px);
   cursor: pointer;
   transition:
     opacity 260ms ease-out 120ms,
-    scale 420ms var(--rcf-spring) 120ms,
+    scale 420ms linear(0, 0.32 5%, 0.68 11%, 0.9 18%, 1.02 26%, 1.035 32%, 1.02 40%, 1.006 50%, 1) 120ms,
     visibility 0s;
-  transform-origin: var(--lab-origin, 100% 50%);
+  transform-origin: 100% 50%;
+}
+
+:where(.stage[data-from$='left']) .mainLabel {
+  translate: 52px -50%;
+  transform-origin: 0% 50%;
 }
 
 .mainLabel[data-open='true'] {
@@ -851,14 +746,11 @@ export default function RadialContactFan({
 }
 
 .arm {
-  --t: calc(var(--a0) + var(--f) * (var(--a1) - var(--a0)));
   position: absolute;
-  inset-inline-start: var(--ax);
-  inset-block-start: var(--ay);
   inline-size: 0;
   block-size: 0;
   z-index: 4;
-  transform: rotate(var(--base));
+  transform: rotate(var(--base, 0deg));
   visibility: hidden;
   transition:
     transform 420ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--ri) * 28ms),
@@ -866,10 +758,10 @@ export default function RadialContactFan({
 }
 
 .arm[data-open='true'] {
-  transform: rotate(calc(var(--base) + var(--sign) * var(--t) * 1deg));
+  transform: rotate(calc(var(--base, 0deg) + var(--sign, -1) * (6 + var(--f, 0) * 82) * 1deg));
   visibility: visible;
   transition:
-    transform 900ms var(--rcf-spring) calc(var(--i) * 65ms),
+    transform 850ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 60ms),
     visibility 0s;
 }
 
@@ -877,22 +769,22 @@ export default function RadialContactFan({
   position: absolute;
   inset-inline-start: 0;
   inset-block-start: 0;
-  inline-size: var(--ad);
-  block-size: var(--ad);
+  inline-size: 52px;
+  block-size: 52px;
   translate: -50% -50%;
   transform: translateY(0);
   transition: transform 380ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--ri) * 28ms);
 }
 
 .reach[data-open='true'] {
-  transform: translateY(calc(var(--r) * -1));
-  transition: transform 640ms cubic-bezier(0.2, 0.9, 0.25, 1) calc(var(--i) * 65ms);
+  transform: translateY(calc(clamp(160px, 34cqi, 250px) * -1));
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 60ms);
 }
 
 .upright {
   position: absolute;
   inset: 0;
-  transform: rotate(calc(var(--base) * -1));
+  transform: rotate(calc(var(--base, 0deg) * -1));
   scale: 0.45;
   opacity: 0;
   transition:
@@ -902,13 +794,13 @@ export default function RadialContactFan({
 }
 
 .upright[data-open='true'] {
-  transform: rotate(calc((var(--base) + var(--sign) * var(--t) * 1deg) * -1));
+  transform: rotate(calc((var(--base, 0deg) + var(--sign, -1) * (6 + var(--f, 0) * 82) * 1deg) * -1));
   scale: 1;
   opacity: 1;
   transition:
-    transform 900ms var(--rcf-spring) calc(var(--i) * 65ms),
-    scale 700ms var(--rcf-spring) calc(var(--i) * 65ms),
-    opacity 160ms ease-out calc(var(--i) * 65ms);
+    transform 850ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 60ms),
+    scale 700ms linear(0, 0.32 5%, 0.68 11%, 0.9 18%, 1.02 26%, 1.035 32%, 1.02 40%, 1.006 50%, 1) calc(var(--i) * 60ms),
+    opacity 160ms ease-out calc(var(--i) * 60ms);
 }
 
 .item {
@@ -920,7 +812,7 @@ export default function RadialContactFan({
   border: 0;
   border-radius: 50%;
   background: none;
-  color: var(--rcf-ink);
+  color: color-mix(in srgb, #14213f 82%, #000);
   text-decoration: none;
   cursor: pointer;
   outline: none;
@@ -933,47 +825,37 @@ export default function RadialContactFan({
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(
-    from 215deg,
-    var(--rcf-brass-lo),
-    var(--rcf-brass-hi) 16%,
-    var(--rcf-brass) 34%,
-    var(--rcf-brass-lo) 54%,
-    var(--rcf-brass-hi) 76%,
-    var(--rcf-brass) 90%,
-    var(--rcf-brass-lo)
-  );
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.35));
   box-shadow:
-    0 1px 2px rgba(12, 16, 30, 0.3),
-    0 10px 18px -6px rgba(12, 16, 30, 0.5);
+    0 1px 2px rgba(12, 16, 30, 0.25),
+    0 8px 16px -6px rgba(12, 16, 30, 0.5);
   transition:
-    scale 360ms var(--rcf-spring),
+    scale 360ms linear(0, 0.32 5%, 0.68 11%, 0.9 18%, 1.02 26%, 1.035 32%, 1.02 40%, 1.006 50%, 1),
     box-shadow 220ms ease-out;
 }
 
 .discBody,
 .discGloss {
   position: absolute;
-  inset: 3px;
+  inset: 1px;
   border-radius: 50%;
 }
 
 .discBody {
-  background: radial-gradient(120% 120% at 32% 18%, var(--rcf-ivory-hi) 0%, var(--rcf-ivory) 52%, var(--rcf-ivory-lo) 100%);
-  box-shadow:
-    inset 0 1px 1px #fff,
-    inset 0 -6px 10px rgba(120, 90, 40, 0.16);
+  background: radial-gradient(120% 120% at 30% 14%, #fffdf8 0%, #f6f1e6 58%, #e8dfca 100%);
+  box-shadow: inset 0 -5px 9px rgba(120, 90, 40, 0.1);
 }
 
 .discGloss {
-  background: radial-gradient(60% 40% at 32% 20%, rgba(255, 255, 255, 0.75), transparent 72%);
+  background: radial-gradient(60% 34% at 34% 14%, rgba(255, 255, 255, 0.6), transparent 75%);
 }
 
 .glyph {
   position: relative;
   inline-size: 46%;
   block-size: 46%;
-  color: var(--rcf-navy);
+  color: #14213f;
+  stroke-width: 1.6;
 }
 
 .item:active .disc {
@@ -983,13 +865,13 @@ export default function RadialContactFan({
 
 .item:focus-visible {
   box-shadow:
-    0 0 0 3px var(--rcf-ivory-hi),
-    0 0 0 6px var(--rcf-navy);
+    0 0 0 3px #fffdf8,
+    0 0 0 6px #14213f;
 }
 
 @media (hover: hover) {
   .item:hover .disc {
-    scale: 1.08;
+    scale: 1.06;
   }
 
   .main:hover .mainFace {
@@ -1000,9 +882,9 @@ export default function RadialContactFan({
 .label {
   position: absolute;
   inset-block-start: 50%;
-  max-inline-size: min(16rem, calc(100cqi - var(--cx) - var(--r) * sin(calc(var(--t) * 1deg)) - var(--ad) / 2 - 24px));
+  max-inline-size: min(16rem, calc(100cqi - 106px - clamp(160px, 34cqi, 250px) * sin((6 + var(--f, 0) * 82) * 1deg)));
   opacity: 0;
-  translate: var(--lx, 0px) -50%;
+  translate: 0px -50%;
   transition:
     opacity 140ms ease-in,
     translate 220ms ease-in;
@@ -1010,20 +892,89 @@ export default function RadialContactFan({
 
 .label[data-side='left'] {
   inset-inline-end: calc(100% + 12px);
-  --lx: 14px;
+  translate: 14px -50%;
 }
 
 .label[data-side='right'] {
   inset-inline-start: calc(100% + 12px);
-  --lx: -14px;
+  translate: -14px -50%;
 }
 
 .label[data-open='true'] {
   opacity: 1;
   translate: 0px -50%;
   transition:
-    opacity 260ms ease-out calc(var(--i) * 65ms + 300ms),
-    translate 560ms var(--rcf-spring) calc(var(--i) * 65ms + 300ms);
+    opacity 260ms ease-out calc(var(--i) * 60ms + 280ms),
+    translate 600ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 60ms + 280ms);
+}
+
+/* ---------- wide geometry ---------- */
+
+@container (min-width: 760px) {
+  .bloom,
+  .track,
+  .ticks,
+  .main,
+  .mainLabel,
+  .arm {
+    inset-inline-start: calc(100% - 92px);
+    inset-block-start: calc(100% - 92px);
+  }
+
+  :where(.stage[data-from$='left']) :is(.bloom, .track, .ticks, .main, .mainLabel, .arm) {
+    inset-inline-start: 92px;
+  }
+
+  :where(.stage[data-v='top']) :is(.bloom, .track, .ticks, .main, .mainLabel, .arm) {
+    inset-block-start: 92px;
+  }
+
+  .bloom {
+    inline-size: calc((clamp(230px, 27cqi, 340px) + 64px) * 2);
+  }
+
+  .track {
+    inline-size: calc(clamp(230px, 27cqi, 340px) * 2);
+  }
+
+  .ticks {
+    inline-size: calc((clamp(230px, 27cqi, 340px) + 56px) * 2);
+  }
+
+  .main {
+    inline-size: 104px;
+    block-size: 104px;
+  }
+
+  .mainLabel {
+    translate: calc(-100% - 64px) -50%;
+    max-inline-size: calc(100cqi - 196px);
+  }
+
+  :where(.stage[data-from$='left']) .mainLabel {
+    translate: 64px -50%;
+  }
+
+  .arm[data-open='true'] {
+    transform: rotate(calc(var(--base, 0deg) + var(--sign, -1) * (4 + var(--f, 0) * 80) * 1deg));
+  }
+
+  .reach {
+    inline-size: 68px;
+    block-size: 68px;
+  }
+
+  .reach[data-open='true'] {
+    transform: translateY(calc(clamp(230px, 27cqi, 340px) * -1));
+  }
+
+  .upright[data-open='true'] {
+    transform: rotate(calc((var(--base, 0deg) + var(--sign, -1) * (4 + var(--f, 0) * 80) * 1deg) * -1));
+  }
+
+  .label {
+    max-inline-size: min(16rem, calc(100cqi - 150px - clamp(230px, 27cqi, 340px) * sin((4 + var(--f, 0) * 80) * 1deg)));
+  }
 }
 
 /* ---------- reduced motion: no arc, actions appear instantly in a row ---------- */
@@ -1056,13 +1007,13 @@ export default function RadialContactFan({
   .fan {
     position: absolute;
     z-index: 4;
-    inset-inline: var(--edge);
+    inset-inline: 16px;
     display: flex;
     flex-wrap: wrap;
     gap: 14px 12px;
     align-items: flex-start;
     justify-content: flex-end;
-    inset-block-end: calc(var(--edge) + var(--md) + 22px);
+    inset-block-end: 118px;
   }
 
   .fan[data-from='bottom-left'],
@@ -1073,7 +1024,7 @@ export default function RadialContactFan({
   .fan[data-from='top-left'],
   .fan[data-from='top-right'] {
     inset-block-end: auto;
-    inset-block-start: calc(var(--edge) + var(--md) + 22px);
+    inset-block-start: 118px;
   }
 
   .arm,
@@ -1122,8 +1073,8 @@ export default function RadialContactFan({
   .disc {
     position: relative;
     inset: auto;
-    inline-size: var(--ad);
-    block-size: var(--ad);
+    inline-size: 52px;
+    block-size: 52px;
   }
 
   .label,
@@ -1137,6 +1088,23 @@ export default function RadialContactFan({
     text-align: center;
     opacity: 1;
     translate: none;
+  }
+
+  @container (min-width: 760px) {
+    .fan {
+      inset-inline: 40px;
+      inset-block-end: 166px;
+    }
+
+    .fan[data-from='top-left'],
+    .fan[data-from='top-right'] {
+      inset-block-start: 166px;
+    }
+
+    .disc {
+      inline-size: 68px;
+      block-size: 68px;
+    }
   }
 }
 ```

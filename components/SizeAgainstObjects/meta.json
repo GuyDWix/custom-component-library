@@ -33,10 +33,7 @@
     "render": "pass (fixes: matte filter region made an opaque box; narrow readout overlapped the plot; product reflection read as a pale column, removed)",
     "craft": "pass (4 after 1 polish round: worst-case labels capped, stronger contact shadow, spring morph verified)"
   },
-  "craft_score": 4,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Product lab: cool pale grey-blue ground with fine blueprint grid, photo product with real contact shadow, graphite technical line drawings with hatching, safety-orange architectural dimension lines, large sans tabular-numeral readout",
-  "notes": "2026-11-23: redesigned (batch A) to Product lab. Product photo is matted (white backdrop keyed out by luminance), so a light, tightly cropped photo works best."
+  "art_direction": "Product lab: cool pale grey-blue ground with fine blueprint grid, photo product with real contact shadow, graphite technical line drawings with hatching, safety-orange architectural dimension lines, large sans tabular-numeral readout"
 }

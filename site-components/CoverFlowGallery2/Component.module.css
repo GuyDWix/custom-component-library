@@ -1,0 +1,457 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: var(--cf-h);
+  overflow: hidden;
+  container-type: inline-size;
+  /* owner colours: Background and Text panels, plus the two shared colours */
+  --accent: #fafaf9;
+  --spotlight: #fff6e8;
+  background: #0d0d0e;
+  color: #fafaf9;
+  font-family: inherit; /* site theme font */
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  outline: none;
+}
+
+/* Holds the stage height in normal flow, so the block keeps its size even
+   when the page builder sets the element's own height to auto. */
+.root::before {
+  content: '';
+  display: block;
+  height: var(--cf-h);
+}
+
+.root:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* ------------------------------- room ---------------------------------- */
+
+.floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  /* Floor: a real colour the owner can change in the Background panel.
+     The fade into the wall is a mask, so it works with any colour. */
+  background-color: #1a1918;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, rgba(0, 0, 0, 0.35) 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 7%, rgba(0, 0, 0, 0.35) 45%, transparent 100%);
+}
+
+.spotTop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.spotFloor {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ------------------------------- stage --------------------------------- */
+
+.stageWrap {
+  position: absolute;
+  inset: 0;
+}
+
+.intro {
+  animation: cf-intro 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.card {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform;
+  outline: none;
+}
+
+/* Photo frame: holds each photo. Its corners, border and shadow show on every
+   photo; its background colour shows when a photo is missing or fails to load. */
+.photoFrame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: #1f1d1c;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  filter: var(--cf-filter);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.reflection {
+  position: absolute;
+  left: 0;
+  overflow: hidden;
+  border-radius: 2px;
+  transform: scaleY(-1);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(0, 0, 0, 0.12) 22%,
+    rgba(0, 0, 0, 0) 46%
+  );
+  mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.5) 0%,
+    rgba(0, 0, 0, 0.12) 22%,
+    rgba(0, 0, 0, 0) 46%
+  );
+}
+
+.reflectionImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: var(--cf-filter) blur(1px);
+}
+
+/* -------------------------------- text --------------------------------- */
+
+.meta {
+  position: absolute;
+  top: var(--cf-pad);
+  left: var(--cf-pad);
+  right: var(--cf-pad);
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  pointer-events: none;
+  transition: opacity var(--cf-dim);
+  animation: cf-fade 800ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+
+/* Counter: its full text style lives here so the Typography panel can read it */
+.counter {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  color: #fafaf9;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.counterTotal {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+.titleWrap {
+  position: absolute;
+  left: var(--cf-pad);
+  right: var(--cf-pad);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity var(--cf-dim);
+}
+
+/* Title: its type lives here so the editor's Typography panel can read and change it */
+.titleMask {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  padding-bottom: 0.08em;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #fafaf9;
+}
+
+/* the outgoing line sits on top of the incoming one without adding height */
+.layerOut {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+
+.titleLayer {
+  display: block;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Caption: same idea, its type lives on the caption itself */
+.captionMask {
+  position: relative;
+  overflow: hidden;
+  margin: 10px 0 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  color: #a8a29e;
+}
+
+.captionLayer {
+  display: block;
+  max-inline-size: 64ch;
+  margin-inline: auto;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.delayed {
+  animation-delay: 60ms;
+}
+
+/* -------------------------------- dots --------------------------------- */
+
+.dots {
+  position: absolute;
+  left: var(--cf-pad);
+  right: var(--cf-pad);
+  bottom: calc(var(--cf-pad) + 10px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  transition: opacity var(--cf-dim);
+}
+
+/* Dot: the line itself, so its Background colour is the dot colour */
+.dot {
+  appearance: none;
+  position: relative;
+  flex: 0 1 auto;
+  height: 1px;
+  padding: 0;
+  border: none;
+  background-color: #fafaf9;
+  cursor: pointer;
+  transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms;
+}
+
+/* a taller invisible hit area, so the 1px line is easy to click */
+.dot::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  bottom: -10px;
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* ------------------------------ full view ------------------------------ */
+
+.full {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+.fullClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: zoom-out;
+  background:
+    radial-gradient(90% 70% at 30% 0%, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, #2b2826 0%, #181615 55%, #0e0d0c 100%);
+}
+
+.fullImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform-origin: 50% 50%;
+  filter: var(--cf-filter);
+}
+
+.fullScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.35) 0%,
+    rgba(0, 0, 0, 0) 22%,
+    rgba(0, 0, 0, 0) 55%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+  transition: opacity 700ms;
+}
+
+.fullMeta {
+  position: absolute;
+  left: var(--cf-pad);
+  right: var(--cf-pad);
+  bottom: calc(var(--cf-pad) + 4px);
+  pointer-events: none;
+}
+
+.fullIndex {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  line-height: 1.4;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e7e5e4;
+  margin-bottom: 14px;
+  animation: cf-fade 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fullTitleMask {
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.fullTitle {
+  margin: 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 100px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: #fafaf9;
+  line-height: 1;
+  animation: cf-inUp 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fullCaption {
+  margin: 14px 0 0;
+  font-family: 'DM Sans', sans-serif;
+  line-height: 1.6;
+  font-size: 13px;
+  color: #e7e5e4;
+  font-weight: 300;
+  animation: cf-fade 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.close {
+  appearance: none;
+  position: absolute;
+  top: calc(var(--cf-pad) - 8px);
+  right: calc(var(--cf-pad) - 8px);
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fafaf9;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: cf-fade 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ------------------------------ narrow ---------------------------------- */
+
+@container (max-width: 1099px) {
+  .fullTitle {
+    font-size: 80px;
+  }
+}
+
+@container (max-width: 699px) {
+  .titleMask {
+    font-size: 32px;
+  }
+  .captionMask,
+  .fullCaption {
+    font-size: 12px;
+  }
+  .fullTitle {
+    font-size: 44px;
+  }
+}
+
+/* ------------------------------ animation ------------------------------ */
+
+.inUp {
+  animation: cf-inUp 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.inDown {
+  animation: cf-inDown 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.outUp {
+  animation: cf-outUp 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.outDown {
+  animation: cf-outDown 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes cf-inUp {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+@keyframes cf-inDown {
+  from { transform: translateY(-105%); }
+  to { transform: none; }
+}
+@keyframes cf-outUp {
+  from { transform: none; }
+  to { transform: translateY(-105%); }
+}
+@keyframes cf-outDown {
+  from { transform: none; }
+  to { transform: translateY(105%); }
+}
+@keyframes cf-fade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes cf-intro {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .root * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -10,9 +10,8 @@
     "Note text",
     "Signature name",
     "Handwriting style",
-    "Ink color",
     "Flourish underline",
-    "Paper tone"
+    "Writing speed"
   ],
   "site_types": [
     "business",
@@ -34,10 +33,7 @@
     "render": "skipped (token-saving directive, 2026-11-23)",
     "craft": "skipped (token-saving directive, 2026-11-23)"
   },
-  "craft_score": null,
   "status": "built",
-  "provenance": "original, built from a concept description",
   "studio2_tested": false,
-  "art_direction": "Fountain-pen letter: cream laid paper, indigo ink with slight thick-thin pressure, faint flourish underline, soft pen-tip shine",
-  "notes": "Glyph letterforms are hand-authored cubic-bezier approximations and were not visually verified this run (render gate skipped); long names shrink to fit, which softens stroke contrast."
+  "art_direction": "Fountain-pen letter: cream laid paper, indigo ink with slight thick-thin pressure, faint flourish underline, soft pen-tip shine"
 }

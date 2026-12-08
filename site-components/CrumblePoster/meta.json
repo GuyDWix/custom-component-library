@@ -1,0 +1,45 @@
+{
+  "job": "A bold typographic poster printed on crumpled paper that scrunches into a ball and opens up as the next poster, each with its own colours",
+  "name": "CrumpledPoster",
+  "tier": "showpiece",
+  "notes": "2026-11-27: first build from the owner's crumpled poster reference, with 3 posters and their own colours. Known weakness: the balled-up state is a shrunken, heavily creased sheet, not a true 3D paper ball. 2026-11-27: after owner feedback, the poster now crumples into a ball in place and opens as the next one, no dots or pause button; paper texture rebuilt from the owner's crumpled-paper photos with wavy edges. 2026-11-27: paper rebuilt as flat angular faces (stacked triangle mesh) with curled edges; the crumple now gathers the outline into a real lumpy ball before opening the next poster. 2026-11-27: the switch is now a quick stop-motion clip instead of a smooth tween, after owner feedback. 2026-11-27: stop motion made much gentler after owner feedback (half crumple, small jumps). 2026-11-27: stop motion sped up (about 18 frames a second) and the mouse-following light removed, after owner feedback. 2026-11-27: full ball again, kept quick and with small turns, after owner feedback. 2026-11-27: switch sped up to about a third of a second. 2026-11-27: switch made light for the browser after owner feedback that it played slowly: each poster's open and balled-up crumple is drawn once as two fixed layers, and the switch only moves, fades and outlines them. 2026-11-27: wrinkles made gentler and less computer-like after owner feedback: rounded crease edges, no tiny facet layer, uneven crinkle across the sheet, a few long folds, softer shading. 2026-11-27: a little more crumple, still soft-edged, after owner feedback. 2026-11-27: switch slowed to about 14 frames a second (just over half a second) after owner feedback that it was now too fast. 2026-11-28: the crumple now ends in a clear round paper ball (smaller, rounder, round light and shade, print faded into the folds) held for three frames; switch slowed to about 12 frames a second, after owner feedback. 2026-11-28: the switch is now a real 3D crumple (hand-written WebGL, no libraries) after the owner shared a reference of a half-crumpled lime poster: big zigzag folds, each plane lit on its own, print kept bright, ending in a round paper ball. The open poster stays the normal page content; the 3D sheet only plays during the switch. 2026-11-28: editor settings after owner request: 3 to 6 posters (extras past 6 are left out), each of the 6 with its own paper and ink colour that the owner can change by selecting that poster; title, paragraph and subtitle fonts and colours change by selecting those parts, and the 3D crumple prints whatever is set; new Crumple speed setting (0.5 slow to 2 fast). 2026-11-29: optional hand control after owner request (off by default): a camera button under the poster; an open hand closing into a fist crumples the paper, and the posters stop changing on their own while the camera is on. Owner chose real hand tracking, so this loads Google's free MediaPipe hand tracker from the web (jsdelivr and Google storage) only after the visitor presses the button: a deliberate exception to the no-libraries rule, and it needs camera access, which a site or editor frame may block. 2026-11-29: camera button made small and sans serif (Inter) after owner feedback. 2026-11-29: camera button set to a white stroke and white text, with font, stroke (border) and fill (background) on real properties so the owner styles them by selecting the camera button; hover and on-state only dim it, so they work with any colours the owner picks.",
+  "mobile": "under 640px wide the poster takes most of the width; tapping crumples it into the next one; text stays at least 12px",
+  "motion": "the first poster opens out of a ball when it scrolls into view; every few seconds the switch plays as a stop-motion clip (11 held frames, under a second, classic stop-motion pace): the poster, printed on a real folding 3D sheet, crumples in big zigzag folds with crisp creases, the bold print breaking and shifting across the planes, then presses into a round paper ball that gives a little hop; the next poster opens out of its own ball the same way; at rest a slow sway; pauses off-screen (reduced motion: posters swap with no crumple or sway; without WebGL a flat crumple plays instead)",
+  "status": "built",
+  "category": "ambient",
+  "site_types": [
+    "event",
+    "portfolio",
+    "agency",
+    "personal"
+  ],
+  "display_name": "Crumpled Poster",
+  "art_direction": "dark page; neon lime, off-white, electric blue, signal red, pink and cream poster papers with black, red, lime, cream and blue ink; Anton condensed capitals and Fraunces serif; crumpled paper modelled on the owner's photos: soft-edged faces that bend into each other, a few long fold lines, calmer and more crinkled patches, gentle grey shadows, wavy edges with curled corners; no visible controls",
+  "owner_settings": [
+    "Posters, 3 to 6 (title, subtitle, paragraph)",
+    "Crumple strength",
+    "Seconds per poster",
+    "Crumple speed",
+    "Area name for screen readers",
+    "Next poster name for screen readers",
+    "Hand control with the camera (on/off)",
+    "Camera button text",
+    "Camera hint text",
+    "Camera off button text"
+  ],
+  "studio2_tested": false,
+  "visitor_action": "watches the posters cycle on their own; clicking or tapping the paper crumples it into the next poster right away; Tab to the poster and press Enter; when the owner turns on hand control, a button under the poster turns on the visitor's camera, and closing an open hand into a fist crumples the paper into the next poster",
+  "selectable_parts": [
+    "Poster 1",
+    "Poster 2",
+    "Poster 3",
+    "Poster 4",
+    "Poster 5",
+    "Poster 6",
+    "Title",
+    "Paragraph",
+    "Subtitle pill",
+    "Camera button (its font, stroke and fill)",
+    "Camera hint"
+  ]
+}
