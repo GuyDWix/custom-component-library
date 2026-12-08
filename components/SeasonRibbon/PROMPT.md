@@ -1,4 +1,4 @@
-Create a custom element called "Season Ribbon". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Season Ribbon". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: items (name, first month, last month), current month marker on or off, row labels (season range text on or off). Add other settings if they help.
 

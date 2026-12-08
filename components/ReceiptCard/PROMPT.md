@@ -1,4 +1,4 @@
-Create a custom element called "Receipt Card". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Receipt Card". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: title, address line, order details line, line items (name, price), total label, currency symbol, footer note. Add other settings if they help.
 

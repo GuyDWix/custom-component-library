@@ -1,4 +1,4 @@
-Create a custom element called "Ink Swatch Product". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Ink Swatch Product". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: product title, colour variants (image, colour name, swatch colour), default variant, swatch shape (circle or square). Add other settings if they help.
 

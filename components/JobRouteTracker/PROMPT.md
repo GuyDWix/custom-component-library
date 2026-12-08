@@ -1,4 +1,4 @@
-Create a custom element called "Job Route Tracker". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Job Route Tracker". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: title, stages (name, short description), current stage, marker icon, status labels (you are here, next stop, done, coming up). Add other settings if they help.
 

@@ -1,4 +1,4 @@
-Create a custom element called "World Connections Map". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "World Connections Map". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: locations (name, latitude, longitude), connections (from location, to location), background style (dark | light), show labels. Add other settings if they help.
 

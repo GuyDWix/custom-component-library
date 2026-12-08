@@ -1,4 +1,4 @@
-Create a custom element called "Cube Faces Card". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Cube Faces Card". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: four faces (label, title, text, key figure and its note), auto-turn on or off. Add other settings if they help.
 

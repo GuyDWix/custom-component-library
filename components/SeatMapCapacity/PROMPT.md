@@ -1,4 +1,4 @@
-Create a custom element called "Seat Map Capacity". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Seat Map Capacity". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: total seats, seats taken, rows, seat layout style (theatre, round tables, benches), call-out text (with the number of seats left) and sold-out text, event title, stage label, labels for available, taken, row, table and seat. Add other settings if they help.
 

@@ -1,4 +1,4 @@
-Create a custom element called "Rolling Price Toggle". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Rolling Price Toggle". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: options (label, price, billing period, saving badge text, included features one per line), currency symbol. Add other settings if they help.
 

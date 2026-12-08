@@ -1,4 +1,4 @@
-Create a custom element called "Radial Contact Fan". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Radial Contact Fan". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: actions (label, icon, link), main button label, fan direction, heading and note. Add other settings if they help.
 

@@ -1,4 +1,4 @@
-Create a custom element called "Calendar Leaf Event Card". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Calendar Leaf Event Card". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: event title and photo, short description, start and end date and time, event time zone, venue, details link and its label, add-to-calendar and confirmation labels. Add other settings if they help.
 

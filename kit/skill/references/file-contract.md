@@ -36,6 +36,13 @@ Studio 2 turns every prop into a settings-panel control. So:
 - A per-letter or per-item behaviour that some owners want is an explicit setting with a safe default (EmbroideredWord's `resewOnHover`, default off).
 - No eyebrow/kicker prop (banned), no "small heading" setting, no replay/demo button, no on-screen hint line (guideline; the pause control for continuous motion over 5s is the one allowed exception, and CardStack's hint line is a granted exception). Keyboard and gesture help goes in `aria-label` or `aria-description` (see `aria-description={CARD_HELP}` on the card in FoilTiltCard).
 
+## Names become editor labels
+
+The editor labels every prop, item field and CSS variable with the Title Case of its name (`leftWord` → "Left Word", `--accent` → "Accent"), and the generated code keeps your names. So:
+- Use the owner's words: the name is the label a non-technical owner reads.
+- A list item's title field is `name`: the item picker shows it, otherwise it shows "Item N". Lists are unlimited; each item is labelled by its own name.
+- A finite repeating design pattern (styles that cycle across items) takes generic slot names (`--book-a`, `--book-b` → "Book A", "Book B"), never hue names (`--olive-book`) or per-instance names (`smallBookColor`).
+
 ## Required behaviour (CONTRACT §8)
 
 - **Touch and mobile:** works with touch and at 375; gestures have a pointer equivalent.

@@ -1,4 +1,4 @@
-Create a custom element called "Sun Arc Opening Hours". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Sun Arc Opening Hours". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: hours per weekday (day, opens, closes), closed days, open-now badge on/off, time zone, 12-hour or 24-hour clock, title and badge wording, day selection trigger: click (default) or hover (selectTrigger). Add other settings if they help.
 

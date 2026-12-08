@@ -1,4 +1,4 @@
-Create a custom element called "Numeral Steps List". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Numeral Steps List". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: heading, steps (title and text), show connecting line. Add other settings if they help.
 

@@ -1,4 +1,4 @@
-Create a custom element called "Stitched Compare". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Stitched Compare". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: before image, before image description, before label, after image, after image description, after label. Add other settings if they help.
 

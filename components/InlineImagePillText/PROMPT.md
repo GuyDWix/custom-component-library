@@ -1,4 +1,4 @@
-Create a custom element called "Inline Image Pill Text". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Inline Image Pill Text". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: sentence, pills (position = word number to replace, image), pill height, small label, accessibility description. Add other settings if they help.
 

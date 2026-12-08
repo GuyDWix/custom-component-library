@@ -1,4 +1,4 @@
-Create a custom element called "Postcard Reviews". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Postcard Reviews". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: reviews (message, name, town), card heading (e.g. Greetings from), stamp icon (shell, wave, sun, anchor). Add other settings if they help.
 

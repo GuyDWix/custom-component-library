@@ -1,4 +1,4 @@
-Create a custom element called "Add-On Chip Total". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Add-On Chip Total". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: heading, base item and price, add-ons (name, price, selected by default), currency symbol, summary title and total label, button label and link. Add other settings if they help.
 

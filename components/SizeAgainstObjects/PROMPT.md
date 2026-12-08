@@ -1,4 +1,4 @@
-Create a custom element called "Size Against Objects". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Size Against Objects". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: product photo (white background works best), product name, width and height, comparison objects (choose up to 4 from hand, mug, phone, bank card, can, A4 sheet, each with its label), unit (cm or in), compare label. Add other settings if they help.
 

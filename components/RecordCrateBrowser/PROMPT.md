@@ -1,4 +1,4 @@
-Create a custom element called "Record Crate Browser". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Record Crate Browser". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: items (image, title, subtitle), sleeve count visible. Add other settings if they help.
 

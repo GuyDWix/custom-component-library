@@ -1,4 +1,4 @@
-Create a custom element called "Diff Compare Card". Build it exactly as this React reference (same look, behavior and defaults).
+Create a custom element called "Diff Compare Card". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
 The site owner must be able to change: first option name, second option name, rows (label, first value, second value, optional numbers, unit, and better: higher or lower), collapsed-stack label. Add other settings if they help.
 
