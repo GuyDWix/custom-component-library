@@ -24,6 +24,7 @@ type Props = {
   onLoad?: () => void;
   fit?: { scroll?: number };
   grow?: boolean;
+  maxHeight?: number;
 };
 
 export function useShownWhenFitted(loaded: boolean, fitted: boolean, onShown?: () => void) {
@@ -34,15 +35,15 @@ export function useShownWhenFitted(loaded: boolean, fitted: boolean, onShown?: (
   }, [loaded, fitted]);
 }
 
-export default function ScaledFrame({ src, title, width, height, maxScale = Infinity, decorative, onLoad, fit, grow }: Props) {
+export default function ScaledFrame({ src, title, width, height, maxScale = Infinity, decorative, onLoad, fit, grow, maxHeight }: Props) {
   const [ref, box] = useWidth<HTMLDivElement>();
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(false);
   const scale = box ? Math.min(box / width, maxScale) : 0;
-  const fitted = useFrameFit(frame, { fit: !!fit, grow: !!grow, width, height, base: scale });
+  const fitted = useFrameFit(frame, { fit: !!fit, grow: !!grow, width, height, base: scale, maxHeight });
   useShownWhenFitted(loaded, fitted.ready, onLoad);
   return (
-    <div ref={ref} className="g-frame" style={{ height: (fit ? height : fitted.frameHeight) * scale }}>
+    <div ref={ref} className="g-frame" style={{ height: (fit ? height : fitted.frameHeight) * fitted.scale }}>
       {scale > 0 && (
         <iframe
           ref={frame}

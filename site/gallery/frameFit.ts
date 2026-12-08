@@ -34,14 +34,15 @@ function fitTransform(box: Box | null, width: number, height: number, frameHeigh
 const sameBox = (a: Box | null, b: Box | null) =>
   a === b || (!!a && !!b && (['x', 'y', 'w', 'h'] as const).every((k) => Math.abs(a[k] - b[k]) < 2));
 
-type Options = { fit: boolean; grow: boolean; width: number; height: number; base: number };
+type Options = { fit: boolean; grow: boolean; width: number; height: number; base: number; maxHeight?: number };
 
 /**
  * Listens to the in-frame probe. `grow` lets a frame stretch (up to MAX_GROW) to content that only slightly
  * overflows, so it doesn't scroll for nothing; `fit` frames the content box into the card.
+ * `maxHeight` (display px) shrinks an unfitted frame to fit it, centred horizontally.
  * `ready` flips on the first report (or after a fallback delay).
  */
-export function useFrameFit(frame: RefObject<HTMLIFrameElement>, { fit, grow, width, height, base }: Options) {
+export function useFrameFit(frame: RefObject<HTMLIFrameElement>, { fit, grow, width, height, base, maxHeight }: Options) {
   const [box, setBox] = useState<Box | null>(null);
   const [frameHeight, setFrameHeight] = useState(height);
   const [ready, setReady] = useState(!fit);
@@ -62,6 +63,8 @@ export function useFrameFit(frame: RefObject<HTMLIFrameElement>, { fit, grow, wi
     };
   }, [frame, fit, grow, height]);
 
-  const style = fit ? fitTransform(box, width, height, frameHeight, base) : { transform: `scale(${base})` };
-  return { style: { width, height: frameHeight, ...style }, frameHeight, ready };
+  const scale = !fit && maxHeight ? Math.min(base, maxHeight / frameHeight) : base;
+  const inset = ((base - scale) * width) / 2;
+  const style = fit ? fitTransform(box, width, height, frameHeight, base) : { transform: `translateX(${inset}px) scale(${scale})` };
+  return { style: { width, height: frameHeight, ...style }, frameHeight, scale, ready };
 }
