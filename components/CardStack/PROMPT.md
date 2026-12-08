@@ -30,38 +30,36 @@ export interface CardStackProps {
   className?: string;
 }
 
-const face = (id: string) => `https://images.unsplash.com/photo-${id}?w=240&h=240&fit=crop&crop=faces`;
-
 export const defaultCards: CardStackCard[] = [
   {
     quote: 'They took a brand we had outgrown and gave it a voice people actually remember. Bookings doubled before the season even started.',
     name: 'Maya Lindqvist',
     role: 'Founder, Saltwater Studio',
-    photo: face('1494790108377-be9c29b29330'),
+    photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=240&h=240&fit=crop&crop=faces',
   },
   {
     quote: 'Calm, precise, and impossibly quick. Every handoff felt like opening a gift that had already been checked twice.',
     name: 'Daniel Okafor',
     role: 'Head of Product, Fieldnote',
-    photo: face('1507003211169-0a1dd7228f2d'),
+    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&h=240&fit=crop&crop=faces',
   },
   {
     quote: 'Our customers stopped asking how to order and started asking where we had been all their lives.',
     name: 'Inés Carvalho',
     role: 'Owner, Casa Brava Bakery',
-    photo: face('1438761681033-6461ffad8d80'),
+    photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=240&h=240&fit=crop&crop=faces',
   },
   {
     quote: 'The rare team that pushes back for the right reasons. The result is quieter, sharper and sells better.',
     name: 'Theo Marchetti',
     role: 'Creative Director, Northlight',
-    photo: face('1500648767791-00dcc994a43e'),
+    photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&h=240&fit=crop&crop=faces',
   },
   {
     quote: 'I have hired agencies for fifteen years. This is the first one I would hire again without a pitch.',
     name: 'Priya Raman',
     role: 'COO, Arbor & Ash',
-    photo: face('1544005313-94ddf0286df2'),
+    photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=240&h=240&fit=crop&crop=faces',
   },
 ];
 

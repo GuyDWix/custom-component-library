@@ -25,21 +25,19 @@ export interface ContactSheetGalleryProps {
   className?: string;
 }
 
-const wix = (file: string) => `https://static.wixstatic.com/media/${file}/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/${file}`;
-
 export const defaultPhotos: ContactSheetPhoto[] = [
-  { image: wix('c3c3c6aa686f49e7beb397da6634313d.jpg'), caption: 'Valley fog at first light' },
-  { image: wix('11062b_231247e6bf4f47129d00c42904595e3d~mv2.jpg'), caption: 'Breakfast before the drive' },
-  { image: wix('11062b_3682ebfcb08e4da5b3168b62819a1e68~mv2.jpg'), caption: 'The cove from above', picked: true },
-  { image: wix('4c34e844a76749b2b6c4ed85ec5f5c44.jpg'), caption: 'The house we rented' },
-  { image: wix('6173e004478846d4b24d399c1d4863bb.jpg'), caption: 'Morning stretch by the pool' },
-  { image: wix('11062b_0f39d6e37d0d4cd7b4aeeda30bc35f06~mv2.jpg'), caption: 'Second espresso, no regrets' },
-  { image: wix('11062b_4c5469a1a0f14ea8894500f94dec68e2~mv2.jpg'), caption: 'Lena against the white wall', picked: true },
-  { image: wix('285487815e3446a78cb72753b064615c.jpg'), caption: 'Lunch on the terrace' },
-  { image: wix('66bc23fff16c4862903104a6597141fd.jpg'), caption: 'Dinner at the harbour' },
-  { image: wix('3f1a1953c1c64d5fab4cb4d677b726ed.jpg'), caption: 'Last run of the trip' },
-  { image: wix('11062b_91fa0735368f425da0bd82073a8c3695~mv2.jpg'), caption: 'Mira, laughing at something off camera', picked: true },
-  { image: wix('73f64659826942c7bfd3e9deeeb6a8e7.jpg'), caption: 'Back into the city' },
+  { image: 'https://static.wixstatic.com/media/c3c3c6aa686f49e7beb397da6634313d.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/c3c3c6aa686f49e7beb397da6634313d.jpg', caption: 'Valley fog at first light' },
+  { image: 'https://static.wixstatic.com/media/11062b_231247e6bf4f47129d00c42904595e3d~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_231247e6bf4f47129d00c42904595e3d~mv2.jpg', caption: 'Breakfast before the drive' },
+  { image: 'https://static.wixstatic.com/media/11062b_3682ebfcb08e4da5b3168b62819a1e68~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_3682ebfcb08e4da5b3168b62819a1e68~mv2.jpg', caption: 'The cove from above', picked: true },
+  { image: 'https://static.wixstatic.com/media/4c34e844a76749b2b6c4ed85ec5f5c44.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/4c34e844a76749b2b6c4ed85ec5f5c44.jpg', caption: 'The house we rented' },
+  { image: 'https://static.wixstatic.com/media/6173e004478846d4b24d399c1d4863bb.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/6173e004478846d4b24d399c1d4863bb.jpg', caption: 'Morning stretch by the pool' },
+  { image: 'https://static.wixstatic.com/media/11062b_0f39d6e37d0d4cd7b4aeeda30bc35f06~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_0f39d6e37d0d4cd7b4aeeda30bc35f06~mv2.jpg', caption: 'Second espresso, no regrets' },
+  { image: 'https://static.wixstatic.com/media/11062b_4c5469a1a0f14ea8894500f94dec68e2~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_4c5469a1a0f14ea8894500f94dec68e2~mv2.jpg', caption: 'Lena against the white wall', picked: true },
+  { image: 'https://static.wixstatic.com/media/285487815e3446a78cb72753b064615c.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/285487815e3446a78cb72753b064615c.jpg', caption: 'Lunch on the terrace' },
+  { image: 'https://static.wixstatic.com/media/66bc23fff16c4862903104a6597141fd.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/66bc23fff16c4862903104a6597141fd.jpg', caption: 'Dinner at the harbour' },
+  { image: 'https://static.wixstatic.com/media/3f1a1953c1c64d5fab4cb4d677b726ed.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/3f1a1953c1c64d5fab4cb4d677b726ed.jpg', caption: 'Last run of the trip' },
+  { image: 'https://static.wixstatic.com/media/11062b_91fa0735368f425da0bd82073a8c3695~mv2.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/11062b_91fa0735368f425da0bd82073a8c3695~mv2.jpg', caption: 'Mira, laughing at something off camera', picked: true },
+  { image: 'https://static.wixstatic.com/media/73f64659826942c7bfd3e9deeeb6a8e7.jpg/v1/fill/w_1200,h_800,al_c,q_80,enc_auto/73f64659826942c7bfd3e9deeeb6a8e7.jpg', caption: 'Back into the city' },
 ];
 
 type Phase = 'closed' | 'open' | 'closing';

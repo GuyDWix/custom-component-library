@@ -425,6 +425,7 @@ a.g-btn--ghost { color: var(--g-text); }
   background: var(--g-bg); border: 1px solid var(--g-border-strong); border-radius: 8px; padding: 7px 10px;
 }
 .g-insp__input:focus { outline: none; border-color: var(--g-accent); }
+select.g-insp__input:disabled { appearance: none; cursor: default; opacity: 0.75; }
 .g-insp__input--area { min-height: 88px; resize: vertical; }
 .g-insp__unit { width: 76px; flex: none; }
 .g-insp__media { display: flex; align-items: center; gap: 8px; }

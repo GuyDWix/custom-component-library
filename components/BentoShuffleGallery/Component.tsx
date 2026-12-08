@@ -21,15 +21,13 @@ export interface BentoShuffleGalleryProps {
   className?: string;
 }
 
-const img = (id: string) => `https://images.unsplash.com/photo-${id}?q=80&w=1200&h=900&fit=crop&auto=format`;
-
 export const defaultPhotos: BentoPhoto[] = [
-  { image: img('1565958011703-44f9829ba187'), caption: 'Pistachio tart, spring menu', description: 'Crisp shell, pistachio cream and seasonal fruit.', meta: ['Dessert', 'Serves 8', '25 min'] },
-  { image: img('1565299624946-b28f40a0ae38'), caption: 'Wood-fired flatbread', description: 'Blistered crust with charred greens and soft cheese.', meta: ['Starter', 'To share', '12 min'] },
-  { image: img('1546069901-ba9599a7e63c'), caption: 'Roast squash grain bowl', description: 'Warm grains, roast squash and a toasted seed crunch.', meta: ['Main', 'Vegan', '30 min'] },
-  { image: img('1473093295043-cdd812d0e601'), caption: 'Hand-cut tagliatelle', description: 'Fresh egg pasta folded through a slow-braised ragu.', meta: ['Main', 'Serves 2', '40 min'] },
-  { image: img('1504674900247-0877df9cc836'), caption: 'The pass, Friday service', description: 'Plates leave the pass hot, in order, one table at a time.', meta: ['Behind the scenes', '7 pm', '12 cooks'] },
-  { image: img('1414235077428-338989a2e8c0'), caption: 'Long table, Saturday supper', description: 'One long table, family-style plates and no rush.', meta: ['Event', 'Saturdays', '24 seats'] },
+  { image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'Pistachio tart, spring menu', description: 'Crisp shell, pistachio cream and seasonal fruit.', meta: ['Dessert', 'Serves 8', '25 min'] },
+  { image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'Wood-fired flatbread', description: 'Blistered crust with charred greens and soft cheese.', meta: ['Starter', 'To share', '12 min'] },
+  { image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'Roast squash grain bowl', description: 'Warm grains, roast squash and a toasted seed crunch.', meta: ['Main', 'Vegan', '30 min'] },
+  { image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'Hand-cut tagliatelle', description: 'Fresh egg pasta folded through a slow-braised ragu.', meta: ['Main', 'Serves 2', '40 min'] },
+  { image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'The pass, Friday service', description: 'Plates leave the pass hot, in order, one table at a time.', meta: ['Behind the scenes', '7 pm', '12 cooks'] },
+  { image: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1200&h=900&fit=crop&auto=format', caption: 'Long table, Saturday supper', description: 'One long table, family-style plates and no rush.', meta: ['Event', 'Saturdays', '24 seats'] },
 ];
 
 /* ---------- deterministic bento packing (exact fill, no gaps) ---------- */

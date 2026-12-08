@@ -293,7 +293,7 @@ export default function FramePreviewPicker({
         <div ref={frameRef} className={styles.frame} style={frameStyle}>
           <span
             key={`s${styleIdx}`}
-            className={[styles.skin, styles.skinIn, finishFor(styleIdx)].join(' ')}
+            className={[styles.skin, finishFor(styleIdx)].join(' ')}
             style={skinFor(styleIdx)}
             aria-hidden="true"
           >

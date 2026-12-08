@@ -19,17 +19,15 @@ export interface DrumRingCarouselProps {
   className?: string;
 }
 
-const photo = (id: string) => `https://images.unsplash.com/photo-${id}?w=900&h=1100&fit=crop&q=80`;
-
 export const defaultPhotos: DrumPhoto[] = [
-  { image: photo('1487958449943-2429e8be8625'), caption: 'White Pavilion, morning light' },
-  { image: photo('1493246507139-91e8fad9978e'), caption: 'Glacier lake at first thaw' },
-  { image: photo('1518005020951-eccb494ad742'), caption: 'Twin towers, study in blue' },
-  { image: photo('1490750967868-88aa4486c946'), caption: 'Poppies against the open sky' },
-  { image: photo('1513694203232-719a280e022f'), caption: 'Quiet room with dried grasses' },
-  { image: photo('1501785888041-af3ef285b470'), caption: 'Rowboat on emerald water' },
-  { image: photo('1506905925346-21bda4d32df4'), caption: 'Above the sea of clouds' },
-  { image: photo('1503387762-592deb58ef4e'), caption: 'Drafting the new gallery wing' },
+  { image: 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=900&h=1100&fit=crop&q=80', caption: 'White Pavilion, morning light' },
+  { image: 'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=900&h=1100&fit=crop&q=80', caption: 'Glacier lake at first thaw' },
+  { image: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=900&h=1100&fit=crop&q=80', caption: 'Twin towers, study in blue' },
+  { image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=900&h=1100&fit=crop&q=80', caption: 'Poppies against the open sky' },
+  { image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=900&h=1100&fit=crop&q=80', caption: 'Quiet room with dried grasses' },
+  { image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&h=1100&fit=crop&q=80', caption: 'Rowboat on emerald water' },
+  { image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&h=1100&fit=crop&q=80', caption: 'Above the sea of clouds' },
+  { image: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=900&h=1100&fit=crop&q=80', caption: 'Drafting the new gallery wing' },
 ];
 
 type Geo = { r: number; step: number; reach: number };
