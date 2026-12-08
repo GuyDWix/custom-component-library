@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { SHOW_REVIEW, isRepoName, metaLine, type Entry } from './data';
 import { entryFor, useCatalog } from './catalog';
 import { fetchVersion, loadRepoCode, type Code, type Version } from './edits';
@@ -38,15 +38,42 @@ const viewHref = (e: Entry) => `?view=${encodeURIComponent(e.name)}`;
 const previewHref = (e: Entry) => `?c=${encodeURIComponent(e.name)}`;
 const sentence = (s?: string) => (s ? s[0].toUpperCase() + s.slice(1) : undefined);
 
-type PreviewProps = { entry: Entry; code?: Code; label?: string; inspect?: InspectorFrame; fullPage?: boolean };
+type PreviewProps = { entry: Entry; code?: Code; label?: string; inspect?: InspectorFrame; fullPage?: boolean; maxHeight?: number };
 
-function Preview({ entry, code, label, inspect, fullPage = !code }: PreviewProps) {
+const STICKY_MARGINS = 48;
+const MIN_FIT_HEIGHT = 240;
+
+/** On wide screens, the desktop frame height that keeps the sticky preview column (bar, stage, notes) within the viewport. */
+function useFitHeight() {
+  const [main, setMain] = useState<HTMLDivElement | null>(null);
+  const [maxHeight, setMaxHeight] = useState<number>();
+  useEffect(() => {
+    if (!main) return;
+    const wide = matchMedia('(min-width: 1100px)');
+    const update = () => {
+      const frame = main.querySelector<HTMLElement>('.g-stage > .g-frame');
+      const chrome = frame ? main.offsetHeight - frame.offsetHeight : 0;
+      setMaxHeight(wide.matches && frame ? Math.max(MIN_FIT_HEIGHT, innerHeight - STICKY_MARGINS - chrome) : undefined);
+    };
+    const ro = new ResizeObserver(update);
+    ro.observe(main);
+    addEventListener('resize', update);
+    update();
+    return () => {
+      ro.disconnect();
+      removeEventListener('resize', update);
+    };
+  }, [main]);
+  return [useCallback(setMain, []), maxHeight] as const;
+}
+
+function Preview({ entry, code, label, inspect, fullPage = !code, maxHeight }: PreviewProps) {
   const [device, setDevice] = useState<Device>('desktop');
   const [data, setData] = useState<Data>('optimal');
   const src = previewHref(entry) + (data === 'extreme' ? '&worst=1' : '');
   const title = `${entry.title} live preview`;
   const hasData = !code || !!code.preview;
-  const frame = (width: number, height: number, maxScale?: number, grow?: boolean) =>
+  const frame = (width: number, height: number, maxScale?: number, grow?: boolean, fitHeight?: number) =>
     code ? (
       <SandboxFrame
         key={device}
@@ -57,13 +84,14 @@ function Preview({ entry, code, label, inspect, fullPage = !code }: PreviewProps
         height={height}
         maxScale={maxScale}
         grow={grow}
+        maxHeight={fitHeight}
         worst={data === 'extreme'}
         extraTsx={inspect?.extraTsx}
         overrides={inspect?.overrides}
         onDefaults={inspect?.onDefaults}
       />
     ) : (
-      <ScaledFrame key={src} src={src} title={title} width={width} height={height} maxScale={maxScale} grow={grow} />
+      <ScaledFrame key={src} src={src} title={title} width={width} height={height} maxScale={maxScale} grow={grow} maxHeight={fitHeight} />
     );
 
   return (
@@ -79,7 +107,7 @@ function Preview({ entry, code, label, inspect, fullPage = !code }: PreviewProps
         )}
       </div>
       {device === 'desktop' ? (
-        <div className="g-stage">{frame(1280, 800, undefined, true)}</div>
+        <div className="g-stage">{frame(1280, 800, undefined, true, maxHeight)}</div>
       ) : (
         <div className="g-stage g-stage--mobile">
           <div className="g-device">{frame(375, 760, 1)}</div>
@@ -205,6 +233,7 @@ export default function Detail({ name }: { name: string }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Code>();
   const inspector = useInspector(current);
+  const [mainRef, fitHeight] = useFitHeight();
   const inRepo = isRepoName(name);
   const isNew = !inRepo && saved === null;
   const wantsNew = new URLSearchParams(location.search).get('new') === '1';
@@ -285,13 +314,14 @@ export default function Detail({ name }: { name: string }) {
       </header>
       <div className="g-detail__layout">
         {(!isNew || previewCode) && (
-          <div className="g-detail__main">
+          <div className="g-detail__main" ref={mainRef}>
             <Preview
               entry={entry}
               code={previewCode}
               label={draft ? 'Unsaved preview' : inspector.dirty ? 'Inspector changes' : saved ? 'Edited' : undefined}
               inspect={editing ? undefined : inspector.frame}
               fullPage={!draft && !saved}
+              maxHeight={fitHeight}
             />
             {SHOW_REVIEW && !isNew && <Notes name={name} />}
           </div>

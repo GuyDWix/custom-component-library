@@ -22,6 +22,7 @@ type Props = {
   onRendered?: () => void;
   fit?: { scroll?: number };
   grow?: boolean;
+  maxHeight?: number;
   extraTsx?: string;
   overrides?: SandboxOverrides;
   onDefaults?: (values: Record<string, unknown>) => void;
@@ -48,7 +49,7 @@ function useCompiled(tsx: string, preview?: string | null, extra?: string) {
   }, [tsx, preview, extra]);
 }
 
-export default function SandboxFrame({ name, code, title, width, height, maxScale = Infinity, worst, decorative, onRendered, fit, grow, extraTsx, overrides, onDefaults }: Props) {
+export default function SandboxFrame({ name, code, title, width, height, maxScale = Infinity, worst, decorative, onRendered, fit, grow, maxHeight, extraTsx, overrides, onDefaults }: Props) {
   const [ref, box] = useWidth<HTMLDivElement>();
   const frame = useRef<HTMLIFrameElement>(null);
   const [loads, setLoads] = useState(0);
@@ -59,7 +60,7 @@ export default function SandboxFrame({ name, code, title, width, height, maxScal
   onDefaultsRef.current = onDefaults;
   const scale = box ? Math.min(box / width, maxScale) : 0;
   const [rendered, setRendered] = useState(false);
-  const fitted = useFrameFit(frame, { fit: !!fit, grow: !!grow, width, height, base: scale });
+  const fitted = useFrameFit(frame, { fit: !!fit, grow: !!grow, width, height, base: scale, maxHeight });
   useShownWhenFitted(rendered, fitted.ready, onRendered);
 
   useEffect(() => {
@@ -99,7 +100,7 @@ export default function SandboxFrame({ name, code, title, width, height, maxScal
   return (
     <>
       {error && !decorative && <pre className="g-sandbox__error" role="alert">{error}</pre>}
-      <div ref={ref} className="g-frame" style={{ height: (fit ? height : fitted.frameHeight) * scale }}>
+      <div ref={ref} className="g-frame" style={{ height: (fit ? height : fitted.frameHeight) * fitted.scale }}>
         {scale > 0 && (
           <iframe
             ref={frame}
