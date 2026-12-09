@@ -417,7 +417,7 @@ export default function QuoteMarquee({
 
 ```css
 .root {
-  --font: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font: 'Inter';
 
   position: relative;
   isolation: isolate;
@@ -436,7 +436,7 @@ export default function QuoteMarquee({
   padding-inline: 16px;
   background: #ecd5e6;
   color: #ffffff;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
 .root ::selection {
@@ -649,7 +649,7 @@ export default function QuoteMarquee({
   flex: 1 1 auto;
   min-inline-size: 0;
   margin: 0;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-weight: 200;
   line-height: 1.08;
   letter-spacing: -0.03em;

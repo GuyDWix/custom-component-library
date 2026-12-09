@@ -350,8 +350,8 @@ export default function AddOnChipTotal({
 
 ```css
 .root {
-  --ac-font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --ac-font-ui: 'Inter', 'DM Sans', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --ac-font-display: 'Fraunces';
+  --ac-font-ui: 'Inter';
 
   position: relative;
   isolation: isolate;
@@ -363,7 +363,7 @@ export default function AddOnChipTotal({
   border-radius: 24px;
   background: #faf6ee;
   color: #26261f;
-  font-family: var(--ac-font-ui);
+  font-family: var(--ac-font-ui), 'DM Sans', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -425,7 +425,7 @@ export default function AddOnChipTotal({
 
 .heading {
   margin: 0;
-  font-family: var(--ac-font-display);
+  font-family: var(--ac-font-display), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   font-size: 30px;
   font-weight: 500;
   line-height: 1.05;
@@ -719,7 +719,7 @@ export default function AddOnChipTotal({
 
 .roller {
   display: inline-flex;
-  font-family: var(--ac-font-display);
+  font-family: var(--ac-font-display), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   font-size: 44px;
   font-weight: 500;
   line-height: 1.1;

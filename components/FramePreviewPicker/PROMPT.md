@@ -433,7 +433,7 @@ export default function FramePreviewPicker({
 
 ```css
 .root {
-  --font: 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Inter';
 
   container-type: inline-size;
   box-sizing: border-box;
@@ -443,7 +443,7 @@ export default function FramePreviewPicker({
   overflow: clip;
   background: #f0f0e7;
   color: #262b21;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .root ::selection {

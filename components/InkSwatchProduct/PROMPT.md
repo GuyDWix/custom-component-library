@@ -889,8 +889,8 @@ export default function InkSwatchProduct({
 
 ```css
 .root {
-  --font-display: 'Bricolage Grotesque', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-ui: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque';
+  --font-ui: 'Instrument Sans';
 
   container-type: inline-size;
   position: relative;
@@ -901,7 +901,7 @@ export default function InkSwatchProduct({
   overflow: clip;
   background: #efeae0;
   color: #1f1b16;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .tint {
@@ -1013,7 +1013,7 @@ export default function InkSwatchProduct({
 
 .title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-weight: 800;
   font-size: clamp(44px, 14cqw, 64px);
   line-height: 0.92;
@@ -1048,7 +1048,7 @@ export default function InkSwatchProduct({
   position: relative;
   display: inline-block;
   padding-block-end: 7px;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(22px, 6cqw, 30px);
   line-height: 1.1;

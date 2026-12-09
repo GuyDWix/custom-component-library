@@ -377,8 +377,8 @@ export default function SplitFlapStats({
 ```css
 .root {
   --lamp: #f0a23c;
-  --font-display: 'Barlow', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-ui: 'Barlow', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Barlow';
+  --font-ui: 'Barlow';
 
   position: relative;
   isolation: isolate;
@@ -389,7 +389,7 @@ export default function SplitFlapStats({
   border-radius: 24px;
   background: color-mix(in srgb, #26282c 36%, #040506);
   color: #ece5d3;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .hall {
@@ -558,7 +558,7 @@ export default function SplitFlapStats({
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-weight: 600;
   font-size: 1.12em;
   line-height: 1;
@@ -699,7 +699,7 @@ export default function SplitFlapStats({
   gap: 10px;
   margin-block-start: clamp(12px, 1.8cqi, 20px);
   color: color-mix(in srgb, #ece5d3 52%, color-mix(in srgb, #26282c 50%, #000));
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-weight: 500;
   font-size: 12px;
   line-height: 1.3;

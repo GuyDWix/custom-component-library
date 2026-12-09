@@ -326,7 +326,7 @@ export default function SeasonRibbon({
 
 ```css
 .root {
-  --font: 'Fredoka', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Fredoka';
 
   position: relative;
   isolation: isolate;
@@ -336,7 +336,7 @@ export default function SeasonRibbon({
   inline-size: 100%;
   border-radius: 14px;
   color: #1d2430;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   background: #f4f4f0;
   box-shadow:

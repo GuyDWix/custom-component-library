@@ -624,7 +624,7 @@ export default function CubeFacesCard({
 /* Ceramic block: glazed off-white tile faces, cobalt line icons, soft ambient occlusion, hairline bevel catching light */
 
 .root {
-  --font: 'Instrument Sans', 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Instrument Sans';
 
   container-type: inline-size;
   position: relative;
@@ -635,7 +635,7 @@ export default function CubeFacesCard({
   border-radius: 28px;
   background: linear-gradient(180deg, color-mix(in srgb, color-mix(in srgb, #1f47e6 76%, #020624) 88%, #000) 0%, color-mix(in srgb, #1f47e6 76%, #020624) 100%);
   color: #ffffff;
-  font-family: var(--font);
+  font-family: var(--font), 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 

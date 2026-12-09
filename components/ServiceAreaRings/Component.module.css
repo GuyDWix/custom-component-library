@@ -1,5 +1,5 @@
 .root {
-  --font: 'Instrument Sans', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font: 'Instrument Sans';
   --accent: #ff5a1f;
 
   position: relative;
@@ -12,7 +12,7 @@
   border: 1px solid color-mix(in srgb, #14284b 24%, transparent);
   background: #e1eee7;
   color: #14284b;
-  font-family: var(--font);
+  font-family: var(--font), 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 28px 60px -40px rgba(20, 40, 75, 0.55);

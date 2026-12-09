@@ -1,3 +1,5 @@
+import '@fontsource/nunito-sans/400.css';
+import '@fontsource/nunito-sans/500.css';
 import { useMemo } from 'react';
 import TwistedRibbonStrip from './Component';
 import type { RibbonPhoto } from './Component';

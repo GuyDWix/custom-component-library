@@ -451,7 +451,7 @@ export default function CollapsibleConcertina({
 
 ```css
 .root {
-  --font: 'Corben', Georgia, 'Times New Roman', serif;
+  --font: 'Corben';
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -461,7 +461,7 @@ export default function CollapsibleConcertina({
   border-radius: 20px;
   background: #d8d7d4;
   color: #252422;
-  font-family: var(--font);
+  font-family: var(--font), Georgia, 'Times New Roman', serif;
   box-shadow:
     0 0 0 1px rgba(37, 36, 34, 0.1),
     0 24px 40px -32px rgba(37, 36, 34, 0.32);
@@ -509,7 +509,7 @@ export default function CollapsibleConcertina({
   border-radius: 0;
   background: #eae9e6;
   color: #252422;
-  font-family: var(--font);
+  font-family: var(--font), Georgia, 'Times New Roman', serif;
   text-align: start;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;

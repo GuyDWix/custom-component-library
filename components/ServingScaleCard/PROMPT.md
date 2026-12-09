@@ -357,8 +357,8 @@ export default function ServingScaleCard({
 ```css
 .root {
   --accent: #ff6b4a;
-  --font-display: 'Inter', 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-ui: 'Inter', 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Inter';
+  --font-ui: 'Inter';
   --stage: 440px;
 
   position: relative;
@@ -370,7 +370,7 @@ export default function ServingScaleCard({
   border-radius: 28px;
   background: #0a120d;
   color: #f4f7f1;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.2),
     0 40px 80px -36px rgba(6, 18, 10, 0.55);
@@ -495,7 +495,7 @@ export default function ServingScaleCard({
   justify-self: start;
   margin-inline-start: calc(-22px - 0.05em);
   border-radius: 18px;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: clamp(180px, 56cqi, 280px);
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -688,7 +688,7 @@ export default function ServingScaleCard({
 
 .title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: clamp(28px, 8cqi, 34px);
   font-weight: 700;
   line-height: 1.04;
@@ -747,7 +747,7 @@ export default function ServingScaleCard({
 }
 
 .amount {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.01em;

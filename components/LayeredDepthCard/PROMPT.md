@@ -545,7 +545,7 @@ export default function LayeredDepthCard({
 
 ```css
 .root {
-  --font: 'DM Sans', 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'DM Sans';
 
   position: relative;
   isolation: isolate;
@@ -557,7 +557,7 @@ export default function LayeredDepthCard({
   border-radius: 36px;
   background: #0f0d33;
   color: #fff1e0;
-  font-family: var(--font);
+  font-family: var(--font), 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .root::before {
@@ -795,7 +795,7 @@ export default function LayeredDepthCard({
   overflow-wrap: anywhere;
   text-wrap: balance;
   color: #fff1e0;
-  font-family: var(--font);
+  font-family: var(--font), 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-weight: 900;
   line-height: 0.92;
   letter-spacing: -0.035em;
@@ -827,7 +827,7 @@ export default function LayeredDepthCard({
   inline-size: 56%;
   margin: 0;
   color: #ffd9c2;
-  font-family: var(--font);
+  font-family: var(--font), 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-weight: 500;
   font-size: clamp(14px, 1.45cqi, 22px);
   line-height: 1.3;
@@ -904,7 +904,7 @@ export default function LayeredDepthCard({
   padding-inline: 1.1em;
   background: #fff1e0;
   color: #15133f;
-  font-family: var(--font);
+  font-family: var(--font), 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-weight: 700;
   font-size: clamp(13px, 1.5cqi, 22px);
   line-height: 1.15;

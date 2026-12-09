@@ -558,9 +558,9 @@ export default function CardStack({
 
 ```css
 .root {
-  --font-quote: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-quote: 'Libre Baskerville';
+  --font-ui: 'Inter';
+  --font-mono: 'IBM Plex Mono';
 
   position: relative;
   isolation: isolate;
@@ -572,7 +572,7 @@ export default function CardStack({
   padding-inline: 20px;
   background: linear-gradient(180deg, #cfe0f3 0%, color-mix(in srgb, #cfe0f3 45%, #f6f4ef) 46%, #f6f4ef 100%);
   color: #121c38;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   border-radius: 32px;
 }
 
@@ -646,7 +646,7 @@ export default function CardStack({
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 14px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -664,7 +664,7 @@ export default function CardStack({
 .counter {
   display: flex;
   align-items: baseline;
-  font-family: var(--font-quote);
+  font-family: var(--font-quote), 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   font-variant-numeric: tabular-nums lining-nums;
   line-height: 0.82;
   overflow: hidden;
@@ -916,7 +916,7 @@ export default function CardStack({
 
 .quoteMark {
   display: block;
-  font-family: var(--font-quote);
+  font-family: var(--font-quote), 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   font-size: 88px;
   line-height: 1;
   margin-block: -14px -36px;
@@ -925,7 +925,7 @@ export default function CardStack({
 }
 
 .cardIndex {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 14px;
   letter-spacing: 0.12em;
   color: rgba(18, 28, 56, 0.6);
@@ -935,7 +935,7 @@ export default function CardStack({
 .quote {
   flex: 1;
   margin: 0;
-  font-family: var(--font-quote);
+  font-family: var(--font-quote), 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   font-size: 23px;
   line-height: 1.34;
   letter-spacing: -0.012em;

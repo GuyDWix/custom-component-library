@@ -494,8 +494,8 @@ export default function FlipFilterGrid({
 ```css
 /* Soft-UI tray: clay ground, raised tiles, pressed chips, one accent. */
 .root {
-  --font-display: 'Fraunces', 'Iowan Old Style', 'Georgia', 'Times New Roman', serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+  --font-display: 'Fraunces';
+  --font-mono: 'JetBrains Mono';
 
   position: relative;
   box-sizing: border-box;
@@ -504,7 +504,7 @@ export default function FlipFilterGrid({
   container-name: ffg;
   overflow: hidden;
   color: #16140f;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
   font-synthesis: none;
   background-color: #e7e4dc;
   -webkit-font-smoothing: antialiased;
@@ -562,7 +562,7 @@ export default function FlipFilterGrid({
   background: #efece6;
   box-shadow: 8px 10px 22px rgba(88, 80, 62, 0.28), -7px -7px 18px rgba(255, 255, 255, 0.9);
   color: #55514a;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
   font-weight: 500;
   font-size: 12px;
   line-height: 1;
@@ -630,7 +630,7 @@ export default function FlipFilterGrid({
   margin: 0 0 clamp(14px, 2cqw, 22px);
   padding-inline-start: 4px;
   color: #55514a;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
   font-weight: 400;
   font-size: 11px;
   line-height: 1;
@@ -708,7 +708,7 @@ export default function FlipFilterGrid({
   display: grid;
   place-items: center;
   color: rgba(22, 20, 15, 0.22);
-  font: 300 italic 72px/1 var(--font-display);
+  font: 300 italic 72px/1 var(--font-display), 'Iowan Old Style', 'Georgia', 'Times New Roman', serif;
   font-style: italic;
 }
 
@@ -748,7 +748,7 @@ export default function FlipFilterGrid({
 .title {
   margin: 0;
   color: #16140f;
-  font: 400 21px/1.1 var(--font-display);
+  font: 400 21px/1.1 var(--font-display), 'Iowan Old Style', 'Georgia', 'Times New Roman', serif;
   font-variation-settings: 'opsz' 48;
   letter-spacing: -0.012em;
   text-wrap: balance;
@@ -783,7 +783,7 @@ export default function FlipFilterGrid({
   gap: 2px 12px;
   margin: 0;
   color: #55514a;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
   font-weight: 400;
   font-size: 11px;
   line-height: 1.4;

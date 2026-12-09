@@ -1,3 +1,6 @@
+import '@fontsource/bodoni-moda/400.css';
+import '@fontsource/bodoni-moda/500.css';
+import '@fontsource/bodoni-moda/700.css';
 import '@fontsource/pinyon-script/400.css';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/700.css';

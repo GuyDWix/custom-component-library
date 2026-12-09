@@ -965,7 +965,7 @@ export default function HoneycombLens({
 
 ```css
 .root {
-  --font: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font: 'Wix Madefor Display';
 
   position: relative;
   isolation: isolate;
@@ -976,7 +976,7 @@ export default function HoneycombLens({
   border-radius: 22px;
   background: #0b0d12;
   color: #e6e9ef;
-  font-family: var(--font);
+  font-family: var(--font), 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
 }

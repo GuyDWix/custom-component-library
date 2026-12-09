@@ -476,8 +476,8 @@ export default function NumeralStepsList({
 ```css
 .root {
   --accent: #3f2334;
-  --font-numeral: 'Bodoni Moda', 'Didot', 'Bodoni MT', 'Georgia', 'Times New Roman', serif;
-  --font-body: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-numeral: 'Bodoni Moda';
+  --font-body: 'Instrument Sans';
 
   position: relative;
   isolation: isolate;
@@ -489,7 +489,7 @@ export default function NumeralStepsList({
   background:
     radial-gradient(140% 90% at 50% 0%, color-mix(in srgb, #ece8e1 72%, #fff) 0%, #ece8e1 58%, #e0dad1 100%);
   color: #3a322f;
-  font-family: var(--font-body);
+  font-family: var(--font-body), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-synthesis: none;
 }
 
@@ -599,7 +599,7 @@ export default function NumeralStepsList({
   position: relative;
   display: flex;
   justify-content: center;
-  font-family: var(--font-numeral);
+  font-family: var(--font-numeral), 'Didot', 'Bodoni MT', 'Georgia', 'Times New Roman', serif;
   font-weight: 800;
   font-size: 1em;
   line-height: 1;

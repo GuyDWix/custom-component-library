@@ -932,7 +932,7 @@ export default function JobRouteTracker({
 ```css
 /* Trail map: stone paper, forest-green dashed route, mustard pins, hand-drawn compass. Bricolage Grotesque (OFL) is embedded below. */
 .root {
-  --font: 'Bricolage Grotesque', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Bricolage Grotesque';
 
   position: relative;
   box-sizing: border-box;
@@ -947,7 +947,7 @@ export default function JobRouteTracker({
     0 1px 2px color-mix(in srgb, #1b2a22 10%, transparent),
     0 22px 44px -26px color-mix(in srgb, #1b2a22 38%, transparent);
   color: #1b2a22;
-  font-family: var(--font);
+  font-family: var(--font), 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;

@@ -1,3 +1,4 @@
+import '@fontsource/nunito-sans/400.css';
 import { useMemo } from 'react';
 import ImageFilledBestsellers, { defaultProducts } from './Component';
 import type { BestsellerProduct } from './Component';

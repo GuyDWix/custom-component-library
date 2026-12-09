@@ -335,8 +335,8 @@ export default function HangingTagCard({
 
 ```css
 .root {
-  --font-display: 'Oswald', 'Arial Narrow', 'Helvetica Neue', sans-serif;
-  --font-body: 'Instrument Sans', system-ui, 'Segoe UI', sans-serif;
+  --font-display: 'Oswald';
+  --font-body: 'Instrument Sans';
   /* Plaster, lit for real: three octaves of noise become a height map and an SVG distant light rakes across it. */
   /* Kraft stock: crinkle and fibre relief under the same raking light, then pale and dark wavy fibres and bark flecks. */
   /* Hairline plaster cracks around the nail. */
@@ -351,7 +351,7 @@ export default function HangingTagCard({
   border-radius: 26px;
   background: linear-gradient(162deg, #aeb7a8 0%, #7c897e 100%);
   color: #2c4a38;
-  font-family: var(--font-body);
+  font-family: var(--font-body), system-ui, 'Segoe UI', sans-serif;
 }
 
 .root::before {
@@ -1039,7 +1039,7 @@ export default function HangingTagCard({
 .title {
   margin: 0;
   padding-block: 0.06em;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', 'Helvetica Neue', sans-serif;
   text-transform: uppercase;
   font-size: clamp(14px, 6.2cqi, 24px);
   font-weight: 400;
@@ -1061,7 +1061,7 @@ export default function HangingTagCard({
 .price {
   margin: 0;
   padding: 0.04em 2px;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', 'Helvetica Neue', sans-serif;
   text-transform: uppercase;
   font-size: clamp(44px, 27cqi, 120px);
   font-weight: 400;

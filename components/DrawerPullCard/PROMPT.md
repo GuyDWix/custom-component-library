@@ -262,7 +262,7 @@ export default function DrawerPullCard({
 ```css
 /* Soft UI: one surface colour, depth from paired light/dark shadows, one teal accent. */
 .root {
-  --font: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  --font: 'Instrument Sans';
   --pad: clamp(1.25rem, 6cqi, 2.5rem);
   --d: clamp(4px, 1.5cqi, 9px);
 
@@ -270,7 +270,7 @@ export default function DrawerPullCard({
   box-sizing: border-box;
   inline-size: 100%;
   color: #23201c;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
 }
 
 .root *,

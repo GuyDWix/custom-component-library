@@ -302,8 +302,8 @@ export default function DevelopingPolaroidRow({
 
 .root {
   --accent: #25418f;
-  --font-hand: 'Caveat', cursive;
-  --font-ui: 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-hand: 'Caveat';
+  --font-ui: 'Inter';
 
   position: relative;
   isolation: isolate;
@@ -313,7 +313,7 @@ export default function DevelopingPolaroidRow({
   inline-size: 100%;
   border-radius: 28px;
   color: #25418f;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   background: linear-gradient(180deg, #dde1e7 0%, #c9ced6 100%);
 }
 
@@ -590,7 +590,7 @@ export default function DevelopingPolaroidRow({
   overflow: hidden;
   max-inline-size: 100%;
   opacity: 0;
-  font-family: var(--font-hand);
+  font-family: var(--font-hand), cursive;
   font-size: clamp(14px, calc(var(--dp-wn) * 0.078), 27px);
   font-weight: 600;
   line-height: 1.08;
