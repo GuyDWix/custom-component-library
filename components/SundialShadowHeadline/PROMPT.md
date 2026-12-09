@@ -634,7 +634,6 @@ export default function SundialShadowHeadline({
 }
 
 .sun {
-  --sd-sun-size: calc(clamp(36px, 9.5cqw, 80px) * var(--sd-sun-scale, 1));
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
@@ -649,7 +648,7 @@ export default function SundialShadowHeadline({
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: 50%;
-  inline-size: var(--sd-sun-size);
+  inline-size: calc(clamp(36px, 9.5cqw, 80px) * var(--sd-sun-scale, 1));
   aspect-ratio: 1;
   border-radius: 50%;
   background: repeating-linear-gradient(90deg, var(--sun) 0 3px, transparent 3px 5px);

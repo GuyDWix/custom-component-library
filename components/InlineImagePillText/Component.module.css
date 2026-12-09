@@ -1,5 +1,4 @@
 .root {
-  --ip-pill-h: 0.86em;
   --ip-font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   --ip-font-label: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
@@ -98,19 +97,16 @@
 }
 
 .pill {
-  --f: 1.6;
-  --p: 0;
-
   position: relative;
   display: inline-block;
   box-sizing: border-box;
-  inline-size: calc(var(--ip-pill-h) * var(--f));
-  block-size: var(--ip-pill-h);
+  inline-size: calc(var(--ip-pill-h, 0.86em) * var(--f, 1.6));
+  block-size: var(--ip-pill-h, 0.86em);
   margin-inline: 0.06em;
   padding: 0;
   vertical-align: middle;
-  translate: 0 calc(-0.06em - var(--p) * 0.05em);
-  transform: scale(calc(1 + var(--p) * 0.06));
+  translate: 0 calc(-0.06em - var(--p, 0) * 0.05em);
+  transform: scale(calc(1 + var(--p, 0) * 0.06));
   overflow: hidden;
   border: max(2px, 0.045em) solid #ffffff;
   border-radius: 999px;
@@ -122,7 +118,7 @@
   -webkit-tap-highlight-color: transparent;
   box-shadow:
     0 0.02em 0.04em rgba(44, 36, 72, 0.18),
-    0 calc(0.1em + var(--p) * 0.12em) calc(0.24em + var(--p) * 0.3em) calc(-0.08em - var(--p) * 0.04em) rgba(44, 36, 72, calc(0.3 + var(--p) * 0.12));
+    0 calc(0.1em + var(--p, 0) * 0.12em) calc(0.24em + var(--p, 0) * 0.3em) calc(-0.08em - var(--p, 0) * 0.04em) rgba(44, 36, 72, calc(0.3 + var(--p, 0) * 0.12));
 }
 
 .pill:focus-visible {
@@ -141,7 +137,7 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  scale: calc(1.22 - var(--p) * 0.22);
+  scale: calc(1.22 - var(--p, 0) * 0.22);
   user-select: none;
 }
 
@@ -157,7 +153,7 @@
   border-radius: inherit;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, transparent 38%),
-    linear-gradient(0deg, rgba(14, 10, 28, calc(var(--p) * 0.55)) 0%, transparent 62%);
+    linear-gradient(0deg, rgba(14, 10, 28, calc(var(--p, 0) * 0.55)) 0%, transparent 62%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
@@ -168,7 +164,7 @@
   padding-inline: 0.9em;
   overflow: hidden;
   font-family: var(--ip-font-label);
-  font-size: max(10px, calc(var(--ip-pill-h) * 0.2));
+  font-size: max(10px, calc(var(--ip-pill-h, 0.86em) * 0.2));
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.06em;
@@ -176,8 +172,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-transform: lowercase;
-  opacity: clamp(0, var(--p) * 1.6 - 0.6, 1);
-  translate: 0 calc((1 - var(--p)) * 0.3em);
+  opacity: clamp(0, var(--p, 0) * 1.6 - 0.6, 1);
+  translate: 0 calc((1 - var(--p, 0)) * 0.3em);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
@@ -207,7 +203,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pill {
-    --f: 2.25;
+    inline-size: calc(var(--ip-pill-h, 0.86em) * var(--f, 2.25));
     animation: none;
   }
 }

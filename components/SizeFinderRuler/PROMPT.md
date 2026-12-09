@@ -669,15 +669,12 @@ export default function SizeFinderRuler({
 
 .card {
   --needle: 50cqw;
-  --ruler-h: 176px;
-  --avail: calc(60cqw - 112px);
-  --glyph-max: min(32cqw, 380px);
   --muted: #9aa2a6;
 
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  grid-template-rows: minmax(clamp(300px, 34cqw, 420px), auto) var(--ruler-h);
+  grid-template-rows: minmax(clamp(300px, 34cqw, 420px), auto) 176px;
   box-sizing: border-box;
   border-radius: 32px;
   overflow: hidden;
@@ -733,7 +730,7 @@ export default function SizeFinderRuler({
   max-inline-size: 100%;
   font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   font-weight: 400;
-  font-size: min(var(--glyph-max), calc(var(--avail) / var(--chars) * 1.85));
+  font-size: min(min(32cqw, 380px), calc((60cqw - 112px) / var(--chars) * 1.85));
   line-height: 1;
   letter-spacing: -0.05em;
   color: #f3f4f2;
@@ -872,7 +869,7 @@ export default function SizeFinderRuler({
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  block-size: var(--ruler-h);
+  block-size: 176px;
   overflow: hidden;
   direction: ltr;
   cursor: grab;
@@ -1022,7 +1019,7 @@ export default function SizeFinderRuler({
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
-  block-size: var(--ruler-h);
+  block-size: 176px;
   z-index: 3;
   direction: ltr;
   pointer-events: none;
@@ -1128,12 +1125,8 @@ export default function SizeFinderRuler({
 
 @container sfr (max-width: 639px) {
   .card {
-    --ruler-h: 168px;
-    --avail: calc(100cqw - 56px);
-    --glyph-max: 36cqw;
-
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto var(--ruler-h);
+    grid-template-rows: auto auto 168px;
     border-radius: 24px;
   }
 
@@ -1159,6 +1152,15 @@ export default function SizeFinderRuler({
 
   .ruler {
     grid-row: 3;
+    block-size: 168px;
+  }
+
+  .needleLayer {
+    block-size: 168px;
+  }
+
+  .glyph {
+    font-size: min(36cqw, calc((100cqw - 56px) / var(--chars) * 1.85));
   }
 }
 

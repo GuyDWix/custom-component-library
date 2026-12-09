@@ -1,14 +1,12 @@
 .root {
-  --hp-font: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --hp-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --hp-spring: cubic-bezier(0.24, 1.3, 0.32, 1);
+  --font: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
   container-type: inline-size;
   color: #3e3027;
-  font-family: var(--hp-font);
+  font-family: var(--font);
 }
 
 .root ::selection {
@@ -47,8 +45,8 @@
   border-radius: 10px;
   filter: saturate(0.92) contrast(1.03);
   transition:
-    transform 1s var(--hp-ease-out),
-    transform-origin 0.8s var(--hp-ease-out);
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+    transform-origin 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* the rest of the photo softens and dims around the open pin; the pin's own spot stays clear and a touch brighter */
@@ -70,7 +68,7 @@
   );
   mask-image: radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%), transparent 70px, #000 250px);
   pointer-events: none;
-  animation: hp-spot-in 0.7s var(--hp-ease-out) both;
+  animation: hp-spot-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .spotlightLeaving {
@@ -113,7 +111,7 @@
   inset-block-start: calc(var(--py) * 1%);
   margin-block-start: -22px;
   margin-inline-start: -22px;
-  animation: hp-arrive 0.6s var(--hp-ease-out) backwards;
+  animation: hp-arrive 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(0.21s + var(--px) * 0.0107s);
 }
 
@@ -157,7 +155,7 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.4);
   opacity: 0;
-  animation: hp-ripple 3s var(--hp-ease-out) infinite;
+  animation: hp-ripple 3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 @keyframes hp-ripple {
@@ -197,7 +195,7 @@
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
-  transition: transform 0.4s var(--hp-spring);
+  transition: transform 0.4s cubic-bezier(0.24, 1.3, 0.32, 1);
 }
 
 .pin:hover .halo::after,
@@ -215,9 +213,9 @@
   box-sizing: border-box;
   border-radius: 50%;
   transition:
-    transform 0.4s var(--hp-spring),
-    background-color 0.25s var(--hp-ease-out),
-    border-color 0.25s var(--hp-ease-out);
+    transform 0.4s cubic-bezier(0.24, 1.3, 0.32, 1),
+    background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .pin::before {
@@ -320,7 +318,7 @@
   background: rgba(255, 255, 255, 0.95);
   filter: drop-shadow(0 0 1px rgba(20, 14, 10, 0.4));
   pointer-events: none;
-  animation: hp-line-in 0.3s var(--hp-ease-out) both;
+  animation: hp-line-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .connectorRight,
@@ -425,7 +423,7 @@
 }
 
 .noteBody {
-  animation: hp-body-in 0.4s var(--hp-ease-out) 0.3s backwards;
+  animation: hp-body-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
 }
 
 .noteLeaving .noteBody {
@@ -492,7 +490,7 @@
   line-height: 1;
   font-weight: 500;
   white-space: nowrap;
-  animation: hp-chip-in 0.7s var(--hp-ease-out) 0.3s backwards;
+  animation: hp-chip-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
 }
 
 .chipNumber {
@@ -504,7 +502,7 @@
   inline-size: 10px;
   block-size: 10px;
   margin-inline-start: 2px;
-  transition: transform 0.3s var(--hp-ease-out);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .chipChevronOpen {
@@ -533,7 +531,7 @@
   backdrop-filter: blur(24px) saturate(1.4);
   color: #2b211b;
   scrollbar-width: thin;
-  animation: hp-list-in 0.3s var(--hp-ease-out) backwards;
+  animation: hp-list-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .chipItemButton {
@@ -552,7 +550,7 @@
   line-height: 1.3;
   text-align: start;
   cursor: pointer;
-  transition: background-color 0.2s var(--hp-ease-out);
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .chipItemButton:hover {
@@ -635,9 +633,9 @@
   background: rgba(255, 255, 255, 0.5);
   color: #2b211b;
   transition:
-    background-color 0.25s var(--hp-ease-out),
-    color 0.25s var(--hp-ease-out),
-    border-color 0.25s var(--hp-ease-out);
+    background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .noteLink:hover {
@@ -785,7 +783,7 @@
 
   /* on phones the note is a card at the bottom: it slides up instead of growing from the pin */
   .note {
-    animation: hp-sheet-in 0.35s var(--hp-ease-out) backwards;
+    animation: hp-sheet-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
   .noteLeaving {

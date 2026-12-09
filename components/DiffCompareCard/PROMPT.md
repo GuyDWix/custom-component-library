@@ -335,9 +335,7 @@ export default function DiffCompareCard({
 
 ```css
 .root {
-  --dc-font: 'IBM Plex Sans', system-ui, sans-serif;
-  --dc-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dc-gap: clamp(14px, 3.2cqi, 32px);
+  --font: 'IBM Plex Sans', system-ui, sans-serif;
 
   position: relative;
   container-type: inline-size;
@@ -350,7 +348,7 @@ export default function DiffCompareCard({
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(23, 25, 31, 0.04), 0 12px 32px -20px rgba(23, 25, 31, 0.18);
   color: #17191f;
-  font-family: var(--dc-font);
+  font-family: var(--font);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -403,7 +401,7 @@ export default function DiffCompareCard({
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 200ms var(--dc-ease), color 200ms var(--dc-ease), border-color 200ms var(--dc-ease), transform 160ms var(--dc-ease);
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .chip[data-w='2'] {
@@ -446,7 +444,7 @@ export default function DiffCompareCard({
   block-size: 8px;
   border-radius: 50%;
   background: currentColor;
-  transition: box-shadow 200ms var(--dc-ease), background-color 200ms var(--dc-ease);
+  transition: box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .chip[data-w='2'] .pip {
@@ -484,14 +482,13 @@ export default function DiffCompareCard({
 
 /* the balance: --s runs -1 (B heavier) .. 1 (A heavier), driven by the spring */
 .scene {
-  --s: 0;
-  --dc-tilt: 7deg;
-  --dc-lift: 3.05cqi; /* 25cqi * sin(7deg) */
-  --dc-gap2: clamp(12px, 3cqi, 28px);
+  --tilt: 7deg;
+  --lift: 3.05cqi; /* 25cqi * sin(7deg) */
+  --gap: clamp(12px, 3cqi, 28px);
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: var(--dc-gap2);
+  column-gap: var(--gap);
   align-items: start;
   padding-block-start: 14px;
 }
@@ -512,7 +509,7 @@ export default function DiffCompareCard({
   border-radius: 4px;
   background: linear-gradient(180deg, #2b2f38, #17191f);
   box-shadow: 0 6px 10px -4px rgba(23, 25, 31, 0.35);
-  rotate: calc(var(--s) * -1 * var(--dc-tilt));
+  rotate: calc(var(--s, 0) * -1 * var(--tilt));
 }
 
 .post {
@@ -541,11 +538,11 @@ export default function DiffCompareCard({
   position: relative;
   min-inline-size: 0;
   padding-block-start: 22px;
-  translate: 0 calc(var(--s) * var(--dc-lift));
+  translate: 0 calc(var(--s, 0) * var(--lift));
 }
 
 .panB {
-  translate: 0 calc(var(--s) * var(--dc-lift) * -1);
+  translate: 0 calc(var(--s, 0) * var(--lift) * -1);
 }
 
 .string {
@@ -566,7 +563,7 @@ export default function DiffCompareCard({
   border-radius: 4px 4px 12px 12px;
   background: #ffffff;
   box-shadow: 0 14px 20px -16px rgba(23, 25, 31, 0.35);
-  transition: border-color 300ms var(--dc-ease);
+  transition: border-color 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .panA .panBody {
@@ -626,7 +623,7 @@ export default function DiffCompareCard({
   grid-template-rows: 1fr;
   opacity: 1;
   translate: 0 0;
-  transition: grid-template-rows 420ms var(--dc-ease), opacity 260ms var(--dc-ease), translate 420ms var(--dc-ease);
+  transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), translate 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .plate[data-on='false'] {
@@ -699,7 +696,7 @@ export default function DiffCompareCard({
 .neutralRow {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 4px var(--dc-gap2);
+  gap: 4px var(--gap);
   padding: 10px 4px;
   border-block-start: 1px solid #e4e6ea;
   font-size: 14px;
@@ -787,7 +784,7 @@ export default function DiffCompareCard({
   border-block-end: 2px solid currentColor;
   rotate: 45deg;
   translate: 0 -2px;
-  transition: rotate 280ms var(--dc-ease);
+  transition: rotate 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sameBtn[aria-expanded='true'] .chev {
@@ -798,7 +795,7 @@ export default function DiffCompareCard({
 .sameList {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 360ms var(--dc-ease);
+  transition: grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sameList[data-open='true'] {

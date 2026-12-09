@@ -78,8 +78,8 @@ export default function ElectricFrame({
   const live = !reduced && k > 0;
   const scale = (14 + k * 30).toFixed(1);
   const style = {
-    '--ef-radius': `${radius}px`,
-    ...(live ? { '--ef-filter': `url(#${filterId})` } : null),
+    '--radius': `${radius}px`,
+    ...(live ? { '--filter': `url(#${filterId})` } : null),
   } as CSSProperties;
 
   return (

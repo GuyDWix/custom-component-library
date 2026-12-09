@@ -557,8 +557,6 @@ function Arrow() {
   --accent: #5a1d22;
   --sd-font-title: 'Inter', 'Helvetica Neue', Arial, sans-serif;
   --sd-font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --keep-lean: 0;
-  --skip-lean: 0;
 
   position: relative;
   isolation: isolate;
@@ -667,10 +665,6 @@ function Arrow() {
 }
 
 .card {
-  --keep: 0;
-  --skip: 0;
-  --depth: 0;
-
   position: absolute;
   inset-block-start: 0;
   inset-inline: 0;
@@ -732,7 +726,7 @@ function Arrow() {
 .cardShade {
   z-index: 4;
   background: #2b1b17;
-  opacity: calc(var(--depth) * 0.03);
+  opacity: calc(var(--depth, 0) * 0.03);
 }
 
 .cardEdge {
@@ -829,13 +823,13 @@ function Arrow() {
 }
 .stampSkip {
   inset-inline-start: 6px;
-  opacity: var(--skip);
-  transform: scale(calc(0.85 + var(--skip) * 0.15));
+  opacity: var(--skip, 0);
+  transform: scale(calc(0.85 + var(--skip, 0) * 0.15));
 }
 .stampKeep {
   inset-inline-end: 6px;
-  opacity: var(--keep);
-  transform: scale(calc(0.85 + var(--keep) * 0.15));
+  opacity: var(--keep, 0);
+  transform: scale(calc(0.85 + var(--keep, 0) * 0.15));
 }
 
 .title {
@@ -1023,14 +1017,14 @@ function Arrow() {
   border: 0;
   background: #5a1d22;
   color: #e5e3da;
-  transform: scale(calc(1 + var(--skip-lean) * 0.07));
+  transform: scale(calc(1 + var(--skip-lean, 0) * 0.07));
 }
 
 .keep {
   border: 0;
   background: #e5e3da;
   color: #29100c;
-  transform: scale(calc(1 + var(--keep-lean) * 0.07));
+  transform: scale(calc(1 + var(--keep-lean, 0) * 0.07));
 }
 
 .skip:hover {
@@ -1118,7 +1112,8 @@ function Arrow() {
   border-radius: 0;
   background: #d9dadd;
   box-shadow: 0 0 0 2px #fbfaf5;
-  font: 500 14px/1 var(--sd-font-ui);
+  font: 500 14px/1 sans-serif;
+  font-family: var(--sd-font-ui);
   animation: pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
@@ -1274,7 +1269,8 @@ function Arrow() {
   aspect-ratio: 1;
   border-radius: 0;
   background: #d9dadd;
-  font: 500 16px/1 var(--sd-font-ui);
+  font: 500 16px/1 sans-serif;
+  font-family: var(--sd-font-ui);
 }
 
 .rowTitle {

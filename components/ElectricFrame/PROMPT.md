@@ -83,8 +83,8 @@ export default function ElectricFrame({
   const live = !reduced && k > 0;
   const scale = (14 + k * 30).toFixed(1);
   const style = {
-    '--ef-radius': `${radius}px`,
-    ...(live ? { '--ef-filter': `url(#${filterId})` } : null),
+    '--radius': `${radius}px`,
+    ...(live ? { '--filter': `url(#${filterId})` } : null),
   } as CSSProperties;
 
   return (
@@ -155,15 +155,13 @@ function Arrow() {
 
 ```css
 .root {
-  --ef-radius: 24px;
-  --ef-filter: none;
-  --ef-font: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
   padding: 2px;
-  border-radius: var(--ef-radius);
-  font-family: var(--ef-font);
+  border-radius: var(--radius, 24px);
+  font-family: var(--font);
   container-type: inline-size;
   background-color: #171717;
   background-image: linear-gradient(-30deg, rgba(18, 48, 72, 0.4), transparent, rgba(18, 48, 72, 0.4));
@@ -183,7 +181,7 @@ function Arrow() {
   position: absolute;
   inset: 0;
   box-sizing: border-box;
-  border-radius: var(--ef-radius);
+  border-radius: var(--radius, 24px);
   pointer-events: none;
 }
 .outer {
@@ -192,7 +190,7 @@ function Arrow() {
 .main {
   border: 2px solid #7cc4ff;
   inset: -2px 2px 2px -2px;
-  filter: var(--ef-filter);
+  filter: var(--filter, none);
 }
 .glowTight {
   border: 2px solid color-mix(in srgb, #7cc4ff 60%, transparent);
@@ -264,7 +262,7 @@ function Arrow() {
   margin-block-start: 1.4rem;
   padding: 0.75rem 1.2rem;
   border: 1px solid color-mix(in srgb, #7cc4ff 60%, transparent);
-  border-radius: calc(var(--ef-radius) * 0.55);
+  border-radius: calc(var(--radius, 24px) * 0.55);
   background: color-mix(in srgb, #7cc4ff 12%, transparent);
   color: #f4f6fa;
   font: inherit;

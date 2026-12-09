@@ -881,10 +881,8 @@ export default function SizeAgainstObjects({
 ```css
 .root {
   --accent: #f0521c;
-  --sao-font-display: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --sao-font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --sao-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --sao-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --font-display: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -895,7 +893,7 @@ export default function SizeAgainstObjects({
   border-radius: 28px;
   background: #eef1f4;
   color: #111a26;
-  font-family: var(--sao-font-ui);
+  font-family: var(--font-ui);
   box-shadow:
     inset 0 0 0 1px rgba(17, 26, 38, 0.12),
     0 1px 2px rgba(17, 26, 38, 0.05),
@@ -975,7 +973,7 @@ export default function SizeAgainstObjects({
 
 .name {
   margin: 0;
-  font-family: var(--sao-font-display);
+  font-family: var(--font-display);
   font-size: 18px;
   font-weight: 600;
   line-height: 1.3;
@@ -996,7 +994,7 @@ export default function SizeAgainstObjects({
 }
 
 .dimsValue {
-  font-family: var(--sao-font-display);
+  font-family: var(--font-display);
   font-size: clamp(48px, 14cqi, 64px);
   font-weight: 500;
   line-height: 0.92;
@@ -1026,7 +1024,7 @@ export default function SizeAgainstObjects({
   font-size: 15px;
   line-height: 1.35;
   color: #2a3a50;
-  animation: legendIn 520ms var(--sao-ease) backwards;
+  animation: legendIn 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .legend .segIcon {
@@ -1052,7 +1050,7 @@ export default function SizeAgainstObjects({
   inset-inline-start: 0;
   overflow: visible;
   pointer-events: none;
-  font-family: var(--sao-font-ui);
+  font-family: var(--font-ui);
 }
 
 .ruler {
@@ -1060,7 +1058,7 @@ export default function SizeAgainstObjects({
 }
 
 .rulerIn {
-  animation: wipe 900ms var(--sao-ease) backwards;
+  animation: wipe 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .baseline {
@@ -1123,7 +1121,7 @@ export default function SizeAgainstObjects({
 }
 
 .drawingIn .construct {
-  animation: constructIn 1400ms var(--sao-ease) backwards;
+  animation: constructIn 1400ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .drawingIn .centerline {
@@ -1131,11 +1129,11 @@ export default function SizeAgainstObjects({
 }
 
 .drawingIn .outline {
-  animation: draw 950ms var(--sao-ease) 260ms backwards;
+  animation: draw 950ms cubic-bezier(0.16, 1, 0.3, 1) 260ms backwards;
 }
 
 .drawingIn .detail {
-  animation: draw 700ms var(--sao-ease) backwards;
+  animation: draw 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(620ms + var(--i) * 55ms);
 }
 
@@ -1165,7 +1163,7 @@ export default function SizeAgainstObjects({
 
 .dimGrow {
   transform-box: view-box;
-  animation: grow 620ms var(--sao-ease) var(--d) backwards;
+  animation: grow 620ms cubic-bezier(0.16, 1, 0.3, 1) var(--d) backwards;
 }
 
 .dimLine {
@@ -1207,7 +1205,7 @@ export default function SizeAgainstObjects({
 }
 
 .productIn {
-  animation: drop 900ms var(--sao-spring) 300ms backwards;
+  animation: drop 900ms cubic-bezier(0.34, 1.4, 0.5, 1) 300ms backwards;
 }
 
 .photo {
@@ -1247,7 +1245,7 @@ export default function SizeAgainstObjects({
 
 .productIn .contact,
 .productIn .ambient {
-  animation: shadowIn 900ms var(--sao-ease) 300ms backwards;
+  animation: shadowIn 900ms cubic-bezier(0.16, 1, 0.3, 1) 300ms backwards;
 }
 
 .blank {
@@ -1322,8 +1320,8 @@ export default function SizeAgainstObjects({
     0 1px 2px rgba(17, 26, 38, 0.08),
     0 4px 12px -4px rgba(17, 26, 38, 0.16);
   transition:
-    transform 420ms var(--sao-spring),
-    inline-size 420ms var(--sao-spring);
+    transform 420ms cubic-bezier(0.34, 1.4, 0.5, 1),
+    inline-size 420ms cubic-bezier(0.34, 1.4, 0.5, 1);
 }
 
 .seg {
@@ -1349,7 +1347,7 @@ export default function SizeAgainstObjects({
   -webkit-tap-highlight-color: transparent;
   transition:
     color 200ms ease-out,
-    transform 160ms var(--sao-ease);
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .seg:hover {

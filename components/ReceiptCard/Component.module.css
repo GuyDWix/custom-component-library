@@ -84,15 +84,11 @@
 }
 
 .paper {
-  --rc-cut: 0px;
-  --rc-jx: 0px;
-  --rc-jr: 0deg;
-
   position: relative;
   z-index: 1;
   inline-size: 100%;
   margin-block-start: -12px;
-  transform: translateX(var(--rc-jx)) rotate(var(--rc-jr));
+  transform: translateX(var(--rc-jx, 0px)) rotate(var(--rc-jr, 0deg));
   transform-origin: 50% 0;
   clip-path: inset(0 -90px -140px -90px);
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 16px 22px rgba(0, 0, 0, 0.45));
@@ -357,7 +353,7 @@
 
 /* The whole strip slides down out of the slot, end of the receipt first */
 .feed {
-  transform: translateY(calc(var(--rc-cut) * -1));
+  transform: translateY(calc(var(--rc-cut, 0px) * -1));
 }
 
 .tail {

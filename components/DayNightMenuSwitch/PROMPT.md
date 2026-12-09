@@ -336,11 +336,9 @@ export default function DayNightMenuSwitch({
 /* Golden hour to candlelight: apricot and cream day, aubergine and amber evening, one sky that swaps the menu. */
 
 .root {
-  --dn-play: running;
-  --dn-font-display: 'Bricolage Grotesque', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --dn-font-ui: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --dn-ease: cubic-bezier(0.62, 0.02, 0.28, 1);
-  --dn-spring: cubic-bezier(0.34, 1.5, 0.5, 1);
+  --font-display: 'Bricolage Grotesque', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-ui: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --radius: 28px;
 
   position: relative;
   isolation: isolate;
@@ -349,12 +347,10 @@ export default function DayNightMenuSwitch({
   box-sizing: border-box;
   inline-size: 100%;
   direction: ltr;
-  --dn-card-r: 28px;
-  --dn-panel-r: calc(var(--dn-card-r) * 1.75);
-  border-radius: var(--dn-card-r);
+  border-radius: var(--radius);
   background: #fff1de;
   color: color-mix(in srgb, #2a1234 88%, #000);
-  font-family: var(--dn-font-ui);
+  font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -376,12 +372,6 @@ export default function DayNightMenuSwitch({
 }
 
 .sky {
-  --dn-px: 50cqw;
-  --dn-py: 83cqh;
-  --dn-r: min(45cqh, 80cqw);
-  --dn-orb: min(26cqh, 24cqw);
-  --dn-rise: 10deg;
-  --dn-set: 117deg;
   position: absolute;
   inset-block-start: 0;
   inset-inline: 0;
@@ -445,41 +435,41 @@ export default function DayNightMenuSwitch({
 
 .starLive {
   animation: twinkle 3600ms ease-in-out var(--dn-d) infinite;
-  animation-play-state: var(--dn-play);
+  animation-play-state: var(--dn-play, running);
 }
 
 /* ---------------------------------------------------- sun and moon wheels */
 
 .wheel {
   position: absolute;
-  inline-size: calc(var(--dn-r) * 2);
+  inline-size: calc(min(45cqh, 80cqw) * 2);
   aspect-ratio: 1;
-  inset-inline-start: calc(var(--dn-px) - var(--dn-r));
-  inset-block-start: calc(var(--dn-py) - var(--dn-r));
+  inset-inline-start: calc(50cqw - min(45cqh, 80cqw));
+  inset-block-start: calc(83cqh - min(45cqh, 80cqw));
 }
 
 .sunRise,
 .sunSet,
 .moonUp,
 .moonDown {
-  transition: transform 1700ms var(--dn-ease);
+  transition: transform 1700ms cubic-bezier(0.62, 0.02, 0.28, 1);
 }
 
 .sunRise {
-  transform: rotate(var(--dn-rise));
+  transform: rotate(10deg);
   transition-delay: 360ms;
 }
 
 .sunSet {
-  transform: rotate(var(--dn-set));
+  transform: rotate(117deg);
 }
 
 .moonDown {
-  transform: rotate(calc(var(--dn-set) * -1));
+  transform: rotate(-117deg);
 }
 
 .moonUp {
-  transform: rotate(var(--dn-rise));
+  transform: rotate(10deg);
   transition-delay: 360ms;
 }
 
@@ -487,7 +477,7 @@ export default function DayNightMenuSwitch({
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 50%;
-  inline-size: var(--dn-orb);
+  inline-size: min(26cqh, 24cqw);
   aspect-ratio: 1;
   translate: -50% -50%;
 }
@@ -507,7 +497,7 @@ export default function DayNightMenuSwitch({
     transparent 100%
   );
   animation: breathe 7s ease-in-out infinite;
-  animation-play-state: var(--dn-play);
+  animation-play-state: var(--dn-play, running);
 }
 
 .sunTicks {
@@ -523,7 +513,7 @@ export default function DayNightMenuSwitch({
   mask-image: radial-gradient(closest-side, transparent 64%, #000 65%, #000 70%, transparent 71%);
   opacity: 0.6;
   animation: spin 120s linear infinite;
-  animation-play-state: var(--dn-play);
+  animation-play-state: var(--dn-play, running);
 }
 
 .sunRing,
@@ -589,7 +579,7 @@ export default function DayNightMenuSwitch({
   inset-block: 0;
   inset-inline: -4%;
   translate: 1.8% 0;
-  transition: translate 1900ms var(--dn-ease);
+  transition: translate 1900ms cubic-bezier(0.62, 0.02, 0.28, 1);
 }
 
 .rigShift {
@@ -646,8 +636,8 @@ export default function DayNightMenuSwitch({
   inset-block-start: calc(380px - 56px);
   inset-block-end: 0;
   inset-inline: 0;
-  border-start-start-radius: var(--dn-panel-r);
-  border-start-end-radius: var(--dn-panel-r);
+  border-start-start-radius: calc(var(--radius) * 1.75);
+  border-start-end-radius: calc(var(--radius) * 1.75);
   transition: opacity 1400ms ease-in-out 80ms;
 }
 
@@ -685,7 +675,7 @@ export default function DayNightMenuSwitch({
 .lampOn {
   opacity: 1;
   animation: flicker 5200ms ease-in-out 2s infinite;
-  animation-play-state: var(--dn-play);
+  animation-play-state: var(--dn-play, running);
 }
 
 .grain {
@@ -728,7 +718,6 @@ export default function DayNightMenuSwitch({
 }
 
 .track {
-  --dn-focus: color-mix(in srgb, #2a1234 88%, #000);
   position: relative;
   box-sizing: border-box;
   display: grid;
@@ -744,7 +733,6 @@ export default function DayNightMenuSwitch({
 }
 
 .trackNight {
-  --dn-focus: #fff1de;
   border-color: color-mix(in srgb, #fff1de 24%, transparent);
   background: color-mix(in srgb, #fff1de 8%, transparent);
 }
@@ -758,7 +746,7 @@ export default function DayNightMenuSwitch({
   background: color-mix(in srgb, #2a1234 88%, #000);
   box-shadow: 0 6px 16px -6px color-mix(in srgb, color-mix(in srgb, #2a1234 88%, #000) 60%, transparent);
   transition:
-    translate 760ms var(--dn-spring),
+    translate 760ms cubic-bezier(0.34, 1.5, 0.5, 1),
     background-color 900ms ease-in-out;
 }
 
@@ -805,7 +793,7 @@ export default function DayNightMenuSwitch({
   background: color-mix(in srgb, #2a1234 88%, #000);
   translate: 125% -45%;
   transition:
-    translate 900ms var(--dn-ease),
+    translate 900ms cubic-bezier(0.62, 0.02, 0.28, 1),
     background-color 900ms ease-in-out;
 }
 
@@ -829,7 +817,7 @@ export default function DayNightMenuSwitch({
   border-radius: 999px;
   background: transparent;
   color: color-mix(in srgb, #2a1234 88%, #000);
-  font-family: var(--dn-font-display);
+  font-family: var(--font-display);
   font-size: 19px;
   font-weight: 700;
   line-height: 1.15;
@@ -842,8 +830,12 @@ export default function DayNightMenuSwitch({
 }
 
 .opt:focus-visible {
-  outline: 2px solid var(--dn-focus);
+  outline: 2px solid color-mix(in srgb, #2a1234 88%, #000);
   outline-offset: 2px;
+}
+
+.trackNight .opt:focus-visible {
+  outline-color: #fff1de;
 }
 
 .optNight {
@@ -860,28 +852,11 @@ export default function DayNightMenuSwitch({
 
 /* ----------------------------------------------------------------- title */
 
-.toneDay {
-  --dn-text: color-mix(in srgb, #2a1234 88%, #000);
-  --dn-soft: color-mix(in srgb, color-mix(in srgb, #2a1234 88%, #000) 74%, #fff1de);
-  --dn-hair: color-mix(in srgb, color-mix(in srgb, #2a1234 88%, #000) 16%, transparent);
-  --dn-price: color-mix(in srgb, #2a1234 88%, #000);
-  --dn-dot: color-mix(in srgb, #f6a25c 72%, #ff7a3a);
-}
-
-.toneNight {
-  --dn-text: #fff1de;
-  --dn-soft: color-mix(in srgb, #fff1de 74%, #2a1234);
-  --dn-hair: color-mix(in srgb, #fff1de 18%, transparent);
-  --dn-price: #ffb347;
-  --dn-dot: #ffb347;
-}
-
 .titleBlock {
   grid-area: title;
   align-self: end;
   min-inline-size: 0;
   padding-block-end: 8px;
-  color: var(--dn-text);
   opacity: 1;
   translate: 0 0;
   visibility: visible;
@@ -911,7 +886,7 @@ export default function DayNightMenuSwitch({
 .word {
   margin: 0;
   min-inline-size: 0;
-  font-family: var(--dn-font-display);
+  font-family: var(--font-display);
   font-size: calc(var(--dn-fit, 1) * clamp(40px, 13cqw, 64px));
   font-weight: 700;
   line-height: 0.96;
@@ -941,15 +916,23 @@ export default function DayNightMenuSwitch({
   inline-size: 9px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--dn-dot);
+  background: color-mix(in srgb, #f6a25c 72%, #ff7a3a);
+}
+
+.toneNight .hours::before {
+  background: #ffb347;
 }
 
 .note {
   margin: 4px 0 0;
-  color: var(--dn-soft);
+  color: color-mix(in srgb, color-mix(in srgb, #2a1234 88%, #000) 74%, #fff1de);
   font-size: 19px;
   line-height: 1.4;
   unicode-bidi: plaintext;
+}
+
+.toneNight .note {
+  color: color-mix(in srgb, #fff1de 74%, #2a1234);
 }
 
 /* ------------------------------------------------------------------ list */
@@ -962,7 +945,6 @@ export default function DayNightMenuSwitch({
   margin-block-start: 64px;
   padding: 0;
   list-style: none;
-  color: var(--dn-text);
   visibility: visible;
   transition: visibility 0s linear 0s;
 }
@@ -980,7 +962,7 @@ export default function DayNightMenuSwitch({
   column-gap: 20px;
   row-gap: 5px;
   padding-block: 15px;
-  border-block-end: 1px solid var(--dn-hair);
+  border-block-end: 1px solid color-mix(in srgb, color-mix(in srgb, #2a1234 88%, #000) 16%, transparent);
   opacity: 1;
   translate: 0 0;
   transition:
@@ -989,7 +971,15 @@ export default function DayNightMenuSwitch({
 }
 
 .item:first-child {
-  border-block-start: 1px solid var(--dn-hair);
+  border-block-start: 1px solid color-mix(in srgb, color-mix(in srgb, #2a1234 88%, #000) 16%, transparent);
+}
+
+.toneNight .item {
+  border-block-end-color: color-mix(in srgb, #fff1de 18%, transparent);
+}
+
+.toneNight .item:first-child {
+  border-block-start-color: color-mix(in srgb, #fff1de 18%, transparent);
 }
 
 .itemOutBefore,
@@ -1012,7 +1002,7 @@ export default function DayNightMenuSwitch({
   grid-column: 1;
   margin: 0;
   min-inline-size: 0;
-  font-family: var(--dn-font-display);
+  font-family: var(--font-display);
   font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
@@ -1027,8 +1017,8 @@ export default function DayNightMenuSwitch({
 .price {
   grid-column: 2;
   grid-row: 1;
-  color: var(--dn-price);
-  font-family: var(--dn-font-display);
+  color: color-mix(in srgb, #2a1234 88%, #000);
+  font-family: var(--font-display);
   font-size: 23px;
   font-weight: 700;
   line-height: 1.2;
@@ -1037,15 +1027,23 @@ export default function DayNightMenuSwitch({
   unicode-bidi: plaintext;
 }
 
+.toneNight .price {
+  color: #ffb347;
+}
+
 .desc {
   grid-column: 1 / -1;
   max-inline-size: 48ch;
   margin: 0;
-  color: var(--dn-soft);
+  color: color-mix(in srgb, color-mix(in srgb, #2a1234 88%, #000) 74%, #fff1de);
   font-size: 19px;
   line-height: 1.4;
   text-wrap: pretty;
   unicode-bidi: plaintext;
+}
+
+.toneNight .desc {
+  color: color-mix(in srgb, #fff1de 74%, #2a1234);
 }
 
 .srOnly {
@@ -1064,11 +1062,17 @@ export default function DayNightMenuSwitch({
 
 @container dn (min-width: 760px) {
   .sky {
-    --dn-px: 40cqw;
-    --dn-py: 74cqh;
-    --dn-r: min(48cqh, 52cqw);
-    --dn-orb: min(26cqh, 20cqw);
     block-size: 100%;
+  }
+
+  .wheel {
+    inline-size: calc(min(48cqh, 52cqw) * 2);
+    inset-inline-start: calc(40cqw - min(48cqh, 52cqw));
+    inset-block-start: calc(74cqh - min(48cqh, 52cqw));
+  }
+
+  .body {
+    inline-size: min(26cqh, 20cqw);
   }
 
   .farA {
@@ -1088,10 +1092,8 @@ export default function DayNightMenuSwitch({
   .ground {
     /* the panel starts where the title column ends, so the list sits exactly one gutter inside its left edge;
        its top is set from the measured list (see Component.tsx) so the first row always clears the curve */
-    --dn-pad: 48px;
-    --dn-gap: 48px;
     inset-block-start: var(--dn-panel-top, 30%);
-    inset-inline-start: calc(var(--dn-pad) + (100% - var(--dn-pad) * 2 - var(--dn-gap)) * 5 / 11);
+    inset-inline-start: calc(48px + (100% - 144px) * 5 / 11);
     border-start-end-radius: 0;
   }
 

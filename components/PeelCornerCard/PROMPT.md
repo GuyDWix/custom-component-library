@@ -70,7 +70,7 @@ const MESSAGE_ANCHOR: Record<PeelCorner, string> = {
 const STIFFNESS = 168;
 const DAMPING = 21;
 const STICKER_INSET = 0; // the sticker is the whole component: full bleed
-const RADIUS = 20; // keep in sync with --pc-radius in Component.module.css
+const RADIUS = 20; // keep in sync with --radius in Component.module.css
 const BLEED_RATIO = 0;
 const SAMPLES = 28;
 const BIG = 6000;
@@ -727,14 +727,9 @@ export default function PeelCornerCard({
  * Positions are physical (left/right/top/bottom) on purpose: the peel geometry is.
  */
 .root {
-  --pc-radius: 20px;
+  --radius: 20px;
   --peel: #e6b85c;
-  --pc-font: 'Archivo', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --pc-title-tall: 16cqi;
-  --pc-title-square: 12cqi;
-  --pc-title-wide: 11cqi;
-  --pc-body-tall: 4cqi;
-  --pc-body-wide: 1.5cqi;
+  --font: 'Archivo', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -742,10 +737,10 @@ export default function PeelCornerCard({
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  border-radius: var(--pc-radius);
+  border-radius: var(--radius);
   background: #1b1510;
   color: #2a1d10;
-  font-family: var(--pc-font);
+  font-family: var(--font);
 }
 
 .root ::selection {
@@ -754,9 +749,7 @@ export default function PeelCornerCard({
 }
 
 .card {
-  --pc-p: 0;
-  --pc-m: 0;
-  --pc-pad: clamp(18px, 4.6cqi, 64px);
+  --pad: clamp(18px, 4.6cqi, 64px);
 
   position: relative;
   display: block;
@@ -765,7 +758,7 @@ export default function PeelCornerCard({
   container-type: inline-size;
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
-  border-radius: var(--pc-radius);
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
@@ -807,8 +800,6 @@ export default function PeelCornerCard({
 
 /* The hidden offer: three staggered beats as the crease sweeps past. */
 .message {
-  --pc-dir: 1;
-
   position: absolute;
   z-index: 0;
   box-sizing: border-box;
@@ -830,32 +821,26 @@ export default function PeelCornerCard({
 }
 
 .messageTopRight {
-  top: calc(var(--pc-pad) * 0.9);
-  right: calc(var(--pc-pad) * 0.9);
+  top: calc(var(--pad) * 0.9);
+  right: calc(var(--pad) * 0.9);
 }
 
 .messageTopLeft {
-  top: calc(var(--pc-pad) * 0.9);
-  left: calc(var(--pc-pad) * 0.9);
+  top: calc(var(--pad) * 0.9);
+  left: calc(var(--pad) * 0.9);
 }
 
 .messageBottomRight {
-  --pc-dir: -1;
-
-  bottom: calc(var(--pc-pad) * 0.9);
-  right: calc(var(--pc-pad) * 0.9);
+  bottom: calc(var(--pad) * 0.9);
+  right: calc(var(--pad) * 0.9);
 }
 
 .messageBottomLeft {
-  --pc-dir: -1;
-
-  bottom: calc(var(--pc-pad) * 0.9);
-  left: calc(var(--pc-pad) * 0.9);
+  bottom: calc(var(--pad) * 0.9);
+  left: calc(var(--pad) * 0.9);
 }
 
 .hiddenTitle {
-  --pc-beat: clamp(0, calc(var(--pc-m) * 3), 1);
-
   margin: 0;
   font-size: clamp(20px, 6cqi, 34px);
   font-weight: 650;
@@ -864,8 +849,8 @@ export default function PeelCornerCard({
   text-wrap: balance;
   color: var(--peel);
   overflow-wrap: break-word;
-  opacity: var(--pc-beat);
-  transform: translateY(calc((1 - var(--pc-beat)) * 12px * var(--pc-dir)));
+  opacity: clamp(0, calc(var(--pc-m, 0) * 3), 1);
+  transform: translateY(calc((1 - clamp(0, calc(var(--pc-m, 0) * 3), 1)) * 12px));
 }
 
 @container (min-width: 700px) {
@@ -875,16 +860,14 @@ export default function PeelCornerCard({
 }
 
 .hiddenBody {
-  --pc-beat: clamp(0, calc(var(--pc-m) * 3 - 0.8), 1);
-
   margin: 8px 0 0;
   font-size: clamp(12px, 3.2cqi, 15px);
   font-weight: 500;
   line-height: 1.4;
   color: rgba(246, 238, 221, 0.78);
   overflow-wrap: break-word;
-  opacity: var(--pc-beat);
-  transform: translateY(calc((1 - var(--pc-beat)) * 12px * var(--pc-dir)));
+  opacity: clamp(0, calc(var(--pc-m, 0) * 3 - 0.8), 1);
+  transform: translateY(calc((1 - clamp(0, calc(var(--pc-m, 0) * 3 - 0.8), 1)) * 12px));
 }
 
 @container (min-width: 700px) {
@@ -895,8 +878,6 @@ export default function PeelCornerCard({
 }
 
 .hiddenCode {
-  --pc-beat: clamp(0, calc(var(--pc-m) * 3 - 1.6), 1);
-
   display: inline-block;
   max-inline-size: 100%;
   box-sizing: border-box;
@@ -911,8 +892,20 @@ export default function PeelCornerCard({
   font-variant-numeric: tabular-nums;
   color: var(--peel);
   overflow-wrap: break-word;
-  opacity: var(--pc-beat);
-  transform: translateY(calc((1 - var(--pc-beat)) * 12px * var(--pc-dir)));
+  opacity: clamp(0, calc(var(--pc-m, 0) * 3 - 1.6), 1);
+  transform: translateY(calc((1 - clamp(0, calc(var(--pc-m, 0) * 3 - 1.6), 1)) * 12px));
+}
+
+:is(.messageBottomRight, .messageBottomLeft) .hiddenTitle {
+  transform: translateY(calc((1 - clamp(0, calc(var(--pc-m, 0) * 3), 1)) * -12px));
+}
+
+:is(.messageBottomRight, .messageBottomLeft) .hiddenBody {
+  transform: translateY(calc((1 - clamp(0, calc(var(--pc-m, 0) * 3 - 0.8), 1)) * -12px));
+}
+
+:is(.messageBottomRight, .messageBottomLeft) .hiddenCode {
+  transform: translateY(calc((1 - clamp(0, calc(var(--pc-m, 0) * 3 - 1.6), 1)) * -12px));
 }
 
 @container (min-width: 700px) {
@@ -953,7 +946,7 @@ export default function PeelCornerCard({
     rgba(92, 60, 10, 0.14),
     transparent 72%
   );
-  opacity: calc(0.4 + var(--pc-p) * 0.6);
+  opacity: calc(0.4 + var(--pc-p, 0) * 0.6);
   pointer-events: none;
 }
 
@@ -968,7 +961,7 @@ export default function PeelCornerCard({
     rgba(255, 255, 250, 0.1) 32%,
     transparent 44%
   );
-  transform: translateX(calc(var(--pc-p) * 6%));
+  transform: translateX(calc(var(--pc-p, 0) * 6%));
   pointer-events: none;
 }
 
@@ -990,20 +983,20 @@ export default function PeelCornerCard({
   gap: clamp(12px, 3.4cqi, 34px);
   box-sizing: border-box;
   min-inline-size: 0;
-  padding-inline: var(--pc-pad);
+  padding-inline: var(--pad);
 }
 
 /* The copy hangs on the edge away from the peel; the brand strip closes the opposite edge. */
 .layoutTopRight .copy,
 .layoutTopLeft .copy {
   margin-block-start: auto;
-  padding-block-end: calc(var(--pc-pad) * 0.9);
+  padding-block-end: calc(var(--pad) * 0.9);
 }
 
 .layoutBottomRight .copy,
 .layoutBottomLeft .copy {
   margin-block-end: auto;
-  padding-block-start: calc(var(--pc-pad) * 0.9);
+  padding-block-start: calc(var(--pad) * 0.9);
 }
 
 .layoutBottomRight .strip,
@@ -1013,7 +1006,7 @@ export default function PeelCornerCard({
 
 .title {
   margin: 0;
-  font-size: var(--pc-title-tall);
+  font-size: var(--pc-title-tall, 16cqi);
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.035em;
@@ -1026,7 +1019,7 @@ export default function PeelCornerCard({
 .body {
   margin: 0;
   max-inline-size: 34ch;
-  font-size: clamp(13px, var(--pc-body-tall), 17px);
+  font-size: clamp(13px, var(--pc-body-tall, 4cqi), 17px);
   font-weight: 450;
   line-height: 1.5;
   color: rgba(42, 29, 16, 0.84);
@@ -1039,13 +1032,13 @@ export default function PeelCornerCard({
 
 @container (min-width: 460px) {
   .title {
-    font-size: var(--pc-title-square);
+    font-size: var(--pc-title-square, 12cqi);
   }
 }
 
 @container (min-width: 700px) {
   .copy {
-    inline-size: calc(58cqi + var(--pc-pad) * 2);
+    inline-size: calc(58cqi + var(--pad) * 2);
     max-inline-size: 100%;
     gap: clamp(16px, 2.2cqi, 40px);
   }
@@ -1056,12 +1049,12 @@ export default function PeelCornerCard({
   }
 
   .title {
-    font-size: var(--pc-title-wide);
+    font-size: var(--pc-title-wide, 11cqi);
   }
 
   .body {
     max-inline-size: 38cqi;
-    font-size: clamp(15px, var(--pc-body-wide), 26px);
+    font-size: clamp(15px, var(--pc-body-wide, 1.5cqi), 26px);
   }
 }
 
@@ -1071,7 +1064,7 @@ export default function PeelCornerCard({
   align-items: center;
   gap: clamp(10px, 2cqi, 24px);
   box-sizing: border-box;
-  margin: 0 var(--pc-pad);
+  margin: 0 var(--pad);
   padding: clamp(12px, 2.4cqi, 26px) 0 clamp(14px, 3cqi, 30px);
   border-block-start: 1px solid rgba(42, 29, 16, 0.22);
   font-size: clamp(12px, 2.9cqi, 15px);

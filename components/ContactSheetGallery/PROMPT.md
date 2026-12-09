@@ -734,10 +734,9 @@ export default function ContactSheetGallery({
 }
 
 .root {
-  --csg-negative: invert(0.92) sepia(0.2) saturate(0.85) hue-rotate(172deg) brightness(1.04) contrast(0.9);
-  --csg-loupe: clamp(130px, 27cqi, 225px);
-  --csg-font-display: 'Space Grotesk', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --csg-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --loupe: clamp(130px, 27cqi, 225px);
+  --font-display: 'Space Grotesk', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   position: relative;
   isolation: isolate;
@@ -747,7 +746,7 @@ export default function ContactSheetGallery({
   inline-size: 100%;
   background: transparent;
   color: #eeeeea;
-  font-family: var(--csg-font-display);
+  font-family: var(--font-display);
   border-radius: 6px;
   box-shadow:
     inset 0 0 0 1px rgba(255, 236, 200, 0.05),
@@ -866,7 +865,7 @@ export default function ContactSheetGallery({
 
 .edgeLabel,
 .edgeNum {
-  font-family: var(--csg-font-mono);
+  font-family: var(--font-mono);
   font-size: 9px;
   line-height: 1;
   letter-spacing: 0.1em;
@@ -931,7 +930,7 @@ export default function ContactSheetGallery({
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  filter: var(--csg-negative);
+  filter: invert(0.92) sepia(0.2) saturate(0.85) hue-rotate(172deg) brightness(1.04) contrast(0.9);
   transition: filter 280ms ease;
 }
 
@@ -940,7 +939,7 @@ export default function ContactSheetGallery({
 }
 
 .thumb:hover {
-  filter: var(--csg-negative) brightness(1.12);
+  filter: invert(0.92) sepia(0.2) saturate(0.85) hue-rotate(172deg) brightness(1.04) contrast(0.9) brightness(1.12);
 }
 
 .frame:focus-visible::after {
@@ -993,8 +992,8 @@ export default function ContactSheetGallery({
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  inline-size: var(--csg-loupe);
-  block-size: var(--csg-loupe);
+  inline-size: var(--loupe);
+  block-size: var(--loupe);
   z-index: 3;
   pointer-events: none;
   will-change: transform;
@@ -1200,12 +1199,12 @@ export default function ContactSheetGallery({
 @keyframes developIn {
   0% {
     opacity: 0;
-    filter: var(--csg-negative);
+    filter: invert(0.92) sepia(0.2) saturate(0.85) hue-rotate(172deg) brightness(1.04) contrast(0.9);
     transform: translateX(calc(var(--dir, 0) * 4%)) scale(1.02);
   }
   28% {
     opacity: 1;
-    filter: var(--csg-negative) brightness(1.15);
+    filter: invert(0.92) sepia(0.2) saturate(0.85) hue-rotate(172deg) brightness(1.04) contrast(0.9) brightness(1.15);
     transform: none;
   }
   60% {
@@ -1246,7 +1245,7 @@ export default function ContactSheetGallery({
 
 .captionNum {
   flex: none;
-  font-family: var(--csg-font-mono);
+  font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1288,7 +1287,7 @@ export default function ContactSheetGallery({
 .counter {
   min-inline-size: 76px;
   text-align: center;
-  font-family: var(--csg-font-mono);
+  font-family: var(--font-mono);
   font-size: 13px;
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;

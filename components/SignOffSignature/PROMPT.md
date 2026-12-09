@@ -573,7 +573,7 @@ export default function SignOffSignature({
 /* SignOffSignature — fountain-pen letter on laid paper. */
 
 .root {
-  --sos-font-note: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  --font-note: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
 
   position: relative;
   display: block;
@@ -623,7 +623,7 @@ export default function SignOffSignature({
 
 .note {
   margin: 0;
-  font-family: var(--sos-font-note);
+  font-family: var(--font-note);
   font-style: italic;
   font-size: 21px;
   line-height: 1.68;

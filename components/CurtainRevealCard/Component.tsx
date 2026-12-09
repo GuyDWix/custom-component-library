@@ -158,7 +158,7 @@ export default function CurtainRevealCard({
   const cardStyle = {
     '--cv-speed': `${clamp(openSpeed, 250, 1600)}ms`,
     ...(pulling ? { '--cv-tug': `${drag}px` } : {}),
-    ...(progress !== null ? { '--cv-p': progress } : {}),
+    '--cv-p': open ? 1 : (progress ?? 0),
   } as CSSProperties;
 
   return (

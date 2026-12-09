@@ -352,7 +352,6 @@ export default function AddOnChipTotal({
 .root {
   --ac-font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --ac-font-ui: 'Inter', 'DM Sans', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
-  --ac-spring: cubic-bezier(0.25, 1.25, 0.45, 1);
 
   position: relative;
   isolation: isolate;
@@ -477,7 +476,7 @@ export default function AddOnChipTotal({
     background-color 200ms ease,
     border-color 200ms ease,
     color 200ms ease,
-    transform 220ms var(--ac-spring);
+    transform 220ms cubic-bezier(0.25, 1.25, 0.45, 1);
 }
 
 .chip:hover {
@@ -533,7 +532,7 @@ export default function AddOnChipTotal({
   inline-size: 14px;
   block-size: 14px;
   transition:
-    transform 300ms var(--ac-spring),
+    transform 300ms cubic-bezier(0.25, 1.25, 0.45, 1),
     opacity 160ms ease;
 }
 
@@ -777,7 +776,7 @@ export default function AddOnChipTotal({
   box-shadow: 0 1px 2px rgba(120, 20, 60, 0.18);
   transition:
     background-color 200ms ease,
-    transform 220ms var(--ac-spring);
+    transform 220ms cubic-bezier(0.25, 1.25, 0.45, 1);
 }
 
 .cta:hover {
@@ -796,7 +795,7 @@ export default function AddOnChipTotal({
 
 .ctaArrow {
   flex: none;
-  transition: transform 240ms var(--ac-spring);
+  transition: transform 240ms cubic-bezier(0.25, 1.25, 0.45, 1);
 }
 
 .cta:hover .ctaArrow {

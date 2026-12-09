@@ -889,11 +889,8 @@ export default function InkSwatchProduct({
 
 ```css
 .root {
-  --active: #c8321f;
   --font-display: 'Bricolage Grotesque', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   --font-ui: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --edge-wide: polygon(100% 0, 100% 100%, 9.62% 100.0%, 10.44% 96.4%, 10.94% 92.9%, 12.2% 89.3%, 12.28% 85.7%, 9.77% 82.1%, 6.99% 78.6%, 6.18% 75.0%, 6.01% 71.4%, 5.04% 67.9%, 4.71% 64.3%, 5.83% 60.7%, 6.06% 57.1%, 4.11% 53.6%, 2.35% 50.0%, 2.63% 46.4%, 3.43% 42.9%, 3.76% 39.3%, 5.34% 35.7%, 8.52% 32.1%, 10.49% 28.6%, 9.98% 25.0%, 9.27% 21.4%, 9.69% 17.9%, 9.62% 14.3%, 8.68% 10.7%, 9.04% 7.1%, 10.86% 3.6%, 11.25% 0.0%);
-  --edge-narrow: polygon(0 0, 100% 0, 100.0% 97.44%, 96.4% 97.89%, 92.9% 98.17%, 89.3% 98.86%, 85.7% 98.9%, 82.1% 97.52%, 78.6% 95.99%, 75.0% 95.55%, 71.4% 95.46%, 67.9% 94.92%, 64.3% 94.74%, 60.7% 95.36%, 57.1% 95.48%, 53.6% 94.41%, 50.0% 93.44%, 46.4% 93.6%, 42.9% 94.04%, 39.3% 94.22%, 35.7% 95.09%, 32.1% 96.84%, 28.6% 97.92%, 25.0% 97.64%, 21.4% 97.25%, 17.9% 97.48%, 14.3% 97.44%, 10.7% 96.93%, 7.1% 97.12%, 3.6% 98.12%, 0.0% 98.34%);
 
   container-type: inline-size;
   position: relative;
@@ -912,7 +909,7 @@ export default function InkSwatchProduct({
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-color: var(--active);
+  background-color: var(--active, #c8321f);
   opacity: 0.2;
   -webkit-mask-image: radial-gradient(70% 90% at 0% 100%, #000 0%, transparent 100%);
   mask-image: radial-gradient(70% 90% at 0% 100%, #000 0%, transparent 100%);
@@ -955,16 +952,16 @@ export default function InkSwatchProduct({
 .haloShape {
   position: absolute;
   inset: 0;
-  background-color: var(--active);
-  clip-path: var(--edge-narrow);
+  background-color: var(--active, #c8321f);
+  clip-path: polygon(0 0, 100% 0, 100.0% 97.44%, 96.4% 97.89%, 92.9% 98.17%, 89.3% 98.86%, 85.7% 98.9%, 82.1% 97.52%, 78.6% 95.99%, 75.0% 95.55%, 71.4% 95.46%, 67.9% 94.92%, 64.3% 94.74%, 60.7% 95.36%, 57.1% 95.48%, 53.6% 94.41%, 50.0% 93.44%, 46.4% 93.6%, 42.9% 94.04%, 39.3% 94.22%, 35.7% 95.09%, 32.1% 96.84%, 28.6% 97.92%, 25.0% 97.64%, 21.4% 97.25%, 17.9% 97.48%, 14.3% 97.44%, 10.7% 96.93%, 7.1% 97.12%, 3.6% 98.12%, 0.0% 98.34%);
   transition: background-color 700ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
 }
 
 .frame {
   position: relative;
   overflow: hidden;
-  background: color-mix(in srgb, var(--active) 30%, #efeae0);
-  clip-path: var(--edge-narrow);
+  background: color-mix(in srgb, var(--active, #c8321f) 30%, #efeae0);
+  clip-path: polygon(0 0, 100% 0, 100.0% 97.44%, 96.4% 97.89%, 92.9% 98.17%, 89.3% 98.86%, 85.7% 98.9%, 82.1% 97.52%, 78.6% 95.99%, 75.0% 95.55%, 71.4% 95.46%, 67.9% 94.92%, 64.3% 94.74%, 60.7% 95.36%, 57.1% 95.48%, 53.6% 94.41%, 50.0% 93.44%, 46.4% 93.6%, 42.9% 94.04%, 39.3% 94.22%, 35.7% 95.09%, 32.1% 96.84%, 28.6% 97.92%, 25.0% 97.64%, 21.4% 97.25%, 17.9% 97.48%, 14.3% 97.44%, 10.7% 96.93%, 7.1% 97.12%, 3.6% 98.12%, 0.0% 98.34%);
 }
 
 .photo {
@@ -1067,7 +1064,7 @@ export default function InkSwatchProduct({
   inset-block-end: 0;
   block-size: 4px;
   border-radius: 999px;
-  background: var(--active);
+  background: var(--active, #c8321f);
   transform-origin: left center;
   animation: barWipe 760ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both;
 }
@@ -1095,7 +1092,7 @@ export default function InkSwatchProduct({
 }
 
 .swatch:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--active) 60%, #1f1b16);
+  outline: 2px solid color-mix(in srgb, var(--active, #c8321f) 60%, #1f1b16);
   outline-offset: 3px;
   border-radius: 14px;
 }
@@ -1189,7 +1186,7 @@ export default function InkSwatchProduct({
 
   .haloShape,
   .frame {
-    clip-path: var(--edge-wide);
+    clip-path: polygon(100% 0, 100% 100%, 9.62% 100.0%, 10.44% 96.4%, 10.94% 92.9%, 12.2% 89.3%, 12.28% 85.7%, 9.77% 82.1%, 6.99% 78.6%, 6.18% 75.0%, 6.01% 71.4%, 5.04% 67.9%, 4.71% 64.3%, 5.83% 60.7%, 6.06% 57.1%, 4.11% 53.6%, 2.35% 50.0%, 2.63% 46.4%, 3.43% 42.9%, 3.76% 39.3%, 5.34% 35.7%, 8.52% 32.1%, 10.49% 28.6%, 9.98% 25.0%, 9.27% 21.4%, 9.69% 17.9%, 9.62% 14.3%, 8.68% 10.7%, 9.04% 7.1%, 10.86% 3.6%, 11.25% 0.0%);
   }
 
   .frame {

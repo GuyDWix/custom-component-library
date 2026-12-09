@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import styles from './Component.module.css';
 
 export type MatBoardFrameFinish = 'oak' | 'walnut' | 'ebony' | 'white';
@@ -392,7 +392,8 @@ export default function MatBoardFrame({
   return (
     <div
       ref={rootRef}
-      className={cx(styles.root, hovered && styles.rootWarm, finishClass[frameFinish] ?? styles.finishOak, className)}
+      className={cx(styles.root, finishClass[frameFinish] ?? styles.finishOak, className)}
+      style={{ '--heat': hovered ? 1 : 0 } as CSSProperties}
       onPointerMove={track}
       onPointerLeave={leave}
     >

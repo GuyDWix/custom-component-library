@@ -1166,7 +1166,7 @@ export default function EmbroideredWord({
     if (!root || !width) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
-      const family = getComputedStyle(root).getPropertyValue('--ew-font').trim() || 'sans-serif';
+      const family = getComputedStyle(root).getPropertyValue('--font').trim() || 'sans-serif';
       try {
         await document.fonts?.load(`400 64px ${family}`);
         await document.fonts?.ready;
