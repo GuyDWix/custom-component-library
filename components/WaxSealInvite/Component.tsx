@@ -24,6 +24,9 @@ type Vars = Record<string, string | number>;
 const headingFit = (len: number) =>
   len <= 26 ? { hf: 1, hch: 16 } : len <= 60 ? { hf: 0.78, hch: 20 } : len <= 120 ? { hf: 0.6, hch: 26 } : { hf: 0.44, hch: 32 };
 
+// Keep in step with `@container wsroot (max-width: 520px)` in the CSS.
+const NARROW_ROOT = 520;
+
 const round = (n: number) => Math.round(n * 10) / 10;
 const lump = (t: number, at: number, width: number) => {
   const d = Math.atan2(Math.sin(t - at), Math.cos(t - at));
@@ -190,8 +193,11 @@ export default function WaxSealInvite({
       const envH = env.offsetHeight;
       const top = env.offsetTop;
       const baseH = card.offsetHeight;
-      // Both prints grow once they are out of the envelope (--ws-grow, set in CSS).
-      const grow = parseFloat(getComputedStyle(frameRef.current ?? root).getPropertyValue('--ws-grow')) || 1;
+      // Both prints grow once they are out of the envelope; on wide roots the pair also nudges right to sit centred.
+      const narrow = parseFloat(getComputedStyle(root).width) <= NARROW_ROOT;
+      const grow = narrow ? 1.08 : 1.32;
+      root.style.setProperty('--ws-grow', String(grow));
+      root.style.setProperty('--ws-shift', narrow ? '0' : '0.08');
       const cardH = baseH * grow;
       const closedH = envH + 2 * top;
       // Extra headroom for the photo print that peeks above the card.

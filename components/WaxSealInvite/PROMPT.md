@@ -31,6 +31,9 @@ type Vars = Record<string, string | number>;
 const headingFit = (len: number) =>
   len <= 26 ? { hf: 1, hch: 16 } : len <= 60 ? { hf: 0.78, hch: 20 } : len <= 120 ? { hf: 0.6, hch: 26 } : { hf: 0.44, hch: 32 };
 
+// Keep in step with `@container wsroot (max-width: 520px)` in the CSS.
+const NARROW_ROOT = 520;
+
 const round = (n: number) => Math.round(n * 10) / 10;
 const lump = (t: number, at: number, width: number) => {
   const d = Math.atan2(Math.sin(t - at), Math.cos(t - at));
@@ -197,8 +200,11 @@ export default function WaxSealInvite({
       const envH = env.offsetHeight;
       const top = env.offsetTop;
       const baseH = card.offsetHeight;
-      // Both prints grow once they are out of the envelope (--ws-grow, set in CSS).
-      const grow = parseFloat(getComputedStyle(frameRef.current ?? root).getPropertyValue('--ws-grow')) || 1;
+      // Both prints grow once they are out of the envelope; on wide roots the pair also nudges right to sit centred.
+      const narrow = parseFloat(getComputedStyle(root).width) <= NARROW_ROOT;
+      const grow = narrow ? 1.08 : 1.32;
+      root.style.setProperty('--ws-grow', String(grow));
+      root.style.setProperty('--ws-shift', narrow ? '0' : '0.08');
       const cardH = baseH * grow;
       const closedH = envH + 2 * top;
       // Extra headroom for the photo print that peeks above the card.
@@ -432,15 +438,8 @@ export default function WaxSealInvite({
 .root {
   --seal: #6e0f19;
   --envelope: #ecebe8;
-  --ws-font-display: 'Pinyon Script';
-  --ws-font-ui: 'Montserrat';
-  --ws-font-seal: 'Bodoni Moda';
-  --ws-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.3%, 1);
-  --ws-easeOut: cubic-bezier(0.22, 1, 0.36, 1);
-  --ws-gutter: clamp(16px, 6cqi, 64px);
-  --ws-w: min(calc(100cqi - 2 * var(--ws-gutter)), 400px);
-  --ws-o: 0;
-  --ws-h: 0;
+  --font-display: 'Pinyon Script';
+  --font-body: 'Montserrat';
 
   position: relative;
   isolation: isolate;
@@ -450,11 +449,11 @@ export default function WaxSealInvite({
   box-sizing: border-box;
   inline-size: 100%;
   /* Always as tall as the open state, so a fixed-height host frame never clips the cards. */
-  min-block-size: var(--ws-open-h, calc(var(--ws-w) * 1.3));
+  min-block-size: var(--ws-open-h, calc(min(calc(100cqi - 2 * clamp(16px, 6cqi, 64px)), 400px) * 1.3));
   border-radius: 28px;
   background: radial-gradient(120% 90% at 50% 40%, #141414 0%, #070707 70%), #070707;
   color: #c0272b;
-  font-family: var(--ws-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font-body), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .root::before {
@@ -495,22 +494,20 @@ export default function WaxSealInvite({
   /* --ws-fit (set in TSX) shrinks the whole scene when the host box is shorter than the open state. */
   transform: scale(var(--ws-fit, 1));
   transform-origin: 50% 0;
-  --ws-ink: #c0272b;
-  --ws-paper: #f3f0ea;
-  --ws-grow: 1.32;
-  /* Nudges the open pair right so it sits centred on the envelope. */
-  --ws-shift: 0.08;
+  --ink: #c0272b;
+  --paper: #f3f0ea;
 
   display: grid;
   justify-items: center;
   padding-block: clamp(44px, 11cqi, 96px);
-  padding-inline: var(--ws-gutter);
+  padding-inline: clamp(16px, 6cqi, 64px);
 }
 
 .envelope {
   position: relative;
-  inline-size: var(--ws-w);
+  inline-size: min(100%, 400px);
   aspect-ratio: 600 / 384;
+  container-type: inline-size;
   transform-origin: 50% 60%;
   /* --ws-center (set in TSX) drops the closed envelope to the middle of the reserved height. */
   transform: translateY(var(--ws-center, 0px)) rotate(-2.4deg);
@@ -529,7 +526,7 @@ export default function WaxSealInvite({
     inset 0 1px 0 rgba(255, 255, 255, 0.6),
     0 1px 2px rgba(0, 0, 0, 0.45),
     0 6px 12px -4px rgba(0, 0, 0, 0.45),
-    calc(var(--ws-w) * 0.04) calc(var(--ws-w) * 0.07) calc(var(--ws-w) * 0.09) calc(var(--ws-w) * -0.02) rgba(0, 0, 0, 0.6);
+    4cqi 7cqi 9cqi -2cqi rgba(0, 0, 0, 0.6);
 }
 
 .backLiner {
@@ -537,7 +534,7 @@ export default function WaxSealInvite({
   inset-block: 2.6% 38%;
   inset-inline: 2.4%;
   border-radius: 3px 3px 0 0;
-  box-shadow: inset 0 calc(var(--ws-w) * 0.02) calc(var(--ws-w) * 0.03) rgba(0, 0, 0, 0.12);
+  box-shadow: inset 0 2cqi 3cqi rgba(0, 0, 0, 0.12);
 }
 
 .liner,
@@ -548,7 +545,7 @@ export default function WaxSealInvite({
 }
 
 .flapLayer {
-  z-index: calc(5 - var(--ws-o) * 3);
+  z-index: calc(5 - var(--ws-o, 0) * 3);
 }
 
 .open .flapLayer {
@@ -567,7 +564,7 @@ export default function WaxSealInvite({
   block-size: calc(223 / 384 * 100%);
   transform-origin: 50% 0;
   transform-style: preserve-3d;
-  transform: perspective(1500px) rotateX(calc(var(--ws-h) * (1 - var(--ws-o)) * 9deg));
+  transform: perspective(1500px) rotateX(calc(var(--ws-h, 0) * (1 - var(--ws-o, 0)) * 9deg));
   transition: transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
@@ -579,7 +576,7 @@ export default function WaxSealInvite({
 }
 
 .open .flap {
-  animation: flapOpen 960ms var(--ws-spring) 420ms both;
+  animation: flapOpen 960ms 420ms both;
 }
 
 .close .flap {
@@ -611,7 +608,7 @@ export default function WaxSealInvite({
 
 /* The tip folds against the flap swing: the readable 3D bend beat. */
 .open .tipHinge {
-  animation: tipBendOpen 960ms var(--ws-spring) 420ms both;
+  animation: tipBendOpen 960ms 420ms both;
 }
 
 .close .tipHinge {
@@ -661,7 +658,7 @@ export default function WaxSealInvite({
 .flapShadow {
   fill: rgba(0, 0, 0, 0.16);
   transform: translateY(4px);
-  opacity: calc(1 - var(--ws-o));
+  opacity: calc(1 - var(--ws-o, 0));
 }
 
 .open .flapShadow {
@@ -722,7 +719,7 @@ export default function WaxSealInvite({
 }
 
 .cardTrack {
-  z-index: calc(3 + var(--ws-o) * 4);
+  z-index: calc(3 + var(--ws-o, 0) * 4);
   clip-path: inset(-400% -40% 0% -40%);
 }
 
@@ -745,7 +742,7 @@ export default function WaxSealInvite({
 }
 
 .open .cardLift {
-  animation: cardRise 640ms var(--ws-easeOut) 700ms both;
+  animation: cardRise 640ms 700ms both;
 }
 
 .close .cardLift {
@@ -757,7 +754,7 @@ export default function WaxSealInvite({
 }
 
 .open .cardSettle {
-  animation: settleOut 980ms var(--ws-spring) 1240ms both;
+  animation: settleOut 980ms 1240ms both;
 }
 
 .close .cardSettle {
@@ -775,13 +772,13 @@ export default function WaxSealInvite({
   padding-inline: 7%;
   border-radius: 2px;
   isolation: isolate;
-  background-color: var(--ws-paper);
+  background-color: var(--paper);
   background-image: radial-gradient(120% 80% at 18% 0%, #fbfaf7 0%, transparent 60%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 1px 2px rgba(0, 0, 0, 0.3),
-    0 calc(4px + var(--ws-o) * 26px) calc(8px + var(--ws-o) * 46px) calc(var(--ws-o) * -8px) rgba(0, 0, 0, calc(0.3 + var(--ws-o) * 0.32));
-  color: var(--ws-ink);
+    0 calc(4px + var(--ws-o, 0) * 26px) calc(8px + var(--ws-o, 0) * 46px) calc(var(--ws-o, 0) * -8px) rgba(0, 0, 0, calc(0.3 + var(--ws-o, 0) * 0.32));
+  color: var(--ink);
 }
 
 .card::before {
@@ -865,7 +862,7 @@ export default function WaxSealInvite({
 .heading {
   margin: 0 0 0.05em;
   max-inline-size: 100%;
-  font-family: var(--ws-font-display), 'Snell Roundhand', cursive;
+  font-family: var(--font-display), 'Snell Roundhand', cursive;
   font-size: calc(clamp(30px, 19cqi, 100px) * var(--ws-hf, 1));
   font-weight: 400;
   line-height: 1.04;
@@ -948,7 +945,7 @@ export default function WaxSealInvite({
 }
 
 .open .photoLift {
-  animation: photoRise 680ms var(--ws-easeOut) 640ms both;
+  animation: photoRise 680ms 640ms both;
 }
 
 .close .photoLift {
@@ -956,7 +953,7 @@ export default function WaxSealInvite({
 }
 
 .open .photoSettle {
-  animation: photoOut 1000ms var(--ws-spring) 1160ms both;
+  animation: photoOut 1000ms 1160ms both;
 }
 
 .close .photoSettle {
@@ -979,11 +976,11 @@ export default function WaxSealInvite({
 
 @keyframes photoOut {
   from { transform: translate(0, 0) rotate(0deg) scale(1); }
-  to { transform: translate(calc(var(--ws-w) * (var(--ws-shift) - 0.08)), calc(var(--ws-settle, 0px) - var(--ws-w) * 0.15)) rotate(-1deg) scale(var(--ws-grow)); }
+  to { transform: translate(calc(100cqi * (var(--ws-shift, 0.08) - 0.08)), calc(var(--ws-settle, 0px) - 15cqi)) rotate(-1deg) scale(var(--ws-grow, 1.32)); }
 }
 
 @keyframes photoIn {
-  from { transform: translate(calc(var(--ws-w) * (var(--ws-shift) - 0.08)), calc(var(--ws-settle, 0px) - var(--ws-w) * 0.15)) rotate(-1deg) scale(var(--ws-grow)); }
+  from { transform: translate(calc(100cqi * (var(--ws-shift, 0.08) - 0.08)), calc(var(--ws-settle, 0px) - 15cqi)) rotate(-1deg) scale(var(--ws-grow, 1.32)); }
   to { transform: translate(0, 0) rotate(0deg) scale(1); }
 }
 
@@ -995,7 +992,7 @@ export default function WaxSealInvite({
 .details::selection,
 .footer::selection {
   background: color-mix(in oklab, var(--seal) 22%, transparent);
-  color: var(--ws-ink);
+  color: var(--ink);
 }
 
 .pocket {
@@ -1044,8 +1041,8 @@ export default function WaxSealInvite({
   fill: rgba(4, 6, 14, 0.75);
   transform-box: fill-box;
   transform-origin: center;
-  transform: translate(calc(5px + var(--ws-h) * 7px), calc(9px + var(--ws-h) * 12px)) scale(calc(1 + var(--ws-h) * 0.05));
-  opacity: calc(0.85 - var(--ws-h) * 0.25);
+  transform: translate(calc(5px + var(--ws-h, 0) * 7px), calc(9px + var(--ws-h, 0) * 12px)) scale(calc(1 + var(--ws-h, 0) * 0.05));
+  opacity: calc(0.85 - var(--ws-h, 0) * 0.25);
   transition: transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1), opacity 420ms ease;
 }
 
@@ -1054,14 +1051,14 @@ export default function WaxSealInvite({
   transform-box: fill-box;
   transform-origin: center;
   transform: translate(1.5px, 3px);
-  opacity: calc(0.9 - var(--ws-h) * 0.7);
+  opacity: calc(0.9 - var(--ws-h, 0) * 0.7);
   transition: opacity 300ms ease;
 }
 
 .sealLift {
   position: absolute;
   inset: 0;
-  transform: translateY(calc(var(--ws-h) * -6%)) scale(calc(1 + var(--ws-h) * 0.045)) rotate(calc(var(--ws-h) * -4deg));
+  transform: translateY(calc(var(--ws-h, 0) * -6%)) scale(calc(1 + var(--ws-h, 0) * 0.045)) rotate(calc(var(--ws-h, 0) * -4deg));
   transition: transform 460ms cubic-bezier(0.34, 1.5, 0.64, 1);
 }
 
@@ -1074,7 +1071,7 @@ export default function WaxSealInvite({
 }
 
 .sealType {
-  font-family: var(--ws-font-display), 'Snell Roundhand', cursive;
+  font-family: var(--font-display), 'Snell Roundhand', cursive;
   font-weight: 400;
   letter-spacing: -0.02em;
 }
@@ -1118,7 +1115,20 @@ export default function WaxSealInvite({
    Closing mirrors it: the cards slide back in and the flap brings the seal down onto the pocket. */
 
 .open .envelope {
-  animation: envTilt 900ms var(--ws-easeOut) 480ms both;
+  animation: envTilt 900ms 480ms both;
+}
+
+.open .flap,
+.open .tipHinge,
+.open .cardSettle,
+.open .photoSettle {
+  animation-timing-function: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.3%, 1);
+}
+
+.open .envelope,
+.open .cardLift,
+.open .photoLift {
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .close .envelope {
@@ -1128,13 +1138,13 @@ export default function WaxSealInvite({
 @keyframes envTilt {
   from { transform: translate(0, var(--ws-center, 0px)) rotate(-2.4deg); }
   to {
-    transform: translate(calc(var(--ws-w) * -0.045), var(--ws-sink, 0px)) rotate(-5deg);
+    transform: translate(-4.5%, var(--ws-sink, 0px)) rotate(-5deg);
   }
 }
 
 @keyframes envTiltIn {
   from {
-    transform: translate(calc(var(--ws-w) * -0.045), var(--ws-sink, 0px)) rotate(-5deg);
+    transform: translate(-4.5%, var(--ws-sink, 0px)) rotate(-5deg);
   }
   to { transform: translate(0, var(--ws-center, 0px)) rotate(-2.4deg); }
 }
@@ -1162,13 +1172,13 @@ export default function WaxSealInvite({
 @keyframes settleOut {
   from { transform: translate(0, 0) rotate(0deg) scale(1); }
   to {
-    transform: translate(calc(var(--ws-w) * (var(--ws-shift) + 0.07)), var(--ws-settle, 0px)) rotate(12deg) scale(var(--ws-grow));
+    transform: translate(calc(100cqi * (var(--ws-shift, 0.08) + 0.07)), var(--ws-settle, 0px)) rotate(12deg) scale(var(--ws-grow, 1.32));
   }
 }
 
 @keyframes settleIn {
   from {
-    transform: translate(calc(var(--ws-w) * (var(--ws-shift) + 0.07)), var(--ws-settle, 0px)) rotate(12deg) scale(var(--ws-grow));
+    transform: translate(calc(100cqi * (var(--ws-shift, 0.08) + 0.07)), var(--ws-settle, 0px)) rotate(12deg) scale(var(--ws-grow, 1.32));
   }
   to { transform: translate(0, 0) rotate(0deg) scale(1); }
 }
@@ -1185,7 +1195,7 @@ export default function WaxSealInvite({
 
 /* Reduced motion: jump straight to the open end state (with the JS crossfade). */
 .staticOpen .envelope {
-  transform: translate(calc(var(--ws-w) * -0.045), var(--ws-sink, 0px)) rotate(-5deg);
+  transform: translate(-4.5%, var(--ws-sink, 0px)) rotate(-5deg);
 }
 
 .staticOpen .flap {
@@ -1206,7 +1216,7 @@ export default function WaxSealInvite({
 }
 
 .staticOpen .cardSettle {
-  transform: translate(calc(var(--ws-w) * (var(--ws-shift) + 0.07)), var(--ws-settle, 0px)) rotate(12deg) scale(var(--ws-grow));
+  transform: translate(calc(100cqi * (var(--ws-shift, 0.08) + 0.07)), var(--ws-settle, 0px)) rotate(12deg) scale(var(--ws-grow, 1.32));
 }
 
 .staticOpen .photoLift {
@@ -1214,15 +1224,10 @@ export default function WaxSealInvite({
 }
 
 .staticOpen .photoSettle {
-  transform: translate(calc(var(--ws-w) * (var(--ws-shift) - 0.08)), calc(var(--ws-settle, 0px) - var(--ws-w) * 0.15)) rotate(-1deg) scale(var(--ws-grow));
+  transform: translate(calc(100cqi * (var(--ws-shift, 0.08) - 0.08)), calc(var(--ws-settle, 0px) - 15cqi)) rotate(-1deg) scale(var(--ws-grow, 1.32));
 }
 
 @container wsroot (max-width: 520px) {
-  .frame {
-    --ws-grow: 1.08;
-    --ws-shift: 0;
-  }
-
   /* Phones: fine-print type, about half the desktop scale (owner's call, 2026-11-26); shown 1.08x once out. */
   .cornerTitle,
   .cornerText,
