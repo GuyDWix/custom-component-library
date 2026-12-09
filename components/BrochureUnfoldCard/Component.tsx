@@ -69,7 +69,7 @@ function Route({ index }: { index: number }) {
   return (
     <svg
       className={styles.route}
-      style={{ insetInlineStart: `calc(var(--u) * ${-100 * index})` }}
+      style={{ insetInlineStart: `${-100 * index}cqi` }}
       viewBox="0 0 300 132"
       aria-hidden="true"
       focusable="false"
