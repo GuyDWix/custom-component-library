@@ -273,16 +273,16 @@ export default function FlipMenuCard({
     const ty = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1) - 0.5;
     const tilt = tiltRef.current;
     if (tilt) {
-      tilt.style.setProperty('--fm-tx', tx.toFixed(3));
-      tilt.style.setProperty('--fm-ty', ty.toFixed(3));
+      tilt.style.setProperty('--tx', tx.toFixed(3));
+      tilt.style.setProperty('--ty', ty.toFixed(3));
     }
   };
 
   const onPointerLeave = () => {
     const tilt = tiltRef.current;
     if (tilt) {
-      tilt.style.setProperty('--fm-tx', '0');
-      tilt.style.setProperty('--fm-ty', '0');
+      tilt.style.setProperty('--tx', '0');
+      tilt.style.setProperty('--ty', '0');
     }
   };
 
@@ -547,12 +547,11 @@ export default function FlipMenuCard({
   --ribbon: #4a6fc4;
   --ribbon-text: #fffaee;
 
-  --fm-hand: 'Yellowtail', 'Brush Script MT', cursive;
-  --fm-display: 'Oswald', 'Arial Narrow', Impact, sans-serif;
-  --fm-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
-  --fm-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --fm-ease: cubic-bezier(0.3, 1.22, 0.42, 1);
-  --fm-mat-cell: clamp(9px, 1.7cqw, 17px);
+  --font-hand: 'Yellowtail', 'Brush Script MT', cursive;
+  --font-display: 'Oswald', 'Arial Narrow', Impact, sans-serif;
+  --font-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --font-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mat-cell: clamp(9px, 1.7cqw, 17px);
 
   position: relative;
   isolation: isolate;
@@ -566,7 +565,7 @@ export default function FlipMenuCard({
   overflow: clip;
   background: #fbf1db;
   color: #2a1c14;
-  font-family: var(--fm-ui);
+  font-family: var(--font-ui);
   font-weight: 500;
   /* the lettering faces come in one weight; never let the browser fake a bold version */
   font-synthesis: none;
@@ -592,16 +591,16 @@ export default function FlipMenuCard({
     repeating-linear-gradient(
       90deg,
       rgba(193, 46, 52, 0.42) 0,
-      rgba(193, 46, 52, 0.42) calc(var(--fm-mat-cell) / 2),
-      transparent calc(var(--fm-mat-cell) / 2),
-      transparent var(--fm-mat-cell)
+      rgba(193, 46, 52, 0.42) calc(var(--mat-cell) / 2),
+      transparent calc(var(--mat-cell) / 2),
+      transparent var(--mat-cell)
     ),
     repeating-linear-gradient(
       0deg,
       rgba(193, 46, 52, 0.42) 0,
-      rgba(193, 46, 52, 0.42) calc(var(--fm-mat-cell) / 2),
-      transparent calc(var(--fm-mat-cell) / 2),
-      transparent var(--fm-mat-cell)
+      rgba(193, 46, 52, 0.42) calc(var(--mat-cell) / 2),
+      transparent calc(var(--mat-cell) / 2),
+      transparent var(--mat-cell)
     );
   filter:
     drop-shadow(0 1.6cqw 2.4cqw rgba(60, 16, 10, 0.22))
@@ -611,9 +610,6 @@ export default function FlipMenuCard({
 /* ───────── the slip on the counter ───────── */
 
 .tilt {
-  --fm-tx: 0;
-  --fm-ty: 0;
-
   position: relative;
   container: fm-card / inline-size;
   inline-size: 100%;
@@ -631,7 +627,7 @@ export default function FlipMenuCard({
 
 .stack {
   position: relative;
-  transform: rotate(var(--fm-slant, -1.2deg)) rotateX(calc(var(--fm-ty) * -2.6deg)) rotateY(calc(var(--fm-tx) * 3.4deg));
+  transform: rotate(var(--slant, -1.2deg)) rotateX(calc(var(--ty, 0) * -2.6deg)) rotateY(calc(var(--tx, 0) * 3.4deg));
   transition: transform 320ms ease-out;
 }
 
@@ -646,7 +642,7 @@ export default function FlipMenuCard({
   min-block-size: 136cqw;
   transform-style: preserve-3d;
   transform-origin: 50% 54%;
-  transition: transform 900ms var(--fm-ease);
+  transition: transform 900ms cubic-bezier(0.3, 1.22, 0.42, 1);
 }
 
 /* ───────── a printed menu card (both sides share this) ───────── */
@@ -778,8 +774,8 @@ export default function FlipMenuCard({
   overflow: hidden;
   transform-origin: calc(var(--c) * 20%) calc(var(--r) * 20%);
   transition:
-    transform 380ms var(--fm-ease),
-    box-shadow 380ms var(--fm-ease);
+    transform 380ms cubic-bezier(0.3, 1.22, 0.42, 1),
+    box-shadow 380ms cubic-bezier(0.3, 1.22, 0.42, 1);
 }
 
 .cellImg {
@@ -793,7 +789,7 @@ export default function FlipMenuCard({
   filter: saturate(1.1) contrast(1.05);
   /* zoom into the centre of this square's own slice */
   transform-origin: calc((var(--c) + 0.5) * 100% / 6) calc((var(--r) + 0.5) * 100% / 6);
-  transition: transform 380ms var(--fm-ease);
+  transition: transform 380ms cubic-bezier(0.3, 1.22, 0.42, 1);
 }
 
 @media (hover: hover) {
@@ -853,7 +849,7 @@ export default function FlipMenuCard({
 
 /* font, size and spacing can be restyled by selecting the ribbon text in the editor */
 .ribbonText {
-  font-family: var(--fm-display);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 19px;
   letter-spacing: 0.12em;
@@ -871,7 +867,7 @@ export default function FlipMenuCard({
   margin: 0;
   padding: 8.5cqw 18cqw 2.6cqw 1cqw;
   list-style: none;
-  font-family: var(--fm-display);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: max(12px, 4.2cqw);
   line-height: 1.25;
@@ -928,7 +924,7 @@ export default function FlipMenuCard({
 
 .stickerText {
   position: relative;
-  font-family: var(--fm-display);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: calc(var(--fm-price, 8.6) * 1cqw);
   line-height: 0.95;
@@ -955,7 +951,7 @@ export default function FlipMenuCard({
   position: relative;
   margin: 0;
   padding-block-start: 6.5cqw;
-  font-family: var(--fm-hand);
+  font-family: var(--font-hand);
   font-weight: 700;
   font-size: calc(var(--fm-name, 9.6) * 1cqw);
   line-height: 1.02;
@@ -1004,7 +1000,7 @@ export default function FlipMenuCard({
 }
 
 .fbMono {
-  font-family: var(--fm-hand);
+  font-family: var(--font-hand);
   font-weight: 700;
   font-size: 24cqw;
   line-height: 1;
@@ -1036,7 +1032,7 @@ export default function FlipMenuCard({
 
 .backTitle {
   margin: 0;
-  font-family: var(--fm-hand);
+  font-family: var(--font-hand);
   font-weight: 700;
   font-size: calc(var(--fm-name, 9.6) * 0.64cqw);
   line-height: 1.04;
@@ -1049,7 +1045,7 @@ export default function FlipMenuCard({
 
 .sectionLabel {
   margin: 0 0 0.6cqw;
-  font-family: var(--fm-display);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: max(12px, 4.2cqw);
   line-height: 1.1;
@@ -1064,7 +1060,7 @@ export default function FlipMenuCard({
   margin: 0;
   padding: 0;
   counter-reset: fm-ing;
-  font-family: var(--fm-serif);
+  font-family: var(--font-serif);
   font-weight: 400;
   font-size: 6.2cqw;
   line-height: 1.05;
@@ -1093,7 +1089,7 @@ export default function FlipMenuCard({
   margin-block-end: 0.3cqw;
   border: max(1px, 0.2cqw) solid #e2471b;
   border-radius: 50%;
-  font-family: var(--fm-display);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: max(11px, 3.6cqw);
   line-height: 1;
@@ -1114,7 +1110,7 @@ export default function FlipMenuCard({
   padding: 1.1cqw 3.2cqw 1cqw;
   border: max(1px, 0.2cqw) solid #e2471b;
   border-radius: 999px;
-  font-family: var(--fm-display);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: max(12px, 3.6cqw);
   line-height: 1.1;
@@ -1136,7 +1132,7 @@ export default function FlipMenuCard({
 
 .noteLabel {
   margin: 0 0 1.2cqw;
-  font-family: var(--fm-display);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: max(12px, 4.2cqw);
   line-height: 1.1;
@@ -1147,7 +1143,7 @@ export default function FlipMenuCard({
 
 .note {
   margin: 0;
-  font-family: var(--fm-ui);
+  font-family: var(--font-ui);
   font-weight: 500;
   font-size: max(13px, 4.1cqw);
   line-height: 1.38;
@@ -1267,7 +1263,7 @@ export default function FlipMenuCard({
    keeps the proportions it has on the portrait card; only the slip's own frame is rescaled here. */
 @container fm-card (min-width: 500px) {
   .tilt {
-    --fm-slant: -1deg;
+    --slant: -1deg;
   }
 
   .flipper {
@@ -1311,7 +1307,7 @@ export default function FlipMenuCard({
   .category {
     display: block;
     margin: 0;
-    font-family: var(--fm-display);
+    font-family: var(--font-display);
     font-weight: 700;
     font-size: calc(var(--fm-cat, 30) * 1cqw);
     line-height: 0.85;

@@ -1,6 +1,8 @@
 Create a custom element called "World Connections Map". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: locations (name, latitude, longitude), connections (from location, to location), background style (dark | light), show labels. Add other settings if they help.
+The site owner must be able to change: locations (name, latitude, longitude), connections (from location, to location), background style (dark | light), show labels, map description for screen readers, connected-to wording, distance unit, pause button wording, play button wording. Add other settings if they help.
+
+The site owner must be able to select and style each of these separately: map dots, location markers, location labels, info panel, pause button.
 
 ```tsx
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -94,6 +96,9 @@ const NARROW_LABEL_BUDGET = 3;
 const ARC_SAMPLES = 48;
 const DOT_BUCKETS = 8;
 const SWEEP_SECONDS = 2;
+const FLIGHT_SPREAD = 1.6;
+const FLIGHT_TRAVEL = 1.9;
+const FLIGHT_END = FLIGHT_SPREAD + FLIGHT_TRAVEL + 0.5;
 const TRAVEL_SHARE = 0.68;
 
 let landMask: Uint8Array | null = null;
@@ -533,7 +538,7 @@ export default function WorldConnectionsMap({
     let visible = true;
     let introStart = -1;
     let introTime = reduced.matches ? 99 : 0;
-    let colors = { dot: '#46536b', arc: '#46f59c', core: '#f2fff8', additive: true };
+    let colors = { dot: '#8f8b86', arc: '#f3f0ea', core: '#ffffff', additive: true };
     const cam: Cam = { x: WORLD_W / 2, y: WORLD_H / 2, ls: Math.log(3) };
     const velocity: Cam = { x: 0, y: 0, ls: 0 };
     let target: Cam = { ...cam };
@@ -549,9 +554,9 @@ export default function WorldConnectionsMap({
       const style = getComputedStyle(root);
       colors = {
         dot: getComputedStyle(base).color || colors.dot,
-        arc: style.getPropertyValue('--accent').trim() || colors.arc,
+        arc: backgroundStyle === 'light' ? '#0a3cf0' : style.getPropertyValue('--accent').trim() || colors.arc,
         core: style.getPropertyValue('--wcm-core').trim() || colors.core,
-        additive: style.getPropertyValue('--wcm-additive').trim() !== '0',
+        additive: backgroundStyle !== 'light',
       };
     };
 
@@ -612,7 +617,7 @@ export default function WorldConnectionsMap({
       const sx = (x: number) => (x - cam.x) * scale + width / 2;
       const sy = (y: number) => (y - cam.y) * scale + height / 2;
       baseCtx.clearRect(0, 0, width, height);
-      const front = introTime < SWEEP_SECONDS + 0.3 ? sx((introTime / SWEEP_SECONDS) * WORLD_W) : Infinity;
+      const front = Infinity;
       baseCtx.save();
       baseCtx.beginPath();
       baseCtx.rect(0, 0, Math.min(front, width), height);
@@ -634,33 +639,71 @@ export default function WorldConnectionsMap({
 
       const set = dotSetFor(scale);
       const radius = clamp(set.step * scale * 0.3, 0.7, 3.2);
-      baseCtx.fillStyle = colors.dot;
-      set.buckets.forEach((bucket, b) => {
-        baseCtx.globalAlpha = (b + 0.6) / DOT_BUCKETS;
-        baseCtx.beginPath();
-        for (const i of bucket) {
-          const x = sx(set.xs[i]);
-          const y = sy(set.ys[i]);
-          if (x < -4 || y < -4 || x > width + 4 || y > height + 4) continue;
-          baseCtx.moveTo(x + radius, y);
-          baseCtx.arc(x, y, radius, 0, TAU);
+      // Stippled land: each cell is scattered with fine specks, flowing along a slow wave field.
+      // Dim cells get a few grey specks, bright cells fill in dense and white.
+      const cell = set.step * scale;
+      baseCtx.lineCap = 'round';
+      baseCtx.lineWidth = clamp(cell * 0.24, 0.9, 1.9);
+      const hash = (i: number, k: number) => {
+        const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+        return v - Math.floor(v);
+      };
+      const flying = introTime < FLIGHT_END;
+      const speck = (i: number, x: number, y: number, k: number) => {
+        const h1 = hash(i, k);
+        const h2 = hash(i, k + 9);
+        const h3 = hash(i, k + 50);
+        const flow = Math.sin(x * 0.012 + y * 0.02) * 0.9 + Math.cos(y * 0.014) * 0.5;
+        let hx = x + (h1 - 0.5) * cell * 1.1;
+        let hy = y + (h2 - 0.5) * cell * 1.1;
+        if (!reduced.matches) {
+          // gentle drift along the flow once settled
+          const sway = Math.sin(introTime * 0.9 + h3 * TAU) * cell * 0.28;
+          hx += Math.cos(flow) * sway;
+          hy += Math.sin(flow) * sway;
         }
-        baseCtx.fill();
-      });
+        if (flying) {
+          // a loose, slowly turning cloud in the middle of the frame; each dot launches from it
+          // towards its place on the map (west first) on a curved path
+          const delay = (set.xs[i] / WORLD_W) * FLIGHT_SPREAD + h3 * 0.5;
+          const p = easeInOut(clamp((introTime - delay) / FLIGHT_TRAVEL, 0, 1));
+          if (p < 1) {
+            const reach = Math.sqrt(h2) * Math.min(width, height) * 0.5;
+            const turn = h1 * TAU + introTime * (0.9 + h3 * 0.5);
+            const cx = width / 2 + Math.cos(turn) * reach * 1.5;
+            const cy = height / 2 + Math.sin(turn) * reach * 0.8;
+            const bend = Math.sin(p * Math.PI) * (h3 - 0.5) * 140;
+            const tx = hx - cx;
+            const ty = hy - cy;
+            const dist = Math.hypot(tx, ty) || 1;
+            hx = cx + tx * p - (ty / dist) * bend;
+            hy = cy + ty * p + (tx / dist) * bend;
+          }
+        }
+        baseCtx.moveTo(hx, hy);
+        baseCtx.lineTo(hx + 0.01, hy);
+      };
+      const SPECKS = 4;
+      for (const tone of [colors.dot, colors.arc]) {
+        baseCtx.strokeStyle = tone;
+        set.buckets.forEach((bucket, b) => {
+          const t = (b + 0.6) / DOT_BUCKETS;
+          const strong = clamp((t - 0.35) / 0.4, 0, 1);
+          const density = 0.25 + 0.75 * t;
+          baseCtx.globalAlpha = tone === colors.dot ? 0.55 : 0.35 + 0.65 * strong;
+          if (tone === colors.arc && strong < 0.03) return;
+          baseCtx.beginPath();
+          for (const i of bucket) {
+            const x = sx(set.xs[i]);
+            const y = sy(set.ys[i]);
+            if (x < -4 || y < -4 || x > width + 4 || y > height + 4) continue;
+            for (let k = 0; k < SPECKS; k++) if (hash(i, k + 30) < density) speck(i, x, y, k);
+          }
+          baseCtx.stroke();
+        });
+      }
       baseCtx.restore();
 
-      if (front < width + 60) {
-        baseCtx.fillStyle = colors.arc;
-        const band = 70;
-        for (let i = 0; i < set.xs.length; i++) {
-          const x = sx(set.xs[i]);
-          if (x > front || x < front - band) continue;
-          baseCtx.globalAlpha = Math.pow(1 - (front - x) / band, 2) * 0.85;
-          baseCtx.beginPath();
-          baseCtx.arc(x, sy(set.ys[i]), radius * 1.15, 0, TAU);
-          baseCtx.fill();
-        }
-      }
       baseCtx.globalAlpha = 1;
       baseDirty = false;
     };
@@ -767,7 +810,7 @@ export default function WorldConnectionsMap({
           busy = true;
         }
         const fromX = arc.pts[0];
-        const introDelay = 0.2 + (fromX / WORLD_W) * SWEEP_SECONDS + 0.2;
+        const introDelay = 1.9 + (fromX / WORLD_W) * SWEEP_SECONDS + 0.2;
         const reveal = easeOut(clamp((introTime - introDelay) / 1.2, 0, 1));
         if (reveal < 1) busy = true;
         if (reveal <= 0) return;
@@ -878,7 +921,7 @@ export default function WorldConnectionsMap({
         if (cam.x !== target.x || cam.y !== target.y || cam.ls !== target.ls) baseDirty = true;
         Object.assign(cam, target);
       } else moving = stepCamera(dt);
-      if (moving || baseDirty || introTime < SWEEP_SECONDS + 0.4) drawBase();
+      if (moving || baseDirty || introTime < FLIGHT_END + 0.1 || (!snap && stateRef.current.isPlayOn)) drawBase();
       placeMarkers();
       const busy = drawFx(dt, snap);
       const introRunning = introTime < SWEEP_SECONDS + 2.2;
@@ -1003,7 +1046,7 @@ export default function WorldConnectionsMap({
             isActive ? styles.labelActive : '',
           ].join(' ');
           const p = project(location.latitude, location.longitude);
-          const markerStyle = { '--pop': `${0.1 + (p.x / WORLD_W) * SWEEP_SECONDS}s`, '--i': index } as CSSProperties;
+          const markerStyle = { '--pop': `${1.6 + (p.x / WORLD_W) * SWEEP_SECONDS}s`, '--i': index } as CSSProperties;
           const labelStyle = spot
             ? ({ '--lx': `${spot.x}px`, '--ly': `${spot.y}px`, transformOrigin: spot.origin } as CSSProperties)
             : undefined;
@@ -1113,11 +1156,9 @@ export default function WorldConnectionsMap({
 }
 
 .root {
-  --accent: #46f59c;
-  --wcm-font: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
-  --wcm-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
-  --wcm-play: paused;
-  --wcm-motion-display: block;
+  --accent: #f3f0ea;
+  --font: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 
   position: relative;
   isolation: isolate;
@@ -1126,11 +1167,11 @@ export default function WorldConnectionsMap({
   aspect-ratio: 2.05 / 1;
   min-block-size: 308px;
   border-radius: 22px;
-  background: #04070d;
-  border: 1px solid rgba(140, 255, 190, 0.1);
-  box-shadow: inset 0 1px 0 rgba(190, 255, 220, 0.06), 0 46px 90px -52px rgba(0, 4, 10, 0.92);
-  color: #ecf4ef;
-  font-family: var(--wcm-font);
+  background: #262423;
+  border: 1px solid rgba(255, 252, 245, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.05), 0 46px 90px -52px rgba(0, 0, 0, 0.7);
+  color: #f1eee8;
+  font-family: var(--font);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1141,47 +1182,41 @@ export default function WorldConnectionsMap({
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(85% 62% at 40% 14%, rgba(70, 245, 156, 0.05) 0%, transparent 72%),
-    linear-gradient(180deg, transparent 58%, #01030a 100%);
+    radial-gradient(85% 62% at 40% 14%, rgba(255, 252, 245, 0.05) 0%, transparent 72%),
+    linear-gradient(180deg, transparent 58%, #1b1a19 100%);
 }
 
 .root ::selection {
   background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
-.themeDark {
-  --wcm-additive: 1;
-  --wcm-grain-opacity: 0.06;
-  --wcm-scan-opacity: 0.035;
+.themeLight {
+  background: #fcfdff;
+  border-color: rgba(10, 60, 240, 0.1);
+  box-shadow: 0 46px 90px -56px rgba(10, 40, 140, 0.3);
+  color: #0f1c3d;
 }
 
-.themeLight {
-  --accent: #0b7d4f;
-  --wcm-additive: 0;
-  --wcm-grain-opacity: 0.05;
-  --wcm-scan-opacity: 0;
-  background: #e8edf1;
-  border-color: rgba(23, 42, 62, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 46px 90px -56px rgba(18, 40, 62, 0.42);
-  color: #16243a;
+.themeLight ::selection {
+  background: color-mix(in srgb, #0a3cf0 30%, transparent);
 }
 
 .themeLight::before {
-  background:
-    radial-gradient(85% 62% at 40% 14%, #f9fcfd 0%, transparent 72%),
-    linear-gradient(180deg, transparent 58%, #d5dde4 100%);
+  background: none;
 }
 
-.revealed {
-  --wcm-play: running;
+.marker,
+.core,
+.ring {
+  animation-play-state: paused;
 }
 
-.offscreen {
-  --wcm-play: paused;
+.revealed:not(.offscreen) :is(.marker, .core, .ring) {
+  animation-play-state: running;
 }
 
-.paused {
-  --wcm-motion-display: none;
+.paused .ring {
+  display: none;
 }
 
 .canvas {
@@ -1190,11 +1225,11 @@ export default function WorldConnectionsMap({
   inline-size: 100%;
   block-size: 100%;
   pointer-events: none;
-  color: #46536b;
+  color: #8f8b86;
 }
 
 .themeLight .canvas {
-  color: #33415c;
+  color: #b4cbf1;
 }
 
 .vignette {
@@ -1202,22 +1237,20 @@ export default function WorldConnectionsMap({
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  box-shadow: inset 0 0 110px 26px rgba(0, 3, 8, 0.55);
+  box-shadow: inset 0 0 110px 26px rgba(10, 9, 8, 0.55);
   transition: box-shadow 0.6s ease;
 }
 
-.themeLight .vignette {
-  box-shadow: inset 0 0 90px 18px rgba(30, 52, 74, 0.14);
+.themeLight .vignette,
+.themeLight.focusMode .vignette {
+  box-shadow: none;
 }
 
 .focusMode .vignette {
-  box-shadow: inset 0 0 130px 42px rgba(0, 3, 8, 0.64);
+  box-shadow: inset 0 0 130px 42px rgba(10, 9, 8, 0.64);
 }
 
 .marker {
-  --reticle-o: 0;
-  --core-scale: 1;
-
   position: absolute;
   z-index: 2;
   inline-size: 44px;
@@ -1234,13 +1267,12 @@ export default function WorldConnectionsMap({
   outline: none;
   opacity: 0;
   animation: wcmMarkerIn 0.5s ease var(--pop, 0s) backwards;
-  animation-play-state: var(--wcm-play);
   transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.marker:hover,
-.marker:focus-visible {
-  --reticle-o: 1;
+.marker:hover .reticle,
+.marker:focus-visible .reticle {
+  opacity: 1;
 }
 
 .marker:focus-visible {
@@ -1248,7 +1280,7 @@ export default function WorldConnectionsMap({
 }
 
 .themeLight .marker:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 0 4px rgba(249, 252, 253, 0.94);
+  box-shadow: 0 0 0 2px color-mix(in srgb, #0a3cf0 45%, transparent), 0 0 0 4px rgba(249, 252, 253, 0.94);
 }
 
 .markerLinked {
@@ -1257,9 +1289,15 @@ export default function WorldConnectionsMap({
 
 .markerActive {
   z-index: 4;
-  --reticle-o: 1;
-  --reticle-turn: rotate(0deg) scale(1);
-  --core-scale: 1.55;
+}
+
+.markerActive .reticle {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.markerActive .core {
+  transform: scale(1.55);
 }
 
 .markerDim {
@@ -1267,7 +1305,7 @@ export default function WorldConnectionsMap({
 }
 
 .reticle {
-  --reticle-c: color-mix(in srgb, var(--accent) 62%, #ffffff 38%);
+  color: color-mix(in srgb, var(--accent) 62%, #ffffff 38%);
 
   position: absolute;
   inset-block-start: 50%;
@@ -1278,14 +1316,14 @@ export default function WorldConnectionsMap({
   margin-inline-start: -15px;
   pointer-events: none;
   background-image:
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c));
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   background-size:
     34% 1.5px, 1.5px 34%,
@@ -1297,8 +1335,8 @@ export default function WorldConnectionsMap({
     100% 0, 100% 0,
     0 100%, 0 100%,
     100% 100%, 100% 100%;
-  opacity: var(--reticle-o);
-  transform: var(--reticle-turn, rotate(45deg) scale(0.72));
+  opacity: 0;
+  transform: rotate(45deg) scale(0.72);
   transition:
     opacity 0.24s ease,
     transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1316,21 +1354,28 @@ export default function WorldConnectionsMap({
   pointer-events: none;
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 14%, #ffffff), var(--accent) 62%);
   box-shadow:
-    0 0 0 2.5px #04070d,
+    0 0 0 2.5px #262423,
     0 0 0 3.5px color-mix(in srgb, var(--accent) 42%, transparent),
     0 0 16px 3px color-mix(in srgb, var(--accent) 55%, transparent);
-  transform: scale(var(--core-scale));
+  transform: scale(1);
   transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
   animation: wcmCoreIn 0.66s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--pop, 0s) + 0.06s) backwards;
-  animation-play-state: var(--wcm-play);
+}
+
+.themeLight .reticle {
+  color: color-mix(in srgb, #0a3cf0 62%, #ffffff 38%);
+}
+
+.themeLight .ring {
+  border-color: #0a3cf0;
 }
 
 .themeLight .core {
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 58%, #001c10), var(--accent) 62%);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, #0a3cf0 58%, #001c10), #0a3cf0 62%);
   box-shadow:
     0 0 0 2.5px #e8edf1,
-    0 0 0 3.5px color-mix(in srgb, var(--accent) 45%, transparent),
-    0 0 16px 3px color-mix(in srgb, var(--accent) 55%, transparent);
+    0 0 0 3.5px color-mix(in srgb, #0a3cf0 45%, transparent),
+    0 0 16px 3px color-mix(in srgb, #0a3cf0 55%, transparent);
 }
 
 .ring {
@@ -1341,13 +1386,12 @@ export default function WorldConnectionsMap({
   block-size: 9px;
   margin-block-start: -4.5px;
   margin-inline-start: -4.5px;
-  display: var(--wcm-motion-display);
+  display: block;
   border: 1.5px solid var(--accent);
   border-radius: 50%;
   pointer-events: none;
   opacity: 0;
   animation: wcmRing 3.4s cubic-bezier(0.2, 0.6, 0.3, 1) calc(var(--i, 0) * -0.43s) infinite;
-  animation-play-state: var(--wcm-play);
 }
 
 .label {
@@ -1358,10 +1402,10 @@ export default function WorldConnectionsMap({
   max-inline-size: 22ch;
   padding-block: 5px;
   padding-inline: 9px 10px;
-  border: 1px solid rgba(140, 255, 190, 0.14);
+  border: 1px solid rgba(255, 252, 245, 0.14);
   border-radius: 8px;
   background: rgba(6, 12, 18, 0.92);
-  color: #ecf4ef;
+  color: #f1eee8;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
@@ -1397,7 +1441,7 @@ export default function WorldConnectionsMap({
 }
 
 .themeLight .labelActive {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  border-color: color-mix(in srgb, #0a3cf0 45%, transparent);
 }
 
 .hud {
@@ -1407,7 +1451,7 @@ export default function WorldConnectionsMap({
   z-index: 5;
   inline-size: min(320px, calc(100% - 88px));
   padding: 14px 16px 13px;
-  border: 1px solid rgba(140, 255, 190, 0.14);
+  border: 1px solid rgba(255, 252, 245, 0.14);
   border-radius: 12px;
   background: rgba(6, 12, 18, 0.92);
   box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.62);
@@ -1441,7 +1485,7 @@ export default function WorldConnectionsMap({
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.012em;
-  color: #ecf4ef;
+  color: #f1eee8;
   animation: wcmHudIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -1451,12 +1495,12 @@ export default function WorldConnectionsMap({
 
 .hudCoords {
   margin: 0;
-  font-family: var(--wcm-mono);
+  font-family: var(--mono);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.05em;
   line-height: 1.4;
-  color: rgba(151, 235, 192, 0.82);
+  color: rgba(241, 238, 232, 0.62);
   font-variant-numeric: tabular-nums;
   animation: wcmHudIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
@@ -1468,7 +1512,7 @@ export default function WorldConnectionsMap({
 .hudRoutes {
   margin: 9px 0 0;
   padding: 9px 0 0;
-  border-block-start: 1px solid rgba(140, 255, 190, 0.14);
+  border-block-start: 1px solid rgba(255, 252, 245, 0.14);
   list-style: none;
   display: flex;
   flex-direction: column;
@@ -1495,7 +1539,7 @@ export default function WorldConnectionsMap({
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.005em;
-  color: #ecf4ef;
+  color: #f1eee8;
 }
 
 .themeLight .hudRouteName {
@@ -1504,13 +1548,13 @@ export default function WorldConnectionsMap({
 
 .hudRouteKm {
   margin-inline-start: auto;
-  font-family: var(--wcm-mono);
+  font-family: var(--mono);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.03em;
   line-height: 1.3;
   white-space: nowrap;
-  color: rgba(151, 235, 192, 0.82);
+  color: rgba(241, 238, 232, 0.62);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1528,10 +1572,10 @@ export default function WorldConnectionsMap({
   inline-size: 44px;
   block-size: 44px;
   padding: 0;
-  border: 1px solid rgba(140, 255, 190, 0.14);
+  border: 1px solid rgba(255, 252, 245, 0.14);
   border-radius: 50%;
   background: rgba(6, 12, 18, 0.92);
-  color: #ecf4ef;
+  color: #f1eee8;
   cursor: pointer;
   opacity: 0.6;
   transition:
@@ -1552,7 +1596,7 @@ export default function WorldConnectionsMap({
 }
 
 .themeLight .playToggle:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  border-color: color-mix(in srgb, #0a3cf0 45%, transparent);
 }
 
 .playToggle:active {
@@ -1563,6 +1607,10 @@ export default function WorldConnectionsMap({
   opacity: 1;
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+.themeLight .playToggle:focus-visible {
+  outline-color: #0a3cf0;
 }
 
 .playIcon {
@@ -1578,7 +1626,7 @@ export default function WorldConnectionsMap({
   background-image:
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0 1px, transparent 1px 3px),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: var(--wcm-grain-opacity);
+  opacity: 0.06;
   mix-blend-mode: overlay;
 }
 

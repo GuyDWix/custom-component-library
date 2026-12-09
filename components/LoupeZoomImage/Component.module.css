@@ -1,10 +1,8 @@
 /* Neutral print table — a handleless glass loupe with a thin ring and soft shadow */
 
 .root {
-  --lz-size: 320px;
-  --lz-zoom: 2.6;
-  --lz-font-display: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --lz-font-ui: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-ui: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -16,7 +14,7 @@
   border-radius: 22px;
   background: linear-gradient(180deg, #f4f3f1 0%, #eceae6 100%);
   color: #1d1d1f;
-  font-family: var(--lz-font-ui);
+  font-family: var(--font-ui);
   box-shadow:
     0 0 0 1px color-mix(in srgb, #1d1d1f 10%, transparent),
     0 24px 48px -30px rgba(20, 20, 24, 0.4);
@@ -43,16 +41,6 @@
 }
 
 .frame {
-  --lz-tx: 0px;
-  --lz-ty: 0px;
-  --lz-scale: 0.94;
-  --lz-tilt: -9deg;
-  --lz-gx: 0px;
-  --lz-gy: 0px;
-  --lz-drag: 0px;
-  --lz-mx: 0px;
-  --lz-my: 0px;
-
   position: relative;
   min-block-size: 220px;
   background: #c9c8c3;
@@ -75,7 +63,7 @@
   inset-block-start: 0;
   inset-inline-start: 0;
   z-index: 2;
-  inline-size: calc(var(--lz-size) * 0.98);
+  inline-size: calc(var(--lz-size, 320px) * 0.98);
   aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
@@ -83,9 +71,9 @@
   background: radial-gradient(closest-side, rgba(16, 16, 20, 0.3) 0%, rgba(16, 16, 20, 0.12) 66%, transparent 100%);
   filter: blur(13px);
   transform:
-    translate3d(calc(var(--lz-tx) + var(--lz-drag)), calc(var(--lz-ty) + var(--lz-size) * 0.07), 0)
+    translate3d(calc(var(--lz-tx, 0px) + var(--lz-drag, 0px)), calc(var(--lz-ty, 0px) + var(--lz-size, 320px) * 0.07), 0)
     translate(-50%, -50%)
-    scale(var(--lz-scale));
+    scale(var(--lz-scale, 0.94));
 }
 
 .lens {
@@ -93,16 +81,16 @@
   inset-block-start: 0;
   inset-inline-start: 0;
   z-index: 3;
-  inline-size: var(--lz-size);
+  inline-size: var(--lz-size, 320px);
   aspect-ratio: 1;
   pointer-events: none;
   opacity: 0;
   will-change: transform;
   transform:
-    translate3d(var(--lz-tx), var(--lz-ty), 0)
+    translate3d(var(--lz-tx, 0px), var(--lz-ty, 0px), 0)
     translate(-50%, -50%)
-    rotate(var(--lz-tilt))
-    scale(var(--lz-scale));
+    rotate(var(--lz-tilt, -9deg))
+    scale(var(--lz-scale, 0.94));
 }
 
 /* thin glass ring with a single edge highlight */
@@ -118,7 +106,7 @@
 
 .view {
   position: absolute;
-  inset: calc(var(--lz-size) * 0.022);
+  inset: calc(var(--lz-size, 320px) * 0.022);
   border-radius: 50%;
   overflow: hidden;
   background: #1d1d1f;
@@ -131,13 +119,13 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  inline-size: calc(var(--lz-zoom) * 100%);
-  block-size: calc(var(--lz-zoom) * 100%);
+  inline-size: calc(var(--lz-zoom, 2.6) * 100%);
+  block-size: calc(var(--lz-zoom, 2.6) * 100%);
   max-inline-size: none;
   object-fit: cover;
   user-select: none;
   will-change: transform;
-  transform: translate3d(var(--lz-mx), var(--lz-my), 0);
+  transform: translate3d(var(--lz-mx, 0px), var(--lz-my, 0px), 0);
 }
 
 /* glass edge: a faint darkening toward the rim */
@@ -170,7 +158,7 @@
   background: linear-gradient(142deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 34%, transparent 52%);
   -webkit-mask-image: radial-gradient(ellipse 54% 54% at 60% 62%, transparent 95%, #000 100%);
   mask-image: radial-gradient(ellipse 54% 54% at 60% 62%, transparent 95%, #000 100%);
-  transform: translate3d(var(--lz-gx), var(--lz-gy), 0);
+  transform: translate3d(var(--lz-gx, 0px), var(--lz-gy, 0px), 0);
   mix-blend-mode: screen;
 }
 
@@ -194,7 +182,7 @@
 
 .captionTitle {
   margin: 0;
-  font-family: var(--lz-font-display);
+  font-family: var(--font-display);
   font-size: clamp(20px, 3.3cqi, 30px);
   font-weight: 700;
   line-height: 1.14;

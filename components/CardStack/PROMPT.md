@@ -558,9 +558,9 @@ export default function CardStack({
 
 ```css
 .root {
-  --cs-font-quote: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --cs-font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --cs-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-quote: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   position: relative;
   isolation: isolate;
@@ -572,7 +572,7 @@ export default function CardStack({
   padding-inline: 20px;
   background: linear-gradient(180deg, #cfe0f3 0%, color-mix(in srgb, #cfe0f3 45%, #f6f4ef) 46%, #f6f4ef 100%);
   color: #121c38;
-  font-family: var(--cs-font-ui);
+  font-family: var(--font-ui);
   border-radius: 32px;
 }
 
@@ -646,7 +646,7 @@ export default function CardStack({
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: var(--cs-font-mono);
+  font-family: var(--font-mono);
   font-size: 14px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -664,7 +664,7 @@ export default function CardStack({
 .counter {
   display: flex;
   align-items: baseline;
-  font-family: var(--cs-font-quote);
+  font-family: var(--font-quote);
   font-variant-numeric: tabular-nums lining-nums;
   line-height: 0.82;
   overflow: hidden;
@@ -801,12 +801,7 @@ export default function CardStack({
 }
 
 .card {
-  --card-ink: #121c38;
-  --card-muted: rgba(18, 28, 56, 0.6);
-  --card-rule: rgba(18, 28, 56, 0.1);
   --lift: calc(1 - var(--depth, 0) * 0.3);
-  --mx: 50%;
-  --my: 30%;
 
   grid-area: 1 / 1;
   position: relative;
@@ -817,7 +812,7 @@ export default function CardStack({
   min-block-size: 340px;
   padding: 28px 28px 26px;
   border-radius: 28px;
-  color: var(--card-ink);
+  color: #121c38;
   transform-origin: 50% 90%;
   will-change: transform;
   user-select: none;
@@ -845,7 +840,7 @@ export default function CardStack({
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(60% 50% at var(--mx) var(--my), rgba(255, 255, 255, 0.7), transparent 70%);
+  background: radial-gradient(60% 50% at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.7), transparent 70%);
   opacity: 0;
   pointer-events: none;
   transition: opacity 400ms ease;
@@ -892,10 +887,7 @@ export default function CardStack({
 }
 
 .solid {
-  --card-ink: #f3f6fc;
-  --card-muted: rgba(243, 246, 252, 0.66);
-  --card-rule: rgba(255, 255, 255, 0.14);
-
+  color: #f3f6fc;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 30%),
     linear-gradient(160deg, color-mix(in srgb, #2448d8 32%, #16224a) 0%, #101a38 100%);
@@ -924,7 +916,7 @@ export default function CardStack({
 
 .quoteMark {
   display: block;
-  font-family: var(--cs-font-quote);
+  font-family: var(--font-quote);
   font-size: 88px;
   line-height: 1;
   margin-block: -14px -36px;
@@ -933,17 +925,17 @@ export default function CardStack({
 }
 
 .cardIndex {
-  font-family: var(--cs-font-mono);
+  font-family: var(--font-mono);
   font-size: 14px;
   letter-spacing: 0.12em;
-  color: var(--card-muted);
+  color: rgba(18, 28, 56, 0.6);
   font-variant-numeric: tabular-nums;
 }
 
 .quote {
   flex: 1;
   margin: 0;
-  font-family: var(--cs-font-quote);
+  font-family: var(--font-quote);
   font-size: 23px;
   line-height: 1.34;
   letter-spacing: -0.012em;
@@ -961,7 +953,7 @@ export default function CardStack({
   align-items: center;
   gap: 14px;
   padding-block-start: 18px;
-  border-block-start: 1px solid var(--card-rule);
+  border-block-start: 1px solid rgba(18, 28, 56, 0.1);
   min-inline-size: 0;
 }
 
@@ -985,7 +977,7 @@ export default function CardStack({
 .monogram {
   display: grid;
   place-items: center;
-  background: var(--card-ink);
+  background: #121c38;
   color: #f6f4ef;
   font-size: 15px;
   font-weight: 650;
@@ -1007,7 +999,7 @@ export default function CardStack({
 
 .role {
   font-size: 14px;
-  color: var(--card-muted);
+  color: rgba(18, 28, 56, 0.6);
   overflow-wrap: anywhere;
 }
 
@@ -1124,5 +1116,18 @@ export default function CardStack({
   to {
     opacity: 1;
   }
+}
+
+.solid .cardIndex,
+.solid .role {
+  color: rgba(243, 246, 252, 0.66);
+}
+
+.solid .person {
+  border-block-start-color: rgba(255, 255, 255, 0.14);
+}
+
+.solid .monogram {
+  background: #f3f6fc;
 }
 ```

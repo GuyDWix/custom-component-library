@@ -393,7 +393,7 @@ export default function TreeRingTimeline({
 
 ```css
 .root {
-  --trt-font: Seravek, 'Gill Sans Nova', 'Segoe UI', Ubuntu, Calibri, 'Source Sans 3', system-ui, sans-serif;
+  --font: Seravek, 'Gill Sans Nova', 'Segoe UI', Ubuntu, Calibri, 'Source Sans 3', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -407,7 +407,7 @@ export default function TreeRingTimeline({
   border: 1px solid rgba(29, 58, 43, 0.14);
   background: #f7f8f5;
   color: #1d3a2b;
-  font-family: var(--trt-font);
+  font-family: var(--font);
   -webkit-font-smoothing: antialiased;
 }
 

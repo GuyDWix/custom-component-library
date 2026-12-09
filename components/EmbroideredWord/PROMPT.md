@@ -1173,7 +1173,7 @@ export default function EmbroideredWord({
     if (!root || !width) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
-      const family = getComputedStyle(root).getPropertyValue('--ew-font').trim() || 'sans-serif';
+      const family = getComputedStyle(root).getPropertyValue('--font').trim() || 'sans-serif';
       try {
         await document.fonts?.load(`400 64px ${family}`);
         await document.fonts?.ready;
@@ -1317,8 +1317,8 @@ export default function EmbroideredWord({
 
 ```css
 .root {
-  --ew-font: 'Sacramento', cursive;
-  --ew-radius: 18px;
+  --font: 'Sacramento', cursive;
+  --radius: 18px;
 
   position: relative;
   isolation: isolate;
@@ -1327,7 +1327,7 @@ export default function EmbroideredWord({
   container-type: inline-size;
   min-block-size: 220px;
   overflow: clip;
-  border-radius: var(--ew-radius);
+  border-radius: var(--radius);
   background: #d8c9b6 url('https://static.wixstatic.com/media/2245eb_add36420548e4e86ac430578f8738101~mv2.jpg') 50% 46% / 142% auto no-repeat;
   color: #cf2430;
   box-shadow:
@@ -1374,7 +1374,7 @@ export default function EmbroideredWord({
   place-items: center;
   min-block-size: 220px;
   padding: 48px 24px;
-  font-family: var(--ew-font);
+  font-family: var(--font);
   font-weight: 400;
   font-size: 64px;
   line-height: 1.1;

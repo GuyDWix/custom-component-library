@@ -1,8 +1,8 @@
 Create a custom element called "Hotspot Pin Photo". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: image, image description, item count label (the word after the number; leave empty to hide the chip), pins (position, title, text, link, which side the note opens from). Add other settings if they help.
+The site owner must be able to change: image, image description, item count label (the word after the number; leave empty to hide the chip and the item list), pins (position, title, text, link, which side the note opens from). Add other settings if they help.
 
-The site owner must be able to select and style each of these separately: photo, item count chip, pin, note card, note title, note text, note link button.
+The site owner must be able to select and style each of these separately: photo, item count chip, item list, pin, note card, note title, note text, note link button.
 
 ```tsx
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -51,6 +51,7 @@ export default function HotspotPinPhoto({
   className,
 }: HotspotPinPhotoProps) {
   const [open, setOpen] = useState<number | null>(null);
+  const [listOpen, setListOpen] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [inView, setInView] = useState(true);
   const [entered, setEntered] = useState(false);
@@ -58,11 +59,10 @@ export default function HotspotPinPhoto({
   const [shown, setShown] = useState<number | null>(null);
   const uid = useId();
   const noteId = `${uid}-note`;
+  const listId = `${uid}-list`;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const pinRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const lastPin = useRef<HotspotPinPhotoPin | undefined>(undefined);
-  const depth = useRef({ tx: 0, ty: 0, x: 0, y: 0, raf: 0 });
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -118,51 +118,16 @@ export default function HotspotPinPhoto({
     [noteIndex],
   );
 
-  // Depth: the photo and the glass layers shift a little against the mouse; eased, no re-render.
-  useEffect(() => {
-    const d = depth.current;
-    return () => window.cancelAnimationFrame(d.raf);
-  }, []);
-
-  const runDepth = () => {
-    const d = depth.current;
-    if (d.raf) return;
-    const step = () => {
-      d.x += (d.tx - d.x) * 0.12;
-      d.y += (d.ty - d.y) * 0.12;
-      const el = rootRef.current;
-      if (el) {
-        el.style.setProperty('--mx', d.x.toFixed(3));
-        el.style.setProperty('--my', d.y.toFixed(3));
-      }
-      if (Math.abs(d.tx - d.x) > 0.002 || Math.abs(d.ty - d.y) > 0.002) {
-        d.raf = window.requestAnimationFrame(step);
-      } else {
-        d.raf = 0;
-      }
-    };
-    d.raf = window.requestAnimationFrame(step);
+  const pickFromList = (index: number) => {
+    setListOpen(false);
+    setOpen(index);
+    pinRefs.current[index]?.focus({ preventScroll: true });
   };
 
-  const onRootPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (reduced || event.pointerType === 'touch') return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const d = depth.current;
-    d.tx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
-    d.ty = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
-    runDepth();
-  };
-
-  const onRootPointerLeave = () => {
-    const d = depth.current;
-    d.tx = 0;
-    d.ty = 0;
-    runDepth();
-  };
-
-  const toggle = (index: number) =>
+  const toggle = (index: number) => {
+    setListOpen(false);
     setOpen((prev) => (prev === index ? null : hasContent(pins[index]) ? index : prev));
+  };
 
   const onPinFocus = (event: FocusEvent<HTMLButtonElement>, index: number) => {
     // Pointer focus should not fight the click toggle; only keyboard focus opens.
@@ -170,15 +135,16 @@ export default function HotspotPinPhoto({
   };
 
   const onRootBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (open === null) return;
     const next = event.relatedTarget as Node | null;
     if (next && event.currentTarget.contains(next)) return;
+    setListOpen(false);
     setOpen(null);
   };
 
   const onRootPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (open === null) return;
     const target = event.target as HTMLElement;
+    if (!target.closest('[data-list]')) setListOpen(false);
+    if (open === null) return;
     if (target.closest('[data-note]')) return;
     const spot = target.closest<HTMLElement>('[data-spot-index]');
     if (spot && Number(spot.dataset.spotIndex) === open) return;
@@ -187,6 +153,7 @@ export default function HotspotPinPhoto({
 
   const onRootKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
+      setListOpen(false);
       setOpen(null);
       return;
     }
@@ -201,10 +168,6 @@ export default function HotspotPinPhoto({
 
   const active = noteIndex !== null ? pins[noteIndex] : undefined;
   const showNote = active !== undefined && hasContent(active);
-  if (active) lastPin.current = active;
-  const focusPin = lastPin.current;
-  // spotlight: while a note is open the photo eases in toward the pin and the rest of the photo softens
-  const spotlightOn = open !== null && showNote;
 
   // Notes open beside their pin, or from the top or bottom of it when the pin asks for that.
   const side = active && active.x > 56 ? 'left' : 'right';
@@ -242,8 +205,6 @@ export default function HotspotPinPhoto({
       ref={rootRef}
       className={rootClass}
       onPointerDown={onRootPointerDown}
-      onPointerMove={onRootPointerMove}
-      onPointerLeave={onRootPointerLeave}
       onKeyDown={onRootKeyDown}
       onBlur={onRootBlur}
     >
@@ -253,8 +214,7 @@ export default function HotspotPinPhoto({
             <div className={styles.photoDepth}>
               {image ? (
                 <img
-                  className={[styles.photo, spotlightOn ? styles.photoZoom : ''].filter(Boolean).join(' ')}
-                  style={focusPin ? { transformOrigin: `${focusPin.x}% ${focusPin.y}%` } : undefined}
+                  className={styles.photo}
                   src={image}
                   alt={imageAlt}
                   draggable={false}
@@ -271,12 +231,40 @@ export default function HotspotPinPhoto({
               />
             )}
           </div>
-          <span className={styles.keyline} aria-hidden="true" />
 
           {countLabel && pins.length > 0 && (
-            <div className={styles.chip}>
-              <span className={styles.chipNumber}>{pins.length}</span>
-              <span>{countLabel}</span>
+            <div className={styles.chipWrap} data-list="true">
+              <button
+                type="button"
+                className={styles.chip}
+                aria-expanded={listOpen}
+                aria-controls={listOpen ? listId : undefined}
+                onClick={() => setListOpen((prev) => !prev)}
+              >
+                <span className={styles.chipNumber}>{pins.length}</span>
+                <span>{countLabel}</span>
+                <svg
+                  className={[styles.chipChevron, listOpen ? styles.chipChevronOpen : ''].filter(Boolean).join(' ')}
+                  viewBox="0 0 12 12"
+                  aria-hidden="true"
+                >
+                  <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              {listOpen && (
+                <ul className={styles.chipList} id={listId}>
+                  {pins.map((pin, index) =>
+                    hasContent(pin) ? (
+                      <li key={index} className={styles.chipItem}>
+                        <button type="button" className={styles.chipItemButton} onClick={() => pickFromList(index)}>
+                          <span className={styles.chipItemNumber}>{pins.slice(0, index + 1).filter(hasContent).length}</span>
+                          <span className={styles.chipItemName}>{pin.title || pin.text || pin.link}</span>
+                        </button>
+                      </li>
+                    ) : null,
+                  )}
+                </ul>
+              )}
             </div>
           )}
 
@@ -322,26 +310,30 @@ export default function HotspotPinPhoto({
                 id={noteId}
               >
                 <div className={styles.noteBody}>
-                  {active.title && <p className={styles.noteTitle}>{active.title}</p>}
-                  {active.text && <p className={styles.noteText}>{active.text}</p>}
-                  {active.link && (
-                    <a
-                      className={styles.noteLink}
-                      href={active.link}
-                      aria-label={active.title ? `${active.title} — open the page` : 'Open the page'}
-                    >
-                      <svg className={styles.noteLinkIcon} viewBox="0 0 12 12" aria-hidden="true">
-                        <path
-                          d="M2.4 9.6 9.6 2.4M4.2 2.4h5.4v5.4"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </a>
+                  {(active.title || active.link) && (
+                    <div className={styles.noteHead}>
+                      {active.title && <p className={styles.noteTitle}>{active.title}</p>}
+                      {active.link && (
+                        <a
+                          className={styles.noteLink}
+                          href={active.link}
+                          aria-label={active.title ? `${active.title} — open the page` : 'Open the page'}
+                        >
+                          <svg className={styles.noteLinkIcon} viewBox="0 0 12 12" aria-hidden="true">
+                            <path
+                              d="M2.4 9.6 9.6 2.4M4.2 2.4h5.4v5.4"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                        </a>
+                      )}
+                    </div>
                   )}
+                  {active.text && <p className={styles.noteText}>{active.text}</p>}
                 </div>
               </div>
             </div>
@@ -355,16 +347,14 @@ export default function HotspotPinPhoto({
 
 ```css
 .root {
-  --hp-font: 'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --hp-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --hp-spring: cubic-bezier(0.24, 1.3, 0.32, 1);
+  --font: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
   container-type: inline-size;
   color: #3e3027;
-  font-family: var(--hp-font);
+  font-family: var(--font);
 }
 
 .root ::selection {
@@ -392,7 +382,6 @@ export default function HotspotPinPhoto({
 .photoDepth {
   position: absolute;
   inset: 0;
-  transform: translate(calc(var(--mx, 0) * -4px), calc(var(--my, 0) * -4px)) scale(1.02);
 }
 
 .photo {
@@ -404,12 +393,8 @@ export default function HotspotPinPhoto({
   border-radius: 10px;
   filter: saturate(0.92) contrast(1.03);
   transition:
-    transform 1s var(--hp-ease-out),
-    transform-origin 0.8s var(--hp-ease-out);
-}
-
-.photoZoom {
-  transform: scale(1.03);
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+    transform-origin 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* the rest of the photo softens and dims around the open pin; the pin's own spot stays clear and a touch brighter */
@@ -431,7 +416,7 @@ export default function HotspotPinPhoto({
   );
   mask-image: radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%), transparent 70px, #000 250px);
   pointer-events: none;
-  animation: hp-spot-in 0.7s var(--hp-ease-out) both;
+  animation: hp-spot-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .spotlightLeaving {
@@ -465,15 +450,6 @@ export default function HotspotPinPhoto({
   background-size: 16px 16px;
 }
 
-.keyline {
-  position: absolute;
-  inset: 10px;
-  z-index: 1;
-  border: 1px solid #ffffff;
-  border-radius: 16px;
-  pointer-events: none;
-}
-
 .spot {
   position: absolute;
   z-index: 3;
@@ -483,7 +459,7 @@ export default function HotspotPinPhoto({
   inset-block-start: calc(var(--py) * 1%);
   margin-block-start: -22px;
   margin-inline-start: -22px;
-  animation: hp-arrive 0.6s var(--hp-ease-out) backwards;
+  animation: hp-arrive 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(0.21s + var(--px) * 0.0107s);
 }
 
@@ -510,7 +486,6 @@ export default function HotspotPinPhoto({
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transform: translate(calc(var(--mx, 0) * 2px), calc(var(--my, 0) * 2px));
 }
 
 .halo {
@@ -528,7 +503,7 @@ export default function HotspotPinPhoto({
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.4);
   opacity: 0;
-  animation: hp-ripple 3s var(--hp-ease-out) infinite;
+  animation: hp-ripple 3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 @keyframes hp-ripple {
@@ -549,17 +524,17 @@ export default function HotspotPinPhoto({
   position: absolute;
   inset: 0;
   margin: auto;
-  inline-size: 28px;
-  block-size: 28px;
+  inline-size: 34px;
+  block-size: 34px;
   box-sizing: border-box;
   border-radius: 50%;
   padding: 1px;
   background: linear-gradient(
-    calc(140deg + var(--mx, 0) * 30deg),
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(255, 255, 255, 0.25) 38%,
+    140deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.14) 38%,
     rgba(255, 255, 255, 0) 55%,
-    rgba(255, 255, 255, 0.7) 100%
+    rgba(255, 255, 255, 0.36) 100%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -568,7 +543,7 @@ export default function HotspotPinPhoto({
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
-  transition: transform 0.4s var(--hp-spring);
+  transition: transform 0.4s cubic-bezier(0.24, 1.3, 0.32, 1);
 }
 
 .pin:hover .halo::after,
@@ -586,18 +561,18 @@ export default function HotspotPinPhoto({
   box-sizing: border-box;
   border-radius: 50%;
   transition:
-    transform 0.4s var(--hp-spring),
-    background-color 0.25s var(--hp-ease-out),
-    border-color 0.25s var(--hp-ease-out);
+    transform 0.4s cubic-bezier(0.24, 1.3, 0.32, 1),
+    background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .pin::before {
-  inline-size: 28px;
-  block-size: 28px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08));
+  inline-size: 34px;
+  block-size: 34px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04));
   -webkit-backdrop-filter: blur(7px) saturate(1.3);
   backdrop-filter: blur(7px) saturate(1.3);
-  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.12);
 }
 
 .pin::after {
@@ -617,7 +592,7 @@ export default function HotspotPinPhoto({
 .pinOpen::before,
 .pinOpen:hover::before {
   transform: scale(1.12);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.16));
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.1));
 }
 
 .pinOpen::after,
@@ -691,7 +666,7 @@ export default function HotspotPinPhoto({
   background: rgba(255, 255, 255, 0.95);
   filter: drop-shadow(0 0 1px rgba(20, 14, 10, 0.4));
   pointer-events: none;
-  animation: hp-line-in 0.3s var(--hp-ease-out) both;
+  animation: hp-line-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .connectorRight,
@@ -754,7 +729,7 @@ export default function HotspotPinPhoto({
   box-sizing: border-box;
   padding: 12px 14px 12px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.42);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
   backdrop-filter: blur(24px) saturate(1.4);
   color: #2b211b;
@@ -796,7 +771,7 @@ export default function HotspotPinPhoto({
 }
 
 .noteBody {
-  animation: hp-body-in 0.4s var(--hp-ease-out) 0.3s backwards;
+  animation: hp-body-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
 }
 
 .noteLeaving .noteBody {
@@ -815,7 +790,7 @@ export default function HotspotPinPhoto({
   border-radius: inherit;
   padding: 1px;
   background: linear-gradient(
-    calc(140deg + var(--mx, 0) * 30deg),
+    140deg,
     rgba(255, 255, 255, 1) 0%,
     rgba(255, 255, 255, 0.3) 35%,
     rgba(255, 255, 255, 0.05) 60%,
@@ -831,13 +806,24 @@ export default function HotspotPinPhoto({
   pointer-events: none;
 }
 
-/* small glass chip in the top-left corner: how many pins there are */
-.chip {
+/* small glass chip in the top-left corner: how many pins there are; it opens the list of items below it */
+.chipWrap {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   inset-block-start: 24px;
   inset-inline-start: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.chip {
+  position: relative;
   box-sizing: border-box;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
@@ -852,13 +838,94 @@ export default function HotspotPinPhoto({
   line-height: 1;
   font-weight: 500;
   white-space: nowrap;
-  pointer-events: none;
-  animation: hp-chip-in 0.7s var(--hp-ease-out) 0.3s backwards;
+  animation: hp-chip-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
 }
 
 .chipNumber {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.chipChevron {
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline-start: 2px;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chipChevronOpen {
+  transform: rotate(180deg);
+}
+
+.chip:focus-visible,
+.chipItemButton:focus-visible {
+  outline: 2px solid #dc4b2f;
+  outline-offset: 2px;
+}
+
+.chipList {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  min-inline-size: 180px;
+  max-inline-size: min(280px, 70cqi);
+  max-block-size: 60cqi;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.42);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  color: #2b211b;
+  scrollbar-width: thin;
+  animation: hp-list-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.chipItemButton {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chipItemButton:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.chipItemNumber {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: rgba(43, 33, 27, 0.6);
+}
+
+.chipItemName {
+  min-inline-size: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@keyframes hp-list-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes hp-chip-in {
@@ -872,19 +939,29 @@ export default function HotspotPinPhoto({
   }
 }
 
+.noteHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block-end: 3px;
+}
+
 .noteTitle {
-  margin: 0 0 3px;
-  font-size: 15px;
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+  font-size: 13px;
   line-height: 1.3;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .noteText {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.25;
+  font-size: 12px;
+  line-height: 1.4;
   color: rgba(43, 33, 27, 0.78);
   font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
@@ -894,17 +971,19 @@ export default function HotspotPinPhoto({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 28px;
-  block-size: 28px;
-  margin-block-start: 9px;
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+  margin-inline-start: auto;
+  margin-block-start: -1px;
   border-radius: 50%;
   border: 1px solid rgba(43, 33, 27, 0.16);
   background: rgba(255, 255, 255, 0.5);
   color: #2b211b;
   transition:
-    background-color 0.25s var(--hp-ease-out),
-    color 0.25s var(--hp-ease-out),
-    border-color 0.25s var(--hp-ease-out);
+    background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .noteLink:hover {
@@ -920,8 +999,8 @@ export default function HotspotPinPhoto({
 
 .noteLinkIcon {
   display: block;
-  inline-size: 12px;
-  block-size: 12px;
+  inline-size: 9px;
+  block-size: 9px;
 }
 
 .waiting .spot,
@@ -934,13 +1013,14 @@ export default function HotspotPinPhoto({
   transition: none;
 }
 
-.still .photoDepth,
+
 .still .pin {
   transform: none;
 }
 
 .still .spot,
 .still .chip,
+.still .chipList,
 .still .spotlight,
 .still .connector,
 .still .noteBody,
@@ -986,13 +1066,12 @@ export default function HotspotPinPhoto({
     aspect-ratio: 4 / 3;
   }
 
-  .keyline {
-    display: none;
+  .chipWrap {
+    inset-block-start: 14px;
+    inset-inline-start: 14px;
   }
 
   .chip {
-    inset-block-start: 14px;
-    inset-inline-start: 14px;
     block-size: 26px;
     padding: 2px 12px 0;
   }
@@ -1017,8 +1096,8 @@ export default function HotspotPinPhoto({
 
   .pin::before,
   .halo::after {
-    inline-size: 34px;
-    block-size: 34px;
+    inline-size: 40px;
+    block-size: 40px;
   }
 
   .pin::after {
@@ -1052,7 +1131,7 @@ export default function HotspotPinPhoto({
 
   /* on phones the note is a card at the bottom: it slides up instead of growing from the pin */
   .note {
-    animation: hp-sheet-in 0.35s var(--hp-ease-out) backwards;
+    animation: hp-sheet-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
   .noteLeaving {

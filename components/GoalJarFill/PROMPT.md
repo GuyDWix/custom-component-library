@@ -62,7 +62,7 @@ const colX = (i: number) => ((i / (COLUMNS - 1)) * 100).toFixed(2);
 const linePath = (ys: Float32Array) => ys.reduce((d, y, i) => `${d}${i ? 'L' : 'M'}${colX(i)},${y.toFixed(2)}`, '');
 const fillPath = (ys: Float32Array) => `${linePath(ys).replace('M', `M0,${SURFACE_H}L`)}L100,${SURFACE_H}Z`;
 const clipPolygon = (ys: Float32Array) => {
-  const pts = Array.from(ys, (y, i) => `${colX(i)}% calc((1 - var(--gj-fill)) * 100% + ${(y - SURFACE_H).toFixed(2)}px)`);
+  const pts = Array.from(ys, (y, i) => `${colX(i)}% calc((1 - var(--fill, 0)) * 100% + ${(y - SURFACE_H).toFixed(2)}px)`);
   return `polygon(${pts.join(',')},100% 100%,0% 100%)`;
 };
 
@@ -509,7 +509,7 @@ export default function GoalJarFill({
       const idle = reduced ? 0.9 : 1.6 * Math.min(1, lvl * 4);
       const ys = surfaceYs(h, now, 0, idle);
       const ys2 = surfaceYs(h, now, 2.2, idle * 1.35);
-      root.style.setProperty('--gj-fill', lvl.toFixed(4));
+      root.style.setProperty('--fill', lvl.toFixed(4));
       ripples.current = ripples.current.filter((r) => now - r.t < RIPPLE_LIFE);
       const gl = glRef.current;
       if (gl && gl.draw({ now, level: lvl, ys, ys2, ripples: ripples.current, percent: shownRef.current })) {
@@ -681,7 +681,7 @@ export default function GoalJarFill({
 
   const shownPercent = reduced ? percent : shown.percent;
   const shownAmount = reduced ? amountText : money(currencySymbol, shown.amount);
-  const rootStyle = { '--gj-len': String(shownPercent).length } as CSSProperties;
+  const rootStyle = { '--len': String(shownPercent).length } as CSSProperties;
   const rise = entered ? styles.riseOn : styles.riseWait;
   const domHidden = glReady ? styles.hidden : '';
 
@@ -764,10 +764,8 @@ export default function GoalJarFill({
 ```css
 /* Deep ink jar, electric-blue liquid with refracting ripples; the numeral lights up as the liquid reaches it. */
 .root {
-  --gj-font: 'Google Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --gj-display: 'Space Grotesk', 'Google Sans', 'Helvetica Neue', system-ui, sans-serif;
-  --gj-fill: 0;
-  --gj-len: 2;
+  --font: 'Google Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --display: 'Space Grotesk', 'Google Sans', 'Helvetica Neue', system-ui, sans-serif;
 
   box-sizing: border-box;
   inline-size: 100%;
@@ -776,7 +774,7 @@ export default function GoalJarFill({
   border-radius: clamp(24px, 4cqi, 40px);
   background: #0a0e22;
   color: #f4f6ff;
-  font-family: var(--gj-font);
+  font-family: var(--font);
 }
 
 .root *,
@@ -857,8 +855,8 @@ export default function GoalJarFill({
 }
 
 .numeral {
-  font-family: var(--gj-display);
-  font-size: min(calc(86cqw / (var(--gj-len) * 0.62 + 0.45)), 74cqh);
+  font-family: var(--display);
+  font-size: min(calc(86cqw / (var(--len, 2) * 0.62 + 0.45)), 74cqh);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -877,7 +875,7 @@ export default function GoalJarFill({
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
-  block-size: calc(var(--gj-fill) * 100%);
+  block-size: calc(var(--fill, 0) * 100%);
   pointer-events: none;
 }
 
@@ -1013,7 +1011,7 @@ export default function GoalJarFill({
 }
 
 .amount {
-  font-family: var(--gj-display);
+  font-family: var(--display);
   font-size: clamp(1.75rem, 4.6cqi, 2.6rem);
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -1038,11 +1036,6 @@ export default function GoalJarFill({
 }
 
 .cta {
-  --mx: 30%;
-  --my: 0%;
-  --rx: 0deg;
-  --ry: 0deg;
-
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -1061,19 +1054,19 @@ export default function GoalJarFill({
   text-decoration: none;
   overflow-wrap: anywhere;
   box-shadow: 0 14px 34px rgba(0, 4, 20, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
-  transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform: perspective(600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 280ms ease, background-color 280ms ease;
 }
 
 .cta:hover,
 .cta:focus-visible {
   background-color: rgba(255, 255, 255, 0.06);
-  transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-2px);
+  transform: perspective(600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px);
   box-shadow: 0 18px 42px rgba(0, 4, 20, 0.6), 0 0 24px rgba(120, 180, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 .cta:active {
-  transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.96);
+  transform: perspective(600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.96);
   transition-duration: 90ms;
 }
 
@@ -1091,7 +1084,7 @@ export default function GoalJarFill({
   border-radius: inherit;
   pointer-events: none;
   background:
-    radial-gradient(160px 80px at var(--mx) var(--my), rgba(255, 255, 255, 0.16), transparent 70%),
+    radial-gradient(160px 80px at var(--mx, 30%) var(--my, 0%), rgba(255, 255, 255, 0.16), transparent 70%),
     radial-gradient(120% 90% at 50% 120%, rgba(140, 190, 255, 0.12), transparent 60%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 42%);
   box-shadow:

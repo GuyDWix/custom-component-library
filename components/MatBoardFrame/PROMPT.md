@@ -4,7 +4,7 @@ The site owner must be able to change: image (or text shown when there is no ima
 
 ```tsx
 import { useEffect, useId, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import styles from './Component.module.css';
 
 export type MatBoardFrameFinish = 'oak' | 'walnut' | 'ebony' | 'white';
@@ -397,7 +397,8 @@ export default function MatBoardFrame({
   return (
     <div
       ref={rootRef}
-      className={cx(styles.root, hovered && styles.rootWarm, finishClass[frameFinish] ?? styles.finishOak, className)}
+      className={cx(styles.root, finishClass[frameFinish] ?? styles.finishOak, className)}
+      style={{ '--heat': hovered ? 1 : 0 } as CSSProperties}
       onPointerMove={track}
       onPointerLeave={leave}
     >
@@ -501,14 +502,14 @@ export default function MatBoardFrame({
 ```
 
 ```css
-@property --mbf-heat {
+@property --heat {
   syntax: '<number>';
   inherits: true;
   initial-value: 0;
 }
 
 .root {
-  --mb-font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -519,8 +520,8 @@ export default function MatBoardFrame({
   border-radius: 24px;
   background: linear-gradient(180deg, color-mix(in srgb, #1b2127 75%, #000) 0%, #1b2127 45%, #0d1014 100%);
   color: #f2f4f7;
-  font-family: var(--mb-font);
-  transition: --mbf-heat 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font);
+  transition: --heat 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .root::before {
@@ -530,10 +531,6 @@ export default function MatBoardFrame({
   z-index: 0;
   background: radial-gradient(90% 80% at 40% 45%, transparent 30%, rgba(4, 5, 7, 0.55) 100%);
   pointer-events: none;
-}
-
-.rootWarm {
-  --mbf-heat: 1;
 }
 
 .finishOak :is(.sideTop,.sideBottom,.sideLeft,.sideRight) {
@@ -612,8 +609,8 @@ export default function MatBoardFrame({
   inline-size: var(--mb-pool-w, 900px);
   block-size: var(--mb-pool-h, 600px);
   background:
-    radial-gradient(closest-side at 54% 46%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 52%, transparent) 0%,
-      color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 40%, transparent) 50%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 12%, transparent) 72%, transparent 92%);
+    radial-gradient(closest-side at 54% 46%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 52%, transparent) 0%,
+      color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 40%, transparent) 50%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 12%, transparent) 72%, transparent 92%);
   mix-blend-mode: screen;
   pointer-events: none;
   transform-origin: 60% 30%;
@@ -643,9 +640,9 @@ export default function MatBoardFrame({
   inset: 0;
   clip-path: polygon(calc(50% - 9px) 0, calc(50% + 9px) 0, 100% 100%, 0 100%);
   background:
-    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 50%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 42%, transparent) 0%,
-      color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 16%, transparent) 40%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 5%, transparent) 62%, transparent 80%);
+    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 50%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 42%, transparent) 0%,
+      color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 16%, transparent) 40%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 5%, transparent) 62%, transparent 80%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 70%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 70%, transparent 100%);
 }
@@ -669,10 +666,6 @@ export default function MatBoardFrame({
 }
 
 .object {
-  --fw: clamp(6px, 0.95cqi, 12px);
-  --depth: clamp(26px, 6cqi, 76px);
-  --side: calc(var(--depth) + 10px);
-
   position: relative;
   aspect-ratio: 4 / 5;
   transform-style: preserve-3d;
@@ -683,7 +676,7 @@ export default function MatBoardFrame({
   inset: 0;
   background: rgba(0, 0, 0, 0.8);
   filter: blur(24px);
-  transform: translateZ(calc(var(--side) * -1)) translate(-6%, 6.5%);
+  transform: translateZ(calc((clamp(26px, 6cqi, 76px) + 10px) * -1)) translate(-6%, 6.5%);
 }
 
 .contactShadow {
@@ -691,7 +684,7 @@ export default function MatBoardFrame({
   inset: 0;
   background: rgba(0, 0, 0, 0.8);
   filter: blur(5px);
-  transform: translateZ(calc(var(--side) * -1 + 1px)) translate(-0.8%, 1.2%);
+  transform: translateZ(calc((clamp(26px, 6cqi, 76px) + 10px) * -1 + 1px)) translate(-0.8%, 1.2%);
 }
 
 .sideTop,
@@ -708,7 +701,7 @@ export default function MatBoardFrame({
 .sideTop {
   inset-block-start: 0;
   inset-inline: 0;
-  block-size: var(--side);
+  block-size: calc(clamp(26px, 6cqi, 76px) + 10px);
   transform-origin: 50% 0;
   transform: rotateX(-90deg);
   box-shadow: inset 0 0 0 999px rgba(255, 240, 220, 0.18);
@@ -717,7 +710,7 @@ export default function MatBoardFrame({
 .sideBottom {
   inset-block-end: 0;
   inset-inline: 0;
-  block-size: var(--side);
+  block-size: calc(clamp(26px, 6cqi, 76px) + 10px);
   transform-origin: 50% 100%;
   transform: rotateX(90deg);
   box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.6);
@@ -726,7 +719,7 @@ export default function MatBoardFrame({
 .sideLeft {
   inset-block: 0;
   inset-inline-start: 0;
-  inline-size: var(--side);
+  inline-size: calc(clamp(26px, 6cqi, 76px) + 10px);
   transform-origin: 0 50%;
   transform: rotateY(90deg);
   box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.42);
@@ -735,7 +728,7 @@ export default function MatBoardFrame({
 .sideRight {
   inset-block: 0;
   inset-inline-end: 0;
-  inline-size: var(--side);
+  inline-size: calc(clamp(26px, 6cqi, 76px) + 10px);
   transform-origin: 100% 50%;
   transform: rotateY(-90deg);
   box-shadow: inset 0 0 0 999px rgba(255, 236, 210, 0.08);
@@ -743,19 +736,19 @@ export default function MatBoardFrame({
 
 .inner {
   position: absolute;
-  inset: var(--fw);
+  inset: clamp(6px, 0.95cqi, 12px);
   transform-style: preserve-3d;
 }
 
 .backing {
   position: absolute;
   inset: 0;
-  transform: translateZ(calc(var(--depth) * -1));
+  transform: translateZ(calc(clamp(26px, 6cqi, 76px) * -1));
   background-color: #e4e1da;
   background-image:
     linear-gradient(180deg, rgba(8, 10, 14, 0.62) 0%, rgba(8, 10, 14, 0.18) 7%, transparent 16%),
     linear-gradient(270deg, rgba(8, 10, 14, 0.38) 0%, transparent 9%),
-    radial-gradient(90% 70% at 70% 14%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 55%, transparent), transparent 70%),
+    radial-gradient(90% 70% at 70% 14%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 55%, transparent), transparent 70%),
     linear-gradient(205deg, transparent 25%, rgba(10, 14, 20, 0.55) 100%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-blend-mode: normal, normal, soft-light, normal, multiply;
@@ -772,7 +765,7 @@ export default function MatBoardFrame({
 .wallTop {
   inset-block-start: 0;
   inset-inline: 0;
-  block-size: var(--depth);
+  block-size: clamp(26px, 6cqi, 76px);
   transform-origin: 50% 0;
   transform: rotateX(-90deg);
   background-image: linear-gradient(180deg, rgba(6, 8, 12, 0.82), rgba(6, 8, 12, 0.6));
@@ -781,29 +774,29 @@ export default function MatBoardFrame({
 .wallBottom {
   inset-block-end: 0;
   inset-inline: 0;
-  block-size: var(--depth);
+  block-size: clamp(26px, 6cqi, 76px);
   transform-origin: 50% 100%;
   transform: rotateX(90deg);
   background-image:
-    linear-gradient(0deg, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 18%, transparent) 0%, rgba(10, 12, 16, 0.1) 45%, rgba(10, 12, 16, 0.45) 100%),
+    linear-gradient(0deg, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 18%, transparent) 0%, rgba(10, 12, 16, 0.1) 45%, rgba(10, 12, 16, 0.45) 100%),
     linear-gradient(90deg, rgba(10, 12, 16, 0.4), transparent 55%);
 }
 
 .wallLeft {
   inset-block: 0;
   inset-inline-start: 0;
-  inline-size: var(--depth);
+  inline-size: clamp(26px, 6cqi, 76px);
   transform-origin: 0 50%;
   transform: rotateY(90deg);
   background-image:
     linear-gradient(180deg, rgba(6, 8, 12, 0.55) 0%, transparent 18%, transparent 80%, rgba(6, 8, 12, 0.18) 100%),
-    linear-gradient(90deg, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 14%, transparent) 0%, rgba(10, 12, 16, 0.12) 45%, rgba(10, 12, 16, 0.5) 100%);
+    linear-gradient(90deg, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 14%, transparent) 0%, rgba(10, 12, 16, 0.12) 45%, rgba(10, 12, 16, 0.5) 100%);
 }
 
 .wallRight {
   inset-block: 0;
   inset-inline-end: 0;
-  inline-size: var(--depth);
+  inline-size: clamp(26px, 6cqi, 76px);
   transform-origin: 100% 50%;
   transform: rotateY(-90deg);
   background-image: linear-gradient(180deg, rgba(6, 8, 12, 0.78) 0%, rgba(6, 8, 12, 0.55) 25%, rgba(6, 8, 12, 0.5) 100%);
@@ -814,7 +807,7 @@ export default function MatBoardFrame({
   inset: 12% 13% 14% 13%;
   background: rgba(6, 8, 12, 0.62);
   filter: blur(9px);
-  transform: translateZ(calc(var(--depth) * -1 + 1px)) translate(-3.5%, 3%);
+  transform: translateZ(calc(clamp(26px, 6cqi, 76px) * -1 + 1px)) translate(-3.5%, 3%);
 }
 
 .paper {
@@ -830,7 +823,7 @@ export default function MatBoardFrame({
   box-shadow:
     inset 0 0 0 0.5px rgba(0, 0, 0, 0.18),
     inset -1px 1px 0 rgba(255, 255, 255, 0.7);
-  transform: translateZ(calc(var(--depth) * -0.42));
+  transform: translateZ(calc(clamp(26px, 6cqi, 76px) * -0.42));
 }
 
 .art {
@@ -848,7 +841,7 @@ export default function MatBoardFrame({
   margin: 0;
   padding: 6%;
   color: #15181c;
-  font-family: var(--mb-font);
+  font-family: var(--font);
   font-size: clamp(14px, 2.4cqi, 30px);
   font-weight: 650;
   line-height: 1.08;
@@ -870,7 +863,7 @@ export default function MatBoardFrame({
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(130% 100% at 85% 0%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 22%, transparent) 0%, transparent 55%),
+    radial-gradient(130% 100% at 85% 0%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 22%, transparent) 0%, transparent 55%),
     linear-gradient(205deg, transparent 35%, rgba(8, 10, 16, 0.42) 100%),
     linear-gradient(180deg, rgba(8, 10, 16, 0.28) 0%, transparent 10%);
   mix-blend-mode: soft-light;
@@ -884,7 +877,7 @@ export default function MatBoardFrame({
   transform: translateZ(-1px);
   background:
     radial-gradient(22% 16% at calc(78% - var(--mb-gx, 0) * 26%) calc(10% - var(--mb-gy, 0) * 18%),
-      color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 24%, transparent), transparent 70%),
+      color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 24%, transparent), transparent 70%),
     linear-gradient(118deg, transparent calc(42% - var(--mb-gx, 0) * 14%), rgba(255, 255, 255, 0.07) calc(48% - var(--mb-gx, 0) * 14%),
       rgba(255, 255, 255, 0.02) calc(56% - var(--mb-gx, 0) * 14%), transparent calc(60% - var(--mb-gx, 0) * 14%));
 }
@@ -907,7 +900,7 @@ export default function MatBoardFrame({
   position: absolute;
   inset: 0;
   box-sizing: border-box;
-  padding: var(--fw);
+  padding: clamp(6px, 0.95cqi, 12px);
   transform: translateZ(0.5px);
   background:
     linear-gradient(225deg, #e2bf8c 0%, transparent 38%),
@@ -1170,10 +1163,10 @@ export default function MatBoardFrame({
   inset-block-end: -3px;
   block-size: 6px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, #fff, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 60%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 40%, #000) 100%);
+  background: radial-gradient(closest-side, #fff, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 60%, color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 40%, #000) 100%);
   box-shadow:
-    0 0 10px 2px color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 80%, transparent),
-    0 0 34px 8px color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--mbf-heat) * 100%)) 30%, transparent);
+    0 0 10px 2px color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 80%, transparent),
+    0 0 34px 8px color-mix(in srgb, color-mix(in oklab, #dfe7ff, #ffd29a calc(var(--heat) * 100%)) 30%, transparent);
 }
 
 .lensArmed {
@@ -1269,9 +1262,64 @@ export default function MatBoardFrame({
     padding-inline: 9cqi;
   }
 
-  .object {
-    --depth: clamp(22px, 7cqi, 40px);
-    --fw: 7px;
+  .castShadow {
+    transform: translateZ(calc((clamp(22px, 7cqi, 40px) + 10px) * -1)) translate(-6%, 6.5%);
+  }
+
+  .contactShadow {
+    transform: translateZ(calc((clamp(22px, 7cqi, 40px) + 10px) * -1 + 1px)) translate(-0.8%, 1.2%);
+  }
+
+  .sideTop {
+    block-size: calc(clamp(22px, 7cqi, 40px) + 10px);
+  }
+
+  .sideBottom {
+    block-size: calc(clamp(22px, 7cqi, 40px) + 10px);
+  }
+
+  .sideLeft {
+    inline-size: calc(clamp(22px, 7cqi, 40px) + 10px);
+  }
+
+  .sideRight {
+    inline-size: calc(clamp(22px, 7cqi, 40px) + 10px);
+  }
+
+  .inner {
+    inset: 7px;
+  }
+
+  .backing {
+    transform: translateZ(calc(clamp(22px, 7cqi, 40px) * -1));
+  }
+
+  .wallTop {
+    block-size: clamp(22px, 7cqi, 40px);
+  }
+
+  .wallBottom {
+    block-size: clamp(22px, 7cqi, 40px);
+  }
+
+  .wallLeft {
+    inline-size: clamp(22px, 7cqi, 40px);
+  }
+
+  .wallRight {
+    inline-size: clamp(22px, 7cqi, 40px);
+  }
+
+  .artShadow {
+    transform: translateZ(calc(clamp(22px, 7cqi, 40px) * -1 + 1px)) translate(-3.5%, 3%);
+  }
+
+  .paper {
+    transform: translateZ(calc(clamp(22px, 7cqi, 40px) * -0.42));
+  }
+
+  .face {
+    padding: 7px;
   }
 
   .plaque {

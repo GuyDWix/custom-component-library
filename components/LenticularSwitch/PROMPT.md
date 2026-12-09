@@ -170,8 +170,8 @@ export default function LenticularSwitch({
           m.p[i] += m.v[i] * h;
         }
       }
-      opening.style.setProperty('--ls-gx', m.gt.toFixed(3));
-      root.style.setProperty('--ls-gx', m.gt.toFixed(3));
+      opening.style.setProperty('--gx', m.gt.toFixed(3));
+      root.style.setProperty('--gx', m.gt.toFixed(3));
       const els = stripEls.current;
       for (let i = 0; i < n; i++) {
         const el = els[i];
@@ -254,15 +254,15 @@ export default function LenticularSwitch({
   };
 
   const rootStyle = {
-    '--ls-img-a': imageA ? `url("${imageA}")` : 'none',
-    '--ls-img-b': imageB ? `url("${imageB}")` : 'none',
-    '--ls-ar-a': ratioA,
-    '--ls-ar-b': ratioB,
+    '--img-a': imageA ? `url("${imageA}")` : 'none',
+    '--img-b': imageB ? `url("${imageB}")` : 'none',
+    '--ar-a': ratioA,
+    '--ar-b': ratioB,
   } as CSSProperties;
-  const openingStyle = { '--ls-n': stripCount } as CSSProperties;
+  const openingStyle = { '--n': stripCount } as CSSProperties;
   const ariaLabel = `Lenticular print switching between ${imageAAlt} and ${imageBAlt}`;
 
-  const reducedStyle = reduced ? ({ '--ls-gx': showB ? 1 : 0 } as CSSProperties) : undefined;
+  const reducedStyle = reduced ? ({ '--gx': showB ? 1 : 0 } as CSSProperties) : undefined;
 
   return (
     <figure
@@ -342,13 +342,8 @@ export default function LenticularSwitch({
 
 ```css
 .root {
-  --ls-font-display: 'Montserrat', 'Futura', 'Helvetica Neue', system-ui, sans-serif;
-  --ls-font-ui: 'Instrument Sans', 'Helvetica Neue', system-ui, sans-serif;
-  --ls-img-a: none;
-  --ls-img-b: none;
-  --ls-gx: 0;
-  --ls-ar-a: 1.6;
-  --ls-ar-b: 1.6;
+  --font-display: 'Montserrat', 'Futura', 'Helvetica Neue', system-ui, sans-serif;
+  --font-ui: 'Instrument Sans', 'Helvetica Neue', system-ui, sans-serif;
 
   box-sizing: border-box;
   inline-size: 100%;
@@ -356,13 +351,11 @@ export default function LenticularSwitch({
   padding: clamp(12px, 3cqi, 32px);
   background: #f5f4f1;
   color: #151515;
-  font-family: var(--ls-font-ui);
+  font-family: var(--font-ui);
   container-type: inline-size;
 }
 
 .opening {
-  --ls-n: 24;
-
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -388,8 +381,6 @@ export default function LenticularSwitch({
 }
 
 .strip {
-  --s: 0;
-
   position: relative;
   flex: 1 1 0;
   min-inline-size: 0;
@@ -406,8 +397,7 @@ export default function LenticularSwitch({
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   background-repeat: no-repeat;
-  background-size: max(100cqw, calc(75cqw * var(--ls-ar, 1.6))) auto;
-  background-position: calc(var(--i) * -100cqw / var(--ls-n) + 0.5px) 38%;
+  background-position: calc(var(--i) * -100cqw / var(--n, 24) + 0.5px) 38%;
   background-color: #f5f4f1;
 }
 
@@ -426,7 +416,7 @@ export default function LenticularSwitch({
       hsl(calc(var(--h, 200) + 210) 95% 64%) 100%
     );
   mix-blend-mode: soft-light;
-  opacity: calc(var(--s) * 1.1);
+  opacity: calc(var(--s, 0) * 1.1);
   pointer-events: none;
 }
 
@@ -437,18 +427,18 @@ export default function LenticularSwitch({
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.9), rgba(255, 255, 255, 0.55) 45%, rgba(0, 0, 0, 0.9));
-  opacity: calc(var(--s) * var(--s) * 0.34);
+  opacity: calc(var(--s, 0) * var(--s, 0) * 0.34);
 }
 
 .faceA {
-  --ls-ar: var(--ls-ar-a);
-  background-image: var(--ls-img-a);
+  background-size: max(100cqw, calc(75cqw * var(--ar-a, 1.6))) auto;
+  background-image: var(--img-a, none);
 }
 
 .faceB {
-  --ls-ar: var(--ls-ar-b);
+  background-size: max(100cqw, calc(75cqw * var(--ar-b, 1.6))) auto;
   transform: rotateY(180deg);
-  background-image: var(--ls-img-b);
+  background-image: var(--img-b, none);
 }
 
 .flatA,
@@ -462,11 +452,11 @@ export default function LenticularSwitch({
 }
 
 .flatA {
-  background-image: var(--ls-img-a);
+  background-image: var(--img-a, none);
 }
 
 .flatB {
-  background-image: var(--ls-img-b);
+  background-image: var(--img-b, none);
 }
 
 .caption {
@@ -479,7 +469,7 @@ export default function LenticularSwitch({
 
 .numerals {
   display: grid;
-  font-family: var(--ls-font-display);
+  font-family: var(--font-display);
   font-weight: 300;
   font-size: clamp(56px, 16cqi, 168px);
   line-height: 0.8;
@@ -493,11 +483,11 @@ export default function LenticularSwitch({
 }
 
 .numA {
-  opacity: calc(1 - var(--ls-gx) * 1.6);
+  opacity: calc(1 - var(--gx, 0) * 1.6);
 }
 
 .numB {
-  opacity: calc(var(--ls-gx) * 1.6 - 0.6);
+  opacity: calc(var(--gx, 0) * 1.6 - 0.6);
 }
 
 .hintText {

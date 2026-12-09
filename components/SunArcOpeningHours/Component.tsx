@@ -379,7 +379,7 @@ export default function SunArcOpeningHours({
       if (h === undefined) return;
       const s = (h - marks.start) / span;
       const lit = amt > 0.05 && s >= sa - 0.002 && s <= el + 0.002;
-      c.style.fill = lit ? 'var(--sa-arc)' : '';
+      c.style.fill = lit ? 'color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78)' : '';
       c.setAttribute('fill-opacity', lit ? '1' : '0.4');
     });
 

@@ -1,9 +1,6 @@
 .root {
   --cv-font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --cv-font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
-  --cv-speed: 650ms;
-  --cv-ease: cubic-bezier(0.3, 0.8, 0.3, 1);
-  --cv-ease-out: cubic-bezier(0.22, 0.9, 0.3, 1);
 
   display: block;
   box-sizing: border-box;
@@ -19,13 +16,7 @@
 }
 
 .card {
-  /* drape openness: --cv-p 0 = half-drawn hero state, 1 = gathered to the sides */
-  --cv-p: 0;
-  --cv-rest: 0.7;
-  --cv-gather: 0.15;
-  --cv-sx: calc(var(--cv-rest) + (var(--cv-gather) - var(--cv-rest)) * var(--cv-p));
-  --cv-tug: 0px;
-  --cv-lines: 2;
+  /* JS writes --cv-p (drape openness: 0 = half-drawn, 1 = gathered), --cv-tug, --cv-speed. Drape scale: 0.7 -> 0.15 (0.72 -> 0.11 narrow). */
   --cv-valance: clamp(14px, 2.4cqi, 24px);
   --cv-gutter: clamp(28px, 9cqi, 96px);
   --cv-fold: clamp(44px, 7.5cqi, 84px);
@@ -52,10 +43,6 @@
   box-shadow: 0 30px 50px -34px rgba(0, 0, 0, 0.75);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
-
-.card[data-open='true'] {
-  --cv-p: 1;
 }
 
 .card::after {
@@ -86,7 +73,7 @@
   object-fit: cover;
   transform: scale(1.1);
   filter: saturate(0.7) contrast(1.05) brightness(0.8);
-  transition: transform calc(var(--cv-speed) * 1.6) var(--cv-ease-out);
+  transition: transform calc(var(--cv-speed, 650ms) * 1.6) cubic-bezier(0.22, 0.9, 0.3, 1);
   user-select: none;
 }
 
@@ -128,12 +115,12 @@
   pointer-events: none;
   opacity: 0;
   background: linear-gradient(180deg, rgba(13, 8, 12, 0.72), rgba(13, 8, 12, 0.9));
-  transition: opacity calc(var(--cv-speed) * 0.9) ease;
+  transition: opacity calc(var(--cv-speed, 650ms) * 0.9) ease;
 }
 
 .card[data-open='true'] .stageDim {
   opacity: 0.86;
-  transition-delay: calc(var(--cv-speed) * 0.12);
+  transition-delay: calc(var(--cv-speed, 650ms) * 0.12);
 }
 
 /* ---------- drapes ---------- */
@@ -147,8 +134,8 @@
   direction: ltr;
   pointer-events: none;
   will-change: transform;
-  transform: scaleX(var(--cv-sx));
-  transition: transform var(--cv-speed) var(--cv-ease);
+  transform: scaleX(calc(0.7 - 0.55 * var(--cv-p, 0)));
+  transition: transform var(--cv-speed, 650ms) cubic-bezier(0.3, 0.8, 0.3, 1);
 }
 
 .curtainLeft {
@@ -159,7 +146,7 @@
 .curtainRight {
   inset-inline-end: 0;
   transform-origin: right center;
-  transition-delay: calc(var(--cv-speed) * 0.06);
+  transition-delay: calc(var(--cv-speed, 650ms) * 0.06);
 }
 
 .card[data-drag='true'] .curtainLeft,
@@ -192,7 +179,7 @@
   pointer-events: none;
   background: linear-gradient(90deg, rgba(5, 3, 6, 0.4), transparent 45%, rgba(5, 3, 6, 0.4));
   opacity: 0;
-  transition: opacity var(--cv-speed) ease;
+  transition: opacity var(--cv-speed, 650ms) ease;
 }
 
 .card[data-open='true'] .foldShade {
@@ -205,7 +192,7 @@
   position: absolute;
   z-index: 5;
   inset-block-start: 0;
-  inset-inline-end: calc(50.5% * var(--cv-sx) - var(--cv-pw) / 2);
+  inset-inline-end: calc(50.5% * (0.7 - 0.55 * var(--cv-p, 0)) - var(--cv-pw) / 2);
   inline-size: var(--cv-pw);
   display: flex;
   flex-direction: column;
@@ -217,8 +204,8 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  transition: inset-inline-end var(--cv-speed) var(--cv-ease);
-  transition-delay: calc(var(--cv-speed) * 0.06);
+  transition: inset-inline-end var(--cv-speed, 650ms) cubic-bezier(0.3, 0.8, 0.3, 1);
+  transition-delay: calc(var(--cv-speed, 650ms) * 0.06);
 }
 
 .card[data-drag='true'] .pull {
@@ -235,9 +222,9 @@
 .pullCord {
   flex: none;
   inline-size: 1px;
-  block-size: calc(var(--cv-valance) + var(--cv-cord) + var(--cv-tug));
+  block-size: calc(var(--cv-valance) + var(--cv-cord) + var(--cv-tug, 0px));
   background: linear-gradient(180deg, transparent, #c9a45c 30%);
-  transition: block-size calc(var(--cv-speed) * 0.6) var(--cv-ease-out);
+  transition: block-size calc(var(--cv-speed, 650ms) * 0.6) cubic-bezier(0.22, 0.9, 0.3, 1);
 }
 
 .card[data-drag='true'] .pullCord {
@@ -318,12 +305,12 @@
   border-radius: 4px;
   background: linear-gradient(180deg, rgba(20, 13, 18, 0.72), rgba(13, 8, 12, 0.82));
   opacity: 0;
-  transition: opacity calc(var(--cv-speed) * 0.3) ease;
+  transition: opacity calc(var(--cv-speed, 650ms) * 0.3) ease;
 }
 
 .card[data-open='true'] .panel {
   opacity: 1;
-  transition: opacity calc(var(--cv-speed) * 0.55) ease calc(var(--cv-speed) * 0.3);
+  transition: opacity calc(var(--cv-speed, 650ms) * 0.55) ease calc(var(--cv-speed, 650ms) * 0.3);
 }
 
 .priceRow {
@@ -337,8 +324,8 @@
   opacity: 0;
   transform: translateY(10px);
   transition:
-    opacity calc(var(--cv-speed) * 0.3) ease,
-    transform calc(var(--cv-speed) * 0.3) ease;
+    opacity calc(var(--cv-speed, 650ms) * 0.3) ease,
+    transform calc(var(--cv-speed, 650ms) * 0.3) ease;
 }
 
 .price {
@@ -387,8 +374,8 @@
   opacity: 0;
   transform: translateY(10px);
   transition:
-    opacity calc(var(--cv-speed) * 0.3) ease,
-    transform calc(var(--cv-speed) * 0.3) ease;
+    opacity calc(var(--cv-speed, 650ms) * 0.3) ease,
+    transform calc(var(--cv-speed, 650ms) * 0.3) ease;
 }
 
 .inclusionNo {
@@ -403,8 +390,8 @@
 .inclusionText {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--cv-lines);
-  line-clamp: var(--cv-lines);
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
   min-inline-size: 0;
   font-size: 15px;
@@ -418,8 +405,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity calc(var(--cv-speed) * 0.5) ease calc(var(--cv-speed) * 0.34 + var(--i) * 60ms),
-    transform calc(var(--cv-speed) * 0.7) var(--cv-ease-out) calc(var(--cv-speed) * 0.34 + var(--i) * 60ms);
+    opacity calc(var(--cv-speed, 650ms) * 0.5) ease calc(var(--cv-speed, 650ms) * 0.34 + var(--i) * 60ms),
+    transform calc(var(--cv-speed, 650ms) * 0.7) cubic-bezier(0.22, 0.9, 0.3, 1) calc(var(--cv-speed, 650ms) * 0.34 + var(--i) * 60ms);
 }
 
 .bill {
@@ -468,8 +455,12 @@
 
 @container (max-width: 820px) {
   .card {
-    --cv-lines: 1;
     aspect-ratio: 4 / 3;
+  }
+
+  .inclusionText {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
   }
 
   .price {
@@ -483,10 +474,21 @@
 
 @container (max-width: 430px) {
   .card {
-    --cv-rest: 0.72;
-    --cv-gather: 0.11;
-    --cv-gutter: clamp(20px, 7cqi, 30px);
     aspect-ratio: 2 / 3;
+  }
+
+  .curtainLeft,
+  .curtainRight {
+    transform: scaleX(calc(0.72 - 0.61 * var(--cv-p, 0)));
+  }
+
+  .pull {
+    inset-inline-end: calc(50.5% * (0.72 - 0.61 * var(--cv-p, 0)) - var(--cv-pw) / 2);
+  }
+
+  .reveal,
+  .bill {
+    padding-inline: clamp(20px, 7cqi, 30px);
   }
 
   .panel {
@@ -514,8 +516,24 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
-    --cv-p: 1 !important;
+  .curtainLeft,
+  .curtainRight {
+    transform: scaleX(0.15);
+  }
+
+  .pull {
+    inset-inline-end: calc(50.5% * 0.15 - var(--cv-pw) / 2);
+  }
+
+  @container (max-width: 430px) {
+    .curtainLeft,
+    .curtainRight {
+      transform: scaleX(0.11);
+    }
+
+    .pull {
+      inset-inline-end: calc(50.5% * 0.11 - var(--cv-pw) / 2);
+    }
   }
 
   .curtainLeft,

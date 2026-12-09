@@ -891,11 +891,8 @@ export default function ServiceAreaRings({
 
 ```css
 .root {
-  --sar-font: 'Instrument Sans', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font: 'Instrument Sans', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   --accent: #ff5a1f;
-  --sar-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --sar-spring: cubic-bezier(0.34, 1.45, 0.5, 1);
-  --sar-play: paused;
 
   position: relative;
   isolation: isolate;
@@ -907,14 +904,14 @@ export default function ServiceAreaRings({
   border: 1px solid color-mix(in srgb, #14284b 24%, transparent);
   background: #e1eee7;
   color: #14284b;
-  font-family: var(--sar-font);
+  font-family: var(--font);
   font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 28px 60px -40px rgba(20, 40, 75, 0.55);
 }
 
-.root[data-phase='play'] {
-  --sar-play: running;
+.root:not([data-phase='play']) * {
+  animation-play-state: paused;
 }
 
 .root ::selection {
@@ -1031,7 +1028,7 @@ export default function ServiceAreaRings({
   fill: var(--accent);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 320ms var(--sar-ease);
+  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tint[data-on='true'] {
@@ -1045,7 +1042,7 @@ export default function ServiceAreaRings({
   opacity: 0;
   pointer-events: none;
   vector-effect: non-scaling-stroke;
-  transition: opacity 260ms var(--sar-ease);
+  transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .edge[data-on='true'] {
@@ -1059,8 +1056,7 @@ export default function ServiceAreaRings({
   pointer-events: none;
   vector-effect: non-scaling-stroke;
   transform-box: view-box;
-  animation: sar-ripple 820ms var(--sar-ease) both;
-  animation-play-state: var(--sar-play);
+  animation: sar-ripple 820ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .route {
@@ -1070,8 +1066,7 @@ export default function ServiceAreaRings({
   stroke-dasharray: 1;
   pointer-events: none;
   vector-effect: non-scaling-stroke;
-  animation: sar-route 520ms var(--sar-ease) both;
-  animation-play-state: var(--sar-play);
+  animation: sar-route 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .neat {
@@ -1105,8 +1100,7 @@ export default function ServiceAreaRings({
   fill: var(--accent);
   fill-opacity: 0.22;
   transform-box: view-box;
-  animation: sar-halo 1500ms var(--sar-ease) 520ms backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-halo 1500ms cubic-bezier(0.16, 1, 0.3, 1) 520ms backwards;
 }
 
 .pinRing {
@@ -1137,38 +1131,31 @@ export default function ServiceAreaRings({
 }
 
 .ringIn {
-  animation: sar-ring 1150ms var(--sar-ease) calc(280ms + var(--i, 0) * 130ms) backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-ring 1150ms cubic-bezier(0.16, 1, 0.3, 1) calc(280ms + var(--i, 0) * 130ms) backwards;
 }
 
 .contourIn {
-  animation: sar-contour 1250ms var(--sar-ease) calc(480ms + var(--i, 0) * 130ms) backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-contour 1250ms cubic-bezier(0.16, 1, 0.3, 1) calc(480ms + var(--i, 0) * 130ms) backwards;
 }
 
 .tickIn {
-  animation: sar-ticks 1300ms var(--sar-ease) calc(560ms + var(--i, 0) * 130ms) backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-ticks 1300ms cubic-bezier(0.16, 1, 0.3, 1) calc(560ms + var(--i, 0) * 130ms) backwards;
 }
 
 .roseIn {
-  animation: sar-rose 1000ms var(--sar-ease) 340ms backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-rose 1000ms cubic-bezier(0.16, 1, 0.3, 1) 340ms backwards;
 }
 
 .pinIn {
-  animation: sar-pin 760ms var(--sar-spring) 120ms backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-pin 760ms cubic-bezier(0.34, 1.45, 0.5, 1) 120ms backwards;
 }
 
 .fadeIn {
-  animation: sar-fade 700ms var(--sar-ease) backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-fade 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .fadeLate {
-  animation: sar-fade 900ms var(--sar-ease) 700ms backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-fade 900ms cubic-bezier(0.16, 1, 0.3, 1) 700ms backwards;
 }
 
 /* ---------- labels ---------- */
@@ -1189,8 +1176,7 @@ export default function ServiceAreaRings({
   line-clamp: 2;
   overflow: hidden;
   pointer-events: none;
-  animation: sar-fade 800ms var(--sar-ease) 600ms backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-fade 800ms cubic-bezier(0.16, 1, 0.3, 1) 600ms backwards;
 }
 
 .centre::before {
@@ -1229,12 +1215,11 @@ export default function ServiceAreaRings({
   inline-size: max-content;
   max-inline-size: 176px;
   transition:
-    background-color 200ms var(--sar-ease),
-    color 200ms var(--sar-ease),
-    border-color 200ms var(--sar-ease),
-    box-shadow 200ms var(--sar-ease);
-  animation: sar-hood 640ms var(--sar-spring) var(--d, 0ms) backwards;
-  animation-play-state: var(--sar-play);
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: sar-hood 640ms cubic-bezier(0.34, 1.45, 0.5, 1) var(--d, 0ms) backwards;
 }
 
 .hoodLeft {
@@ -1251,8 +1236,8 @@ export default function ServiceAreaRings({
   background: #14284b;
   box-shadow: 0 0 0 3px color-mix(in srgb, #14284b 14%, transparent);
   transition:
-    background-color 200ms var(--sar-ease),
-    box-shadow 200ms var(--sar-ease);
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .hoodText {
@@ -1343,11 +1328,10 @@ export default function ServiceAreaRings({
   pointer-events: auto;
   translate: calc(-100% + 3px) 0;
   transition:
-    background-color 200ms var(--sar-ease),
-    color 200ms var(--sar-ease),
-    border-color 200ms var(--sar-ease);
-  animation: sar-hood 600ms var(--sar-ease) var(--d, 0ms) backwards;
-  animation-play-state: var(--sar-play);
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: sar-hood 600ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards;
 }
 
 .pill:hover,
@@ -1369,8 +1353,7 @@ export default function ServiceAreaRings({
   border-radius: 6px;
   background: #f6fbf8;
   box-shadow: 0 1px 2px rgba(20, 40, 75, 0.1), 0 22px 40px -24px rgba(20, 40, 75, 0.5);
-  animation: sar-cart 800ms var(--sar-ease) 1100ms backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-cart 800ms cubic-bezier(0.16, 1, 0.3, 1) 1100ms backwards;
 }
 
 .cartouche::after {
@@ -1428,9 +1411,9 @@ export default function ServiceAreaRings({
   stroke-width: 1.4;
   stroke-linecap: round;
   transition:
-    stroke 260ms var(--sar-ease),
-    stroke-opacity 260ms var(--sar-ease),
-    stroke-width 260ms var(--sar-ease);
+    stroke 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    stroke-opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    stroke-width 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .miniArc[data-active='true'] {
@@ -1444,8 +1427,7 @@ export default function ServiceAreaRings({
 }
 
 .swap {
-  animation: sar-swap 440ms var(--sar-ease) backwards;
-  animation-play-state: var(--sar-play);
+  animation: sar-swap 440ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .facts {
@@ -1483,8 +1465,8 @@ export default function ServiceAreaRings({
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 320ms var(--sar-ease),
-    opacity 240ms var(--sar-ease);
+    grid-template-rows 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .hoodRow[data-open='true'] {
@@ -1550,9 +1532,9 @@ export default function ServiceAreaRings({
   overflow-wrap: anywhere;
   cursor: pointer;
   transition:
-    background-color 200ms var(--sar-ease),
-    color 200ms var(--sar-ease),
-    border-color 200ms var(--sar-ease);
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tab[data-active='true'] {
@@ -1592,9 +1574,9 @@ export default function ServiceAreaRings({
   overflow-wrap: anywhere;
   cursor: pointer;
   transition:
-    background-color 200ms var(--sar-ease),
-    color 200ms var(--sar-ease),
-    border-color 200ms var(--sar-ease);
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .chip[data-active='true'],

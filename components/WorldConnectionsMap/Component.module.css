@@ -5,10 +5,8 @@
 
 .root {
   --accent: #f3f0ea;
-  --wcm-font: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
-  --wcm-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
-  --wcm-play: paused;
-  --wcm-motion-display: block;
+  --font: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 
   position: relative;
   isolation: isolate;
@@ -21,7 +19,7 @@
   border: 1px solid rgba(255, 252, 245, 0.1);
   box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.05), 0 46px 90px -52px rgba(0, 0, 0, 0.7);
   color: #f1eee8;
-  font-family: var(--wcm-font);
+  font-family: var(--font);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -40,37 +38,33 @@
   background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
-.themeDark {
-  --wcm-additive: 1;
-  --wcm-grain-opacity: 0.06;
-  --wcm-scan-opacity: 0.035;
-}
-
 .themeLight {
-  --accent: #0a3cf0;
-  --wcm-additive: 0;
-  --wcm-grain-opacity: 0;
-  --wcm-scan-opacity: 0;
   background: #fcfdff;
   border-color: rgba(10, 60, 240, 0.1);
   box-shadow: 0 46px 90px -56px rgba(10, 40, 140, 0.3);
   color: #0f1c3d;
 }
 
+.themeLight ::selection {
+  background: color-mix(in srgb, #0a3cf0 30%, transparent);
+}
+
 .themeLight::before {
   background: none;
 }
 
-.revealed {
-  --wcm-play: running;
+.marker,
+.core,
+.ring {
+  animation-play-state: paused;
 }
 
-.offscreen {
-  --wcm-play: paused;
+.revealed:not(.offscreen) :is(.marker, .core, .ring) {
+  animation-play-state: running;
 }
 
-.paused {
-  --wcm-motion-display: none;
+.paused .ring {
+  display: none;
 }
 
 .canvas {
@@ -105,9 +99,6 @@
 }
 
 .marker {
-  --reticle-o: 0;
-  --core-scale: 1;
-
   position: absolute;
   z-index: 2;
   inline-size: 44px;
@@ -124,13 +115,12 @@
   outline: none;
   opacity: 0;
   animation: wcmMarkerIn 0.5s ease var(--pop, 0s) backwards;
-  animation-play-state: var(--wcm-play);
   transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.marker:hover,
-.marker:focus-visible {
-  --reticle-o: 1;
+.marker:hover .reticle,
+.marker:focus-visible .reticle {
+  opacity: 1;
 }
 
 .marker:focus-visible {
@@ -138,7 +128,7 @@
 }
 
 .themeLight .marker:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 0 4px rgba(249, 252, 253, 0.94);
+  box-shadow: 0 0 0 2px color-mix(in srgb, #0a3cf0 45%, transparent), 0 0 0 4px rgba(249, 252, 253, 0.94);
 }
 
 .markerLinked {
@@ -147,9 +137,15 @@
 
 .markerActive {
   z-index: 4;
-  --reticle-o: 1;
-  --reticle-turn: rotate(0deg) scale(1);
-  --core-scale: 1.55;
+}
+
+.markerActive .reticle {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.markerActive .core {
+  transform: scale(1.55);
 }
 
 .markerDim {
@@ -157,7 +153,7 @@
 }
 
 .reticle {
-  --reticle-c: color-mix(in srgb, var(--accent) 62%, #ffffff 38%);
+  color: color-mix(in srgb, var(--accent) 62%, #ffffff 38%);
 
   position: absolute;
   inset-block-start: 50%;
@@ -168,14 +164,14 @@
   margin-inline-start: -15px;
   pointer-events: none;
   background-image:
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c)),
-    linear-gradient(var(--reticle-c), var(--reticle-c));
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   background-size:
     34% 1.5px, 1.5px 34%,
@@ -187,8 +183,8 @@
     100% 0, 100% 0,
     0 100%, 0 100%,
     100% 100%, 100% 100%;
-  opacity: var(--reticle-o);
-  transform: var(--reticle-turn, rotate(45deg) scale(0.72));
+  opacity: 0;
+  transform: rotate(45deg) scale(0.72);
   transition:
     opacity 0.24s ease,
     transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -209,18 +205,25 @@
     0 0 0 2.5px #262423,
     0 0 0 3.5px color-mix(in srgb, var(--accent) 42%, transparent),
     0 0 16px 3px color-mix(in srgb, var(--accent) 55%, transparent);
-  transform: scale(var(--core-scale));
+  transform: scale(1);
   transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
   animation: wcmCoreIn 0.66s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--pop, 0s) + 0.06s) backwards;
-  animation-play-state: var(--wcm-play);
+}
+
+.themeLight .reticle {
+  color: color-mix(in srgb, #0a3cf0 62%, #ffffff 38%);
+}
+
+.themeLight .ring {
+  border-color: #0a3cf0;
 }
 
 .themeLight .core {
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 58%, #001c10), var(--accent) 62%);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, #0a3cf0 58%, #001c10), #0a3cf0 62%);
   box-shadow:
     0 0 0 2.5px #e8edf1,
-    0 0 0 3.5px color-mix(in srgb, var(--accent) 45%, transparent),
-    0 0 16px 3px color-mix(in srgb, var(--accent) 55%, transparent);
+    0 0 0 3.5px color-mix(in srgb, #0a3cf0 45%, transparent),
+    0 0 16px 3px color-mix(in srgb, #0a3cf0 55%, transparent);
 }
 
 .ring {
@@ -231,13 +234,12 @@
   block-size: 9px;
   margin-block-start: -4.5px;
   margin-inline-start: -4.5px;
-  display: var(--wcm-motion-display);
+  display: block;
   border: 1.5px solid var(--accent);
   border-radius: 50%;
   pointer-events: none;
   opacity: 0;
   animation: wcmRing 3.4s cubic-bezier(0.2, 0.6, 0.3, 1) calc(var(--i, 0) * -0.43s) infinite;
-  animation-play-state: var(--wcm-play);
 }
 
 .label {
@@ -287,7 +289,7 @@
 }
 
 .themeLight .labelActive {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  border-color: color-mix(in srgb, #0a3cf0 45%, transparent);
 }
 
 .hud {
@@ -341,7 +343,7 @@
 
 .hudCoords {
   margin: 0;
-  font-family: var(--wcm-mono);
+  font-family: var(--mono);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.05em;
@@ -394,7 +396,7 @@
 
 .hudRouteKm {
   margin-inline-start: auto;
-  font-family: var(--wcm-mono);
+  font-family: var(--mono);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.03em;
@@ -442,7 +444,7 @@
 }
 
 .themeLight .playToggle:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  border-color: color-mix(in srgb, #0a3cf0 45%, transparent);
 }
 
 .playToggle:active {
@@ -453,6 +455,10 @@
   opacity: 1;
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+.themeLight .playToggle:focus-visible {
+  outline-color: #0a3cf0;
 }
 
 .playIcon {
@@ -468,7 +474,7 @@
   background-image:
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.5) 0 1px, transparent 1px 3px),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: var(--wcm-grain-opacity);
+  opacity: 0.06;
   mix-blend-mode: overlay;
 }
 

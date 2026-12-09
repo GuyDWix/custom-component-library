@@ -54,12 +54,15 @@ for (const { selector, decls } of rules)
   }
 const vars = parseCssVars(css);
 const initials = name.replace(/[^A-Z]/g, '').toLowerCase();
-const jsWritten = (v) => tsx.includes(`'${v}'`) || tsx.includes(`"${v}"`) || tsx.includes(`\`${v}`);
+const JS_READ = /getPropertyValue\(\s*['"`](--[\w-]+)['"`]\s*\)/g;
+const jsRead = new Set([...tsx.matchAll(JS_READ)].map((m) => m[1]));
+const tsxWrites = tsx.replace(JS_READ, '');
+const jsWritten = (v) => tsxWrites.includes(`'${v}'`) || tsxWrites.includes(`"${v}"`) || tsxWrites.includes(`\`${v}`);
 
 report('declared vars with no Studio control (string/time/percentage)', vars.filter((v) => v.kind === 'unsupported').map((v) => `${v.name}: ${v.value} (${v.type})`));
 report('vars re-set in another rule (owner value shadowed)', [...declaredIn].filter(([, s]) => s.length > 1).map(([v, s]) => `${v}: ${[...new Set(s)].join(' | ')}`));
 report('declared vars the JS writes', [...declaredIn.keys()].filter(jsWritten));
-report('declared vars never read', [...declaredIn.keys()].filter((v) => !usedBy.has(v) && !jsWritten(v)));
+report('declared vars never read', [...declaredIn.keys()].filter((v) => !usedBy.has(v) && !jsWritten(v) && !jsRead.has(v)));
 report('vars read in more than one property (no typed control)', [...declaredIn.keys()].filter((v) => (usedBy.get(v)?.size ?? 0) > 1).map((v) => `${v}: ${[...usedBy.get(v)].join(', ')}`), 'warn');
 report('component-prefixed var names (they become editor labels)', [...declaredIn.keys()].filter((v) => {
   const [first, ...rest] = v.slice(2).split('-');

@@ -497,9 +497,9 @@ export default function IndexTabTeamCard({
 
 ```css
 .root {
-  --it-radius: 7px;
-  --it-font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --it-font-type: 'IBM Plex Mono', 'Courier New', Courier, monospace;
+  --radius: 7px;
+  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-type: 'IBM Plex Mono', 'Courier New', Courier, monospace;
 
   position: relative;
   isolation: isolate;
@@ -510,7 +510,7 @@ export default function IndexTabTeamCard({
   border-radius: 28px;
   background: linear-gradient(165deg, color-mix(in srgb, #d2d7cb 84%, #fff) 0%, #d2d7cb 46%, #bcc3b4 100%);
   color: #2b281f;
-  font-family: var(--it-font-display);
+  font-family: var(--font-display);
 }
 
 .light,
@@ -616,7 +616,7 @@ export default function IndexTabTeamCard({
   border-radius: 12px 12px 0 0;
   background: #5f6b34;
   color: #f7f1d6;
-  font-family: var(--it-font-type);
+  font-family: var(--font-type);
   font-size: 15px;
   line-height: 1;
   letter-spacing: 0.09em;
@@ -667,7 +667,6 @@ export default function IndexTabTeamCard({
 .deckWrap {
   position: relative;
   z-index: 2;
-  --gs: 0.55;
 }
 
 .ghostA,
@@ -677,7 +676,7 @@ export default function IndexTabTeamCard({
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  border-radius: var(--it-radius);
+  border-radius: var(--radius);
   background: linear-gradient(180deg, color-mix(in srgb, #ebd7a3 80%, #fff) 0%, color-mix(in srgb, #ebd7a3 88%, #6a4a10) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
@@ -687,20 +686,20 @@ export default function IndexTabTeamCard({
 }
 
 .ghostA {
-  translate: calc(var(--gs) * -7px) calc(var(--gs) * -10px);
+  translate: -3.85px -5.5px;
   rotate: -0.5deg;
   filter: brightness(0.97);
 }
 
 .ghostB {
-  translate: calc(var(--gs) * 8px) calc(var(--gs) * -19px);
+  translate: 4.4px -10.45px;
   rotate: 0.6deg;
   filter: brightness(0.94);
   animation-delay: 40ms;
 }
 
 .ghostC {
-  translate: calc(var(--gs) * -4px) calc(var(--gs) * -28px);
+  translate: -2.2px -15.4px;
   rotate: -0.3deg;
   filter: brightness(0.91);
   animation-delay: 80ms;
@@ -722,7 +721,7 @@ export default function IndexTabTeamCard({
   perspective: 1800px;
   perspective-origin: 50% 20%;
   touch-action: pan-y;
-  border-radius: var(--it-radius);
+  border-radius: var(--radius);
   outline: none;
 }
 
@@ -732,14 +731,6 @@ export default function IndexTabTeamCard({
 }
 
 .card {
-  --pw: clamp(100px, 30cqi, 148px);
-  --ptop: 12px;
-  --pright: 14px;
-  --pad-top: 28px;
-  --pad-x: 22px;
-  --lh: 28px;
-  --gap-h: 0px;
-
   position: relative;
   z-index: 2;
   grid-area: 1 / 1;
@@ -748,9 +739,9 @@ export default function IndexTabTeamCard({
   flex-direction: column;
   isolation: isolate;
   /* bottom padding is the reserved stamp zone: the bio always ends above the ink stamp */
-  padding-block: var(--pad-top) 112px;
-  padding-inline: var(--pad-x);
-  border-radius: var(--it-radius);
+  padding-block: 28px 112px;
+  padding-inline: 22px;
+  border-radius: var(--radius);
   background-color: #ebd7a3;
   background-image: linear-gradient(172deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 38%, rgba(106, 74, 16, 0) 38%, rgba(106, 74, 16, 0.12) 100%);
   color: #2b281f;
@@ -844,13 +835,13 @@ export default function IndexTabTeamCard({
   display: grid;
   align-content: start;
   gap: 14px;
-  padding-inline-end: calc(var(--pw) + var(--pright) - var(--pad-x) + 16px);
-  min-block-size: max(0px, calc(var(--ptop) + var(--pw) * 1.25 - var(--pad-top) - 70px));
+  padding-inline-end: calc(clamp(100px, 30cqi, 148px) + 14px - 22px + 16px);
+  min-block-size: max(0px, calc(12px + clamp(100px, 30cqi, 148px) * 1.25 - 28px - 70px));
 }
 
 .name {
   margin: 0;
-  font-family: var(--it-font-display);
+  font-family: var(--font-display);
   font-size: clamp(28px, 8.4cqi, 40px);
   font-weight: 800;
   line-height: 1;
@@ -884,7 +875,7 @@ export default function IndexTabTeamCard({
 }
 
 .roleLabel {
-  font-family: var(--it-font-type);
+  font-family: var(--font-type);
   font-size: 13px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -893,7 +884,7 @@ export default function IndexTabTeamCard({
 
 .roleValue {
   min-inline-size: 0;
-  font-family: var(--it-font-display);
+  font-family: var(--font-display);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.005em;
@@ -914,27 +905,27 @@ export default function IndexTabTeamCard({
 .bio {
   position: relative;
   z-index: 1;
-  min-block-size: calc(var(--lh) * 4);
+  min-block-size: 112px;
   background-image: repeating-linear-gradient(
     180deg,
     transparent 0,
-    transparent calc(var(--lh) - 1px),
-    color-mix(in srgb, #2b281f 16%, transparent) calc(var(--lh) - 1px),
-    color-mix(in srgb, #2b281f 16%, transparent) var(--lh)
+    transparent 27px,
+    color-mix(in srgb, #2b281f 16%, transparent) 27px,
+    color-mix(in srgb, #2b281f 16%, transparent) 28px
   );
 }
 
 .bioGap {
   float: inline-end;
-  inline-size: calc(var(--pw) + var(--pright) - var(--pad-x) + 16px);
-  block-size: var(--gap-h);
+  inline-size: calc(clamp(100px, 30cqi, 148px) + 14px - 22px + 16px);
+  block-size: 0;
 }
 
 .bioText {
   margin: 0;
-  font-family: var(--it-font-type);
+  font-family: var(--font-type);
   font-size: 14.5px;
-  line-height: var(--lh);
+  line-height: 28px;
   letter-spacing: 0.01em;
   color: #2b281f;
   overflow-wrap: anywhere;
@@ -947,9 +938,9 @@ export default function IndexTabTeamCard({
 .photo {
   position: absolute;
   z-index: 3;
-  inset-block-start: var(--ptop);
-  inset-inline-end: var(--pright);
-  inline-size: var(--pw);
+  inset-block-start: 12px;
+  inset-inline-end: 14px;
+  inline-size: clamp(100px, 30cqi, 148px);
   aspect-ratio: 4 / 5;
   transform: rotate(var(--tilt));
   animation: slap 640ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--lag) + 240ms) both;
@@ -986,7 +977,7 @@ export default function IndexTabTeamCard({
   inline-size: 100%;
   block-size: 100%;
   background: color-mix(in srgb, #5f6b34 30%, #f6f2e7);
-  font-family: var(--it-font-display);
+  font-family: var(--font-display);
   font-size: 56px;
   font-weight: 800;
   color: color-mix(in srgb, #5f6b34 78%, #000);
@@ -1047,7 +1038,7 @@ export default function IndexTabTeamCard({
 }
 
 .stampRing {
-  font-family: var(--it-font-display);
+  font-family: var(--font-display);
   font-size: 20px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -1055,7 +1046,7 @@ export default function IndexTabTeamCard({
 }
 
 .stampNumeral {
-  font-family: var(--it-font-display);
+  font-family: var(--font-display);
   font-size: 56px;
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -1265,18 +1256,55 @@ export default function IndexTabTeamCard({
   .deckWrap {
     grid-column: 1;
     grid-row: 1;
-    --gs: 1;
+  }
+
+  .ghostA {
+    translate: -7px -10px;
+  }
+
+  .ghostB {
+    translate: 8px -19px;
+  }
+
+  .ghostC {
+    translate: -4px -28px;
   }
 
   .card {
-    --pw: 252px;
-    --ptop: -46px;
-    --pright: 46px;
-    --pad-top: 56px;
-    --pad-x: 56px;
-    --lh: 33px;
-    --gap-h: 46px;
+    padding-block-start: 56px;
+    padding-inline: 56px;
     padding-block-end: 152px;
+  }
+
+  .head {
+    padding-inline-end: 258px;
+    min-block-size: 143px;
+  }
+
+  .bio {
+    min-block-size: 132px;
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent 32px,
+      color-mix(in srgb, #2b281f 16%, transparent) 32px,
+      color-mix(in srgb, #2b281f 16%, transparent) 33px
+    );
+  }
+
+  .bioGap {
+    inline-size: 258px;
+    block-size: 46px;
+  }
+
+  .bioText {
+    line-height: 33px;
+  }
+
+  .photo {
+    inset-block-start: -46px;
+    inset-inline-end: 46px;
+    inline-size: 252px;
   }
 
   .name {

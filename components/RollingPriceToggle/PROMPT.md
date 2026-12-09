@@ -590,11 +590,9 @@ export default function RollingPriceToggle({
 /* ---------- Card body ---------- */
 
 .card {
-  --rp-pad-top: 14.1px;
-  --rp-pad-side: 24.6px;
   position: relative;
-  padding-block: var(--rp-pad-top) 40.5px;
-  padding-inline: var(--rp-pad-side);
+  padding-block: 14.1px 40.5px;
+  padding-inline: 24.6px;
 }
 
 /* ---------- Hero: price on soft pastel light ---------- */
@@ -604,12 +602,10 @@ export default function RollingPriceToggle({
   isolation: isolate;
   overflow: clip;
   /* Price size and the gap to the panel's bottom-left corner both scale with the component's width. */
-  --rp-fs: min(260px, calc(40cqi / (0.62 * var(--rp-n) + 0.5 + var(--rp-c))));
-  --rp-gap: clamp(18px, 2.4cqi, 28px);
   display: flex;
   align-items: flex-end;
-  padding-block: clamp(72px, 11.5cqi, 128px) max(0px, calc(var(--rp-gap) - 0.08 * var(--rp-fs)));
-  padding-inline: var(--rp-gap);
+  padding-block: clamp(72px, 11.5cqi, 128px) max(0px, calc(clamp(18px, 2.4cqi, 28px) - 0.08 * min(260px, calc(40cqi / (0.62 * var(--rp-n) + 0.5 + var(--rp-c))))));
+  padding-inline: clamp(18px, 2.4cqi, 28px);
   border-radius: 22.9px;
   /* The glow is this panel's own background: one fluid gradient (soft colour points over a
      colour behind them). Select the price panel and change it in the Background panel. */
@@ -625,7 +621,7 @@ export default function RollingPriceToggle({
   flex-wrap: wrap;
   align-items: stretch;
   column-gap: 0.04em;
-  font-size: var(--rp-fs);
+  font-size: min(260px, calc(40cqi / (0.62 * var(--rp-n) + 0.5 + var(--rp-c))));
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
   font-feature-settings: 'tnum' 1, 'lnum' 1;
@@ -708,7 +704,7 @@ export default function RollingPriceToggle({
   align-items: flex-start;
   justify-content: flex-end;
   gap: 12.3px;
-  padding-block: calc(var(--rp-fs) * 0.12);
+  padding-block: calc(min(260px, calc(40cqi / (0.62 * var(--rp-n) + 0.5 + var(--rp-c)))) * 0.12);
   padding-inline-start: 0.2em;
   font-size: 14.1px;
   line-height: 1.2;
@@ -881,8 +877,8 @@ export default function RollingPriceToggle({
 .saving {
   /* One fixed size: as wide as the longest saving text of any option (small minimum if none). It overlaps the panel by 1px so no edge of the panel shows around it. */
   position: absolute;
-  inset-block-start: calc(var(--rp-pad-top) - 1px);
-  inset-inline-end: calc(var(--rp-pad-side) - 1px);
+  inset-block-start: calc(14.1px - 1px);
+  inset-inline-end: calc(24.6px - 1px);
   display: grid;
   inline-size: fit-content;
   min-inline-size: 79.2px;
@@ -960,19 +956,25 @@ export default function RollingPriceToggle({
   }
 
   .card {
-    --rp-pad-top: 14px;
-    --rp-pad-side: 14px;
     padding-block: 14px 35px;
     padding-inline: 14px;
   }
 
   /* Phones: price at the top-left with its period underneath (below the notch), compact panel. */
   .hero {
-    --rp-fs: min(36cqi, calc(74cqi / (0.62 * var(--rp-n) + 0.5 + var(--rp-c))));
     flex-direction: column;
     align-items: flex-start;
     padding-block: 0 28px;
     border-radius: 20px;
+  }
+
+  .price {
+    font-size: min(36cqi, calc(74cqi / (0.62 * var(--rp-n) + 0.5 + var(--rp-c))));
+  }
+
+  .saving {
+    inset-block-start: calc(14px - 1px);
+    inset-inline-end: calc(14px - 1px);
   }
 
   /* Takes the notch's height (and wraps like it), so the price sits just below the notch. */
@@ -1043,9 +1045,12 @@ export default function RollingPriceToggle({
   }
 
   .card {
-    --rp-pad-top: 10px;
-    --rp-pad-side: 10px;
     padding-inline: 10px;
+  }
+
+  .saving {
+    inset-block-start: calc(10px - 1px);
+    inset-inline-end: calc(10px - 1px);
   }
 
   .saving,
