@@ -242,6 +242,10 @@ export default function CalendarLeafEventCard({
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
+  useEffect(() => {
+    if (!torn) leafRef.current?.style.setProperty('--curl', hint ? '58px' : '');
+  }, [hint, torn]);
+
   const tearLeaf = () => {
     const leaf = leafRef.current;
     const stack = stackRef.current;
@@ -362,7 +366,7 @@ export default function CalendarLeafEventCard({
 
             <span
               ref={leafRef}
-              className={cx(styles.leaf, hint && !torn && styles.leafHint, seen && styles.leafSeen, torn && styles.leafTorn, torn && !tearing && styles.leafGone)}
+              className={cx(styles.leaf, seen && styles.leafSeen, torn && styles.leafTorn, torn && !tearing && styles.leafGone)}
               onClick={addToCalendar}
               onPointerEnter={hintOn}
               onPointerLeave={hintOff}

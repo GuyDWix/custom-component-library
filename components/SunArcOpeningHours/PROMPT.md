@@ -386,7 +386,7 @@ export default function SunArcOpeningHours({
       if (h === undefined) return;
       const s = (h - marks.start) / span;
       const lit = amt > 0.05 && s >= sa - 0.002 && s <= el + 0.002;
-      c.style.fill = lit ? 'var(--sa-arc)' : '';
+      c.style.fill = lit ? 'color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78)' : '';
       c.setAttribute('fill-opacity', lit ? '1' : '0.4');
     });
 
@@ -802,8 +802,8 @@ export default function SunArcOpeningHours({
 
 ```css
 .root {
-  --sa-gap: 0px;
-  --sa-font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --gap: 0px;
+  --font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -815,7 +815,7 @@ export default function SunArcOpeningHours({
   border: 1px solid #ececea;
   background: #fbfaf8;
   color: #0b0b0c;
-  font-family: var(--sa-font);
+  font-family: var(--font);
   box-shadow:
     0 60px 120px -40px rgba(38, 44, 90, 0.28),
     0 24px 48px -28px rgba(38, 44, 90, 0.16),
@@ -837,10 +837,6 @@ export default function SunArcOpeningHours({
 }
 
 /* ---------- sky ---------- */
-
-.root {
-  --sa-arc: color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78);
-}
 
 .glow {
   position: absolute;
@@ -918,8 +914,8 @@ export default function SunArcOpeningHours({
 }
 
 .dotOpen {
-  background: var(--sa-arc);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--sa-arc) 22%, transparent);
+  background: color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78);
+  box-shadow: 0 0 0 3px color-mix(in oklab, color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78) 22%, transparent);
 }
 
 .dotClosed {
@@ -953,7 +949,7 @@ export default function SunArcOpeningHours({
 .coreRemain,
 .coreBright {
   fill: none;
-  stroke: var(--sa-arc);
+  stroke: color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78);
   stroke-linecap: round;
 }
 
@@ -1089,7 +1085,7 @@ export default function SunArcOpeningHours({
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr));
-  gap: var(--sa-gap);
+  gap: var(--gap);
   border: 1px solid #e4e3e0;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.85);
@@ -1205,7 +1201,7 @@ export default function SunArcOpeningHours({
 }
 
 .todayDot {
-  background: var(--sa-arc);
+  background: color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78);
 }
 
 .todayDotOn {

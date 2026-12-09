@@ -1,5 +1,5 @@
 .root {
-  --hl-font: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -10,7 +10,7 @@
   border-radius: 22px;
   background: #0b0d12;
   color: #e6e9ef;
-  font-family: var(--hl-font);
+  font-family: var(--font);
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
 }

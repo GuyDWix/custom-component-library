@@ -339,15 +339,7 @@ export default function LeaderDotMenuList({
 }
 
 .item {
-  --ldm-lit: 0;
-
   position: relative;
-}
-
-.item:hover,
-.item:focus-within,
-.itemOpen {
-  --ldm-lit: 1;
 }
 
 .row,
@@ -383,7 +375,7 @@ export default function LeaderDotMenuList({
   flex: 0 1 auto;
   min-inline-size: 0;
   font-size: 17px;
-  font-weight: calc(400 + var(--ldm-lit) * 200);
+  font-weight: 400;
   line-height: 1.3;
   hyphens: auto;
   overflow-wrap: anywhere;
@@ -404,7 +396,7 @@ export default function LeaderDotMenuList({
   inset-block: 1.5px;
   inset-inline: 0;
   background: var(--main);
-  clip-path: inset(0 calc((1 - var(--ldm-lit)) * 100%) 0 0);
+  clip-path: inset(0 100% 0 0);
   transition: clip-path 620ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
@@ -412,7 +404,7 @@ export default function LeaderDotMenuList({
   flex: none;
   max-inline-size: 45%;
   font-size: 17px;
-  font-weight: calc(400 + var(--ldm-lit) * 200);
+  font-weight: 400;
   font-variant-numeric: lining-nums tabular-nums;
   line-height: 1.3;
   text-align: end;
@@ -420,17 +412,25 @@ export default function LeaderDotMenuList({
   transition: font-weight 300ms ease 120ms;
 }
 
-.panel {
-  --ldm-reveal: 0;
+.item:hover :is(.name, .price),
+.item:focus-within :is(.name, .price),
+.itemOpen :is(.name, .price) {
+  font-weight: 600;
+}
 
+.item:hover .leaderFill,
+.item:focus-within .leaderFill,
+.itemOpen .leaderFill {
+  clip-path: inset(0 0 0 0);
+}
+
+.panel {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .panelOpen {
-  --ldm-reveal: 1;
-
   grid-template-rows: 1fr;
 }
 
@@ -448,11 +448,16 @@ export default function LeaderDotMenuList({
   line-height: 1.5;
   color: color-mix(in srgb, var(--main) 85%, #0d1f40);
   overflow-wrap: anywhere;
-  opacity: var(--ldm-reveal);
-  transform: translateY(calc((1 - var(--ldm-reveal)) * -5px));
+  opacity: 0;
+  transform: translateY(-5px);
   transition:
     opacity 340ms cubic-bezier(0.22, 1, 0.36, 1) 90ms,
     transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panelOpen .description {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* ---------- footer: small print ---------- */

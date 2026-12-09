@@ -751,9 +751,8 @@ export default function ClassWeekGrid({
 /* Clean modern: white ground, flat tinted tiles with hairlines, today's column lifted. */
 
 .root {
-  --cw-font-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
-  --cw-font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --cw-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --font-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -762,7 +761,7 @@ export default function ClassWeekGrid({
   padding: 80px 56px 56px;
   border-radius: 32px;
   color: #2a2330;
-  font-family: var(--cw-font-body);
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
@@ -805,12 +804,6 @@ export default function ClassWeekGrid({
   color: #2a2330;
 }
 
-@supports (transition-timing-function: linear(0, 1)) {
-  .root {
-    --cw-spring: linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1);
-  }
-}
-
 .rootCompact {
   padding: 40px 30px 42px;
   border-radius: 16px;
@@ -831,7 +824,13 @@ export default function ClassWeekGrid({
   position: relative;
   display: grid;
   align-items: stretch;
-  transition: grid-template-columns 820ms var(--cw-spring);
+  transition: grid-template-columns 820ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .grid {
+    transition: grid-template-columns 820ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1);
+  }
 }
 
 .panel {
@@ -847,7 +846,15 @@ export default function ClassWeekGrid({
   translate: 0 4px;
   transition:
     opacity 360ms ease,
-    translate 820ms var(--cw-spring);
+    translate 820ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .panel {
+    transition:
+      opacity 360ms ease,
+      translate 820ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1);
+  }
 }
 
 .panelUp {
@@ -878,7 +885,7 @@ export default function ClassWeekGrid({
 }
 
 .headNum {
-  font-family: var(--cw-font-display);
+  font-family: var(--font-display);
   font-size: 20px;
   font-weight: 600;
   line-height: 1.1;
@@ -889,7 +896,13 @@ export default function ClassWeekGrid({
 .headToday {
   padding-block-start: 10px;
   padding-inline: 16px;
-  transition: translate 820ms var(--cw-spring);
+  transition: translate 820ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .headToday {
+    transition: translate 820ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1);
+  }
 }
 
 .headLift {
@@ -903,7 +916,7 @@ export default function ClassWeekGrid({
 }
 
 .todayNum {
-  font-family: var(--cw-font-display);
+  font-family: var(--font-display);
   font-size: 52px;
   font-weight: 650;
   line-height: 0.9;
@@ -984,9 +997,6 @@ export default function ClassWeekGrid({
 /* ---------- paper tiles ---------- */
 
 .tile {
-  --tile-ink: color-mix(in srgb, var(--c) 32%, #2a2330);
-  --tile-strong: color-mix(in srgb, var(--c) 78%, #1a161d);
-
   position: relative;
   box-sizing: border-box;
   display: flex;
@@ -999,7 +1009,7 @@ export default function ClassWeekGrid({
   padding: 10px 11px 11px;
   border: 0;
   border-radius: 14px;
-  color: var(--tile-ink);
+  color: color-mix(in srgb, var(--c) 32%, #2a2330);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -1007,10 +1017,21 @@ export default function ClassWeekGrid({
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 24%, transparent);
   transition:
     opacity 380ms ease,
-    transform 520ms var(--cw-spring),
-    translate 780ms var(--cw-spring) var(--ld, 0ms),
+    transform 520ms cubic-bezier(0.3, 1.35, 0.5, 1),
+    translate 780ms cubic-bezier(0.3, 1.35, 0.5, 1) var(--ld, 0ms),
     box-shadow 240ms ease,
     background-color 240ms ease;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .tile {
+    transition:
+      opacity 380ms ease,
+      transform 520ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1),
+      translate 780ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1) var(--ld, 0ms),
+      box-shadow 240ms ease,
+      background-color 240ms ease;
+  }
 }
 
 .tile:hover:not(.tileDim):not(.tileNext):not(.tileActive):not(.tileLive) {
@@ -1116,7 +1137,13 @@ export default function ClassWeekGrid({
 }
 
 .tileIn {
-  animation: settle 620ms var(--cw-spring) var(--d, 0ms) backwards;
+  animation: settle 620ms cubic-bezier(0.3, 1.35, 0.5, 1) var(--d, 0ms) backwards;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .tileIn {
+    animation: settle 620ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1) var(--d, 0ms) backwards;
+  }
 }
 
 @keyframes settle {
@@ -1164,7 +1191,13 @@ export default function ClassWeekGrid({
   flex-wrap: wrap;
   align-items: stretch;
   gap: 8px 14px;
-  animation: dockIn 520ms var(--cw-spring) backwards;
+  animation: dockIn 520ms cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .dockSwap {
+    animation: dockIn 520ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1) backwards;
+  }
 }
 
 @keyframes dockIn {
@@ -1190,7 +1223,7 @@ export default function ClassWeekGrid({
 }
 
 .dockClock {
-  font-family: var(--cw-font-display);
+  font-family: var(--font-display);
   font-size: 32px;
   font-weight: 650;
   line-height: 1;
@@ -1215,7 +1248,7 @@ export default function ClassWeekGrid({
 
 .dockName {
   margin: 0;
-  font-family: var(--cw-font-display);
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 620;
   line-height: 1.12;
@@ -1260,8 +1293,6 @@ export default function ClassWeekGrid({
 }
 
 .chip {
-  --chip-strong: color-mix(in srgb, var(--c, #2a2330) 78%, #1a161d);
-
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -1286,7 +1317,17 @@ export default function ClassWeekGrid({
     background-color 220ms ease,
     color 220ms ease,
     box-shadow 220ms ease,
-    transform 360ms var(--cw-spring);
+    transform 360ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .chip {
+    transition:
+      background-color 220ms ease,
+      color 220ms ease,
+      box-shadow 220ms ease,
+      transform 360ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1);
+  }
 }
 
 .chip:hover {
@@ -1313,20 +1354,21 @@ export default function ClassWeekGrid({
 
 .chipOn {
   color: #fff;
-  background: var(--chip-strong);
+  background: color-mix(in srgb, var(--c, #2a2330) 78%, #1a161d);
   box-shadow: none;
 }
 
 .chipOn:hover {
-  background: var(--chip-strong);
+  background: color-mix(in srgb, var(--c, #2a2330) 78%, #1a161d);
 }
 
 .chipDotOn {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
 }
 
-.chipAll {
-  --chip-strong: #211d26;
+.chipAll.chipOn,
+.chipAll.chipOn:hover {
+  background: #211d26;
 }
 
 .tileLive {
@@ -1345,7 +1387,15 @@ export default function ClassWeekGrid({
   opacity: 0;
   transition:
     opacity 500ms ease 300ms,
-    translate 820ms var(--cw-spring);
+    translate 820ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .nowTrack {
+    transition:
+      opacity 500ms ease 300ms,
+      translate 820ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1);
+  }
 }
 
 .nowUp {
@@ -1361,7 +1411,13 @@ export default function ClassWeekGrid({
   border-radius: 2px;
   background: linear-gradient(90deg, #ff8fb5, #f9c9da);
   box-shadow: 0 0 12px 1px rgba(255, 143, 181, 0.85);
-  transition: inset-block-start 800ms var(--cw-spring);
+  transition: inset-block-start 800ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .nowLine {
+    transition: inset-block-start 800ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1);
+  }
 }
 
 .nowLine::before {
@@ -1430,7 +1486,13 @@ export default function ClassWeekGrid({
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.8),
     0 30px 60px -24px rgba(30, 24, 40, 0.55);
-  animation: glassIn 640ms var(--cw-spring) 60ms backwards;
+  animation: glassIn 640ms cubic-bezier(0.3, 1.35, 0.5, 1) 60ms backwards;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .glass {
+    animation: glassIn 640ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1) 60ms backwards;
+  }
 }
 
 .glassTop {
@@ -1485,7 +1547,7 @@ export default function ClassWeekGrid({
   align-items: baseline;
   gap: 8px;
   margin: 18px 0 0;
-  font-family: var(--cw-font-display);
+  font-family: var(--font-display);
   font-size: 64px;
   font-weight: 650;
   line-height: 0.95;
@@ -1499,7 +1561,7 @@ export default function ClassWeekGrid({
 
 .glassName {
   margin: 10px 0 0;
-  font-family: var(--cw-font-display);
+  font-family: var(--font-display);
   font-size: 26px;
   font-weight: 620;
   line-height: 1.12;
@@ -1578,8 +1640,18 @@ export default function ClassWeekGrid({
   transition:
     background-color 240ms ease,
     color 240ms ease,
-    translate 620ms var(--cw-spring),
+    translate 620ms cubic-bezier(0.3, 1.35, 0.5, 1),
     box-shadow 240ms ease;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .dayTab {
+    transition:
+      background-color 240ms ease,
+      color 240ms ease,
+      translate 620ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1),
+      box-shadow 240ms ease;
+  }
 }
 
 .dayTab:focus-visible {
@@ -1595,7 +1667,7 @@ export default function ClassWeekGrid({
 }
 
 .dayTabNum {
-  font-family: var(--cw-font-display);
+  font-family: var(--font-display);
   font-size: 19px;
   font-weight: 620;
   line-height: 1.1;
@@ -1631,7 +1703,13 @@ export default function ClassWeekGrid({
 
 .dayPanel {
   touch-action: pan-y;
-  transition: transform 520ms var(--cw-spring);
+  transition: transform 520ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .dayPanel {
+    transition: transform 520ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1);
+  }
 }
 
 .dayList {
@@ -1642,15 +1720,33 @@ export default function ClassWeekGrid({
 }
 
 .fromNext {
-  animation: slideNext 520ms var(--cw-spring) backwards;
+  animation: slideNext 520ms cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .fromNext {
+    animation: slideNext 520ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1) backwards;
+  }
 }
 
 .fromPrev {
-  animation: slidePrev 520ms var(--cw-spring) backwards;
+  animation: slidePrev 520ms cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .fromPrev {
+    animation: slidePrev 520ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1) backwards;
+  }
 }
 
 .fromRise {
-  animation: rise 520ms var(--cw-spring) backwards;
+  animation: rise 520ms cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .fromRise {
+    animation: rise 520ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1) backwards;
+  }
 }
 
 @keyframes slideNext {
@@ -1675,8 +1771,6 @@ export default function ClassWeekGrid({
 }
 
 .row {
-  --tile-ink: color-mix(in srgb, var(--c) 32%, #2a2330);
-
   box-sizing: border-box;
   display: flex;
   align-items: flex-start;
@@ -1687,16 +1781,25 @@ export default function ClassWeekGrid({
   padding: 14px 16px;
   border: 0;
   border-radius: 18px;
-  color: var(--tile-ink);
+  color: color-mix(in srgb, var(--c) 32%, #2a2330);
   font: inherit;
   text-align: start;
   cursor: pointer;
   background: color-mix(in srgb, var(--c) 30%, rgba(255, 255, 255, 0.9));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 24%, transparent);
-  animation: rise 520ms var(--cw-spring) var(--d, 0ms) backwards;
+  animation: rise 520ms cubic-bezier(0.3, 1.35, 0.5, 1) var(--d, 0ms) backwards;
   transition:
-    transform 360ms var(--cw-spring),
+    transform 360ms cubic-bezier(0.3, 1.35, 0.5, 1),
     box-shadow 240ms ease;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .row {
+    animation: rise 520ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1) var(--d, 0ms) backwards;
+    transition:
+      transform 360ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1),
+      box-shadow 240ms ease;
+  }
 }
 
 .row:active {
@@ -1728,7 +1831,7 @@ export default function ClassWeekGrid({
 }
 
 .rowTime {
-  font-family: var(--cw-font-display);
+  font-family: var(--font-display);
   font-size: 26px;
   font-weight: 650;
   line-height: 1;
@@ -1770,8 +1873,16 @@ export default function ClassWeekGrid({
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 480ms var(--cw-spring),
+    grid-template-rows 480ms cubic-bezier(0.3, 1.35, 0.5, 1),
     opacity 260ms ease;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .rowMore {
+    transition:
+      grid-template-rows 480ms linear(0, 0.085 5%, 0.281 9%, 0.513 14%, 0.731 18%, 0.906 23%, 1.028 27%, 1.097 32%, 1.125 36%, 1.122 41%, 1.101 45%, 1.072 50%, 1.043 55%, 1.019 59%, 1.001 64%, 0.99 68%, 0.985 73%, 0.984 77%, 0.986 82%, 0.99 86%, 0.993 91%, 0.997 95%, 1),
+      opacity 260ms ease;
+  }
 }
 
 .rowMoreOpen {

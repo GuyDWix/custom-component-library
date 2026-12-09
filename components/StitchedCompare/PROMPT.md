@@ -56,8 +56,8 @@ export default function StitchedCompare({
   const paint = useCallback(() => {
     const plate = plateRef.current;
     if (!plate) return;
-    plate.style.setProperty('--sc-pos', `${posRef.current.toFixed(3)}%`);
-    plate.style.setProperty('--sc-grab', grabRef.current.toFixed(3));
+    plate.style.setProperty('--pos', `${posRef.current.toFixed(3)}%`);
+    plate.style.setProperty('--grab', grabRef.current.toFixed(3));
     handleRef.current?.setAttribute('aria-valuenow', String(Math.round(posRef.current)));
   }, []);
 
@@ -291,9 +291,7 @@ export default function StitchedCompare({
 }
 
 .plate {
-  --sc-pos: 50%;
-  --sc-grab: 0;
-  --sc-gap: 8px;
+  --gap: 8px;
 
   position: relative;
   direction: ltr;
@@ -313,8 +311,8 @@ export default function StitchedCompare({
 .gap {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: var(--sc-pos);
-  inline-size: var(--sc-gap);
+  inset-inline-start: var(--pos, 50%);
+  inline-size: var(--gap);
   translate: -50% 0;
   z-index: 0;
   pointer-events: none;
@@ -329,11 +327,11 @@ export default function StitchedCompare({
 }
 
 .layerBefore {
-  clip-path: inset(0 calc(100% - var(--sc-pos) + var(--sc-gap) / 2) 0 0 round 0 18px 18px 0);
+  clip-path: inset(0 calc(100% - var(--pos, 50%) + var(--gap) / 2) 0 0 round 0 18px 18px 0);
 }
 
 .layerAfter {
-  clip-path: inset(0 0 0 calc(var(--sc-pos) + var(--sc-gap) / 2) round 18px 0 0 18px);
+  clip-path: inset(0 0 0 calc(var(--pos, 50%) + var(--gap) / 2) round 18px 0 0 18px);
 }
 
 .photo {
@@ -407,7 +405,7 @@ export default function StitchedCompare({
 .seam {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: var(--sc-pos);
+  inset-inline-start: var(--pos, 50%);
   translate: -50% 0;
   z-index: 4;
   overflow: visible;
@@ -436,10 +434,10 @@ export default function StitchedCompare({
 .handle {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: var(--sc-pos);
+  inset-inline-start: var(--pos, 50%);
   z-index: 9;
   translate: -50% -50%;
-  scale: calc(1 + var(--sc-grab) * 0.06);
+  scale: calc(1 + var(--grab, 0) * 0.06);
   display: grid;
   place-items: center;
   inline-size: 52px;
@@ -450,7 +448,7 @@ export default function StitchedCompare({
   background: #ffffff;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.08),
-    0 calc(8px + var(--sc-grab) * 4px) calc(20px + var(--sc-grab) * 8px) -6px rgba(0, 0, 0, 0.3);
+    0 calc(8px + var(--grab, 0) * 4px) calc(20px + var(--grab, 0) * 8px) -6px rgba(0, 0, 0, 0.3);
   transition: background-color 160ms ease;
 }
 

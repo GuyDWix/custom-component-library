@@ -494,10 +494,8 @@ export default function FlipFilterGrid({
 ```css
 /* Soft-UI tray: clay ground, raised tiles, pressed chips, one accent. */
 .root {
-  --ffg-font-display: 'Fraunces', 'Iowan Old Style', 'Georgia', 'Times New Roman', serif;
-  --ffg-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
-  --ffg-cols: 4;
-  --ffg-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font-display: 'Fraunces', 'Iowan Old Style', 'Georgia', 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
 
   position: relative;
   box-sizing: border-box;
@@ -506,7 +504,7 @@ export default function FlipFilterGrid({
   container-name: ffg;
   overflow: hidden;
   color: #16140f;
-  font-family: var(--ffg-font-mono);
+  font-family: var(--font-mono);
   font-synthesis: none;
   background-color: #e7e4dc;
   -webkit-font-smoothing: antialiased;
@@ -519,9 +517,9 @@ export default function FlipFilterGrid({
 }
 
 .stall {
-  --ffg-pad: clamp(18px, 3.4cqw, 40px);
+  --pad: clamp(18px, 3.4cqw, 40px);
   box-sizing: border-box;
-  padding: clamp(20px, 3cqw, 36px) var(--ffg-pad) clamp(28px, 3.6cqw, 48px);
+  padding: clamp(20px, 3cqw, 36px) var(--pad) clamp(28px, 3.6cqw, 48px);
 }
 
 /* ---------- chips ---------- */
@@ -540,8 +538,8 @@ export default function FlipFilterGrid({
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    margin-inline: calc(var(--ffg-pad) * -1);
-    padding: 8px var(--ffg-pad) 14px;
+    margin-inline: calc(var(--pad) * -1);
+    padding: 8px var(--pad) 14px;
   }
 
   .chips::-webkit-scrollbar {
@@ -564,7 +562,10 @@ export default function FlipFilterGrid({
   background: #efece6;
   box-shadow: 8px 10px 22px rgba(88, 80, 62, 0.28), -7px -7px 18px rgba(255, 255, 255, 0.9);
   color: #55514a;
-  font: 500 12px/1 var(--ffg-font-mono);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -572,9 +573,9 @@ export default function FlipFilterGrid({
   -webkit-appearance: none;
   appearance: none;
   transition:
-    box-shadow 260ms var(--ffg-ease),
-    color 200ms var(--ffg-ease),
-    transform 260ms var(--ffg-ease);
+    box-shadow 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .chip::before {
@@ -587,7 +588,7 @@ export default function FlipFilterGrid({
   margin-inline-end: -8px;
   transition:
     scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1),
-    margin 320ms var(--ffg-ease);
+    margin 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .chip:hover {
@@ -629,7 +630,10 @@ export default function FlipFilterGrid({
   margin: 0 0 clamp(14px, 2cqw, 22px);
   padding-inline-start: 4px;
   color: #55514a;
-  font: 400 11px/1 var(--ffg-font-mono);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
@@ -644,7 +648,7 @@ export default function FlipFilterGrid({
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(var(--ffg-cols), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--ffg-cols, 4), minmax(0, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -704,7 +708,7 @@ export default function FlipFilterGrid({
   display: grid;
   place-items: center;
   color: rgba(22, 20, 15, 0.22);
-  font: 300 italic 72px/1 var(--ffg-font-display);
+  font: 300 italic 72px/1 var(--font-display);
   font-style: italic;
 }
 
@@ -714,7 +718,7 @@ export default function FlipFilterGrid({
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  transition: transform 900ms var(--ffg-ease);
+  transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .image:hover {
@@ -744,7 +748,7 @@ export default function FlipFilterGrid({
 .title {
   margin: 0;
   color: #16140f;
-  font: 400 21px/1.1 var(--ffg-font-display);
+  font: 400 21px/1.1 var(--font-display);
   font-variation-settings: 'opsz' 48;
   letter-spacing: -0.012em;
   text-wrap: balance;
@@ -779,7 +783,10 @@ export default function FlipFilterGrid({
   gap: 2px 12px;
   margin: 0;
   color: #55514a;
-  font: 400 11px/1.4 var(--ffg-font-mono);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1.4;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }

@@ -321,18 +321,16 @@ export default function PostcardReviews({
 
 ```css
 .root {
-  --pr-font-script: 'Caveat', 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
-  --pr-font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --pr-font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --pr-spring: linear(0, 0.046, 0.159, 0.307, 0.466, 0.618, 0.753, 0.864, 0.95, 1.012, 1.052, 1.075, 1.083, 1.082, 1.074, 1.062, 1.049, 1.036, 1.024, 1.014, 1.006, 1, 0.996, 0.994, 0.993, 0.993, 0.994, 0.995, 1);
-  --pr-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-script: 'Caveat', 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
+  --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
   color: #1f2a44;
-  font-family: var(--pr-font-ui);
+  font-family: var(--font-ui);
 }
 
 .defs {
@@ -382,7 +380,7 @@ export default function PostcardReviews({
   backdrop-filter: blur(3px) saturate(0.85);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 420ms var(--pr-settle);
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .scrimOn {
@@ -411,32 +409,28 @@ export default function PostcardReviews({
 }
 
 .card {
-  --dx: 0px;
-  --dy: 0px;
-  --s: 1;
-
   position: absolute;
   inset: 0;
   z-index: 1;
   container-type: inline-size;
   transform: translate(var(--nudge), 0) rotate(calc(var(--tilt) * 0.4));
   transition:
-    transform 900ms var(--pr-spring),
+    transform 900ms linear(0, 0.046, 0.159, 0.307, 0.466, 0.618, 0.753, 0.864, 0.95, 1.012, 1.052, 1.075, 1.083, 1.082, 1.074, 1.062, 1.049, 1.036, 1.024, 1.014, 1.006, 1, 0.996, 0.994, 0.993, 0.993, 0.994, 0.995, 1),
     z-index 0s linear 900ms;
 }
 
 .cardOpen {
   z-index: 20;
-  transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(0deg);
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s, 1)) rotate(0deg);
   transition:
-    transform 900ms var(--pr-spring),
+    transform 900ms linear(0, 0.046, 0.159, 0.307, 0.466, 0.618, 0.753, 0.864, 0.95, 1.012, 1.052, 1.075, 1.083, 1.082, 1.074, 1.062, 1.049, 1.036, 1.024, 1.014, 1.006, 1, 0.996, 0.994, 0.993, 0.993, 0.994, 0.995, 1),
     z-index 0s linear 0s;
 }
 
 .cardRest {
   transform: translate(var(--nudge), 6px) rotate(calc(var(--tilt) * 0.4)) scale(0.97);
   transition:
-    transform 700ms var(--pr-settle) calc(var(--i) * 35ms),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 35ms),
     z-index 0s linear 900ms;
 }
 
@@ -450,8 +444,8 @@ export default function PostcardReviews({
   opacity: 0.35;
   transform: translateY(6px);
   transition:
-    opacity 400ms var(--pr-settle),
-    transform 400ms var(--pr-settle);
+    opacity 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
@@ -464,7 +458,7 @@ export default function PostcardReviews({
   position: relative;
   block-size: 100%;
   transform-style: preserve-3d;
-  transition: transform 860ms var(--pr-spring) 70ms;
+  transition: transform 860ms linear(0, 0.046, 0.159, 0.307, 0.466, 0.618, 0.753, 0.864, 0.95, 1.012, 1.052, 1.075, 1.083, 1.082, 1.074, 1.062, 1.049, 1.036, 1.024, 1.014, 1.006, 1, 0.996, 0.994, 0.993, 0.993, 0.994, 0.995, 1) 70ms;
 }
 
 .flipperOpen {
@@ -498,8 +492,8 @@ export default function PostcardReviews({
   cursor: pointer;
   background: #f7f0e1;
   transition:
-    transform 320ms var(--pr-settle),
-    box-shadow 320ms var(--pr-settle);
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .front:hover {
@@ -565,7 +559,7 @@ export default function PostcardReviews({
 }
 
 .greeting {
-  font-family: var(--pr-font-ui);
+  font-family: var(--font-ui);
   font-size: max(9px, 3cqi);
   font-weight: 600;
   letter-spacing: 0.2em;
@@ -584,7 +578,7 @@ export default function PostcardReviews({
   overflow: hidden;
   margin-block-start: 1.6cqi;
   padding-inline-end: 24cqi;
-  font-family: var(--pr-font-display);
+  font-family: var(--font-display);
   font-size: 10.5cqi;
   font-style: italic;
   font-weight: 600;
@@ -597,7 +591,7 @@ export default function PostcardReviews({
 
 .from {
   margin-block-start: auto;
-  font-family: var(--pr-font-script);
+  font-family: var(--font-script);
   font-size: 6.4cqi;
   line-height: 1.1;
   color: color-mix(in srgb, #1f2a44 88%, #7fb7b2);
@@ -636,17 +630,15 @@ export default function PostcardReviews({
   content: '';
   position: absolute;
   inset: 2.1cqi;
-  background:
-    radial-gradient(90% 70% at 30% 20%, color-mix(in srgb, #fff 22%, transparent) 0%, transparent 70%),
-    var(--stamp-fill);
+  background-image: radial-gradient(90% 70% at 30% 20%, color-mix(in srgb, #fff 22%, transparent) 0%, transparent 70%);
 }
 
-.toneAccent {
-  --stamp-fill: #e98a72;
+.toneAccent::before {
+  background-color: #e98a72;
 }
 
-.toneBorder {
-  --stamp-fill: #7fb7b2;
+.toneBorder::before {
+  background-color: #7fb7b2;
 }
 
 .stampArt {
@@ -687,7 +679,7 @@ export default function PostcardReviews({
 .postmarkText {
   fill: #1f2a44;
   stroke: none;
-  font-family: var(--pr-font-ui);
+  font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -735,7 +727,7 @@ export default function PostcardReviews({
 
 .messageText {
   margin: 0;
-  font-family: var(--pr-font-script);
+  font-family: var(--font-script);
   font-size: 5cqi;
   line-height: 1.5;
   color: #1f2a44;
@@ -768,7 +760,7 @@ export default function PostcardReviews({
 
 .signName {
   min-inline-size: 0;
-  font-family: var(--pr-font-script);
+  font-family: var(--font-script);
   font-size: 5.6cqi;
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -813,7 +805,7 @@ export default function PostcardReviews({
   }
 
   .cardOpen {
-    transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(0deg);
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s, 1)) rotate(0deg);
   }
 
   .cardRest {

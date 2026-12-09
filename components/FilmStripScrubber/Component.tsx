@@ -358,8 +358,8 @@ export default function FilmStripScrubber({
   const photo = photos[safeIndex];
   const r = RATIO[frameRatio] ?? RATIO['3:2'];
   const rootStyle = {
-    '--fs-ratio': r.ratio,
-    '--fs-ratio-w': String(r.w),
+    '--ratio': r.ratio,
+    '--ratio-w': String(r.w),
   } as CSSProperties;
   const num = pad2(safeIndex + 1);
   const total = pad2(count);

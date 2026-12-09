@@ -219,7 +219,7 @@ export default function ExpandInPlaceCard({
                     <Fragment key={i}>
                       <span
                         className={cls(styles.word, open && styles.wordOn)}
-                        style={{ '--ei-i': Math.min(i, MAX_STAGGER_WORDS) } as CSSProperties}
+                        style={{ '--i': Math.min(i, MAX_STAGGER_WORDS) } as CSSProperties}
                       >
                         {w}
                       </span>{' '}

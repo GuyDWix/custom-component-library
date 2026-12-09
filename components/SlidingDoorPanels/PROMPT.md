@@ -412,11 +412,9 @@ export default function SlidingDoorPanels({
 ```css
 /* Dark cinematic architecture: full-bleed photo, smoked-glass slabs, one pale ink */
 .root {
-  --sd-font-display: 'Montserrat', system-ui, sans-serif;
-  --sd-font-ui: 'Space Grotesk', ui-monospace, Menlo, sans-serif;
-  --sd-gutter: clamp(18px, 4cqi, 56px);
-  --sd-dwell: 7000ms;
-  --sd-n: 6;
+  --font-display: 'Montserrat', system-ui, sans-serif;
+  --font-ui: 'Space Grotesk', ui-monospace, Menlo, sans-serif;
+  --gutter: clamp(18px, 4cqi, 56px);
 
   position: relative;
   isolation: isolate;
@@ -426,7 +424,7 @@ export default function SlidingDoorPanels({
   overflow: clip;
   background: #07080a;
   color: #f1efe9;
-  font-family: var(--sd-font-ui);
+  font-family: var(--font-ui);
   outline: none;
 }
 
@@ -483,7 +481,7 @@ export default function SlidingDoorPanels({
 .slideActive {
   opacity: 1;
   z-index: 1;
-  animation: sdDrift var(--sd-dwell) cubic-bezier(0.37, 0.16, 0.63, 0.84) both;
+  animation: sdDrift var(--sd-dwell, 7000ms) cubic-bezier(0.37, 0.16, 0.63, 0.84) both;
 }
 
 .root[data-playing='false'] .slideActive,
@@ -554,8 +552,8 @@ export default function SlidingDoorPanels({
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  column-gap: var(--sd-gutter);
-  padding: 0 var(--sd-gutter) clamp(18px, 3.2cqi, 44px);
+  column-gap: var(--gutter);
+  padding: 0 var(--gutter) clamp(18px, 3.2cqi, 44px);
   pointer-events: none;
 }
 
@@ -566,7 +564,7 @@ export default function SlidingDoorPanels({
 
 .captionText {
   margin: 0;
-  font-family: var(--sd-font-display);
+  font-family: var(--font-display);
   font-weight: 300;
   font-size: clamp(30px, 6.2cqi, 92px);
   line-height: 1.08;

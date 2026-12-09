@@ -471,8 +471,8 @@ export default function SeatMapCapacity({
 
 ```css
 .root {
-  --sm-font-display: 'Fraunces', 'Playfair Display', 'Iowan Old Style', Georgia, serif;
-  --sm-font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Fraunces', 'Playfair Display', 'Iowan Old Style', Georgia, serif;
+  --font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -488,7 +488,7 @@ export default function SeatMapCapacity({
   border: 1px solid rgba(43, 21, 25, 0.12);
   background: #f6efe2;
   color: #2b1519;
-  font-family: var(--sm-font-ui);
+  font-family: var(--font-ui);
   box-shadow: 0 1px 2px rgba(43, 21, 25, 0.05), 0 18px 40px -24px rgba(43, 21, 25, 0.28);
 }
 
@@ -546,7 +546,7 @@ export default function SeatMapCapacity({
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 12px;
-  font-family: var(--sm-font-display);
+  font-family: var(--font-display);
   color: #2b1519;
 }
 

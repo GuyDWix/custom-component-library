@@ -606,24 +606,22 @@ export default function PackageSliderCard({
 }
 
 .priceRow {
-  --size: 1;
-  --fit: min(22cqw * var(--size), 100cqw / (var(--len) * 0.52 + var(--cur) * 0.2 + 0.9));
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   column-gap: 0.14em;
   margin: 0;
   min-inline-size: 0;
-  font-size: max(36px, var(--fit));
+  font-size: max(36px, min(22cqw, 100cqw / (var(--len) * 0.52 + var(--cur) * 0.2 + 0.9)));
   line-height: 1;
 }
 
 .priceRow[data-size='M'] {
-  --size: 0.72;
+  font-size: max(36px, min(22cqw * 0.72, 100cqw / (var(--len) * 0.52 + var(--cur) * 0.2 + 0.9)));
 }
 
 .priceRow[data-size='S'] {
-  --size: 0.5;
+  font-size: max(36px, min(22cqw * 0.5, 100cqw / (var(--len) * 0.52 + var(--cur) * 0.2 + 0.9)));
 }
 
 .lockup {

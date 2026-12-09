@@ -1,5 +1,5 @@
 .root {
-  --ld-font: 'DM Sans', 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'DM Sans', 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -11,7 +11,7 @@
   border-radius: 36px;
   background: #0f0d33;
   color: #fff1e0;
-  font-family: var(--ld-font);
+  font-family: var(--font);
 }
 
 .root::before {
@@ -41,15 +41,6 @@
 }
 
 .card {
-  --nx: 0.3;
-  --ny: -0.18;
-  --sway: 0;
-  --tagsway: 0;
-  --lx: 2.4;
-  --ld: 18;
-  --tilt: 3.6;
-  --play: running;
-
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -61,7 +52,7 @@
   color: #fff1e0;
   touch-action: pan-y;
   outline: none;
-  transform: rotateX(calc(var(--ny) * var(--tilt) * -1deg)) rotateY(calc(var(--nx) * var(--tilt) * 1deg));
+  transform: rotateX(calc(var(--ny, -0.18) * var(--tilt, 3.6) * -1deg)) rotateY(calc(var(--nx, 0.3) * var(--tilt, 3.6) * 1deg));
   box-shadow:
     0 0 0 1px rgba(255, 190, 170, 0.12),
     0 2px 4px rgba(5, 4, 24, 0.5),
@@ -80,7 +71,7 @@
   inset: 0;
   pointer-events: none;
   will-change: transform;
-  transform: translate3d(calc(var(--nx) * var(--z) * var(--ld) * -1px), calc(var(--ny) * var(--z) * var(--ld) * -0.6px), 0);
+  transform: translate3d(calc(var(--nx, 0.3) * var(--z) * var(--ld, 18) * -1px), calc(var(--ny, -0.18) * var(--z) * var(--ld, 18) * -0.6px), 0);
 }
 
 .bleed {
@@ -191,7 +182,7 @@
   inline-size: 100%;
   block-size: 100%;
   transform-origin: 50% 5%;
-  transform: rotate(calc(var(--sway) * 1deg));
+  transform: rotate(calc(var(--sway, 0) * 1deg));
 }
 
 .bob {
@@ -258,7 +249,7 @@
   overflow-wrap: anywhere;
   text-wrap: balance;
   color: #fff1e0;
-  font-family: var(--ld-font);
+  font-family: var(--font);
   font-weight: 900;
   line-height: 0.92;
   letter-spacing: -0.035em;
@@ -290,7 +281,7 @@
   inline-size: 56%;
   margin: 0;
   color: #ffd9c2;
-  font-family: var(--ld-font);
+  font-family: var(--font);
   font-weight: 500;
   font-size: clamp(14px, 1.45cqi, 22px);
   line-height: 1.3;
@@ -316,7 +307,7 @@
   display: grid;
   justify-items: center;
   inline-size: max-content;
-  transform: translateX(-50%) rotate(calc(var(--tagsway) * 1deg));
+  transform: translateX(-50%) rotate(calc(var(--tagsway, 0) * 1deg));
   transform-origin: 50% 0;
   filter: drop-shadow(0 -1px 1px rgba(13, 11, 51, 0.4)) drop-shadow(0 10px 12px rgba(13, 11, 51, 0.4));
 }
@@ -367,7 +358,7 @@
   padding-inline: 1.1em;
   background: #fff1e0;
   color: #15133f;
-  font-family: var(--ld-font);
+  font-family: var(--font);
   font-weight: 700;
   font-size: clamp(13px, 1.5cqi, 22px);
   line-height: 1.15;
@@ -435,7 +426,7 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(48% 62% at calc(66% + var(--lx) * 1%) 56%, rgba(255, 140, 100, 0.2), transparent 72%),
+    radial-gradient(48% 62% at calc(66% + var(--lx, 2.4) * 1%) 56%, rgba(255, 140, 100, 0.2), transparent 72%),
     radial-gradient(130% 100% at 50% 50%, transparent 52%, rgba(10, 9, 40, 0.5) 100%);
 }
 

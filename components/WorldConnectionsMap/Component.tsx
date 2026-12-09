@@ -547,9 +547,9 @@ export default function WorldConnectionsMap({
       const style = getComputedStyle(root);
       colors = {
         dot: getComputedStyle(base).color || colors.dot,
-        arc: style.getPropertyValue('--accent').trim() || colors.arc,
+        arc: backgroundStyle === 'light' ? '#0a3cf0' : style.getPropertyValue('--accent').trim() || colors.arc,
         core: style.getPropertyValue('--wcm-core').trim() || colors.core,
-        additive: style.getPropertyValue('--wcm-additive').trim() !== '0',
+        additive: backgroundStyle !== 'light',
       };
     };
 

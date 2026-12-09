@@ -1,6 +1,6 @@
 .root {
   --accent: #d4ff1a;
-  --mh-font: 'Helvetica Neue', Helvetica, Arial, 'Inter', sans-serif;
+  --font: 'Helvetica Neue', Helvetica, Arial, 'Inter', sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -25,7 +25,7 @@
 .kicker,
 .caption {
   margin: 0;
-  font-family: var(--mh-font);
+  font-family: var(--font);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -50,7 +50,7 @@
   margin-inline-start: clamp(4px, 0.9cqi, 12px);
   border: clamp(1.5px, 0.2cqi, 3px) solid currentColor;
   border-radius: 50%;
-  font-family: var(--mh-font);
+  font-family: var(--font);
   font-size: clamp(12px, 2.07cqi, 29px);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -135,7 +135,7 @@
   z-index: 1;
   display: block;
   margin: 0;
-  font-family: var(--mh-font);
+  font-family: var(--font);
   font-size: clamp(32px, 8.4cqi, 120px);
   font-weight: 500;
   line-height: 0.98;

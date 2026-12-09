@@ -30,6 +30,7 @@ export const defaultItems: SeasonItem[] = [
 
 const DEFAULT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const TONE_COUNT = 5;
+const ROW_COLORS = ['#c2557a', '#8ea563', '#e2b13c', '#ee7444', '#5f7a3c'];
 const MAX_STAGGER = 8;
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -227,6 +228,7 @@ export default function SeasonRibbon({
           <ul className={styles.list}>
             {rows.map((r) => {
               const rowStyle = {
+                '--row-color': ROW_COLORS[r.i % ROW_COLORS.length],
                 '--sr-i': Math.min(r.i, MAX_STAGGER),
                 '--sr-lx': `${r.s * 100}%`,
                 '--sr-rx': `${(1 - r.e) * 100}%`,

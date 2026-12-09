@@ -165,8 +165,8 @@ export default function LenticularSwitch({
           m.p[i] += m.v[i] * h;
         }
       }
-      opening.style.setProperty('--ls-gx', m.gt.toFixed(3));
-      root.style.setProperty('--ls-gx', m.gt.toFixed(3));
+      opening.style.setProperty('--gx', m.gt.toFixed(3));
+      root.style.setProperty('--gx', m.gt.toFixed(3));
       const els = stripEls.current;
       for (let i = 0; i < n; i++) {
         const el = els[i];
@@ -249,15 +249,15 @@ export default function LenticularSwitch({
   };
 
   const rootStyle = {
-    '--ls-img-a': imageA ? `url("${imageA}")` : 'none',
-    '--ls-img-b': imageB ? `url("${imageB}")` : 'none',
-    '--ls-ar-a': ratioA,
-    '--ls-ar-b': ratioB,
+    '--img-a': imageA ? `url("${imageA}")` : 'none',
+    '--img-b': imageB ? `url("${imageB}")` : 'none',
+    '--ar-a': ratioA,
+    '--ar-b': ratioB,
   } as CSSProperties;
-  const openingStyle = { '--ls-n': stripCount } as CSSProperties;
+  const openingStyle = { '--n': stripCount } as CSSProperties;
   const ariaLabel = `Lenticular print switching between ${imageAAlt} and ${imageBAlt}`;
 
-  const reducedStyle = reduced ? ({ '--ls-gx': showB ? 1 : 0 } as CSSProperties) : undefined;
+  const reducedStyle = reduced ? ({ '--gx': showB ? 1 : 0 } as CSSProperties) : undefined;
 
   return (
     <figure

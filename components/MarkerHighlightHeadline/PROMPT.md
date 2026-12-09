@@ -1,20 +1,22 @@
 Create a custom element called "Marker Highlight Headline". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: headline text (wrap words in *asterisks* to mark them), mark style (highlight, underline, circle), small label above the headline, marker color (Accent). Add other settings if they help.
+The site owner must be able to change: headline text (wrap words in *asterisks* to mark them; press Enter for a line break), mark style (highlight, underline, circle, arrow), small label above the headline, badge text (two characters, shown in a circle), caption under the headline, marker color (Accent). Add other settings if they help.
 
-The site owner must be able to select and style each of these separately: label, headline, marked words, marker stroke.
+The site owner must be able to select and style each of these separately: label, headline, marked words, marker stroke, badge, caption.
 
 ```tsx
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import styles from './Component.module.css';
 
-export type MarkStyle = 'highlight' | 'underline' | 'circle';
+export type MarkStyle = 'highlight' | 'underline' | 'circle' | 'arrow';
 
 export interface MarkerHighlightHeadlineProps {
   headline?: string;
   markStyle?: MarkStyle;
   kicker?: string;
+  badge?: string;
+  caption?: string;
   className?: string;
 }
 
@@ -48,58 +50,92 @@ function seeded(seed: number) {
 
 const f = (n: number) => n.toFixed(1);
 
-function highlightPasses(x: number, y: number, w: number, h: number, rnd: () => number) {
-  const left = x - h * 0.08;
-  const right = x + w + h * 0.1;
-  const mid = y + h * 0.6;
-  const tilt = (rnd() - 0.5) * h * 0.08;
-  const sag = (rnd() - 0.4) * h * 0.06;
-  const pass = (dy: number, inset: number) =>
-    `M${f(left + inset)} ${f(mid + dy + tilt)} Q${f((left + right) / 2)} ${f(mid + dy + sag)} ${f(right - inset * 0.6)} ${f(mid + dy - tilt)}`;
-  return [
-    { d: pass(-h * 0.08, 0), width: h * 0.5 },
-    { d: pass(h * 0.12, h * 0.12 * rnd()), width: h * 0.26 },
-  ];
-}
-
-function underlinePath(x: number, y: number, w: number, h: number, rnd: () => number) {
-  const base = y + h * 0.94;
-  const start = x - h * 0.04;
-  const end = x + w + h * 0.08;
-  const lift = h * (0.04 + rnd() * 0.05);
-  return `M${f(start)} ${f(base + lift * 0.4)} C${f(start + w * 0.3)} ${f(base - lift)} ${f(start + w * 0.7)} ${f(base + lift)} ${f(end)} ${f(base - lift * 0.6)}`;
-}
-
-function circlePath(x: number, y: number, w: number, h: number, rnd: () => number) {
-  const cx = x + w / 2;
-  const cy = y + h * 0.56;
-  const rx = w / 2 + h * 0.22;
-  const ry = h * 0.56;
-  const tilt = (rnd() - 0.5) * 0.06;
-  const start = Math.PI * (0.92 + rnd() * 0.1);
-  const turn = Math.PI * 2 * 1.08;
-  const steps = 28;
-  const pts: [number, number][] = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const a = start + turn * t;
-    const grow = 1 + (t - 0.5) * 0.1 + Math.sin(t * 9 + rnd()) * 0.012;
-    const px = Math.cos(a) * rx * grow;
-    const py = Math.sin(a) * ry * grow;
-    pts.push([cx + px - py * tilt, cy + py + px * tilt]);
-  }
+function smooth(pts: [number, number][]) {
   let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
   for (let i = 1; i < pts.length - 1; i++) {
     const [mx, my] = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2];
     d += ` Q${f(pts[i][0])} ${f(pts[i][1])} ${f(mx)} ${f(my)}`;
   }
-  return d;
+  const last = pts[pts.length - 1];
+  return d + ` L${f(last[0])} ${f(last[1])}`;
+}
+
+/* One thick neon marker stroke: a wobbly pull from left to right with uneven pressure. */
+function scribblePath(x: number, y: number, w: number, h: number, rnd: () => number) {
+  const left = x - h * (0.04 + rnd() * 0.1);
+  const right = x + w + h * (0.04 + rnd() * 0.12);
+  const tilt = (rnd() - 0.5) * h * 0.12;
+  const j = () => (rnd() - 0.5) * h * 0.07;
+  const mid = y + h * 0.62;
+  const pts: [number, number][] = [];
+  const steps = 5;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    pts.push([left + (right - left) * t, mid + tilt * (0.5 - t) * 2 + j() + Math.sin(t * 3.2 + rnd()) * h * 0.02]);
+  }
+  return smooth(pts);
+}
+
+/* Heavy black dry-brush bars under the word: a fat one, then a shorter one stacked below. */
+function underlinePasses(x: number, y: number, w: number, h: number, rnd: () => number) {
+  const tilt = (rnd() - 0.5) * h * 0.07;
+  const line = (yy: number, from: number, to: number) =>
+    `M${f(x + from)} ${f(yy + tilt)} Q${f(x + (from + to) / 2)} ${f(yy + (rnd() - 0.5) * h * 0.06)} ${f(x + to)} ${f(yy - tilt)}`;
+  return [
+    { d: line(y + h * 0.92, -h * 0.12, w + h * 0.16), width: h * 0.17 },
+    { d: line(y + h * 1.06, w * (0.12 + rnd() * 0.12), w * 0.94), width: h * 0.1 },
+  ];
+}
+
+/* Big loose lime loops that overshoot the word, like a marker going round it twice. */
+function loopPath(x: number, y: number, w: number, h: number, rnd: () => number, grow: number) {
+  const cx = x + w / 2 + (rnd() - 0.5) * h * 0.1;
+  const cy = y + h * 0.54;
+  const rx = w / 2 + h * (0.34 + grow);
+  const ry = h * (0.62 + grow * 0.8);
+  const tilt = (rnd() - 0.5) * 0.12;
+  const start = Math.PI * (0.8 + rnd() * 0.3);
+  const turn = Math.PI * 2 * 1.35;
+  const steps = 36;
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const a = start + turn * t;
+    const drift = 1 + (t - 0.5) * 0.16 + Math.sin(t * 7 + rnd()) * 0.02;
+    const px = Math.cos(a) * rx * drift;
+    const py = Math.sin(a) * ry * drift;
+    pts.push([cx + px - py * tilt, cy + py + px * tilt]);
+  }
+  return smooth(pts);
+}
+
+/* Heavy black brush arrow aiming at the word from below-right: one shaft and two head strokes. */
+function arrowStrokes(x: number, y: number, w: number, h: number, rnd: () => number) {
+  const len = h * (1.25 + rnd() * 0.2);
+  const ang = Math.PI * (0.2 + rnd() * 0.06);
+  const tipX = x + w * 0.92;
+  const tipY = y + h * 0.98;
+  const tailX = tipX + Math.cos(ang) * len;
+  const tailY = tipY + Math.sin(ang) * len;
+  const bend = (rnd() - 0.5) * h * 0.18;
+  const head = (side: number) => {
+    const a = ang + side * (0.5 + rnd() * 0.12);
+    const l = len * (0.38 + rnd() * 0.08);
+    return `M${f(tipX - h * 0.02)} ${f(tipY - h * 0.02)} L${f(tipX + Math.cos(a) * l)} ${f(tipY + Math.sin(a) * l)}`;
+  };
+  return [
+    { d: `M${f(tailX)} ${f(tailY)} Q${f((tipX + tailX) / 2 + bend)} ${f((tipY + tailY) / 2 - bend)} ${f(tipX)} ${f(tipY)}`, width: h * 0.1 },
+    { d: head(-1), width: h * 0.085 },
+    { d: head(1), width: h * 0.085 },
+  ];
 }
 
 export default function MarkerHighlightHeadline({
   headline = 'Good work is *honest*, useful and *quietly unforgettable*.',
   markStyle = 'highlight',
-  kicker = 'Studio notes · No. 12',
+  kicker = 'Studio notes',
+  badge = 'S2',
+  caption = 'Marker lines, loops and arrows for the words that matter.',
   className,
 }: MarkerHighlightHeadlineProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -109,6 +145,7 @@ export default function MarkerHighlightHeadline({
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [drawn, setDrawn] = useState(false);
+  const [canHover, setCanHover] = useState(false);
 
   const segments = useMemo(() => split(headline), [headline]);
 
@@ -130,13 +167,25 @@ export default function MarkerHighlightHeadline({
           const duration = Math.min(1.1, 0.5 + r.width / 900);
           order++;
           if (markStyle === 'underline') {
-            next.push({ d: underlinePath(x, y, r.width, r.height, rnd), width: r.height * 0.075, delay, duration, pass: 0 });
-          } else if (markStyle === 'circle') {
-            next.push({ d: circlePath(x, y, r.width, r.height, rnd), width: r.height * 0.06, delay, duration: duration + 0.25, pass: 0 });
-          } else {
-            highlightPasses(x, y, r.width, r.height, rnd).forEach((p, pass) =>
-              next.push({ ...p, delay: delay + pass * duration * 0.45, duration, pass }),
+            underlinePasses(x, y, r.width, r.height, rnd).forEach((p, pass) =>
+              next.push({ ...p, delay: delay + pass * duration * 0.5, duration: duration * (pass ? 0.6 : 1), pass }),
             );
+          } else if (markStyle === 'arrow') {
+            arrowStrokes(x, y, r.width, r.height, rnd).forEach((p, pass) =>
+              next.push({ ...p, delay: delay + (pass ? 0.35 + pass * 0.12 : 0), duration: pass ? 0.22 : 0.45, pass }),
+            );
+          } else if (markStyle === 'circle') {
+            [0, 0.07].forEach((grow, pass) =>
+              next.push({
+                d: loopPath(x, y, r.width, r.height, rnd, grow),
+                width: r.height * 0.07,
+                delay: delay + pass * 0.3,
+                duration: duration + 0.5,
+                pass,
+              }),
+            );
+          } else {
+            next.push({ d: scribblePath(x, y, r.width, r.height, rnd), width: r.height * 0.46, delay, duration, pass: 0 });
           }
         });
     });
@@ -160,11 +209,16 @@ export default function MarkerHighlightHeadline({
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || drawn) return;
+    if (!stage) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setDrawn(true);
       return;
     }
+    if (window.matchMedia('(hover: hover)').matches) {
+      setCanHover(true);
+      return;
+    }
+    // Touch screens have no hover: draw once when the headline scrolls into view.
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -175,13 +229,16 @@ export default function MarkerHighlightHeadline({
     );
     io.observe(stage);
     return () => io.disconnect();
-  }, [drawn]);
+  }, []);
 
-  const strokeClass = markStyle === 'highlight' ? styles.brush : styles.pen;
+  const isBlack = markStyle === 'underline' || markStyle === 'arrow';
+  const strokeClass = isBlack ? styles.pen : styles.brush;
 
   return (
     <div
       className={[styles.root, className].filter(Boolean).join(' ')}
+      onMouseEnter={canHover ? () => setDrawn(true) : undefined}
+      onMouseLeave={canHover ? () => setDrawn(false) : undefined}
     >
       <div className={styles.inner}>
         {kicker && <p className={styles.kicker}>{kicker}</p>}
@@ -208,14 +265,21 @@ export default function MarkerHighlightHeadline({
                 <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="edge" />
                 <feDisplacementMap in="streaked" in2="edge" scale="5" xChannelSelector="R" yChannelSelector="G" />
               </filter>
+              <filter id={`${brushId}-m`} filterUnits="userSpaceOnUse" x={-80} y={-80} width={box.w + 160} height={box.h + 160}>
+                <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="wobble" />
+                <feDisplacementMap in="SourceGraphic" in2="wobble" scale="8" xChannelSelector="R" yChannelSelector="G" result="rough" />
+                <feTurbulence type="fractalNoise" baseFrequency="0.008 0.45" numOctaves="2" seed="11" result="ink" />
+                <feColorMatrix in="ink" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.55 0 0 0 0.6" result="inkAlpha" />
+                <feComposite in="rough" in2="inkAlpha" operator="in" />
+              </filter>
             </defs>
             {strokes.map((s, i) => (
               <path
                 key={i}
-                className={[strokeClass, s.pass ? styles.secondPass : ''].filter(Boolean).join(' ')}
+                className={[strokeClass, isBlack ? styles.lime : '', markStyle === 'highlight' ? styles.flat : '', s.pass ? styles.secondPass : ''].filter(Boolean).join(' ')}
                 d={s.d}
                 pathLength={1}
-                filter={markStyle === 'highlight' ? `url(#${brushId})` : undefined}
+                filter={isBlack ? `url(#${brushId})` : markStyle === 'highlight' ? `url(#${brushId}-m)` : undefined}
                 style={
                   {
                     strokeWidth: s.width,
@@ -244,8 +308,14 @@ export default function MarkerHighlightHeadline({
                 </mark>
               ),
             )}
+            {badge && (
+              <span className={styles.badge}>
+                <span className={styles.badgeText}>{Array.from(badge).slice(0, 2).join('')}</span>
+              </span>
+            )}
           </h2>
         </div>
+        {caption && <p className={styles.caption}>{caption}</p>}
       </div>
     </div>
   );
@@ -254,10 +324,8 @@ export default function MarkerHighlightHeadline({
 
 ```css
 .root {
-  --accent: #cf9bf7;
-  --mh-font-display: 'Onest', 'Inter', system-ui, sans-serif;
-  --mh-font-ui: 'Onest', 'Inter', system-ui, sans-serif;
-  --mh-font-accent: 'Caveat', 'Patrick Hand', cursive;
+  --accent: #d4ff1a;
+  --font: 'Helvetica Neue', Helvetica, Arial, 'Inter', sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -265,29 +333,63 @@ export default function MarkerHighlightHeadline({
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  padding-block: clamp(8px, 2cqi, 24px);
-  padding-inline: clamp(8px, 2cqi, 24px);
+  padding-block: 24px;
+  padding-inline: 19px;
   background: transparent;
   color: inherit;
-  text-align: center;
+  text-align: start;
+  cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28' fill='none' stroke-linejoin='miter' stroke-linecap='butt'><path d='M5 5L22 22M5 19V5H19' stroke='black' stroke-width='3.400'/></svg>") 5 5, auto;
 }
 
 .inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(18px, 3cqi, 30px);
-  max-inline-size: min(100%, 980px);
-  margin-inline: auto;
+  gap: 14px;
 }
 
-.kicker {
+.kicker,
+.caption {
   margin: 0;
-  font-family: var(--mh-font-ui);
-  font-size: clamp(15px, 1.9cqi, 20px);
-  font-weight: 400;
-  line-height: 1.4;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
   color: inherit;
   overflow-wrap: anywhere;
+}
+
+.caption {
+  font-weight: 400;
+  max-inline-size: 46ch;
+  margin-block-start: 12px;
+}
+
+/* Number badge: a clean circle as tall as the capital letters, sitting on the baseline */
+.badge {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: clamp(21px, 5.4cqi, 77px);
+  block-size: clamp(21px, 5.4cqi, 77px);
+  margin-inline-start: clamp(4px, 0.9cqi, 12px);
+  border: clamp(1.5px, 0.2cqi, 3px) solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font);
+  font-size: clamp(12px, 2.07cqi, 29px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  color: inherit;
+  vertical-align: baseline;
+}
+
+.badgeText {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
 }
 
 .stage {
@@ -295,37 +397,56 @@ export default function MarkerHighlightHeadline({
 }
 
 .ink {
+  opacity: 0;
+  transition: opacity 0.3s ease;
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
   z-index: 0;
   overflow: visible;
   pointer-events: none;
-  mix-blend-mode: multiply;
 }
 
 .brush,
 .pen {
   fill: none;
-  stroke: var(--accent);
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
+  /* after the fade-out below, snap back so the next hover redraws */
+  transition: stroke-dashoffset 0s linear 0.3s;
 }
 
+/* Neon marker scribble: smooth, solid, round-ended */
 .brush {
-  stroke-linecap: butt;
+  stroke: var(--accent);
+  stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.92;
 }
 
 .secondPass {
-  opacity: 0.55;
+  opacity: 0.9;
 }
 
+/* Black dry-brush stroke */
 .pen {
-  stroke: color-mix(in srgb, var(--accent) 82%, currentColor);
-  stroke-linecap: round;
+  stroke: currentColor;
+  stroke-linecap: butt;
   stroke-linejoin: round;
+}
+
+/* Highlight stroke: straight, square ends */
+.flat {
+  stroke-linecap: butt;
+}
+
+/* Underline bars use the marker color, keeping the dry-brush texture */
+.lime {
+  stroke: var(--accent);
+}
+
+.ink[data-drawn] {
+  opacity: 1;
+  transition-duration: 0s;
 }
 
 .ink[data-drawn] .brush,
@@ -339,12 +460,13 @@ export default function MarkerHighlightHeadline({
   z-index: 1;
   display: block;
   margin: 0;
-  font-family: var(--mh-font-display);
-  font-size: clamp(34px, 7.4cqi, 92px);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
+  font-family: var(--font);
+  font-size: clamp(32px, 8.4cqi, 120px);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  white-space: pre-line;
+  text-wrap: pretty;
   overflow-wrap: anywhere;
   hyphens: manual;
   color: inherit;
@@ -358,11 +480,6 @@ export default function MarkerHighlightHeadline({
   display: inline;
   background: none;
   color: inherit;
-  font-family: var(--mh-font-accent);
-  font-size: 1.18em;
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 1;
   font-style: normal;
 }
 

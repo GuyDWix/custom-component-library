@@ -363,8 +363,8 @@ export default function FilmStripScrubber({
   const photo = photos[safeIndex];
   const r = RATIO[frameRatio] ?? RATIO['3:2'];
   const rootStyle = {
-    '--fs-ratio': r.ratio,
-    '--fs-ratio-w': String(r.w),
+    '--ratio': r.ratio,
+    '--ratio-w': String(r.w),
   } as CSSProperties;
   const num = pad2(safeIndex + 1);
   const total = pad2(count);
@@ -476,10 +476,8 @@ export default function FilmStripScrubber({
 
 ```css
 .root {
-  --fs-ratio: 3 / 2;
-  --fs-ratio-w: 1.5;
-  --fs-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --fs-font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -490,7 +488,7 @@ export default function FilmStripScrubber({
   border-radius: 26px;
   background: linear-gradient(180deg, #191c22 0%, #111318 100%);
   color: #e8ebf0;
-  font-family: var(--fs-font);
+  font-family: var(--font);
 }
 
 .root::before {
@@ -518,9 +516,6 @@ export default function FilmStripScrubber({
 }
 
 .stage {
-  --fs-gutter: clamp(18px, 3.6cqi, 44px);
-  --fs-frame-h: 64px;
-
   position: relative;
   z-index: 0;
   box-sizing: border-box;
@@ -528,7 +523,7 @@ export default function FilmStripScrubber({
   display: grid;
   justify-items: center;
   gap: clamp(20px, 3cqi, 30px);
-  padding: clamp(26px, 4cqi, 44px) var(--fs-gutter) clamp(22px, 3.4cqi, 36px);
+  padding: clamp(26px, 4cqi, 44px) clamp(18px, 3.6cqi, 44px) clamp(22px, 3.4cqi, 36px);
 }
 
 .viewer {
@@ -554,7 +549,7 @@ export default function FilmStripScrubber({
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  aspect-ratio: var(--fs-ratio);
+  aspect-ratio: var(--ratio, 3 / 2);
   border-radius: 9px;
   background: #1c2026;
   user-select: none;
@@ -575,7 +570,7 @@ export default function FilmStripScrubber({
 .viewerSlate {
   display: block;
   inline-size: 100%;
-  aspect-ratio: var(--fs-ratio);
+  aspect-ratio: var(--ratio, 3 / 2);
   border-radius: 9px;
   background:
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.045) 0 10px, transparent 10px 20px),
@@ -609,7 +604,7 @@ export default function FilmStripScrubber({
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  font-family: var(--fs-mono);
+  font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -631,7 +626,7 @@ export default function FilmStripScrubber({
 .stripViewport {
   position: relative;
   inline-size: 100%;
-  margin-inline: calc(var(--fs-gutter) * -1);
+  margin-inline: calc(clamp(18px, 3.6cqi, 44px) * -1);
   overflow: clip;
   touch-action: pan-y;
   cursor: grab;
@@ -693,7 +688,7 @@ export default function FilmStripScrubber({
 .slot {
   position: relative;
   margin: 0;
-  inline-size: calc(var(--fs-frame-h) * var(--fs-ratio-w));
+  inline-size: calc(64px * var(--ratio-w, 1.5));
   padding-inline: 5px;
   display: flex;
   flex-direction: column;
@@ -705,7 +700,7 @@ export default function FilmStripScrubber({
   position: relative;
   overflow: hidden;
   inline-size: 100%;
-  block-size: var(--fs-frame-h);
+  block-size: 64px;
   border-radius: 3px;
   background: #23272e;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
@@ -746,7 +741,7 @@ export default function FilmStripScrubber({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--fs-mono);
+  font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.18em;
@@ -759,8 +754,8 @@ export default function FilmStripScrubber({
   position: absolute;
   inset-block: 0;
   inset-inline-start: 50%;
-  inline-size: calc(var(--fs-frame-h) * var(--fs-ratio-w) + 22px);
-  margin-inline-start: calc((var(--fs-frame-h) * var(--fs-ratio-w) + 22px) / -2);
+  inline-size: calc(64px * var(--ratio-w, 1.5) + 22px);
+  margin-inline-start: calc((64px * var(--ratio-w, 1.5) + 22px) / -2);
   pointer-events: none;
   z-index: 2;
   box-shadow: inset 0 0 0 1.5px rgba(226, 160, 74, 0.3);
@@ -804,8 +799,17 @@ export default function FilmStripScrubber({
 }
 
 @container (min-width: 640px) {
-  .stage {
-    --fs-frame-h: 86px;
+  .slot {
+    inline-size: calc(86px * var(--ratio-w, 1.5));
+  }
+
+  .frame {
+    block-size: 86px;
+  }
+
+  .gate {
+    inline-size: calc(86px * var(--ratio-w, 1.5) + 22px);
+    margin-inline-start: calc((86px * var(--ratio-w, 1.5) + 22px) / -2);
   }
 }
 

@@ -51,8 +51,8 @@ export default function StitchedCompare({
   const paint = useCallback(() => {
     const plate = plateRef.current;
     if (!plate) return;
-    plate.style.setProperty('--sc-pos', `${posRef.current.toFixed(3)}%`);
-    plate.style.setProperty('--sc-grab', grabRef.current.toFixed(3));
+    plate.style.setProperty('--pos', `${posRef.current.toFixed(3)}%`);
+    plate.style.setProperty('--grab', grabRef.current.toFixed(3));
     handleRef.current?.setAttribute('aria-valuenow', String(Math.round(posRef.current)));
   }, []);
 

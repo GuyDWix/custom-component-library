@@ -303,8 +303,8 @@ export default function SplitFlapStats({
 
   const boardStyle = {
     '--sf-wide-cols': wideCols,
-    '--sf-rest-n': restN.toFixed(2),
-    '--sf-rest-count': restCount,
+    '--sf-n': restN.toFixed(2),
+    '--sf-count': restCount,
   } as CSSProperties;
 
   const armed = phase === 'armed';

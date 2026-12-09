@@ -210,15 +210,14 @@ export default function RedlineRevisionText({
 .root {
   --accent: #ec4a1d;
   --ink: #111111;
-  --rrt-font-type: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --rrt-font-hand: 'Mansalva', 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
-  --rrt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-hand: 'Mansalva', 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
   position: relative;
   container-type: inline-size;
   inline-size: 100%;
   box-sizing: border-box;
   color: var(--ink);
-  font-family: var(--rrt-font-type);
+  font-family: var(--font);
 }
 
 .sheet {
@@ -341,7 +340,7 @@ export default function RedlineRevisionText({
   align-self: start;
   max-inline-size: 100%;
   transform: translateY(calc(-100% + 0.1em)) rotate(-3deg);
-  font-family: var(--rrt-font-hand);
+  font-family: var(--font-hand);
   font-size: 0.86em;
   font-weight: 400;
   letter-spacing: 0;
@@ -384,7 +383,7 @@ export default function RedlineRevisionText({
 .markRun {
   animation:
     rrtWrite var(--write-for) cubic-bezier(0.45, 0.05, 0.3, 1) var(--write-at) both,
-    rrtMark 0.45s var(--rrt-ease-out) var(--mark-at) both;
+    rrtMark 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--mark-at) both;
   animation-play-state: var(--rrt-play, running);
 }
 
@@ -397,7 +396,7 @@ export default function RedlineRevisionText({
   display: inline-block;
   max-inline-size: 100%;
   padding-inline: 0.1em 0.3em;
-  font-family: var(--rrt-font-hand);
+  font-family: var(--font-hand);
   font-size: clamp(22px, 4.2cqi, 44px);
   font-weight: 400;
   -webkit-text-stroke: 0.03em var(--accent);

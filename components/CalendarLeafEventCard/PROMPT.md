@@ -247,6 +247,10 @@ export default function CalendarLeafEventCard({
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
 
+  useEffect(() => {
+    if (!torn) leafRef.current?.style.setProperty('--curl', hint ? '58px' : '');
+  }, [hint, torn]);
+
   const tearLeaf = () => {
     const leaf = leafRef.current;
     const stack = stackRef.current;
@@ -367,7 +371,7 @@ export default function CalendarLeafEventCard({
 
             <span
               ref={leafRef}
-              className={cx(styles.leaf, hint && !torn && styles.leafHint, seen && styles.leafSeen, torn && styles.leafTorn, torn && !tearing && styles.leafGone)}
+              className={cx(styles.leaf, seen && styles.leafSeen, torn && styles.leafTorn, torn && !tearing && styles.leafGone)}
               onClick={addToCalendar}
               onPointerEnter={hintOn}
               onPointerLeave={hintOff}
@@ -461,10 +465,9 @@ export default function CalendarLeafEventCard({
 
 .root {
   --accent: #ff5a36;
-  --cl-font-numeral: 'Oswald', 'Arial Narrow', sans-serif;
-  --cl-font-display: 'Oswald', 'Arial Narrow', sans-serif;
-  --cl-font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --cl-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-numeral: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   container-type: inline-size;
   box-sizing: border-box;
@@ -472,7 +475,7 @@ export default function CalendarLeafEventCard({
   display: grid;
   justify-items: center;
   color: #f3efe7;
-  font-family: var(--cl-font-ui);
+  font-family: var(--font-ui);
 }
 
 .card {
@@ -541,7 +544,7 @@ export default function CalendarLeafEventCard({
 }
 
 .cardSeen .photo {
-  animation: drift 2400ms var(--cl-ease) both;
+  animation: drift 2400ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .grain {
@@ -658,7 +661,7 @@ export default function CalendarLeafEventCard({
   position: absolute;
   inset-inline-start: 7.5cqi;
   inset-block-end: 13cqi;
-  font-family: var(--cl-font-numeral);
+  font-family: var(--font-numeral);
   font-size: 74cqi;
   font-weight: 700;
   line-height: 0.78;
@@ -708,15 +711,15 @@ export default function CalendarLeafEventCard({
 }
 
 .tickRingOn {
-  animation: draw 620ms var(--cl-ease) 80ms forwards;
+  animation: draw 620ms cubic-bezier(0.16, 1, 0.3, 1) 80ms forwards;
 }
 
 .tickMarkOn {
-  animation: draw 460ms var(--cl-ease) 340ms forwards;
+  animation: draw 460ms cubic-bezier(0.16, 1, 0.3, 1) 340ms forwards;
 }
 
 .underLabel {
-  font-family: var(--cl-font-display);
+  font-family: var(--font-display);
   font-size: clamp(18px, 6.4cqi, 26px);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -740,11 +743,11 @@ export default function CalendarLeafEventCard({
 }
 
 .underLabelOn {
-  animation: rise 520ms var(--cl-ease) 420ms forwards;
+  animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) 420ms forwards;
 }
 
 .underDateOn {
-  animation: rise 520ms var(--cl-ease) 500ms forwards;
+  animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) 500ms forwards;
 }
 
 .stub {
@@ -770,7 +773,6 @@ export default function CalendarLeafEventCard({
 }
 
 .leaf {
-  --curl: 28px;
   position: absolute;
   z-index: 4;
   inset: 34px 0 15px;
@@ -785,12 +787,8 @@ export default function CalendarLeafEventCard({
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--curl)), calc(100% - var(--curl)) 100%, 0 100%);
   transform-origin: 3% 0;
   cursor: pointer;
-  transition: --curl 480ms var(--cl-ease);
+  transition: --curl 480ms cubic-bezier(0.16, 1, 0.3, 1);
   -webkit-tap-highlight-color: transparent;
-}
-
-.leafHint {
-  --curl: 58px;
 }
 
 /* Torn top edge (mirrors the stub's ragged rip) + the live curl corner. */
@@ -832,7 +830,7 @@ export default function CalendarLeafEventCard({
 }
 
 .leafSeen {
-  animation: curlHint 1500ms var(--cl-ease) 1300ms 1;
+  animation: curlHint 1500ms cubic-bezier(0.16, 1, 0.3, 1) 1300ms 1;
 }
 
 .leafGone {
@@ -861,7 +859,7 @@ export default function CalendarLeafEventCard({
 }
 
 .month {
-  font-family: var(--cl-font-display);
+  font-family: var(--font-display);
   font-size: clamp(18px, 7cqi, 30px);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -880,7 +878,7 @@ export default function CalendarLeafEventCard({
 .day {
   align-self: end;
   margin-inline-start: -0.035em;
-  font-family: var(--cl-font-numeral);
+  font-family: var(--font-numeral);
   font-size: 74cqi;
   font-weight: 700;
   line-height: 0.78;
@@ -953,7 +951,7 @@ export default function CalendarLeafEventCard({
 
 .title {
   margin: 0;
-  font-family: var(--cl-font-display);
+  font-family: var(--font-display);
   font-size: clamp(28px, 8.6cqi, 36px);
   font-weight: 700;
   line-height: 1.04;
@@ -1032,10 +1030,10 @@ export default function CalendarLeafEventCard({
   cursor: pointer;
   box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--accent) 80%, transparent);
   transition:
-    transform 220ms var(--cl-ease),
-    background-color 220ms var(--cl-ease),
-    color 220ms var(--cl-ease),
-    box-shadow 220ms var(--cl-ease);
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1096,7 +1094,7 @@ export default function CalendarLeafEventCard({
 .detailsText {
   overflow-wrap: anywhere;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
-  transition: background-size 320ms var(--cl-ease);
+  transition: background-size 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .details:hover .detailsText,
@@ -1114,7 +1112,7 @@ export default function CalendarLeafEventCard({
   inline-size: 18px;
   block-size: 18px;
   color: var(--accent);
-  transition: transform 320ms var(--cl-ease);
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .details:hover .arrow {
