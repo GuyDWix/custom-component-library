@@ -1,6 +1,6 @@
 .root {
-  --sa-gap: 0px;
-  --sa-font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --gap: 0px;
+  --font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -12,7 +12,7 @@
   border: 1px solid #ececea;
   background: #fbfaf8;
   color: #0b0b0c;
-  font-family: var(--sa-font);
+  font-family: var(--font);
   box-shadow:
     0 60px 120px -40px rgba(38, 44, 90, 0.28),
     0 24px 48px -28px rgba(38, 44, 90, 0.16),
@@ -34,10 +34,6 @@
 }
 
 /* ---------- sky ---------- */
-
-.root {
-  --sa-arc: color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78);
-}
 
 .glow {
   position: absolute;
@@ -115,8 +111,8 @@
 }
 
 .dotOpen {
-  background: var(--sa-arc);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--sa-arc) 22%, transparent);
+  background: color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78);
+  box-shadow: 0 0 0 3px color-mix(in oklab, color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78) 22%, transparent);
 }
 
 .dotClosed {
@@ -150,7 +146,7 @@
 .coreRemain,
 .coreBright {
   fill: none;
-  stroke: var(--sa-arc);
+  stroke: color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78);
   stroke-linecap: round;
 }
 
@@ -286,7 +282,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr));
-  gap: var(--sa-gap);
+  gap: var(--gap);
   border: 1px solid #e4e3e0;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.85);
@@ -402,7 +398,7 @@
 }
 
 .todayDot {
-  background: var(--sa-arc);
+  background: color-mix(in oklab, #2c3a9a calc(var(--elev, 0) * 100%), #7b3d78);
 }
 
 .todayDotOn {

@@ -308,8 +308,8 @@ export default function SplitFlapStats({
 
   const boardStyle = {
     '--sf-wide-cols': wideCols,
-    '--sf-rest-n': restN.toFixed(2),
-    '--sf-rest-count': restCount,
+    '--sf-n': restN.toFixed(2),
+    '--sf-count': restCount,
   } as CSSProperties;
 
   const armed = phase === 'armed';
@@ -377,15 +377,8 @@ export default function SplitFlapStats({
 ```css
 .root {
   --lamp: #f0a23c;
-  --sf-font-display: 'Barlow', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --sf-font-ui: 'Barlow', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-
-  /* sizes resolve in descendants, against this container */
-  --sf-hp: clamp(10px, 3cqi, 36px);
-  --sf-fp: clamp(14px, 3cqi, 36px);
-  --sf-gap: clamp(16px, 3cqi, 36px);
-  --sf-cg: clamp(2px, 0.5cqi, 4px);
-  --sf-avail: calc(100cqi - 2 * var(--sf-hp) - 2 * var(--sf-fp) - 2px);
+  --font-display: 'Barlow', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-ui: 'Barlow', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -396,13 +389,13 @@ export default function SplitFlapStats({
   border-radius: 24px;
   background: color-mix(in srgb, #26282c 36%, #040506);
   color: #ece5d3;
-  font-family: var(--sf-font-ui);
+  font-family: var(--font-ui);
 }
 
 .hall {
   position: relative;
   box-sizing: border-box;
-  padding-inline: var(--sf-hp);
+  padding-inline: clamp(10px, 3cqi, 36px);
   padding-block-end: clamp(18px, 3.2cqi, 40px);
 }
 
@@ -410,8 +403,8 @@ export default function SplitFlapStats({
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  margin-block-start: var(--sf-hp);
-  padding: var(--sf-fp);
+  margin-block-start: clamp(10px, 3cqi, 36px);
+  padding: clamp(14px, 3cqi, 36px);
   border-radius: clamp(14px, 2.2cqi, 24px);
   border: 1px solid rgba(255, 255, 255, 0.07);
   background: linear-gradient(180deg, color-mix(in srgb, color-mix(in srgb, #26282c 50%, #000) 90%, #fff) 0%, color-mix(in srgb, #26282c 50%, #000) 38%);
@@ -437,20 +430,17 @@ export default function SplitFlapStats({
 }
 
 .board {
-  --sf-rest-cols: var(--sf-wide-cols);
   position: relative;
   z-index: 1;
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(var(--sf-rest-cols), minmax(0, 1fr));
-  gap: var(--sf-gap);
+  grid-template-columns: repeat(var(--sf-wide-cols, 2), minmax(0, 1fr));
+  gap: clamp(16px, 3cqi, 36px);
 }
 
 .stat {
-  --sf-col: calc((var(--sf-avail) - (var(--sf-cols) - 1) * var(--sf-gap)) / var(--sf-cols));
-  --sf-cell: max(5px, min(var(--sf-cap), (var(--sf-col) - (var(--sf-count) - 1) * var(--sf-cg)) / var(--sf-n)));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -469,16 +459,10 @@ export default function SplitFlapStats({
 }
 
 .statHero {
-  --sf-cols: 1;
-  --sf-cap: 168px;
   grid-column: 1 / -1;
 }
 
 .statRest {
-  --sf-cols: var(--sf-rest-cols);
-  --sf-cap: 96px;
-  --sf-n: var(--sf-rest-n);
-  --sf-count: var(--sf-rest-count);
   border-block-start: 1px solid rgba(255, 255, 255, 0.07);
   padding-block-start: clamp(14px, 2.2cqi, 26px);
 }
@@ -489,7 +473,7 @@ export default function SplitFlapStats({
 
 @container (max-width: 620px) {
   .board {
-    --sf-rest-cols: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .statWide {
@@ -511,23 +495,37 @@ export default function SplitFlapStats({
 
 .digits {
   display: flex;
-  gap: var(--sf-cg);
+  gap: clamp(2px, 0.5cqi, 4px);
   max-inline-size: 100%;
 }
 
 /* ---------- flap cell ---------- */
 
+/* font-size is the cell width: hero = full row, rest = one of --sf-wide-cols columns (2 when narrow); all else in em. */
+.statHero .cell {
+  font-size: max(5px, min(168px, (100cqi - 2 * clamp(10px, 3cqi, 36px) - 2 * clamp(14px, 3cqi, 36px) - 2px - (var(--sf-count, 1) - 1) * clamp(2px, 0.5cqi, 4px)) / var(--sf-n, 1)));
+}
+
+.statRest .cell {
+  font-size: max(5px, min(96px, ((100cqi - 2 * clamp(10px, 3cqi, 36px) - 2 * clamp(14px, 3cqi, 36px) - 2px - (var(--sf-wide-cols, 2) - 1) * clamp(16px, 3cqi, 36px)) / var(--sf-wide-cols, 2) - (var(--sf-count, 1) - 1) * clamp(2px, 0.5cqi, 4px)) / var(--sf-n, 1)));
+}
+
+@container (max-width: 620px) {
+  .statRest .cell {
+    font-size: max(5px, min(96px, ((100cqi - 2 * clamp(10px, 3cqi, 36px) - 2 * clamp(14px, 3cqi, 36px) - 2px - clamp(16px, 3cqi, 36px)) / 2 - (var(--sf-count, 1) - 1) * clamp(2px, 0.5cqi, 4px)) / var(--sf-n, 1)));
+  }
+}
+
 .cell {
-  --sf-h: calc(var(--sf-cell) * 1.4);
   position: relative;
   flex: none;
-  inline-size: var(--sf-cell);
-  block-size: var(--sf-h);
-  perspective: calc(var(--sf-cell) * 5);
+  inline-size: 1em;
+  block-size: 1.4em;
+  perspective: 5em;
 }
 
 .cellFixed {
-  inline-size: calc(var(--sf-cell) * 0.36);
+  inline-size: 0.36em;
 }
 
 .half {
@@ -539,16 +537,16 @@ export default function SplitFlapStats({
 
 .top {
   inset-block-start: 0;
-  border-start-start-radius: calc(var(--sf-cell) * 0.05);
-  border-start-end-radius: calc(var(--sf-cell) * 0.05);
+  border-start-start-radius: 0.05em;
+  border-start-end-radius: 0.05em;
   background: linear-gradient(180deg, color-mix(in srgb, #26282c 90%, #fff) 0%, #26282c 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .bottom {
   inset-block-end: 0;
-  border-end-start-radius: calc(var(--sf-cell) * 0.05);
-  border-end-end-radius: calc(var(--sf-cell) * 0.05);
+  border-end-start-radius: 0.05em;
+  border-end-end-radius: 0.05em;
   background: linear-gradient(180deg, color-mix(in srgb, #26282c 84%, #000) 0%, color-mix(in srgb, #26282c 70%, #000) 100%);
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
@@ -560,9 +558,9 @@ export default function SplitFlapStats({
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--sf-font-display);
+  font-family: var(--font-display);
   font-weight: 600;
-  font-size: calc(var(--sf-h) * 0.8);
+  font-size: 1.12em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: #ece5d3;
@@ -701,7 +699,7 @@ export default function SplitFlapStats({
   gap: 10px;
   margin-block-start: clamp(12px, 1.8cqi, 20px);
   color: color-mix(in srgb, #ece5d3 52%, color-mix(in srgb, #26282c 50%, #000));
-  font-family: var(--sf-font-ui);
+  font-family: var(--font-ui);
   font-weight: 500;
   font-size: 12px;
   line-height: 1.3;

@@ -764,13 +764,12 @@ export default function BlackHoleIntro({
 }
 
 .hole {
-  --bh-core: 132px;
   position: absolute;
   z-index: 4;
   inset: 0;
   margin: auto;
-  inline-size: calc(var(--bh-core) * 1.25);
-  block-size: calc(var(--bh-core) * 1.25);
+  inline-size: calc(var(--bh-core, 132px) * 1.25);
+  block-size: calc(var(--bh-core, 132px) * 1.25);
   border-radius: 50%;
   /* no hard rim: the edge fades, and the stars circling it draw the outline */
   background: radial-gradient(
@@ -791,12 +790,11 @@ export default function BlackHoleIntro({
 }
 
 .core {
-  --bh-core: 132px;
   position: relative;
   z-index: 6;
   grid-area: 1 / 1;
-  inline-size: var(--bh-core);
-  block-size: var(--bh-core);
+  inline-size: var(--bh-core, 132px);
+  block-size: var(--bh-core, 132px);
   border: 0;
   border-radius: 50%;
   background: transparent;

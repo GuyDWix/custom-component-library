@@ -38,8 +38,6 @@
 }
 
 .stage {
-  --pc-l: 0.34;
-
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -130,13 +128,11 @@
 
 /* the magnifying lens */
 .lens {
-  --pc-k: calc(var(--pc-z) / var(--pc-l));
-
   position: absolute;
   z-index: 3;
   inset-inline-start: var(--pc-sx);
   inset-block-start: var(--pc-sy);
-  inline-size: calc(var(--pc-l) * 100%);
+  inline-size: 34%;
   aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
@@ -178,10 +174,10 @@
 
 .lensPhoto {
   position: absolute;
-  inset-inline-start: calc(50% - var(--pc-sx) * var(--pc-k));
-  inset-block-start: calc(50% - var(--pc-sy) * var(--pc-k) * 0.622);
-  inline-size: calc(var(--pc-k) * 100%);
-  block-size: calc(var(--pc-k) * 62.2%);
+  inset-inline-start: calc(50% - var(--pc-sx) * var(--pc-z) / 0.34);
+  inset-block-start: calc(50% - var(--pc-sy) * var(--pc-z) / 0.34 * 0.622);
+  inline-size: calc(var(--pc-z) / 0.34 * 100%);
+  block-size: calc(var(--pc-z) / 0.34 * 62.2%);
   max-inline-size: none;
   object-fit: cover;
   user-select: none;
@@ -538,7 +534,17 @@
     inset: 0;
     display: block;
     padding-block-end: 0;
-    --pc-l: 0.18;
+  }
+
+  .lens {
+    inline-size: 18%;
+  }
+
+  .lensPhoto {
+    inset-inline-start: calc(50% - var(--pc-sx) * var(--pc-z) / 0.18);
+    inset-block-start: calc(50% - var(--pc-sy) * var(--pc-z) / 0.18 * 0.622);
+    inline-size: calc(var(--pc-z) / 0.18 * 100%);
+    block-size: calc(var(--pc-z) / 0.18 * 62.2%);
   }
 
   .product {

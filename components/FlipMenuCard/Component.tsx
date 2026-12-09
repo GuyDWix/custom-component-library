@@ -266,16 +266,16 @@ export default function FlipMenuCard({
     const ty = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1) - 0.5;
     const tilt = tiltRef.current;
     if (tilt) {
-      tilt.style.setProperty('--fm-tx', tx.toFixed(3));
-      tilt.style.setProperty('--fm-ty', ty.toFixed(3));
+      tilt.style.setProperty('--tx', tx.toFixed(3));
+      tilt.style.setProperty('--ty', ty.toFixed(3));
     }
   };
 
   const onPointerLeave = () => {
     const tilt = tiltRef.current;
     if (tilt) {
-      tilt.style.setProperty('--fm-tx', '0');
-      tilt.style.setProperty('--fm-ty', '0');
+      tilt.style.setProperty('--tx', '0');
+      tilt.style.setProperty('--ty', '0');
     }
   };
 

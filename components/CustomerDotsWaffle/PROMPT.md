@@ -874,8 +874,7 @@ export default function CustomerDotsWaffle({
 
 .root {
   --accent: #c8ff4d;
-  --cdw-font: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --cdw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -891,7 +890,7 @@ export default function CustomerDotsWaffle({
     0 1px 2px rgba(0, 0, 0, 0.06),
     0 18px 40px -22px rgba(0, 0, 0, 0.3);
   color: #f2f3fb;
-  font-family: var(--cdw-font);
+  font-family: var(--font);
   transition-property: --accent, color, background-color;
   transition-duration: 1ms;
   transition-behavior: allow-discrete;
@@ -1035,7 +1034,7 @@ export default function CustomerDotsWaffle({
   cursor: pointer;
   transition-property: background-color, border-color, box-shadow;
   transition-duration: 0.22s;
-  transition-timing-function: var(--cdw-ease);
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .legendBtn:hover,
@@ -1128,15 +1127,15 @@ export default function CustomerDotsWaffle({
 
 @media (prefers-reduced-motion: no-preference) {
   .figure {
-    animation: cdw-fig-in 0.7s var(--cdw-ease) 0.15s both;
+    animation: cdw-fig-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
   }
 
   .statement {
-    animation: cdw-fig-in 0.8s var(--cdw-ease) 0.45s both;
+    animation: cdw-fig-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
   }
 
   .legend {
-    animation: cdw-fig-in 0.8s var(--cdw-ease) 0.7s both;
+    animation: cdw-fig-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.7s both;
   }
 }
 

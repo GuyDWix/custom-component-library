@@ -451,7 +451,7 @@ export default function CollapsibleConcertina({
 
 ```css
 .root {
-  --cf-font: 'Corben', Georgia, 'Times New Roman', serif;
+  --font: 'Corben', Georgia, 'Times New Roman', serif;
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -461,14 +461,14 @@ export default function CollapsibleConcertina({
   border-radius: 20px;
   background: #d8d7d4;
   color: #252422;
-  font-family: var(--cf-font);
+  font-family: var(--font);
   box-shadow:
     0 0 0 1px rgba(37, 36, 34, 0.1),
     0 24px 40px -32px rgba(37, 36, 34, 0.32);
 }
 
 .frame {
-  --cf-pad: clamp(1.1rem, 5.5cqi, 3.5rem);
+  --pad: clamp(1.1rem, 5.5cqi, 3.5rem);
   position: relative;
   z-index: 1;
   display: block;
@@ -482,16 +482,9 @@ export default function CollapsibleConcertina({
 }
 
 .item {
-  --p: 0;
-  --cv: 0;
   position: relative;
   margin: 0;
   padding: 0;
-}
-
-.itemOpen {
-  --p: 1;
-  --cv: 1;
 }
 
 .heading {
@@ -502,8 +495,6 @@ export default function CollapsibleConcertina({
 /* ---- Question bands: one even warm-grey stock, a hairline between folds ---- */
 
 .band {
-  --hv: 0;
-  --pr: 0;
   position: relative;
   display: flex;
   align-items: center;
@@ -513,12 +504,12 @@ export default function CollapsibleConcertina({
   inline-size: 100%;
   margin: 0;
   padding-block: clamp(1rem, 2.8cqi, 1.75rem);
-  padding-inline: var(--cf-pad) clamp(1rem, 3.5cqi, 2.5rem);
+  padding-inline: var(--pad) clamp(1rem, 3.5cqi, 2.5rem);
   border: 0;
   border-radius: 0;
   background: #eae9e6;
   color: #252422;
-  font-family: var(--cf-font);
+  font-family: var(--font);
   text-align: start;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -534,9 +525,14 @@ export default function CollapsibleConcertina({
 
 /* The last band rounds its foot while shut, and hands the corners to the sheet as it opens. */
 .bandLast {
-  border-end-start-radius: calc((1 - var(--p)) * 8px);
-  border-end-end-radius: calc((1 - var(--p)) * 8px);
+  border-end-start-radius: calc((1 - var(--p, 0)) * 8px);
+  border-end-end-radius: calc((1 - var(--p, 0)) * 8px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.itemOpen .bandLast {
+  border-end-start-radius: calc((1 - var(--p, 1)) * 8px);
+  border-end-end-radius: calc((1 - var(--p, 1)) * 8px);
 }
 
 .band::before {
@@ -550,16 +546,8 @@ export default function CollapsibleConcertina({
   transition: opacity 0.22s ease-out;
 }
 
-.band:hover {
-  --hv: 1;
-}
-
 .band:hover::before {
   opacity: 1;
-}
-
-.band:active {
-  --pr: 1;
 }
 
 .band:focus-visible {
@@ -580,8 +568,12 @@ export default function CollapsibleConcertina({
   text-wrap: balance;
   overflow-wrap: break-word;
   hyphens: manual;
-  transform: translateY(calc(var(--pr) * 1px));
+  transform: translateY(0);
   transition: transform 0.12s ease-out;
+}
+
+.band:active .qText {
+  transform: translateY(1px);
 }
 
 .qText::selection {
@@ -598,8 +590,12 @@ export default function CollapsibleConcertina({
   inline-size: 2.25rem;
   block-size: 2.25rem;
   color: #252422;
-  opacity: calc(0.85 + var(--hv) * 0.15);
+  opacity: 0.85;
   transition: opacity 0.2s ease-out;
+}
+
+.band:hover .mark {
+  opacity: 1;
 }
 
 .markOpen {
@@ -676,15 +672,20 @@ export default function CollapsibleConcertina({
   position: relative;
   z-index: 2;
   margin: 0;
-  block-size: calc(var(--h) * var(--n) * var(--p));
+  block-size: calc(var(--h) * var(--n) * var(--p, 0));
   visibility: hidden;
-  opacity: clamp(0, calc(var(--p) * 10), 1);
+  opacity: clamp(0, calc(var(--p, 0) * 10), 1);
   perspective: 1600px;
   perspective-origin: 50% -2rem;
 }
 
 .answerOpen {
   visibility: visible;
+}
+
+.itemOpen .answer {
+  block-size: calc(var(--h) * var(--n) * var(--p, 1));
+  opacity: clamp(0, calc(var(--p, 1) * 10), 1);
 }
 
 .answerStatic {
@@ -770,7 +771,7 @@ export default function CollapsibleConcertina({
   inset-block-start: calc(var(--k) * var(--h) * -1);
   box-sizing: border-box;
   padding-block: clamp(1.25rem, 3cqi, 2rem) clamp(1.5rem, 3.6cqi, 2.4rem);
-  padding-inline: var(--cf-pad) clamp(1rem, 4cqi, 3rem);
+  padding-inline: var(--pad) clamp(1rem, 4cqi, 3rem);
   color: #252422;
   opacity: var(--tx, 1);
 }

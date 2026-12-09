@@ -478,10 +478,9 @@ export default function DrumRingCarousel({
 ```css
 .root {
   --accent: #8fb8ff;
-  --dr-font-display: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
-  --dr-font-ui: 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
-  --dr-top: 44px;
-  --dr-horizon: calc(var(--dr-top) + 28px + var(--dr-panel-h));
+  --font-display: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font-ui: 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --top: 44px;
 
   position: relative;
   isolation: isolate;
@@ -491,17 +490,13 @@ export default function DrumRingCarousel({
   inline-size: 100%;
   display: grid;
   gap: 8px;
-  padding-block: var(--dr-top) 32px;
+  padding-block: var(--top) 32px;
   padding-inline: 0;
   border-radius: 24px;
   background: linear-gradient(180deg, #0a0e1a 0%, color-mix(in srgb, #0a0e1a 72%, #000) 100%);
   color: #e9eef7;
-  font-family: var(--dr-font-ui);
+  font-family: var(--font-ui);
   -webkit-tap-highlight-color: transparent;
-}
-
-.rootStatic {
-  --dr-horizon: calc(var(--dr-top) + 8px + var(--dr-panel-w) * 0.86 * 1.24);
 }
 
 .root::before {
@@ -543,9 +538,13 @@ export default function DrumRingCarousel({
 
 .floor {
   inset-inline: 0;
-  inset-block: var(--dr-horizon) 0;
+  inset-block: calc(var(--top) + 28px + var(--dr-panel-h)) 0;
   background: linear-gradient(180deg, color-mix(in srgb, color-mix(in srgb, #0a0e1a 42%, #000) 90%, #131c2e) 0%, #030509 100%);
   box-shadow: inset 0 1px 0 rgba(233, 238, 247, 0.05);
+}
+
+.rootStatic .floor {
+  inset-block-start: calc(var(--top) + 8px + var(--dr-panel-w) * 0.86 * 1.24);
 }
 
 .stage {
@@ -767,7 +766,7 @@ export default function DrumRingCarousel({
 
 .caption {
   max-inline-size: 100%;
-  font-family: var(--dr-font-display);
+  font-family: var(--font-display);
   font-size: 26px;
   font-weight: 400;
   line-height: 1.2;
@@ -853,7 +852,7 @@ export default function DrumRingCarousel({
 .slideCaption {
   position: relative;
   z-index: 1;
-  font-family: var(--dr-font-display);
+  font-family: var(--font-display);
   font-size: 17px;
   line-height: 1.3;
   letter-spacing: -0.005em;
@@ -920,7 +919,7 @@ export default function DrumRingCarousel({
 
 .viewerCaption {
   max-inline-size: 36ch;
-  font-family: var(--dr-font-display);
+  font-family: var(--font-display);
   font-size: 20px;
   line-height: 1.3;
   letter-spacing: -0.005em;

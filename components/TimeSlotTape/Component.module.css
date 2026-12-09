@@ -1,12 +1,6 @@
 .root {
   --accent: #5ee4b4;
-  --tst-slot: 126px;
-  --tst-num-size: 28px;
-  --tst-pad: 1260px;
-  --tst-count: 18;
-  --tst-x: 0px;
-  --tst-play: running;
-  --tst-font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 
   position: relative;
   isolation: isolate;
@@ -21,7 +15,7 @@
   background: #121419;
   color: #e6e9ee;
   color-scheme: dark;
-  font-family: var(--tst-font-ui);
+  font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
   accent-color: var(--accent);
   caret-color: var(--accent);
@@ -108,10 +102,6 @@
   cursor: grabbing;
 }
 
-.viewport:focus-visible {
-  --tst-focus: 0 0 0 2px var(--accent), 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent),;
-}
-
 .rail {
   position: absolute;
   inset-block: 30px;
@@ -125,22 +115,22 @@
   position: absolute;
   inset-block: 30px;
   inset-inline-start: 50%;
-  transform: translate3d(var(--tst-x), 0, 0);
+  transform: translate3d(var(--tst-x, 0px), 0, 0);
   will-change: transform;
 }
 
 .ticks {
-  inline-size: calc(var(--tst-pad) * 2 + var(--tst-count) * var(--tst-slot));
+  inline-size: calc(var(--tst-pad, 1260px) * 2 + var(--tst-count, 18) * var(--tst-slot, 126px));
   background-image:
     linear-gradient(90deg, transparent calc(50% - 0.75px), color-mix(in srgb, #e6e9ee 34%, #1a1d23) calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
     linear-gradient(90deg, transparent calc(50% - 0.75px), color-mix(in srgb, #e6e9ee 34%, #1a1d23) calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
     linear-gradient(90deg, color-mix(in srgb, #e6e9ee 16%, #1a1d23) 0 1px, transparent 1px),
     linear-gradient(90deg, color-mix(in srgb, #e6e9ee 16%, #1a1d23) 0 1px, transparent 1px);
   background-size:
-    var(--tst-slot) 16px,
-    var(--tst-slot) 16px,
-    calc(var(--tst-slot) / 4) 8px,
-    calc(var(--tst-slot) / 4) 8px;
+    var(--tst-slot, 126px) 16px,
+    var(--tst-slot, 126px) 16px,
+    calc(var(--tst-slot, 126px) / 4) 8px,
+    calc(var(--tst-slot, 126px) / 4) 8px;
   background-position: 0 0, 0 100%, 0 0, 0 100%;
   background-repeat: repeat-x;
 }
@@ -149,15 +139,22 @@
   position: absolute;
   inset-block: 18px;
   inset-inline-start: 50%;
-  inline-size: calc(var(--tst-slot) * 0.92);
-  margin-inline-start: calc(var(--tst-slot) * -0.46);
+  inline-size: calc(var(--tst-slot, 126px) * 0.92);
+  margin-inline-start: calc(var(--tst-slot, 126px) * -0.46);
   border-radius: 18px;
   border: 1px solid color-mix(in srgb, #fff 14%, transparent);
   background: linear-gradient(180deg, color-mix(in srgb, #fff 9%, transparent) 0%, color-mix(in srgb, #fff 3%, transparent) 55%, color-mix(in srgb, var(--accent) 8%, transparent) 100%);
   backdrop-filter: blur(5px) saturate(140%);
   -webkit-backdrop-filter: blur(5px) saturate(140%);
   box-shadow:
-    var(--tst-focus,)
+    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
+    0 14px 28px -14px rgba(0, 0, 0, 0.7);
+}
+
+.viewport:focus-visible .lens {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent),
     inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
     0 14px 28px -14px rgba(0, 0, 0, 0.7);
 }
@@ -175,14 +172,12 @@
 
 .tape {
   display: flex;
-  padding-inline: var(--tst-pad);
+  padding-inline: var(--tst-pad, 1260px);
 }
 
 .slot {
-  --near: 0;
-  --far: 1;
   position: relative;
-  flex: 0 0 var(--tst-slot);
+  flex: 0 0 var(--tst-slot, 126px);
   display: grid;
   place-content: center;
   justify-items: center;
@@ -192,30 +187,30 @@
 
 .numeral {
   display: block;
-  max-inline-size: calc(var(--tst-slot) * 0.62);
+  max-inline-size: calc(var(--tst-slot, 126px) * 0.62);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--tst-num-size);
+  font-size: var(--tst-num-size, 28px);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in oklab, var(--accent) calc(var(--near) * 100%), #e6e9ee);
-  opacity: calc(1 - var(--far) * 0.32);
-  transform: scale(calc(1 + var(--near) * 0.42));
+  color: color-mix(in oklab, var(--accent) calc(var(--near, 0) * 100%), #e6e9ee);
+  opacity: calc(1 - var(--far, 1) * 0.32);
+  transform: scale(calc(1 + var(--near, 0) * 0.42));
 }
 
 .rangeEnd {
-  max-inline-size: calc(var(--tst-slot) - 20px);
+  max-inline-size: calc(var(--tst-slot, 126px) - 20px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: max(12px, calc(var(--tst-num-size) * 0.46));
+  font-size: max(12px, calc(var(--tst-num-size, 28px) * 0.46));
   font-weight: 500;
   color: color-mix(in srgb, #e6e9ee 64%, #121419);
-  opacity: calc(1 - var(--far) * 0.3);
-  transform: translateY(calc(var(--near) * 6px));
+  opacity: calc(1 - var(--far, 1) * 0.3);
+  transform: translateY(calc(var(--near, 0) * 6px));
 }
 
 .booked {
@@ -232,7 +227,7 @@
 }
 
 .caption {
-  max-inline-size: calc(var(--tst-slot) - 20px);
+  max-inline-size: calc(var(--tst-slot, 126px) - 20px);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.2;

@@ -1,8 +1,8 @@
 Create a custom element called "Product Callouts". Build it exactly as this React reference (same look, behavior and defaults). Keep its prop, item field and CSS variable names exactly: they become the editor labels.
 
-The site owner must be able to change: product photo, photo description, background image (optional; leave empty for the plain stone background), callouts (label, text, and where the point sits on the photo across and down in %, up to 5), lens magnification. Add other settings if they help.
+The site owner must be able to change: background image (the photo that fills the whole component), background image description, callouts (label, text, and where the point sits on the photo across and down in %, up to 5), lens magnification, line shape (right angle, straight or curved), line length (how far each line reaches towards its label, 30 to 100%). Add other settings if they help.
 
-The site owner must be able to select and style each of these separately: background, product photo, callout label pills, callout texts, leader lines, magnifying lens.
+The site owner must be able to select and style each of these separately: background image, callout label buttons, callout texts, lines, magnifying lens.
 
 ```tsx
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -19,28 +19,33 @@ export interface ProductCallout {
 }
 
 export interface ProductCalloutsProps {
-  image?: string;
-  imageAlt?: string;
+  /** The photo that fills the whole component */
   backgroundImage?: string;
+  backgroundImageAlt?: string;
   callouts?: ProductCallout[];
   lensZoom?: number;
+  /** How the lines run from each point to its label */
+  lineShape?: LineShape;
+  /** How far each line reaches towards its label, 30 to 100 (%) */
+  lineLength?: number;
   className?: string;
 }
 
+export type LineShape = 'right-angle' | 'straight' | 'curved';
+
 export const defaultCallouts: ProductCallout[] = [
-  { label: 'Cap', text: 'Brushed silver cap, fully recyclable', x: 50, y: 32 },
-  { label: 'Lime', text: 'Brightens and tones tired skin', x: 30, y: 66 },
-  { label: 'Bottle', text: '200 ml tinted glass that shields from light', x: 42, y: 70 },
-  { label: 'Green tea', text: 'Rich in antioxidants for clear skin', x: 50, y: 57 },
-  { label: 'Lavender', text: 'Calms and soothes redness', x: 74, y: 63 },
+  { label: 'Air plant', text: 'Soft silver-green botanical, grown without soil', x: 36, y: 24 },
+  { label: 'Mirror cap', text: 'Polished chrome lid that seals in freshness', x: 42, y: 45.3 },
+  { label: 'Pump tab', text: 'Press once for a single, measured dose', x: 47, y: 64 },
+  { label: 'Frosted glass', text: 'Rose-tinted glass that protects the oil from light', x: 64, y: 48 },
+  { label: 'Label', text: 'Face oil, 30 ml', x: 55, y: 58 },
 ];
 
 type Spot = { fx: number; fy: number };
-type Leader = { d: string };
+type Leader = { d: string; ax: number; ay: number };
 
 const MAX_CALLOUTS = 5;
-const WIDE_AT = 760;
-const LENS_SIZE = 0.4;
+const WIDE_AT = 900;
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -75,22 +80,25 @@ const offsetIn = (el: HTMLElement, stage: HTMLElement) => {
 };
 
 export default function ProductCallouts({
-  image = 'https://static.wixstatic.com/media/2245eb_f8d6c0df51ed4d1f8a1027d5194fdd38~mv2.png',
-  imageAlt = 'Balancing toner in a green glass bottle with lime, lavender and driftwood on water',
-  backgroundImage = '',
+  backgroundImage = 'https://static.wixstatic.com/media/2245eb_f8d6c0df51ed4d1f8a1027d5194fdd38~mv2.png',
+  backgroundImageAlt = "L'Aura face oil in a frosted rose glass jar with a mirror-silver cap, beside an air plant and a green budded stem",
   callouts = defaultCallouts,
   lensZoom = 2,
+  lineShape = 'right-angle',
+  lineLength = 100,
   className,
 }: ProductCalloutsProps) {
   const items = callouts.slice(0, MAX_CALLOUTS);
   const startCount = Math.ceil(items.length / 2);
   const spots = items.map((c, i) => spotFor(c, i, startCount, items.length));
+  const reach = clamp(Number.isFinite(lineLength) ? lineLength : 100, 30, 100) / 100;
   const zoom = clamp(Number.isFinite(lensZoom) ? lensZoom : 2, 1.2, 3);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const pinRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const lastPointer = useRef('mouse');
 
   const [phase, setPhase] = useState<'armed' | 'play'>('armed');
@@ -99,7 +107,18 @@ export default function ProductCallouts({
   const [box, setBox] = useState({ w: 0, h: 0 });
 
   const spotKey = spots.map((s) => `${s.fx},${s.fy}`).join('|');
-  const lensAt = active ?? 0;
+  const lastActive = useRef(0);
+  const prevActive = useRef<number | null>(null);
+  const hiddenAt = useRef(0);
+  // The lens only shows while a fact is hovered, focused or tapped. When it was hidden for a
+  // moment, it appears right on the new spot instead of gliding in from the old one.
+  const lensAt = active ?? lastActive.current;
+  const lensSnap = active !== null && prevActive.current === null && Date.now() - hiddenAt.current > 500;
+  useEffect(() => {
+    if (active !== null) lastActive.current = active;
+    else if (prevActive.current !== null) hiddenAt.current = Date.now();
+    prevActive.current = active;
+  }, [active]);
   const lensSpot = spots[lensAt] ?? { fx: 0.5, fy: 0.5 };
 
   const measure = useCallback(() => {
@@ -120,18 +139,37 @@ export default function ProductCallouts({
     // One clean bend: straight down or up from the point, then across to the text.
     const next = fixed.map(([fx, fy], i) => {
       const pin = pinRefs.current[i];
-      if (!pin) return { d: '' };
+      if (!pin) return { d: '', ax: 0, ay: 0 };
       const a = { x: left + fx * fw, y: top + fy * fh };
-      const t = offsetIn(pin, stage);
-      const d =
-        Math.abs(t.y - a.y) > 3
-          ? `M${a.x.toFixed(1)} ${a.y.toFixed(1)} V${t.y.toFixed(1)} H${t.x.toFixed(1)}`
-          : `M${a.x.toFixed(1)} ${a.y.toFixed(1)} H${t.x.toFixed(1)}`;
-      return { d };
+      const lab = labelRefs.current[i];
+      // Every line stops the same distance (10px) from its label pill, on the pill's near side.
+      const t = lab ? offsetIn(lab, stage) : offsetIn(pin, stage);
+      if (lab) t.x += (i < startCount ? 1 : -1) * (lab.offsetWidth / 2 + 10);
+      // Start each line at the edge of the small ring, so nothing is drawn inside it.
+      const gap = 7;
+      const vertical = Math.abs(t.y - a.y) > 3;
+      const f = (n: number) => n.toFixed(1);
+      let d: string;
+      if (lineShape === 'straight') {
+        const dx = t.x - a.x;
+        const dy = t.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        d = `M${f(a.x + (dx / len) * gap)} ${f(a.y + (dy / len) * gap)} L${f(t.x)} ${f(t.y)}`;
+      } else if (!vertical || Math.abs(t.y - a.y) <= gap) {
+        const sx = a.x + (t.x > a.x ? gap : -gap);
+        d = `M${f(sx)} ${f(a.y)} H${f(t.x)}`;
+      } else {
+        const sy = a.y + (t.y > a.y ? gap : -gap);
+        d =
+          lineShape === 'curved'
+            ? `M${f(a.x)} ${f(sy)} Q${f(a.x)} ${f(t.y)} ${f(t.x)} ${f(t.y)}`
+            : `M${f(a.x)} ${f(sy)} V${f(t.y)} H${f(t.x)}`;
+      }
+      return { d, ax: a.x, ay: a.y };
     });
     setBox({ w: stage.offsetWidth, h: stage.offsetHeight });
     setLeaders(next);
-  }, [spotKey]);
+  }, [spotKey, startCount, lineShape]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -186,7 +224,7 @@ export default function ProductCallouts({
     '--pc-sx': `${(lensSpot.fx * 100).toFixed(2)}%`,
     '--pc-sy': `${(lensSpot.fy * 100).toFixed(2)}%`,
   } as CSSProperties;
-  const lensStyle = { '--pc-k': (zoom / LENS_SIZE).toFixed(3) } as CSSProperties;
+  const lensStyle = { '--pc-z': zoom.toFixed(2) } as CSSProperties;
 
   const renderCallout = (c: ProductCallout, i: number) => {
     const isActive = active === i;
@@ -220,7 +258,14 @@ export default function ProductCallouts({
             aria-hidden="true"
           />
           <span className={cx(styles.copy, atStart && styles.copyStart, shown ? styles.copyShown : styles.copyHidden)}>
-            <span className={cx(styles.label, isActive && styles.labelActive)}>{c.label}</span>
+            <span
+              ref={(el) => {
+                labelRefs.current[i] = el;
+              }}
+              className={cx(styles.label, isActive && styles.labelActive)}
+            >
+              {c.label}
+            </span>
             <span className={styles.text}>{c.text}</span>
           </span>
         </button>
@@ -230,37 +275,23 @@ export default function ProductCallouts({
 
   return (
     <div ref={rootRef} className={cx(styles.root, className)}>
-      {backgroundImage ? (
-        <>
-          <img className={cx(styles.backdrop, shown && styles.backdropShown)} src={backgroundImage} alt="" aria-hidden="true" draggable={false} />
-          <span className={styles.wash} aria-hidden="true" />
-        </>
-      ) : (
-        <>
-          <span className={cx(styles.keylight, shown && styles.keylightShown)} aria-hidden="true" />
-          <span className={styles.sweep} aria-hidden="true" />
-        </>
-      )}
-
-      <figure className={styles.figure} aria-label={imageAlt || 'Product details'}>
+      <figure className={styles.figure} aria-label={backgroundImageAlt || 'Product details'}>
         <div ref={stageRef} className={styles.stage} style={stageStyle}>
           <div className={cx(styles.product, shown && styles.productShown)}>
-            <span className={cx(styles.cast, shown && styles.castShown)} aria-hidden="true" />
             <div ref={frameRef} className={cx(styles.frame, shown && styles.frameShown)}>
               <span className={styles.fallback} aria-hidden="true" />
-              {image && (
+              {backgroundImage && (
                 <div className={cx(styles.focusPull, shown && styles.focusPullShown)}>
                   <img
-                    className={cx(styles.photo, focused && styles.photoFocused)}
-                    src={image}
-                    alt={imageAlt}
+                    className={styles.photo}
+                    src={backgroundImage}
+                    alt={backgroundImageAlt}
                     draggable={false}
                     onLoad={measure}
                   />
                 </div>
               )}
               <span className={styles.vignette} aria-hidden="true" />
-              <span className={cx(styles.shade, focused && styles.shadeFocused)} aria-hidden="true" />
               {spots.map((s, i) => (
                 <span
                   key={i}
@@ -272,13 +303,12 @@ export default function ProductCallouts({
                   <span className={styles.anchorNum}>{i + 1}</span>
                 </span>
               ))}
-              <span className={styles.edge} aria-hidden="true" />
             </div>
 
-            {image && items.length > 0 && (
-              <span className={cx(styles.lens, focused && styles.lensFocused, shown ? styles.lensShown : styles.lensHidden)} style={lensStyle} aria-hidden="true">
+            {backgroundImage && items.length > 0 && (
+              <span className={cx(styles.lens, focused && styles.lensFocused, lensSnap && styles.lensSnap)} style={lensStyle} aria-hidden="true">
                 <span className={styles.lensView}>
-                  <img className={styles.lensPhoto} src={image} alt="" draggable={false} />
+                  <img className={styles.lensPhoto} src={backgroundImage} alt="" draggable={false} />
                 </span>
                 <span className={styles.lensGlass} />
                 <span className={styles.lensMark}>
@@ -302,7 +332,8 @@ export default function ProductCallouts({
             <svg className={styles.leaders} width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
               {leaders.map((l, i) => (
                 <g key={i} className={cx(styles.leader, focused && active !== i && styles.leaderDim)} style={{ '--i': i } as CSSProperties}>
-                  <path className={cx(styles.line, shown ? styles.lineShown : styles.lineHidden, active === i && styles.lineActive)} d={l.d} pathLength={1} />
+                  <path className={cx(styles.line, shown ? styles.lineShown : styles.lineHidden, active === i && styles.lineActive)} d={l.d} pathLength={1} style={{ strokeDasharray: `${reach} 10` }} />
+                  {active === i && <circle className={styles.ring} cx={l.ax} cy={l.ay} r={6} />}
                 </g>
               ))}
             </svg>
@@ -328,7 +359,8 @@ export default function ProductCallouts({
 }
 
 .root {
-  --accent: #1f3d14;
+  --accent: #def993;
+  --accent-text: #0a1118;
 
   position: relative;
   isolation: isolate;
@@ -336,11 +368,9 @@ export default function ProductCallouts({
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  padding-block: 32px 36px;
-  padding-inline: 20px;
-  border-radius: 28px;
-  background: #e6e5da;
-  color: #16241a;
+  border-radius: 0;
+  background: #0a1118;
+  color: #ffffff;
   font-family: 'Public Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   accent-color: var(--accent);
 }
@@ -348,47 +378,7 @@ export default function ProductCallouts({
 .label::selection,
 .text::selection {
   background: var(--accent);
-  color: #ffffff;
-}
-
-.backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  user-select: none;
-}
-
-.wash {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: color-mix(in srgb, #ffffff 40%, transparent);
-}
-
-.keylight,
-.sweep {
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-}
-
-.keylight {
-  inset-block-start: -18%;
-  inset-inline-start: 0;
-  inline-size: 100%;
-  block-size: 90%;
-  background: radial-gradient(42% 60% at 50% 34%, color-mix(in srgb, #ffffff 40%, transparent) 0%, color-mix(in srgb, #ffffff 0%, transparent) 72%);
-  transform-origin: 50% 34%;
-}
-
-.sweep {
-  inset: 0;
-  background: radial-gradient(120% 70% at 50% 108%, color-mix(in srgb, #cfcebf 0%, transparent) 0%, transparent 60%);
+  color: var(--accent-text);
 }
 
 .figure {
@@ -401,37 +391,22 @@ export default function ProductCallouts({
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'product' 'start' 'end';
   justify-items: stretch;
+  padding-block-end: 20px;
 }
 
 /* product hero */
 .product {
   grid-area: product;
   position: relative;
-  justify-self: center;
-  inline-size: min(88%, 360px);
+  inline-size: 100%;
   z-index: 1;
-}
-
-.cast {
-  position: absolute;
-  z-index: -1;
-  inset-block: 30% -6%;
-  inset-inline: 14% -8%;
-  border-radius: 8px;
-  background: radial-gradient(closest-side, rgba(25, 45, 30, 0.42), rgba(25, 45, 30, 0.16) 60%, transparent);
-  filter: blur(28px);
-  transform: skewX(-5deg);
 }
 
 .frame {
   position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: 10px;
+  aspect-ratio: 2000 / 1244;
   overflow: hidden;
-  background: #d6e2cc;
-  box-shadow:
-    0 1px 2px rgba(25, 45, 30, 0.18),
-    0 30px 60px -28px rgba(25, 45, 30, 0.55);
+  background: #0a1118;
 }
 
 .fallback {
@@ -440,9 +415,8 @@ export default function ProductCallouts({
   display: grid;
   place-items: center;
   background:
-    radial-gradient(38% 30% at 50% 30%, color-mix(in srgb, #ffffff 42%, transparent), transparent 70%),
-    radial-gradient(26% 46% at 50% 62%, color-mix(in srgb, #e0ecd2 55%, transparent), transparent 72%),
-    linear-gradient(180deg, #a9c493 0%, #d6e2cc 62%, #5f8a4a 100%);
+    radial-gradient(30% 40% at 55% 52%, color-mix(in srgb, #8a2a3c 55%, transparent), transparent 70%),
+    linear-gradient(180deg, #c9d3dc 0%, #6f8497 42%, #0a1118 100%);
 }
 
 .focusPull {
@@ -456,37 +430,13 @@ export default function ProductCallouts({
   block-size: 100%;
   object-fit: cover;
   user-select: none;
-  transform: scale(1.02);
-  transform-origin: var(--pc-sx) var(--pc-sy);
-  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.photoFocused {
-  transform: scale(1.06);
 }
 
 .vignette {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(90% 70% at 50% 40%, transparent 60%, color-mix(in srgb, #1c3020 28%, transparent) 100%);
-}
-
-.shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: color-mix(in srgb, #1c3020 34%, transparent);
-  mask-image: radial-gradient(circle at var(--pc-sx) var(--pc-sy), transparent 22%, #000 34%);
-  opacity: 0;
-  transition:
-    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
-    --pc-sx 820ms cubic-bezier(0.34, 1.2, 0.4, 1),
-    --pc-sy 820ms cubic-bezier(0.34, 1.2, 0.4, 1);
-}
-
-.shadeFocused {
-  opacity: 1;
+  background: none;
 }
 
 .anchor {
@@ -500,8 +450,8 @@ export default function ProductCallouts({
   margin-block-start: -13px;
   border-radius: 50%;
   background: #ffffff;
-  color: #16241a;
-  box-shadow: 0 4px 12px -2px rgba(25, 45, 30, 0.45);
+  color: #0a1118;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
   transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -524,36 +474,41 @@ export default function ProductCallouts({
   opacity: 0;
 }
 
-.edge {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-
 /* the magnifying lens */
 .lens {
   position: absolute;
   z-index: 3;
   inset-inline-start: var(--pc-sx);
   inset-block-start: var(--pc-sy);
-  inline-size: 40%;
+  inline-size: 34%;
   aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition:
+    --pc-sx 820ms cubic-bezier(0.34, 1.2, 0.4, 1),
+    --pc-sy 820ms cubic-bezier(0.34, 1.2, 0.4, 1),
+    opacity 300ms ease 140ms,
+    transform 400ms cubic-bezier(0.16, 1, 0.3, 1) 140ms;
+  filter: drop-shadow(0 26px 24px rgba(0, 0, 0, 0.34));
+}
+
+.lensFocused {
+  opacity: 1;
   transform: translate(-50%, -50%);
   transition:
     --pc-sx 820ms cubic-bezier(0.34, 1.2, 0.4, 1),
     --pc-sy 820ms cubic-bezier(0.34, 1.2, 0.4, 1),
-    transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
-  filter: drop-shadow(0 22px 22px rgba(25, 45, 30, 0.32));
+    opacity 220ms ease,
+    transform 520ms cubic-bezier(0.34, 1.4, 0.5, 1);
 }
 
-.lensFocused {
-  transform: translate(-50%, -50%) scale(1.08);
+/* first appearance after being hidden: appear in place instead of gliding in */
+.lensSnap {
+  transition:
+    opacity 220ms ease,
+    transform 520ms cubic-bezier(0.34, 1.4, 0.5, 1);
 }
 
 .lensView {
@@ -561,15 +516,16 @@ export default function ProductCallouts({
   inset: 0;
   border-radius: 50%;
   overflow: hidden;
-  background: #d6e2cc;
+  background: #0a1118;
+  filter: saturate(1.1) brightness(1.05);
 }
 
 .lensPhoto {
   position: absolute;
-  inset-inline-start: calc(50% - var(--pc-sx) * var(--pc-k));
-  inset-block-start: calc(50% - var(--pc-sy) * var(--pc-k) * 1.25);
-  inline-size: calc(var(--pc-k) * 100%);
-  block-size: calc(var(--pc-k) * 125%);
+  inset-inline-start: calc(50% - var(--pc-sx) * var(--pc-z) / 0.34);
+  inset-block-start: calc(50% - var(--pc-sy) * var(--pc-z) / 0.34 * 0.622);
+  inline-size: calc(var(--pc-z) / 0.34 * 100%);
+  block-size: calc(var(--pc-z) / 0.34 * 62.2%);
   max-inline-size: none;
   object-fit: cover;
   user-select: none;
@@ -580,14 +536,15 @@ export default function ProductCallouts({
   inset: 0;
   border-radius: 50%;
   background:
-    radial-gradient(30% 18% at 33% 20%, color-mix(in srgb, #ffffff 80%, transparent), transparent 72%),
-    radial-gradient(circle at 50% 50%, transparent 60%, color-mix(in srgb, #1c3020 18%, transparent) 86%, color-mix(in srgb, #ffffff 55%, transparent) 98%);
+    radial-gradient(22% 11% at 34% 14%, color-mix(in srgb, #ffffff 95%, transparent), transparent 75%),
+    radial-gradient(7% 5% at 70% 84%, color-mix(in srgb, #ffffff 75%, transparent), transparent 80%),
+    radial-gradient(circle at 50% 50%, transparent 52%, color-mix(in srgb, #f4f7f1 22%, transparent) 76%, color-mix(in srgb, #f4f7f1 62%, transparent) 92%, color-mix(in srgb, #ffffff 88%, transparent) 100%),
+    linear-gradient(155deg, color-mix(in srgb, #ffffff 16%, transparent) 0%, transparent 34%, transparent 70%, color-mix(in srgb, #ffffff 22%, transparent) 100%);
   box-shadow:
-    0 0 0 1px color-mix(in srgb, #1c3020 30%, transparent),
-    inset 0 0 0 2px color-mix(in srgb, #ffffff 92%, transparent),
-    inset 0 0 0 5px color-mix(in srgb, #eef4e6 38%, transparent),
-    inset -12px -16px 28px color-mix(in srgb, #ffffff 42%, transparent),
-    inset 10px 14px 26px color-mix(in srgb, #1c3020 30%, transparent);
+    inset 0 0 0 1px color-mix(in srgb, #ffffff 70%, transparent),
+    inset 0 0 22px color-mix(in srgb, #ffffff 55%, transparent),
+    inset 16px 20px 28px -10px color-mix(in srgb, #0a1118 38%, transparent),
+    inset -10px -14px 26px -6px color-mix(in srgb, #ffffff 60%, transparent);
 }
 
 .lensMark {
@@ -602,8 +559,8 @@ export default function ProductCallouts({
   margin-block-start: -13px;
   border-radius: 50%;
   background: #ffffff;
-  color: #16241a;
-  box-shadow: 0 4px 12px -2px rgba(25, 45, 30, 0.45);
+  color: #0a1118;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
 }
 
 /* callouts */
@@ -620,17 +577,19 @@ export default function ProductCallouts({
 
 .columnStart {
   grid-area: start;
-  margin-block-start: 28px;
-  border-block-start: 1px solid color-mix(in srgb, #16241a 12%, transparent);
+  margin-block-start: 8px;
+  padding-inline: 20px;
+  border-block-start: 1px solid color-mix(in srgb, #ffffff 16%, transparent);
 }
 
 .columnEnd {
   grid-area: end;
+  padding-inline: 20px;
 }
 
 .item {
   display: block;
-  border-block-end: 1px solid color-mix(in srgb, #16241a 12%, transparent);
+  border-block-end: 1px solid color-mix(in srgb, #ffffff 16%, transparent);
 }
 
 .callout {
@@ -675,8 +634,8 @@ export default function ProductCallouts({
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: #ffffff;
-  background: #16241a;
+  color: #0a1118;
+  background: #ffffff;
   transition:
     transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
     background-color 320ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -684,6 +643,7 @@ export default function ProductCallouts({
 
 .markerActive {
   transform: scale(1.12);
+  color: var(--accent-text);
   background: var(--accent);
 }
 
@@ -701,16 +661,19 @@ export default function ProductCallouts({
 .label {
   max-inline-size: 100%;
   box-sizing: border-box;
-  padding-block: 5px;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 26px;
+  padding-block: 1px 0;
   padding-inline: 14px;
-  border: 1px solid color-mix(in srgb, #16241a 55%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 65%, transparent);
   border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: #16241a;
+  color: #ffffff;
   overflow-wrap: anywhere;
   transition:
     color 320ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -719,16 +682,17 @@ export default function ProductCallouts({
 }
 
 .labelActive {
-  color: #16241a;
-  border-color: #16241a;
-  background: #def993;
+  color: var(--accent-text);
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
 .text {
-  font-size: 17px;
+  font-size: 13px;
   font-weight: 300;
-  line-height: 1.45;
-  color: #666664;
+  line-height: 1.5;
+  color: #ffffff;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35);
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
@@ -753,7 +717,7 @@ export default function ProductCallouts({
 
 .line {
   fill: none;
-  stroke: #16241a;
+  stroke: #ffffff;
   stroke-width: 1;
   stroke-linejoin: miter;
   stroke-dasharray: 1;
@@ -761,19 +725,17 @@ export default function ProductCallouts({
   transition: stroke-width 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.ring {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+
 .lineActive {
   stroke-width: 1.75;
 }
 
 /* entrance: light → product rises and pulls focus → anchors → lines → facts → lens lands */
-.backdropShown {
-  animation: fade 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.keylightShown {
-  animation: light 1400ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
 .productShown {
   animation: push 1700ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
 }
@@ -786,14 +748,13 @@ export default function ProductCallouts({
   animation: focus 1600ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
 }
 
-.castShown {
+ {
   animation: fade 1200ms cubic-bezier(0.16, 1, 0.3, 1) 400ms both;
 }
 
 .copyHidden,
 .markerHidden,
-.anchorHidden,
-.lensHidden {
+.anchorHidden {
   opacity: 0;
 }
 
@@ -826,24 +787,9 @@ export default function ProductCallouts({
   animation-delay: calc(1540ms + var(--i) * 130ms);
 }
 
-.lensShown {
-  animation: land 1100ms cubic-bezier(0.16, 1, 0.3, 1) 1900ms both;
-}
-
-@keyframes light {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @keyframes push {
   from {
-    transform: scale(0.94) translateY(20px);
+    transform: scale(1.05);
   }
   to {
     transform: none;
@@ -852,10 +798,10 @@ export default function ProductCallouts({
 
 @keyframes wipe {
   from {
-    clip-path: inset(100% 0 0 0 round 10px);
+    clip-path: inset(100% 0 0 0);
   }
   to {
-    clip-path: inset(0 0 0 0 round 10px);
+    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -876,24 +822,6 @@ export default function ProductCallouts({
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes land {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -70%) scale(0.5);
-  }
-  55% {
-    opacity: 1;
-    transform: translate(-50%, -48%) scale(1.04, 0.96);
-  }
-  78% {
-    transform: translate(-50%, -51%) scale(0.98, 1.02);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%);
   }
 }
 
@@ -943,39 +871,65 @@ export default function ProductCallouts({
   }
 }
 
-@container (min-width: 760px) {
-  .root {
-    padding-block: 36px;
-    padding-inline: 56px;
+@container (min-width: 900px) {
+  .figure {
+    position: relative;
+    aspect-ratio: 2000 / 1244;
   }
 
   .stage {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 1.3fr) minmax(0, 1fr);
-    grid-template-areas: 'start product end';
-    column-gap: 72px;
-    align-items: center;
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding-block-end: 0;
+  }
+
+  .lens {
+    inline-size: 18%;
+  }
+
+  .lensPhoto {
+    inset-inline-start: calc(50% - var(--pc-sx) * var(--pc-z) / 0.18);
+    inset-block-start: calc(50% - var(--pc-sy) * var(--pc-z) / 0.18 * 0.622);
+    inline-size: calc(var(--pc-z) / 0.18 * 100%);
+    block-size: calc(var(--pc-z) / 0.18 * 62.2%);
   }
 
   .product {
-    inline-size: 100%;
-    max-inline-size: 440px;
-    align-self: center;
+    position: absolute;
+    inset: 0;
+  }
+
+  .frame {
+    block-size: 100%;
+    aspect-ratio: auto;
+  }
+
+  .vignette {
+    background:
+      linear-gradient(90deg, color-mix(in srgb, #0a1118 62%, transparent) 0%, transparent 30%),
+      linear-gradient(270deg, color-mix(in srgb, #0a1118 62%, transparent) 0%, transparent 30%);
   }
 
   .columnStart,
   .columnEnd {
-    align-self: stretch;
+    position: absolute;
+    inset-block: 0;
+    inline-size: 17.5%;
+    padding-inline: 0;
     align-content: space-between;
-    row-gap: 28px;
+    row-gap: 16px;
+    margin: 0;
   }
 
   .columnStart {
-    margin-block-start: 0;
-    padding-block: 6% 22%;
+    inset-inline-start: 3.5%;
+    padding-block: 9% 11%;
   }
 
   .columnEnd {
-    padding-block: 22% 6%;
+    inset-inline-end: 3.5%;
+    padding-block: 16% 8%;
   }
 
   .item,
@@ -989,7 +943,8 @@ export default function ProductCallouts({
   }
 
   .marker,
-  .anchorNum {
+  .anchorNum,
+  .lensMark {
     display: none;
   }
 
@@ -1001,8 +956,8 @@ export default function ProductCallouts({
     margin-block-start: -6px;
     background: transparent;
     box-shadow:
-      inset 0 0 0 1px #16241a,
-      0 0 0 1px color-mix(in srgb, #ffffff 45%, transparent);
+      inset 0 0 0 1px #ffffff,
+      0 0 0 1px color-mix(in srgb, #0a1118 35%, transparent);
   }
 
   .anchorActive {
@@ -1012,7 +967,7 @@ export default function ProductCallouts({
   .pin {
     display: block;
     position: absolute;
-    inset-block-start: 21px;
+    inset-block-start: 17px;
     inset-inline-start: -18px;
     inline-size: 1px;
     block-size: 1px;
@@ -1023,18 +978,9 @@ export default function ProductCallouts({
     inset-inline-end: -18px;
   }
 
-  .calloutStart {
-    text-align: end;
-  }
-
-  .copyStart {
-    justify-items: end;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo,
-  .shade,
   .lens,
   .anchor,
   .marker,
@@ -1042,33 +988,20 @@ export default function ProductCallouts({
     transition: opacity 200ms ease;
   }
 
-  .photoFocused {
-    transform: scale(1.02);
-  }
-
-  .lensFocused {
-    transform: translate(-50%, -50%);
-  }
-
-  .keylightShown,
-  .backdropShown,
-  .productShown,
+    .productShown,
   .frameShown,
   .focusPullShown,
-  .castShown,
   .anchorShown,
   .rippleShown,
   .lineShown,
   .markerShown,
-  .copyShown,
-  .lensShown {
+  .copyShown {
     animation: none;
   }
 
   .copyHidden,
   .markerHidden,
-  .anchorHidden,
-    .lensHidden {
+  .anchorHidden {
     opacity: 1;
   }
 

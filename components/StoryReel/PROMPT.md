@@ -481,8 +481,8 @@ export default function StoryReel({
 ```css
 .root {
   --accent: #ff6f5e;
-  --sr-font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --sr-radius: 24px;
+  --font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --radius: 24px;
 
   position: relative;
   isolation: isolate;
@@ -496,7 +496,7 @@ export default function StoryReel({
   padding-inline: 20px;
   background: linear-gradient(180deg, #1a1d22 0%, #0f1114 100%);
   color: #f3efe6;
-  font-family: var(--sr-font);
+  font-family: var(--font);
 }
 
 .root::before {
@@ -570,7 +570,7 @@ export default function StoryReel({
   flex-direction: column;
   gap: 12px;
   padding: 14px;
-  border-radius: var(--sr-radius);
+  border-radius: var(--radius);
   background:
     radial-gradient(120% 60% at 50% -10%, #272b31 0%, transparent 60%),
     linear-gradient(180deg, #1d2026 0%, #181b20 100%);
@@ -588,7 +588,6 @@ export default function StoryReel({
 }
 
 .seg {
-  --p: 0;
   position: relative;
   flex: 1 1 0;
   block-size: 4px;
@@ -604,11 +603,11 @@ export default function StoryReel({
   border-radius: inherit;
   background: var(--accent);
   transform-origin: 0 50%;
-  transform: scaleX(var(--p));
+  transform: scaleX(var(--p, 0));
 }
 
-.segDone {
-  --p: 1;
+.segDone .segFill {
+  transform: scaleX(1);
 }
 
 .segActive .segFill {

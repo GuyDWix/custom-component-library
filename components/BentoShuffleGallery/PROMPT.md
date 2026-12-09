@@ -762,9 +762,7 @@ export default function BentoShuffleGallery({
 
 ```css
 .root {
-  --bs-radius: 22px;
-  --bs-gap: 14px;
-  --bs-font-ui:
+  --font-ui:
     "Bricolage Grotesque", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
 
   position: relative;
@@ -775,7 +773,7 @@ export default function BentoShuffleGallery({
   padding-block: 0;
   padding-inline: 0;
   color: #232634;
-  font-family: var(--bs-font-ui);
+  font-family: var(--font-ui);
 }
 
 .root::selection {
@@ -803,15 +801,11 @@ export default function BentoShuffleGallery({
 .stage:focus-visible {
   outline: 2px solid #4a55c9;
   outline-offset: 8px;
-  border-radius: var(--bs-radius);
+  border-radius: var(--bs-radius, 22px);
 }
 
 /* soft-UI: tiles are raised from the surface by a paired light/dark shadow; a tile in flight lifts further */
 .tile {
-  --bs-sx: 0;
-  --bs-sy: 0;
-  --bs-lf: 0;
-
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
@@ -820,7 +814,7 @@ export default function BentoShuffleGallery({
   padding: 0;
   border: 0;
   overflow: clip;
-  border-radius: var(--bs-radius);
+  border-radius: var(--bs-radius, 22px);
   background: #d9dde6;
   cursor: pointer;
   transform-origin: 50% 50%;
@@ -829,7 +823,7 @@ export default function BentoShuffleGallery({
   box-shadow:
     -6px -6px 14px rgba(255, 255, 255, 0.95),
     7px 8px 16px rgba(139, 148, 170, 0.5),
-    0 calc(var(--bs-lf) * 20px) calc(var(--bs-lf) * 34px) calc(var(--bs-lf) * -10px) rgba(35, 38, 52, calc(var(--bs-lf) * 0.3));
+    0 calc(var(--bs-lf, 0) * 20px) calc(var(--bs-lf, 0) * 34px) calc(var(--bs-lf, 0) * -10px) rgba(35, 38, 52, calc(var(--bs-lf, 0) * 0.3));
 }
 
 .tile:focus-visible {
@@ -950,7 +944,7 @@ export default function BentoShuffleGallery({
   overflow: auto;
   transform: translateY(-100%);
   padding: 16px 18px 16px 18px;
-  border-radius: max(calc(var(--bs-radius) - 6px), 6px);
+  border-radius: max(calc(var(--bs-radius, 22px) - 6px), 6px);
   background: rgba(22, 24, 34, 0.74);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
