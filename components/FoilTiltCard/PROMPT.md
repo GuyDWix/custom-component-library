@@ -278,9 +278,9 @@ export default function FoilTiltCard({
 
 ```css
 .root {
-  --font-display: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-display: 'Inter';
+  --font-ui: 'Inter';
+  --font-mono: 'IBM Plex Mono';
 
   position: relative;
   isolation: isolate;
@@ -296,7 +296,7 @@ export default function FoilTiltCard({
   border-radius: 32px;
   background: linear-gradient(180deg, #f1eef2 0%, color-mix(in srgb, #f1eef2 80%, #b69cff) 100%);
   color: #1d1b26;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .root::before {
@@ -464,7 +464,7 @@ export default function FoilTiltCard({
   justify-content: space-between;
   gap: 12px;
   padding-inline: 2px;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 10.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -535,7 +535,7 @@ export default function FoilTiltCard({
   display: grid;
   place-items: center;
   block-size: 100%;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 46cqi;
   font-weight: 700;
   line-height: 1;
@@ -614,7 +614,7 @@ export default function FoilTiltCard({
 
 .title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: clamp(22px, 8.6cqi, 32px);
   font-weight: 700;
   line-height: 1.02;
@@ -648,7 +648,7 @@ export default function FoilTiltCard({
 }
 
 .detailLabel {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 9.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;

@@ -325,7 +325,7 @@ export default function MarkerHighlightHeadline({
 ```css
 .root {
   --accent: #d4ff1a;
-  --font: 'Helvetica Neue', Helvetica, Arial, 'Inter', sans-serif;
+  --font: 'Inter';
 
   position: relative;
   isolation: isolate;
@@ -350,7 +350,7 @@ export default function MarkerHighlightHeadline({
 .kicker,
 .caption {
   margin: 0;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -375,7 +375,7 @@ export default function MarkerHighlightHeadline({
   margin-inline-start: clamp(4px, 0.9cqi, 12px);
   border: clamp(1.5px, 0.2cqi, 3px) solid currentColor;
   border-radius: 50%;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: clamp(12px, 2.07cqi, 29px);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -460,7 +460,7 @@ export default function MarkerHighlightHeadline({
   z-index: 1;
   display: block;
   margin: 0;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: clamp(32px, 8.4cqi, 120px);
   font-weight: 500;
   line-height: 0.98;

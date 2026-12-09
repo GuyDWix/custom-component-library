@@ -1157,8 +1157,8 @@ export default function WorldConnectionsMap({
 
 .root {
   --accent: #f3f0ea;
-  --font: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
-  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --font: 'Wix Madefor Display';
+  --mono: 'JetBrains Mono';
 
   position: relative;
   isolation: isolate;
@@ -1171,7 +1171,7 @@ export default function WorldConnectionsMap({
   border: 1px solid rgba(255, 252, 245, 0.1);
   box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.05), 0 46px 90px -52px rgba(0, 0, 0, 0.7);
   color: #f1eee8;
-  font-family: var(--font);
+  font-family: var(--font), 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1495,7 +1495,7 @@ export default function WorldConnectionsMap({
 
 .hudCoords {
   margin: 0;
-  font-family: var(--mono);
+  font-family: var(--mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.05em;
@@ -1548,7 +1548,7 @@ export default function WorldConnectionsMap({
 
 .hudRouteKm {
   margin-inline-start: auto;
-  font-family: var(--mono);
+  font-family: var(--mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.03em;

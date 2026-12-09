@@ -481,7 +481,7 @@ export default function StoryReel({
 ```css
 .root {
   --accent: #ff6f5e;
-  --font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Inter';
   --radius: 24px;
 
   position: relative;
@@ -496,7 +496,7 @@ export default function StoryReel({
   padding-inline: 20px;
   background: linear-gradient(180deg, #1a1d22 0%, #0f1114 100%);
   color: #f3efe6;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .root::before {

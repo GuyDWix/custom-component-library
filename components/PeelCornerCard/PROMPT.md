@@ -729,7 +729,7 @@ export default function PeelCornerCard({
 .root {
   --radius: 20px;
   --peel: #e6b85c;
-  --font: 'Archivo', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Archivo';
 
   position: relative;
   isolation: isolate;
@@ -740,7 +740,7 @@ export default function PeelCornerCard({
   border-radius: var(--radius);
   background: #1b1510;
   color: #2a1d10;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .root ::selection {

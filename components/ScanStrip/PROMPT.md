@@ -602,8 +602,8 @@ export default function ScanStrip({
 ```css
 .root {
   --accent: #ffffff;
-  --font-display: 'Bricolage Grotesque', 'Helvetica Neue', Arial, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-display: 'Bricolage Grotesque';
+  --font-mono: 'IBM Plex Mono';
 
   position: relative;
   box-sizing: border-box;
@@ -670,7 +670,7 @@ export default function ScanStrip({
 .photo {
   background: #262a22;
   color: #c9cdbf;
-  font: 400 12px/1.3 var(--font-mono);
+  font: 400 12px/1.3 var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   clip-path: inset(0 0 0 var(--cut-r, 0%));
   box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
 }
@@ -705,7 +705,7 @@ export default function ScanStrip({
   align-items: flex-end;
   box-sizing: border-box;
   padding: 22px 20px;
-  font: 600 clamp(20px, 7.5cqi, 26px) / 1.08 var(--font-display);
+  font: 600 clamp(20px, 7.5cqi, 26px) / 1.08 var(--font-display), 'Helvetica Neue', Arial, system-ui, sans-serif;
   color: rgb(255 255 255 / 0.78);
   overflow-wrap: break-word;
   background-color: #2b3027;
@@ -731,7 +731,7 @@ export default function ScanStrip({
   position: absolute;
   inset-block-start: 14px;
   inset-inline-start: 14px;
-  font: 400 12px/1 var(--font-mono);
+  font: 400 12px/1 var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   letter-spacing: 0.08em;
   color: #fff;
   padding: 6px 8px;
@@ -751,7 +751,7 @@ export default function ScanStrip({
 
 .twinIdx {
   margin: 0;
-  font: 400 12px/1 var(--font-mono);
+  font: 400 12px/1 var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   letter-spacing: 0.12em;
   color: #4d5448;
 }
@@ -759,7 +759,7 @@ export default function ScanStrip({
 .twinTitle {
   margin: 0 0 6px;
   padding-inline-end: 28px;
-  font: 600 clamp(20px, 7.5cqi, 26px) / 1.08 var(--font-display);
+  font: 600 clamp(20px, 7.5cqi, 26px) / 1.08 var(--font-display), 'Helvetica Neue', Arial, system-ui, sans-serif;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
@@ -779,7 +779,7 @@ export default function ScanStrip({
   align-items: baseline;
   padding-block: 8px;
   border-block-end: 1px solid color-mix(in srgb, #161a14 28%, transparent);
-  font: 400 13px/1.3 var(--font-mono);
+  font: 400 13px/1.3 var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   overflow-wrap: anywhere;
 }
 
@@ -879,7 +879,7 @@ export default function ScanStrip({
 .reduced .photo {
   background: #262a22;
   color: #c9cdbf;
-  font: 400 12px/1.3 var(--font-mono);
+  font: 400 12px/1.3 var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   clip-path: none;
 }
 

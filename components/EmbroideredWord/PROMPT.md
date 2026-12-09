@@ -1317,7 +1317,7 @@ export default function EmbroideredWord({
 
 ```css
 .root {
-  --font: 'Sacramento', cursive;
+  --font: 'Sacramento';
   --radius: 18px;
 
   position: relative;
@@ -1374,7 +1374,7 @@ export default function EmbroideredWord({
   place-items: center;
   min-block-size: 220px;
   padding: 48px 24px;
-  font-family: var(--font);
+  font-family: var(--font), cursive;
   font-weight: 400;
   font-size: 64px;
   line-height: 1.1;

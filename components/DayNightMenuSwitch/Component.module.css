@@ -1,8 +1,8 @@
 /* Golden hour to candlelight: apricot and cream day, aubergine and amber evening, one sky that swaps the menu. */
 
 .root {
-  --font-display: 'Bricolage Grotesque', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-ui: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque';
+  --font-ui: 'Instrument Sans';
   --radius: 28px;
 
   position: relative;
@@ -15,7 +15,7 @@
   border-radius: var(--radius);
   background: #fff1de;
   color: color-mix(in srgb, #2a1234 88%, #000);
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -482,7 +482,7 @@
   border-radius: 999px;
   background: transparent;
   color: color-mix(in srgb, #2a1234 88%, #000);
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 19px;
   font-weight: 700;
   line-height: 1.15;
@@ -551,7 +551,7 @@
 .word {
   margin: 0;
   min-inline-size: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: calc(var(--dn-fit, 1) * clamp(40px, 13cqw, 64px));
   font-weight: 700;
   line-height: 0.96;
@@ -667,7 +667,7 @@
   grid-column: 1;
   margin: 0;
   min-inline-size: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
@@ -683,7 +683,7 @@
   grid-column: 2;
   grid-row: 1;
   color: color-mix(in srgb, #2a1234 88%, #000);
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 23px;
   font-weight: 700;
   line-height: 1.2;

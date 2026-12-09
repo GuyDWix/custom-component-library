@@ -502,7 +502,7 @@ export default function LazySusanMenu({
 
 ```css
 .root {
-  --font-display: 'Gloock', 'Iowan Old Style', Georgia, serif;
+  --font-display: 'Gloock';
 
   position: relative;
   isolation: isolate;
@@ -518,7 +518,7 @@ export default function LazySusanMenu({
   border-radius: 28px;
   background: radial-gradient(150% 110% at 50% 42%, #0c1012 0%, #050708 100%);
   color: #f4efe4;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Iowan Old Style', Georgia, serif;
 }
 
 .root::before {
@@ -788,7 +788,7 @@ export default function LazySusanMenu({
   inset: 0;
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Iowan Old Style', Georgia, serif;
   font-size: calc(var(--ls-plate, 26) * 0.42 * 1cqw);
   color: #8d7a52;
   user-select: none;
@@ -883,7 +883,7 @@ export default function LazySusanMenu({
 
 .dishName {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Iowan Old Style', Georgia, serif;
   font-size: max(19px, calc(clamp(24px, 4.4cqi, 40px) * var(--ls-name-scale, 1)));
   font-weight: 400;
   line-height: 1.1;
@@ -916,7 +916,7 @@ export default function LazySusanMenu({
 }
 
 .price {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Iowan Old Style', Georgia, serif;
   font-size: 19px;
   line-height: 1.2;
   letter-spacing: 0.08em;

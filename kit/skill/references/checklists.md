@@ -57,7 +57,7 @@ Run these as written. Replace `<Name>` with your component. Tick items with evid
 - [ ] Palette differs from neighbours; light/dark fits the use scene.
 
 **Misses**
-- [ ] Every font family is in `wix-fonts.md`, nothing is loaded in the component, and `preview.tsx` imports its `@fontsource` package (the script checks for `@font-face`).
+- [ ] Every font variable holds one family from `wix-fonts.md` (no comma; fallbacks at the usage), nothing is loaded in the component, and `preview.tsx` imports its `@fontsource` package (the script checks for `@font-face`).
 - [ ] Paste-safe contract (SKILL.md) holds: no dependencies, every prop a setting with a default, all visible text from props.
 - [ ] Every remote URL returns 200; every image slot has a CSS fallback; the 375 capture shows images.
 - [ ] No truncation, ellipsis, clipped chips/tabs, overlapping labels or mid-word breaks at 1280, 375 and `?worst=1`, full height checked; the worst case does not cover the hero.

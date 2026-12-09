@@ -608,7 +608,7 @@ export default function MosaicDissolveSlides({
 
 ```css
 .root {
-  --font: 'Space Grotesk', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Space Grotesk';
 
   position: relative;
   container-type: inline-size;
@@ -617,7 +617,7 @@ export default function MosaicDissolveSlides({
   overflow: clip;
   background: #0c0d0f;
   color: #ecebe6;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-weight: 500;
   font-synthesis: none;
   font-variant-numeric: tabular-nums;

@@ -498,8 +498,8 @@ export default function IndexTabTeamCard({
 ```css
 .root {
   --radius: 7px;
-  --font-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --font-type: 'IBM Plex Mono', 'Courier New', Courier, monospace;
+  --font-display: 'Archivo';
+  --font-type: 'IBM Plex Mono';
 
   position: relative;
   isolation: isolate;
@@ -510,7 +510,7 @@ export default function IndexTabTeamCard({
   border-radius: 28px;
   background: linear-gradient(165deg, color-mix(in srgb, #d2d7cb 84%, #fff) 0%, #d2d7cb 46%, #bcc3b4 100%);
   color: #2b281f;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
 }
 
 .light,
@@ -616,7 +616,7 @@ export default function IndexTabTeamCard({
   border-radius: 12px 12px 0 0;
   background: #5f6b34;
   color: #f7f1d6;
-  font-family: var(--font-type);
+  font-family: var(--font-type), 'Courier New', Courier, monospace;
   font-size: 15px;
   line-height: 1;
   letter-spacing: 0.09em;
@@ -841,7 +841,7 @@ export default function IndexTabTeamCard({
 
 .name {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
   font-size: clamp(28px, 8.4cqi, 40px);
   font-weight: 800;
   line-height: 1;
@@ -875,7 +875,7 @@ export default function IndexTabTeamCard({
 }
 
 .roleLabel {
-  font-family: var(--font-type);
+  font-family: var(--font-type), 'Courier New', Courier, monospace;
   font-size: 13px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -884,7 +884,7 @@ export default function IndexTabTeamCard({
 
 .roleValue {
   min-inline-size: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.005em;
@@ -923,7 +923,7 @@ export default function IndexTabTeamCard({
 
 .bioText {
   margin: 0;
-  font-family: var(--font-type);
+  font-family: var(--font-type), 'Courier New', Courier, monospace;
   font-size: 14.5px;
   line-height: 28px;
   letter-spacing: 0.01em;
@@ -977,7 +977,7 @@ export default function IndexTabTeamCard({
   inline-size: 100%;
   block-size: 100%;
   background: color-mix(in srgb, #5f6b34 30%, #f6f2e7);
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
   font-size: 56px;
   font-weight: 800;
   color: color-mix(in srgb, #5f6b34 78%, #000);
@@ -1038,7 +1038,7 @@ export default function IndexTabTeamCard({
 }
 
 .stampRing {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
   font-size: 20px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -1046,7 +1046,7 @@ export default function IndexTabTeamCard({
 }
 
 .stampNumeral {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
   font-size: 56px;
   font-weight: 800;
   letter-spacing: -0.04em;

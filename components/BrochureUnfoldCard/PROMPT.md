@@ -504,13 +504,13 @@ export default function BrochureUnfoldCard({
 
 ```css
 .root {
-  --bc-font: 'Epilogue', 'Helvetica Neue', Arial, sans-serif;
+  --bc-font: 'Epilogue';
   container-type: inline-size;
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
   overflow: hidden;
-  font-family: var(--bc-font);
+  font-family: var(--bc-font), 'Helvetica Neue', Arial, sans-serif;
   color: #2f3b17;
   background-color: #161b0e;
   background-image: radial-gradient(70% 80% at 50% 38%, rgba(255, 255, 255, 0.22) 0%, transparent 100%);

@@ -274,14 +274,14 @@ export default function CurtainRevealCard({
 
 ```css
 .root {
-  --cv-font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --cv-font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --cv-font-display: 'Fraunces';
+  --cv-font-ui: 'Inter';
 
   display: block;
   box-sizing: border-box;
   inline-size: 100%;
   color: #f4ece4;
-  font-family: var(--cv-font-ui);
+  font-family: var(--cv-font-ui), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   container-type: inline-size;
 }
 
@@ -367,7 +367,7 @@ export default function CurtainRevealCard({
 }
 
 .stageMonogram {
-  font-family: var(--cv-font-display);
+  font-family: var(--cv-font-display), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   font-size: clamp(120px, 40cqi, 420px);
   font-weight: 500;
   line-height: 1;
@@ -610,7 +610,7 @@ export default function CurtainRevealCard({
   line-clamp: 2;
   overflow: hidden;
   min-inline-size: 0;
-  font-family: var(--cv-font-display);
+  font-family: var(--cv-font-display), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   font-size: clamp(28px, 4cqi, 44px);
   font-weight: 400;
   line-height: 1.05;
@@ -655,7 +655,7 @@ export default function CurtainRevealCard({
 
 .inclusionNo {
   flex: none;
-  font-family: var(--cv-font-display);
+  font-family: var(--cv-font-display), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   font-size: 12px;
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
@@ -716,7 +716,7 @@ export default function CurtainRevealCard({
   line-clamp: 4;
   overflow: hidden;
   margin: 0;
-  font-family: var(--cv-font-display);
+  font-family: var(--cv-font-display), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   font-size: clamp(22px, 3.4cqi, 40px);
   font-weight: 400;
   line-height: 1.12;

@@ -465,8 +465,8 @@ export default function LoupeZoomImage({
 /* Neutral print table — a handleless glass loupe with a thin ring and soft shadow */
 
 .root {
-  --font-display: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-ui: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Instrument Sans';
+  --font-ui: 'Instrument Sans';
 
   position: relative;
   isolation: isolate;
@@ -478,7 +478,7 @@ export default function LoupeZoomImage({
   border-radius: 22px;
   background: linear-gradient(180deg, #f4f3f1 0%, #eceae6 100%);
   color: #1d1d1f;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   box-shadow:
     0 0 0 1px color-mix(in srgb, #1d1d1f 10%, transparent),
     0 24px 48px -30px rgba(20, 20, 24, 0.4);
@@ -646,7 +646,7 @@ export default function LoupeZoomImage({
 
 .captionTitle {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: clamp(20px, 3.3cqi, 30px);
   font-weight: 700;
   line-height: 1.14;
@@ -677,7 +677,7 @@ export default function LoupeZoomImage({
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   color: #1d1d1f;
-  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   white-space: nowrap;
 }
 

@@ -478,8 +478,8 @@ export default function DrumRingCarousel({
 ```css
 .root {
   --accent: #8fb8ff;
-  --font-display: 'Wix Madefor Display', 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
-  --font-ui: 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font-display: 'Wix Madefor Display';
+  --font-ui: 'Nunito Sans';
   --top: 44px;
 
   position: relative;
@@ -495,7 +495,7 @@ export default function DrumRingCarousel({
   border-radius: 24px;
   background: linear-gradient(180deg, #0a0e1a 0%, color-mix(in srgb, #0a0e1a 72%, #000) 100%);
   color: #e9eef7;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -766,7 +766,7 @@ export default function DrumRingCarousel({
 
 .caption {
   max-inline-size: 100%;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   font-size: 26px;
   font-weight: 400;
   line-height: 1.2;
@@ -852,7 +852,7 @@ export default function DrumRingCarousel({
 .slideCaption {
   position: relative;
   z-index: 1;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   font-size: 17px;
   line-height: 1.3;
   letter-spacing: -0.005em;
@@ -919,7 +919,7 @@ export default function DrumRingCarousel({
 
 .viewerCaption {
   max-inline-size: 36ch;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   font-size: 20px;
   line-height: 1.3;
   letter-spacing: -0.005em;

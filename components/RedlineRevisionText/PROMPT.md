@@ -210,14 +210,14 @@ export default function RedlineRevisionText({
 .root {
   --accent: #ec4a1d;
   --ink: #111111;
-  --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --font-hand: 'Mansalva', 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
+  --font: 'Archivo';
+  --font-hand: 'Mansalva';
   position: relative;
   container-type: inline-size;
   inline-size: 100%;
   box-sizing: border-box;
   color: var(--ink);
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', Arial, sans-serif;
 }
 
 .sheet {
@@ -340,7 +340,7 @@ export default function RedlineRevisionText({
   align-self: start;
   max-inline-size: 100%;
   transform: translateY(calc(-100% + 0.1em)) rotate(-3deg);
-  font-family: var(--font-hand);
+  font-family: var(--font-hand), 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
   font-size: 0.86em;
   font-weight: 400;
   letter-spacing: 0;
@@ -396,7 +396,7 @@ export default function RedlineRevisionText({
   display: inline-block;
   max-inline-size: 100%;
   padding-inline: 0.1em 0.3em;
-  font-family: var(--font-hand);
+  font-family: var(--font-hand), 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
   font-size: clamp(22px, 4.2cqi, 44px);
   font-weight: 400;
   -webkit-text-stroke: 0.03em var(--accent);

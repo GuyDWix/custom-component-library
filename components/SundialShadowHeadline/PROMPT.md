@@ -594,7 +594,7 @@ export default function SundialShadowHeadline({
 .root {
   --shadow: #7dff6b;
   --sun: #7dff6b;
-  --sd-font: 'Futura', 'Futura PT', 'Jost', 'Century Gothic', Arial, sans-serif;
+  --sd-font: 'League Spartan';
 
   position: relative;
   isolation: isolate;
@@ -605,7 +605,7 @@ export default function SundialShadowHeadline({
   aspect-ratio: 16 / 9.4;
   min-block-size: 340px;
   background: #cdd0c8;
-  font-family: var(--sd-font);
+  font-family: var(--sd-font), 'Futura', 'Futura PT', 'Jost', 'Century Gothic', Arial, sans-serif;
   font-weight: 600;
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;

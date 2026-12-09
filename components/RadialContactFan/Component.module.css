@@ -14,13 +14,13 @@
 }
 
 .root {
-  --font-display: 'Bricolage Grotesque', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-ui: 'Instrument Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque';
+  --font-ui: 'Instrument Sans';
 
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   color: color-mix(in srgb, #14213f 82%, #000);
   -webkit-tap-highlight-color: transparent;
 }
@@ -90,7 +90,7 @@
 .heading {
   margin: 0;
   max-inline-size: 13em;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(1.75rem, 4.6cqi, 3.75rem);
   line-height: 1.04;
@@ -407,7 +407,7 @@
   background: #fffdf8;
   border: 1px solid rgba(20, 24, 40, 0.08);
   color: color-mix(in srgb, #14213f 82%, #000);
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 0.875rem;
   line-height: 1.2;
   font-weight: 600;

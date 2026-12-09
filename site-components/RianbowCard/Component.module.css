@@ -1,6 +1,6 @@
 .root {
-  --sd-font: 'Manrope', 'Helvetica Neue', Arial, system-ui, sans-serif;
-  --body-font: 'Manrope', 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --sd-font: 'Manrope';
+  --body-font: 'Manrope';
 
   position: relative;
   isolation: isolate;
@@ -54,7 +54,7 @@
 
 .headline {
   margin: 0;
-  font-family: var(--sd-font);
+  font-family: var(--sd-font), 'Helvetica Neue', Arial, system-ui, sans-serif;
   font-weight: 600;
   font-size: max(15px, 2.4cqw);
   line-height: 0.93;
@@ -83,7 +83,7 @@
 
 .caption {
   margin: 0;
-  font-family: var(--body-font);
+  font-family: var(--body-font), 'Helvetica Neue', Arial, system-ui, sans-serif;
   font-weight: 500;
   font-size: max(9px, 0.82cqw);
   line-height: 1.3;

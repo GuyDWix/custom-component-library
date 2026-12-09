@@ -2,11 +2,11 @@
    soft studio light, long gentle shadows. */
 
 .root {
-  --font: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font: 'Nunito Sans';
 
   position: relative;
   isolation: isolate;
-  font-family: var(--font);
+  font-family: var(--font), 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   color: #242f2d;
   background: radial-gradient(130% 100% at 50% -12%, #f7f4ec 0%, #f7f4ec 46%, #e2ded3 100%);
   padding-block: 44px 10px;

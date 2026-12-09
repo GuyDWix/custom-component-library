@@ -6,9 +6,9 @@
   --nsl-depth: #7a7a74;
   --nsl-thread: var(--nsl-lime);
   --nsl-bg: #0d0d0d;
-  --nsl-font-numeral: 'Instrument Serif', 'Didot', 'Bodoni MT', 'Georgia', 'Times New Roman', serif;
-  --nsl-font-display: 'Instrument Serif', 'Didot', 'Georgia', 'Times New Roman', serif;
-  --nsl-font-body: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --nsl-font-numeral: 'Instrument Serif';
+  --nsl-font-display: 'Instrument Serif';
+  --nsl-font-body: 'Inter';
 
   position: relative;
   isolation: isolate;
@@ -21,7 +21,7 @@
     radial-gradient(60% 45% at 92% 100%, rgb(215 240 115 / 0.1), transparent 70%),
     var(--nsl-bg);
   color: var(--nsl-ink);
-  font-family: var(--nsl-font-body);
+  font-family: var(--nsl-font-body), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-synthesis: none;
 }
 
@@ -60,7 +60,7 @@
 
 .heading {
   margin: 0;
-  font-family: var(--nsl-font-display);
+  font-family: var(--nsl-font-display), 'Didot', 'Georgia', 'Times New Roman', serif;
   font-size: clamp(32px, 4.6cqw, 58px);
   font-weight: 400;
   letter-spacing: 0.03em;
@@ -154,7 +154,7 @@
   position: relative;
   display: flex;
   justify-content: center;
-  font-family: var(--nsl-font-numeral);
+  font-family: var(--nsl-font-numeral), 'Didot', 'Bodoni MT', 'Georgia', 'Times New Roman', serif;
   font-weight: 400;
   font-size: 1em;
   line-height: 1;
@@ -319,7 +319,7 @@
 .title {
   --fit: 1;
   margin: 0;
-  font-family: var(--nsl-font-display);
+  font-family: var(--nsl-font-display), 'Didot', 'Georgia', 'Times New Roman', serif;
   font-size: calc(clamp(30px, 4.4cqw, 58px) * var(--fit));
   font-weight: 400;
   letter-spacing: 0.03em;

@@ -451,8 +451,8 @@ export default function RecordCrateBrowser({
 
 ```css
 .root {
-  --font-display: 'Montserrat', sans-serif;
-  --font-ui: 'Montserrat', sans-serif;
+  --font-display: 'Montserrat';
+  --font-ui: 'Montserrat';
 
   position: relative;
   isolation: isolate;
@@ -464,7 +464,7 @@ export default function RecordCrateBrowser({
   border-radius: 24px;
   background: linear-gradient(180deg, #241f1a 0%, #16120d 100%);
   color: #f2e8d4;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), sans-serif;
 }
 
 .root::before {
@@ -529,7 +529,7 @@ export default function RecordCrateBrowser({
 }
 
 .wallTypeInner {
-  font-family: var(--font-display);
+  font-family: var(--font-display), sans-serif;
   font-size: var(--title-size);
   font-weight: 800;
   letter-spacing: -0.035em;
@@ -810,7 +810,7 @@ export default function RecordCrateBrowser({
 
 .stickerText {
   display: block;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), sans-serif;
   font-size: clamp(12px, 1.9cqi, 14px);
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -1067,7 +1067,7 @@ export default function RecordCrateBrowser({
 
 .navTitle {
   max-inline-size: 100%;
-  font-family: var(--font-display);
+  font-family: var(--font-display), sans-serif;
   font-size: clamp(16px, 3cqi, 21px);
   font-weight: 700;
   letter-spacing: -0.015em;

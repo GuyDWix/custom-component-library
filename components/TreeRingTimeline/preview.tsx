@@ -1,3 +1,6 @@
+import '@fontsource/nunito-sans/400.css';
+import '@fontsource/nunito-sans/500.css';
+import '@fontsource/nunito-sans/600.css';
 import { useMemo } from 'react';
 import TreeRingTimeline from './Component';
 import type { RingThickness, TreeRingMilestone } from './Component';
