@@ -1,3 +1,4 @@
+import '@fontsource/inter/400.css';
 import '@fontsource/bricolage-grotesque/400.css';
 import '@fontsource/bricolage-grotesque/600.css';
 import '@fontsource/bricolage-grotesque/700.css';

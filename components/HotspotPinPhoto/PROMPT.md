@@ -347,14 +347,14 @@ export default function HotspotPinPhoto({
 
 ```css
 .root {
-  --font: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font: 'IBM Plex Mono';
 
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
   container-type: inline-size;
   color: #3e3027;
-  font-family: var(--font);
+  font-family: var(--font), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
 .root ::selection {

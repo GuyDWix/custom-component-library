@@ -314,8 +314,8 @@ export default function InlineImagePillText({
 
 ```css
 .root {
-  --ip-font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --ip-font-label: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --ip-font: 'Inter';
+  --ip-font-label: 'IBM Plex Mono';
 
   position: relative;
   isolation: isolate;
@@ -327,7 +327,7 @@ export default function InlineImagePillText({
   padding-inline: clamp(20px, 7cqi, 96px);
   background: linear-gradient(170deg, color-mix(in srgb, #e7e4ec 70%, #ffffff) 0%, #e7e4ec 55%, color-mix(in srgb, #e7e4ec 92%, #6f6987) 100%);
   color: #1d1b2c;
-  font-family: var(--ip-font);
+  font-family: var(--ip-font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   border-radius: 20px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
@@ -383,7 +383,7 @@ export default function InlineImagePillText({
   align-items: center;
   gap: 14px;
   margin: 0;
-  font-family: var(--ip-font-label);
+  font-family: var(--ip-font-label), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 14px;
   letter-spacing: 0.08em;
   color: color-mix(in srgb, #1d1b2c 68%, #e7e4ec);
@@ -478,7 +478,7 @@ export default function InlineImagePillText({
   inset-block-end: 14%;
   padding-inline: 0.9em;
   overflow: hidden;
-  font-family: var(--ip-font-label);
+  font-family: var(--ip-font-label), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: max(10px, calc(var(--ip-pill-h, 0.86em) * 0.2));
   font-weight: 500;
   line-height: 1;

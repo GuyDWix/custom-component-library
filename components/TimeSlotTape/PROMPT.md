@@ -425,7 +425,7 @@ export default function TimeSlotTape({
 ```css
 .root {
   --accent: #5ee4b4;
-  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-ui: 'Roboto';
 
   position: relative;
   isolation: isolate;
@@ -440,7 +440,7 @@ export default function TimeSlotTape({
   background: #121419;
   color: #e6e9ee;
   color-scheme: dark;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', sans-serif;
   font-variant-numeric: tabular-nums;
   accent-color: var(--accent);
   caret-color: var(--accent);

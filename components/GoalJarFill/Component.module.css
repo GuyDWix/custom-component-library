@@ -1,7 +1,7 @@
 /* Deep ink jar, electric-blue liquid with refracting ripples; the numeral lights up as the liquid reaches it. */
 .root {
-  --font: 'Google Sans', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --display: 'Space Grotesk', 'Google Sans', 'Helvetica Neue', system-ui, sans-serif;
+  --font: 'Google Sans';
+  --display: 'Space Grotesk';
 
   box-sizing: border-box;
   inline-size: 100%;
@@ -10,7 +10,7 @@
   border-radius: clamp(24px, 4cqi, 40px);
   background: #0a0e22;
   color: #f4f6ff;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .root *,
@@ -91,7 +91,7 @@
 }
 
 .numeral {
-  font-family: var(--display);
+  font-family: var(--display), 'Google Sans', 'Helvetica Neue', system-ui, sans-serif;
   font-size: min(calc(86cqw / (var(--len, 2) * 0.62 + 0.45)), 74cqh);
   font-weight: 700;
   line-height: 1;
@@ -247,7 +247,7 @@
 }
 
 .amount {
-  font-family: var(--display);
+  font-family: var(--display), 'Google Sans', 'Helvetica Neue', system-ui, sans-serif;
   font-size: clamp(1.75rem, 4.6cqi, 2.6rem);
   font-weight: 700;
   letter-spacing: -0.035em;

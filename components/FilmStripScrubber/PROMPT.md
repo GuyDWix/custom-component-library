@@ -476,8 +476,8 @@ export default function FilmStripScrubber({
 
 ```css
 .root {
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono';
+  --font: 'Inter';
 
   position: relative;
   isolation: isolate;
@@ -488,7 +488,7 @@ export default function FilmStripScrubber({
   border-radius: 26px;
   background: linear-gradient(180deg, #191c22 0%, #111318 100%);
   color: #e8ebf0;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .root::before {
@@ -604,7 +604,7 @@ export default function FilmStripScrubber({
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -741,7 +741,7 @@ export default function FilmStripScrubber({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.18em;

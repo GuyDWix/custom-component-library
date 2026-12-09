@@ -751,8 +751,8 @@ export default function ClassWeekGrid({
 /* Clean modern: white ground, flat tinted tiles with hairlines, today's column lifted. */
 
 .root {
-  --font-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
-  --font-body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque';
+  --font-body: 'Instrument Sans';
 
   position: relative;
   isolation: isolate;
@@ -761,7 +761,7 @@ export default function ClassWeekGrid({
   padding: 80px 56px 56px;
   border-radius: 32px;
   color: #2a2330;
-  font-family: var(--font-body);
+  font-family: var(--font-body), system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 16px;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
@@ -885,7 +885,7 @@ export default function ClassWeekGrid({
 }
 
 .headNum {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Instrument Sans', system-ui, sans-serif;
   font-size: 20px;
   font-weight: 600;
   line-height: 1.1;
@@ -916,7 +916,7 @@ export default function ClassWeekGrid({
 }
 
 .todayNum {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Instrument Sans', system-ui, sans-serif;
   font-size: 52px;
   font-weight: 650;
   line-height: 0.9;
@@ -1223,7 +1223,7 @@ export default function ClassWeekGrid({
 }
 
 .dockClock {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Instrument Sans', system-ui, sans-serif;
   font-size: 32px;
   font-weight: 650;
   line-height: 1;
@@ -1248,7 +1248,7 @@ export default function ClassWeekGrid({
 
 .dockName {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Instrument Sans', system-ui, sans-serif;
   font-size: 22px;
   font-weight: 620;
   line-height: 1.12;
@@ -1547,7 +1547,7 @@ export default function ClassWeekGrid({
   align-items: baseline;
   gap: 8px;
   margin: 18px 0 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Instrument Sans', system-ui, sans-serif;
   font-size: 64px;
   font-weight: 650;
   line-height: 0.95;
@@ -1561,7 +1561,7 @@ export default function ClassWeekGrid({
 
 .glassName {
   margin: 10px 0 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Instrument Sans', system-ui, sans-serif;
   font-size: 26px;
   font-weight: 620;
   line-height: 1.12;
@@ -1667,7 +1667,7 @@ export default function ClassWeekGrid({
 }
 
 .dayTabNum {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Instrument Sans', system-ui, sans-serif;
   font-size: 19px;
   font-weight: 620;
   line-height: 1.1;
@@ -1831,7 +1831,7 @@ export default function ClassWeekGrid({
 }
 
 .rowTime {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Instrument Sans', system-ui, sans-serif;
   font-size: 26px;
   font-weight: 650;
   line-height: 1;

@@ -342,8 +342,8 @@ export default function LenticularSwitch({
 
 ```css
 .root {
-  --font-display: 'Montserrat', 'Futura', 'Helvetica Neue', system-ui, sans-serif;
-  --font-ui: 'Instrument Sans', 'Helvetica Neue', system-ui, sans-serif;
+  --font-display: 'Montserrat';
+  --font-ui: 'Instrument Sans';
 
   box-sizing: border-box;
   inline-size: 100%;
@@ -351,7 +351,7 @@ export default function LenticularSwitch({
   padding: clamp(12px, 3cqi, 32px);
   background: #f5f4f1;
   color: #151515;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', system-ui, sans-serif;
   container-type: inline-size;
 }
 
@@ -469,7 +469,7 @@ export default function LenticularSwitch({
 
 .numerals {
   display: grid;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Futura', 'Helvetica Neue', system-ui, sans-serif;
   font-weight: 300;
   font-size: clamp(56px, 16cqi, 168px);
   line-height: 0.8;

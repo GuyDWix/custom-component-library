@@ -257,8 +257,8 @@ export default function ExpandInPlaceCard({
 ```css
 .root {
   --accent: #ff6a3d;
-  --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
-  --font-ui: 'Archivo', system-ui, -apple-system, sans-serif;
+  --font-display: 'Archivo';
+  --font-ui: 'Archivo';
 
   position: relative;
   isolation: isolate;
@@ -266,7 +266,7 @@ export default function ExpandInPlaceCard({
   box-sizing: border-box;
   inline-size: 100%;
   color: #f4f8fb;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), system-ui, -apple-system, sans-serif;
   scrollbar-color: color-mix(in srgb, var(--accent) 70%, transparent) transparent;
   -webkit-font-smoothing: antialiased;
 }
@@ -597,7 +597,7 @@ export default function ExpandInPlaceCard({
   margin: 0;
   padding-block-end: 0.06em;
   max-inline-size: 47%;
-  font-family: var(--font-display);
+  font-family: var(--font-display), system-ui, -apple-system, sans-serif;
   font-size: max(15px, calc(min(100cqi, max(380px, 46cqi)) * 0.065));
   font-weight: 700;
   line-height: 0.95;
@@ -912,7 +912,7 @@ export default function ExpandInPlaceCard({
   border-radius: 999px;
   background: var(--accent);
   color: #1c0f08;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), system-ui, -apple-system, sans-serif;
   font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.005em;

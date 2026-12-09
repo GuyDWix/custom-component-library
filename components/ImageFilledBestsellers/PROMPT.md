@@ -201,7 +201,7 @@ export default function ImageFilledBestsellers({
 }
 
 .root {
-  --font: 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Nunito Sans';
 
   position: relative;
   isolation: isolate;
@@ -214,7 +214,7 @@ export default function ImageFilledBestsellers({
   border-radius: 20px;
   background: #f4f3ef;
   color: #16181d;
-  font-family: var(--font);
+  font-family: var(--font), 'Avenir Next', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   box-shadow: inset 0 0 0 1px rgba(22, 24, 29, 0.14);
 }
 

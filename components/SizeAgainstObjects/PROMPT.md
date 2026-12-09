@@ -881,8 +881,8 @@ export default function SizeAgainstObjects({
 ```css
 .root {
   --accent: #f0521c;
-  --font-display: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Inter';
+  --font-ui: 'Inter';
 
   position: relative;
   isolation: isolate;
@@ -893,7 +893,7 @@ export default function SizeAgainstObjects({
   border-radius: 28px;
   background: #eef1f4;
   color: #111a26;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   box-shadow:
     inset 0 0 0 1px rgba(17, 26, 38, 0.12),
     0 1px 2px rgba(17, 26, 38, 0.05),
@@ -973,7 +973,7 @@ export default function SizeAgainstObjects({
 
 .name {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 18px;
   font-weight: 600;
   line-height: 1.3;
@@ -994,7 +994,7 @@ export default function SizeAgainstObjects({
 }
 
 .dimsValue {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: clamp(48px, 14cqi, 64px);
   font-weight: 500;
   line-height: 0.92;
@@ -1050,7 +1050,7 @@ export default function SizeAgainstObjects({
   inset-inline-start: 0;
   overflow: visible;
   pointer-events: none;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .ruler {

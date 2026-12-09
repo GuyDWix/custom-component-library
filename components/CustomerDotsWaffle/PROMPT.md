@@ -874,7 +874,7 @@ export default function CustomerDotsWaffle({
 
 .root {
   --accent: #c8ff4d;
-  --font: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'DM Sans';
 
   position: relative;
   isolation: isolate;
@@ -890,7 +890,7 @@ export default function CustomerDotsWaffle({
     0 1px 2px rgba(0, 0, 0, 0.06),
     0 18px 40px -22px rgba(0, 0, 0, 0.3);
   color: #f2f3fb;
-  font-family: var(--font);
+  font-family: var(--font), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   transition-property: --accent, color, background-color;
   transition-duration: 1ms;
   transition-behavior: allow-discrete;

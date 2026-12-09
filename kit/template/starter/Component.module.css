@@ -3,9 +3,9 @@
   --st-ink: #14161c;
   --st-muted: #5b6070;
   --st-surface: #ffffff;
-  --st-font: 'Wix Madefor Display', system-ui, sans-serif;
+  --st-font: 'Wix Madefor Display';
   container-type: inline-size;
-  font-family: var(--st-font);
+  font-family: var(--st-font), system-ui, sans-serif;
   color: var(--st-ink);
 }
 

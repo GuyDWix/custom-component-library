@@ -65,7 +65,7 @@
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-clip: cubic-bezier(0.76, 0, 0.24, 1);
 
-  --display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --display: 'Instrument Serif';
   --display-track: -0.012em;
 
   --reveal-ms: 1000ms;
@@ -101,12 +101,12 @@
 }
 
 .sheetFraunces {
-  --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --display: 'Fraunces';
   --display-track: -0.014em;
 }
 
 .sheetSans {
-  --display: 'Inter', system-ui, sans-serif;
+  --display: 'Inter';
   --display-track: -0.042em;
 }
 
@@ -164,7 +164,7 @@
   color: inherit;
   text-decoration: none;
   outline: none;
-  font-family: var(--display);
+  font-family: var(--display), 'Iowan Old Style', Georgia, serif;
   font-weight: var(--link-weight);
   font-size: clamp(20px, min(var(--link-w), var(--link-h)), var(--link-max));
   line-height: 1.04;
@@ -403,7 +403,7 @@
 .logo {
   min-inline-size: 0;
   color: inherit;
-  font-family: var(--display);
+  font-family: var(--display), 'Iowan Old Style', Georgia, serif;
   font-size: 26px;
   font-weight: 400;
   letter-spacing: var(--display-track);

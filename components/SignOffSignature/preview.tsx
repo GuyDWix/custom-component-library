@@ -1,3 +1,4 @@
+import '@fontsource/libre-baskerville/400.css';
 import { useMemo } from 'react';
 import SignOffSignature from './Component';
 import type { HandwritingStyle } from './Component';

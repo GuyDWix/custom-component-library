@@ -735,8 +735,8 @@ export default function ContactSheetGallery({
 
 .root {
   --loupe: clamp(130px, 27cqi, 225px);
-  --font-display: 'Space Grotesk', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-display: 'Space Grotesk';
+  --font-mono: 'IBM Plex Mono';
 
   position: relative;
   isolation: isolate;
@@ -746,7 +746,7 @@ export default function ContactSheetGallery({
   inline-size: 100%;
   background: transparent;
   color: #eeeeea;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   border-radius: 6px;
   box-shadow:
     inset 0 0 0 1px rgba(255, 236, 200, 0.05),
@@ -865,7 +865,7 @@ export default function ContactSheetGallery({
 
 .edgeLabel,
 .edgeNum {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 9px;
   line-height: 1;
   letter-spacing: 0.1em;
@@ -1245,7 +1245,7 @@ export default function ContactSheetGallery({
 
 .captionNum {
   flex: none;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1287,7 +1287,7 @@ export default function ContactSheetGallery({
 .counter {
   min-inline-size: 76px;
   text-align: center;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 13px;
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;

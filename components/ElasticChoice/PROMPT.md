@@ -98,7 +98,7 @@ export default function ElasticChoice({
 ```css
 .root {
   --accent: #fc51c9;
-  --font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Inter';
 
   box-sizing: border-box;
   inline-size: 100%;
@@ -108,7 +108,7 @@ export default function ElasticChoice({
   border: 0;
   border-radius: 28px;
   background: radial-gradient(120% 90% at 50% 0%, #101a3d 0%, #070b1a 62%);
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   color: #f4f6ff;
   container-type: inline-size;
 }

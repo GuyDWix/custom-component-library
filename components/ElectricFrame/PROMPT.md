@@ -155,13 +155,13 @@ function Arrow() {
 
 ```css
 .root {
-  --font: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Bricolage Grotesque';
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
   padding: 2px;
   border-radius: var(--radius, 24px);
-  font-family: var(--font);
+  font-family: var(--font), system-ui, -apple-system, 'Segoe UI', sans-serif;
   container-type: inline-size;
   background-color: #171717;
   background-image: linear-gradient(-30deg, rgba(18, 48, 72, 0.4), transparent, rgba(18, 48, 72, 0.4));
@@ -249,7 +249,7 @@ function Arrow() {
 .body {
   margin: 1rem 0 0;
   max-inline-size: 36ch;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 0.95rem;
   line-height: 1.55;
   color: #adb4c2;
