@@ -509,7 +509,7 @@ export default function MatBoardFrame({
 }
 
 .root {
-  --font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Inter';
 
   position: relative;
   isolation: isolate;
@@ -520,7 +520,7 @@ export default function MatBoardFrame({
   border-radius: 24px;
   background: linear-gradient(180deg, color-mix(in srgb, #1b2127 75%, #000) 0%, #1b2127 45%, #0d1014 100%);
   color: #f2f4f7;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   transition: --heat 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -841,7 +841,7 @@ export default function MatBoardFrame({
   margin: 0;
   padding: 6%;
   color: #15181c;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: clamp(14px, 2.4cqi, 30px);
   font-weight: 650;
   line-height: 1.08;

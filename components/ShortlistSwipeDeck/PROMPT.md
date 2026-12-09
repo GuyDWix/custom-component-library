@@ -555,8 +555,8 @@ function Arrow() {
 ```css
 .root {
   --accent: #5a1d22;
-  --sd-font-title: 'Inter', 'Helvetica Neue', Arial, sans-serif;
-  --sd-font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --sd-font-title: 'Inter';
+  --sd-font-ui: 'Inter';
 
   position: relative;
   isolation: isolate;
@@ -569,7 +569,7 @@ function Arrow() {
   border-radius: 0;
   background: #29100c;
   color: #e5e3da;
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 
@@ -587,7 +587,7 @@ function Arrow() {
 }
 
 .top {
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
@@ -787,7 +787,7 @@ function Arrow() {
   display: grid;
   place-items: center;
   block-size: 100%;
-  font-family: var(--sd-font-title);
+  font-family: var(--sd-font-title), 'Helvetica Neue', Arial, sans-serif;
   font-size: 120px;
   font-weight: 600;
   line-height: 1;
@@ -813,7 +813,7 @@ function Arrow() {
   border-radius: 0;
   background: #5a1d22;
   color: #e5e3da;
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.1;
@@ -838,7 +838,7 @@ function Arrow() {
   flex: 0 1 auto;
   min-inline-size: 0;
   margin: 0;
-  font-family: var(--sd-font-title);
+  font-family: var(--sd-font-title), 'Helvetica Neue', Arial, sans-serif;
   font-size: clamp(12px, calc((100cqi - 24px) / (var(--n, 12) * 0.53)), 64px);
   font-weight: 400;
   line-height: 1;
@@ -944,7 +944,7 @@ function Arrow() {
 
 .doneTitle {
   margin: 0;
-  font-family: var(--sd-font-title);
+  font-family: var(--sd-font-title), 'Helvetica Neue', Arial, sans-serif;
   font-size: clamp(20px, 9cqi, 32px);
   font-weight: 400;
   line-height: 1.05;
@@ -954,7 +954,7 @@ function Arrow() {
 }
 
 .restart {
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
@@ -989,7 +989,7 @@ function Arrow() {
 
 .skip,
 .keep {
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
@@ -1113,7 +1113,7 @@ function Arrow() {
   background: #d9dadd;
   box-shadow: 0 0 0 2px #fbfaf5;
   font: 500 14px/1 sans-serif;
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   animation: pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
@@ -1142,7 +1142,7 @@ function Arrow() {
 }
 
 .trayTitle {
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
@@ -1153,7 +1153,7 @@ function Arrow() {
 }
 
 .badge {
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
@@ -1195,7 +1195,7 @@ function Arrow() {
 }
 
 .trayEmpty {
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
@@ -1270,11 +1270,11 @@ function Arrow() {
   border-radius: 0;
   background: #d9dadd;
   font: 500 16px/1 sans-serif;
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .rowTitle {
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
@@ -1309,7 +1309,7 @@ function Arrow() {
 }
 
 .enquire {
-  font-family: var(--sd-font-ui);
+  font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.3;
@@ -1385,7 +1385,7 @@ function Arrow() {
   }
 
   .top {
-    font-family: var(--sd-font-ui);
+    font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
     font-size: 13px;
     font-weight: 500;
     line-height: 1.3;
@@ -1442,7 +1442,7 @@ function Arrow() {
   }
 
   .trayTitle {
-    font-family: var(--sd-font-ui);
+    font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
     font-size: 13px;
     font-weight: 500;
     line-height: 1.3;
@@ -1451,7 +1451,7 @@ function Arrow() {
   }
 
   .badge {
-    font-family: var(--sd-font-ui);
+    font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
     font-size: 13px;
     font-weight: 500;
     line-height: 1.3;
@@ -1495,7 +1495,7 @@ function Arrow() {
   }
 
   .trayEmpty {
-    font-family: var(--sd-font-ui);
+    font-family: var(--sd-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
     font-size: 13px;
     font-weight: 500;
     line-height: 1.3;

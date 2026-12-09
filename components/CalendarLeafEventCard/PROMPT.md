@@ -465,9 +465,9 @@ export default function CalendarLeafEventCard({
 
 .root {
   --accent: #ff5a36;
-  --font-numeral: 'Oswald', 'Arial Narrow', sans-serif;
-  --font-display: 'Oswald', 'Arial Narrow', sans-serif;
-  --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-numeral: 'Oswald';
+  --font-display: 'Oswald';
+  --font-ui: 'Inter';
 
   container-type: inline-size;
   box-sizing: border-box;
@@ -475,7 +475,7 @@ export default function CalendarLeafEventCard({
   display: grid;
   justify-items: center;
   color: #f3efe7;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 .card {
@@ -661,7 +661,7 @@ export default function CalendarLeafEventCard({
   position: absolute;
   inset-inline-start: 7.5cqi;
   inset-block-end: 13cqi;
-  font-family: var(--font-numeral);
+  font-family: var(--font-numeral), 'Arial Narrow', sans-serif;
   font-size: 74cqi;
   font-weight: 700;
   line-height: 0.78;
@@ -719,7 +719,7 @@ export default function CalendarLeafEventCard({
 }
 
 .underLabel {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', sans-serif;
   font-size: clamp(18px, 6.4cqi, 26px);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -859,7 +859,7 @@ export default function CalendarLeafEventCard({
 }
 
 .month {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', sans-serif;
   font-size: clamp(18px, 7cqi, 30px);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -878,7 +878,7 @@ export default function CalendarLeafEventCard({
 .day {
   align-self: end;
   margin-inline-start: -0.035em;
-  font-family: var(--font-numeral);
+  font-family: var(--font-numeral), 'Arial Narrow', sans-serif;
   font-size: 74cqi;
   font-weight: 700;
   line-height: 0.78;
@@ -951,7 +951,7 @@ export default function CalendarLeafEventCard({
 
 .title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', sans-serif;
   font-size: clamp(28px, 8.6cqi, 36px);
   font-weight: 700;
   line-height: 1.04;

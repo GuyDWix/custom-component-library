@@ -412,8 +412,8 @@ export default function SlidingDoorPanels({
 ```css
 /* Dark cinematic architecture: full-bleed photo, smoked-glass slabs, one pale ink */
 .root {
-  --font-display: 'Montserrat', system-ui, sans-serif;
-  --font-ui: 'Space Grotesk', ui-monospace, Menlo, sans-serif;
+  --font-display: 'Montserrat';
+  --font-ui: 'Space Grotesk';
   --gutter: clamp(18px, 4cqi, 56px);
 
   position: relative;
@@ -424,7 +424,7 @@ export default function SlidingDoorPanels({
   overflow: clip;
   background: #07080a;
   color: #f1efe9;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), ui-monospace, Menlo, sans-serif;
   outline: none;
 }
 
@@ -564,7 +564,7 @@ export default function SlidingDoorPanels({
 
 .captionText {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-display), system-ui, sans-serif;
   font-weight: 300;
   font-size: clamp(30px, 6.2cqi, 92px);
   line-height: 1.08;

@@ -1,9 +1,9 @@
 .root {
   --seal: #6e0f19;
   --envelope: #ecebe8;
-  --ws-font-display: 'Pinyon Script', 'Snell Roundhand', cursive;
-  --ws-font-ui: 'Montserrat', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
-  --ws-font-seal: 'Didot', 'Bodoni 72', 'Bodoni Moda', 'Playfair Display', Georgia, serif;
+  --ws-font-display: 'Pinyon Script';
+  --ws-font-ui: 'Montserrat';
+  --ws-font-seal: 'Bodoni Moda';
   --ws-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.3%, 1);
   --ws-easeOut: cubic-bezier(0.22, 1, 0.36, 1);
   --ws-gutter: clamp(16px, 6cqi, 64px);
@@ -23,7 +23,7 @@
   border-radius: 28px;
   background: radial-gradient(120% 90% at 50% 40%, #141414 0%, #070707 70%), #070707;
   color: #c0272b;
-  font-family: var(--ws-font-ui);
+  font-family: var(--ws-font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .root::before {
@@ -434,7 +434,7 @@
 .heading {
   margin: 0 0 0.05em;
   max-inline-size: 100%;
-  font-family: var(--ws-font-display);
+  font-family: var(--ws-font-display), 'Snell Roundhand', cursive;
   font-size: calc(clamp(30px, 19cqi, 100px) * var(--ws-hf, 1));
   font-weight: 400;
   line-height: 1.04;
@@ -643,7 +643,7 @@
 }
 
 .sealType {
-  font-family: var(--ws-font-display);
+  font-family: var(--ws-font-display), 'Snell Roundhand', cursive;
   font-weight: 400;
   letter-spacing: -0.02em;
 }

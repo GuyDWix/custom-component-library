@@ -64,6 +64,18 @@ report('vars re-set in another rule (owner value shadowed)', [...declaredIn].fil
 report('declared vars the JS writes', [...declaredIn.keys()].filter(jsWritten));
 report('declared vars never read', [...declaredIn.keys()].filter((v) => !usedBy.has(v) && !jsWritten(v) && !jsRead.has(v)));
 report('vars read in more than one property (no typed control)', [...declaredIn.keys()].filter((v) => (usedBy.get(v)?.size ?? 0) > 1).map((v) => `${v}: ${[...usedBy.get(v)].join(', ')}`), 'warn');
+const catalog = new Set(readFileSync(new URL('../kit/skill/references/wix-fonts.md', import.meta.url), 'utf8')
+  .split('\n').filter((l) => l && !/^(#|Source|Use )/.test(l)).flatMap((l) => l.split(',').map((s) => s.trim())));
+const family = (v) => v.trim().replace(/^['"]|['"]$/g, '');
+const fontVars = [...declaredIn.keys()].filter((v) => usedBy.get(v)?.has('font-family') || usedBy.get(v)?.has('font'));
+const fontValue = (v) => rules.flatMap((r) => r.decls).find(([p]) => p === v)?.[1] ?? '';
+report('font vars not holding exactly one Wix catalog family (Studio shows the value as one font name)', fontVars
+  .filter((v) => fontValue(v).includes(',') || !catalog.has(family(fontValue(v))))
+  .map((v) => `${v}: ${fontValue(v)} → use '<Family>' here, fallbacks at the usage`));
+report('font-family naming a family outside the Wix catalog', [...new Set(rules.flatMap((r) => r.decls)
+  .filter(([p, v]) => p === 'font-family' && !v.trim().startsWith('var(') && !/^(inherit|initial|unset)$/.test(v.trim()))
+  .map(([, v]) => family(v.split(',')[0]))
+  .filter((f) => !catalog.has(f)))]);
 report('component-prefixed var names (they become editor labels)', [...declaredIn.keys()].filter((v) => {
   const [first, ...rest] = v.slice(2).split('-');
   return rest.length && first.length >= 2 && initials.startsWith(first);

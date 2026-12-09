@@ -321,16 +321,16 @@ export default function PostcardReviews({
 
 ```css
 .root {
-  --font-script: 'Caveat', 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
-  --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --font-ui: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-script: 'Caveat';
+  --font-display: 'Fraunces';
+  --font-ui: 'Inter';
 
   position: relative;
   container-type: inline-size;
   box-sizing: border-box;
   inline-size: 100%;
   color: #1f2a44;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
 }
 
 .defs {
@@ -559,7 +559,7 @@ export default function PostcardReviews({
 }
 
 .greeting {
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: max(9px, 3cqi);
   font-weight: 600;
   letter-spacing: 0.2em;
@@ -578,7 +578,7 @@ export default function PostcardReviews({
   overflow: hidden;
   margin-block-start: 1.6cqi;
   padding-inline-end: 24cqi;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   font-size: 10.5cqi;
   font-style: italic;
   font-weight: 600;
@@ -591,7 +591,7 @@ export default function PostcardReviews({
 
 .from {
   margin-block-start: auto;
-  font-family: var(--font-script);
+  font-family: var(--font-script), 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
   font-size: 6.4cqi;
   line-height: 1.1;
   color: color-mix(in srgb, #1f2a44 88%, #7fb7b2);
@@ -679,7 +679,7 @@ export default function PostcardReviews({
 .postmarkText {
   fill: #1f2a44;
   stroke: none;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -727,7 +727,7 @@ export default function PostcardReviews({
 
 .messageText {
   margin: 0;
-  font-family: var(--font-script);
+  font-family: var(--font-script), 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
   font-size: 5cqi;
   line-height: 1.5;
   color: #1f2a44;
@@ -760,7 +760,7 @@ export default function PostcardReviews({
 
 .signName {
   min-inline-size: 0;
-  font-family: var(--font-script);
+  font-family: var(--font-script), 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive;
   font-size: 5.6cqi;
   line-height: 1.1;
   overflow-wrap: anywhere;

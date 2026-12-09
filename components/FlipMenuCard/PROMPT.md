@@ -547,10 +547,10 @@ export default function FlipMenuCard({
   --ribbon: #4a6fc4;
   --ribbon-text: #fffaee;
 
-  --font-hand: 'Yellowtail', 'Brush Script MT', cursive;
-  --font-display: 'Oswald', 'Arial Narrow', Impact, sans-serif;
-  --font-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
-  --font-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hand: 'Yellowtail';
+  --font-display: 'Oswald';
+  --font-serif: 'Instrument Serif';
+  --font-ui: 'Instrument Sans';
   --mat-cell: clamp(9px, 1.7cqw, 17px);
 
   position: relative;
@@ -565,7 +565,7 @@ export default function FlipMenuCard({
   overflow: clip;
   background: #fbf1db;
   color: #2a1c14;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-weight: 500;
   /* the lettering faces come in one weight; never let the browser fake a bold version */
   font-synthesis: none;
@@ -849,7 +849,7 @@ export default function FlipMenuCard({
 
 /* font, size and spacing can be restyled by selecting the ribbon text in the editor */
 .ribbonText {
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', Impact, sans-serif;
   font-weight: 700;
   font-size: 19px;
   letter-spacing: 0.12em;
@@ -867,7 +867,7 @@ export default function FlipMenuCard({
   margin: 0;
   padding: 8.5cqw 18cqw 2.6cqw 1cqw;
   list-style: none;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', Impact, sans-serif;
   font-weight: 700;
   font-size: max(12px, 4.2cqw);
   line-height: 1.25;
@@ -924,7 +924,7 @@ export default function FlipMenuCard({
 
 .stickerText {
   position: relative;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', Impact, sans-serif;
   font-weight: 700;
   font-size: calc(var(--fm-price, 8.6) * 1cqw);
   line-height: 0.95;
@@ -951,7 +951,7 @@ export default function FlipMenuCard({
   position: relative;
   margin: 0;
   padding-block-start: 6.5cqw;
-  font-family: var(--font-hand);
+  font-family: var(--font-hand), 'Brush Script MT', cursive;
   font-weight: 700;
   font-size: calc(var(--fm-name, 9.6) * 1cqw);
   line-height: 1.02;
@@ -1000,7 +1000,7 @@ export default function FlipMenuCard({
 }
 
 .fbMono {
-  font-family: var(--font-hand);
+  font-family: var(--font-hand), 'Brush Script MT', cursive;
   font-weight: 700;
   font-size: 24cqw;
   line-height: 1;
@@ -1032,7 +1032,7 @@ export default function FlipMenuCard({
 
 .backTitle {
   margin: 0;
-  font-family: var(--font-hand);
+  font-family: var(--font-hand), 'Brush Script MT', cursive;
   font-weight: 700;
   font-size: calc(var(--fm-name, 9.6) * 0.64cqw);
   line-height: 1.04;
@@ -1045,7 +1045,7 @@ export default function FlipMenuCard({
 
 .sectionLabel {
   margin: 0 0 0.6cqw;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', Impact, sans-serif;
   font-weight: 700;
   font-size: max(12px, 4.2cqw);
   line-height: 1.1;
@@ -1060,7 +1060,7 @@ export default function FlipMenuCard({
   margin: 0;
   padding: 0;
   counter-reset: fm-ing;
-  font-family: var(--font-serif);
+  font-family: var(--font-serif), 'Times New Roman', Georgia, serif;
   font-weight: 400;
   font-size: 6.2cqw;
   line-height: 1.05;
@@ -1089,7 +1089,7 @@ export default function FlipMenuCard({
   margin-block-end: 0.3cqw;
   border: max(1px, 0.2cqw) solid #e2471b;
   border-radius: 50%;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', Impact, sans-serif;
   font-weight: 700;
   font-size: max(11px, 3.6cqw);
   line-height: 1;
@@ -1110,7 +1110,7 @@ export default function FlipMenuCard({
   padding: 1.1cqw 3.2cqw 1cqw;
   border: max(1px, 0.2cqw) solid #e2471b;
   border-radius: 999px;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', Impact, sans-serif;
   font-weight: 700;
   font-size: max(12px, 3.6cqw);
   line-height: 1.1;
@@ -1132,7 +1132,7 @@ export default function FlipMenuCard({
 
 .noteLabel {
   margin: 0 0 1.2cqw;
-  font-family: var(--font-display);
+  font-family: var(--font-display), 'Arial Narrow', Impact, sans-serif;
   font-weight: 700;
   font-size: max(12px, 4.2cqw);
   line-height: 1.1;
@@ -1143,7 +1143,7 @@ export default function FlipMenuCard({
 
 .note {
   margin: 0;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-weight: 500;
   font-size: max(13px, 4.1cqw);
   line-height: 1.38;
@@ -1307,7 +1307,7 @@ export default function FlipMenuCard({
   .category {
     display: block;
     margin: 0;
-    font-family: var(--font-display);
+    font-family: var(--font-display), 'Arial Narrow', Impact, sans-serif;
     font-weight: 700;
     font-size: calc(var(--fm-cat, 30) * 1cqw);
     line-height: 0.85;

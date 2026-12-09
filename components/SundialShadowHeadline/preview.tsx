@@ -1,3 +1,5 @@
+import '@fontsource/league-spartan/400.css';
+import '@fontsource/league-spartan/600.css';
 import { useMemo } from 'react';
 import SundialShadowHeadline from './Component';
 

@@ -1271,8 +1271,8 @@ export default function WatercolourWashField({
   --color-two: #ff941a;
   --color-three: #ffd833;
   --color-four: #5cc941;
-  --wash-display-font: 'Fredoka', 'Varela Round', 'Arial Rounded MT Bold', sans-serif;
-  --wash-body-font: 'Quicksand', 'Varela Round', system-ui, sans-serif;
+  --wash-display-font: 'Fredoka';
+  --wash-body-font: 'Quicksand';
 
   position: relative;
   isolation: isolate;
@@ -1288,7 +1288,7 @@ export default function WatercolourWashField({
   padding-inline: clamp(24px, 8%, 120px);
   background: #fcfbf7;
   color: #29313f;
-  font-family: var(--wash-body-font);
+  font-family: var(--wash-body-font), 'Varela Round', system-ui, sans-serif;
   border-radius: 10px;
   box-shadow:
     0 0 0 1px rgb(41 49 63 / 0.05),
@@ -1369,7 +1369,7 @@ export default function WatercolourWashField({
 
 .title {
   margin: 0;
-  font-family: var(--wash-display-font);
+  font-family: var(--wash-display-font), 'Varela Round', 'Arial Rounded MT Bold', sans-serif;
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -1420,7 +1420,7 @@ export default function WatercolourWashField({
   border-radius: 10px;
   background: transparent;
   color: #000;
-  font-family: var(--wash-body-font);
+  font-family: var(--wash-body-font), 'Varela Round', system-ui, sans-serif;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.01em;

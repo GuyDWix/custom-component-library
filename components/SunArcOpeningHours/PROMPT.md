@@ -803,7 +803,7 @@ export default function SunArcOpeningHours({
 ```css
 .root {
   --gap: 0px;
-  --font: 'Inter', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Inter';
 
   position: relative;
   isolation: isolate;
@@ -815,7 +815,7 @@ export default function SunArcOpeningHours({
   border: 1px solid #ececea;
   background: #fbfaf8;
   color: #0b0b0c;
-  font-family: var(--font);
+  font-family: var(--font), 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
   box-shadow:
     0 60px 120px -40px rgba(38, 44, 90, 0.28),
     0 24px 48px -28px rgba(38, 44, 90, 0.16),

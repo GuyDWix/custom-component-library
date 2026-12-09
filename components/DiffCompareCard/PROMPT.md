@@ -335,7 +335,7 @@ export default function DiffCompareCard({
 
 ```css
 .root {
-  --font: 'IBM Plex Sans', system-ui, sans-serif;
+  --font: 'IBM Plex Sans';
 
   position: relative;
   container-type: inline-size;
@@ -348,7 +348,7 @@ export default function DiffCompareCard({
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(23, 25, 31, 0.04), 0 12px 32px -20px rgba(23, 25, 31, 0.18);
   color: #17191f;
-  font-family: var(--font);
+  font-family: var(--font), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 

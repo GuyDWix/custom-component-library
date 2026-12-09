@@ -1,3 +1,5 @@
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
 import { useMemo } from 'react';
 import FramePreviewPicker from './Component';
 import type { FramePreviewPickerProps } from './Component';

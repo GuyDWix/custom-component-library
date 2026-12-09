@@ -763,7 +763,7 @@ export default function BentoShuffleGallery({
 ```css
 .root {
   --font-ui:
-    "Bricolage Grotesque", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+    'Bricolage Grotesque';
 
   position: relative;
   isolation: isolate;
@@ -773,7 +773,7 @@ export default function BentoShuffleGallery({
   padding-block: 0;
   padding-inline: 0;
   color: #232634;
-  font-family: var(--font-ui);
+  font-family: var(--font-ui), "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
 }
 
 .root::selection {
